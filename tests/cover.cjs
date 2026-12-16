@@ -27,7 +27,8 @@ for(const src of [main,raw]){
   return holders[id];
  }
  const document={activeElement:element('focus'),querySelector:element,querySelectorAll:()=>Array.from(src.matchAll(/<img class="mini"/g),()=>({})),addEventListener(){},removeEventListener(){},getElementById:element};
- const ctx=vm.createContext({document,state:{role:'bestie'},design:10,ROLE_KEYS:['bestie'],isUnboxing:false,unboxOverlay:element('overlay'),Image:class {},performance:{now:()=>clock},
+ let openedWithSound=0;
+ const ctx=vm.createContext({xmasSfx:{play(kind,event){assert.equal(kind,"envelope");assert(event.isTrusted);openedWithSound++}},document,state:{role:'bestie'},design:10,ROLE_KEYS:['bestie'],isUnboxing:false,unboxOverlay:element('overlay'),Image:class {},performance:{now:()=>clock},
  requestAnimationFrame:f=>{frames.set(++no,f);return no},cancelAnimationFrame:j=>frames.delete(j)});
  vm.runInContext(src.slice(src.indexOf('const coverNames='),src.indexOf('const stampTitles='))+src.slice(src.indexOf('function coverHue('),src.indexOf('function openScene('))+';this.present=showCover;this.urls=covers;',ctx);
  for(let i=0;i<24;i++){
@@ -41,11 +42,12 @@ for(const src of [main,raw]){
    document.hidden=true;
    for(let f=0;f<160;f++)step();
    assert.equal(calls,0);document.hidden=false;
-   if(i%2===0)element('button').onclick();
+   if(i%2===0)element('button').onclick({isTrusted:true});
    for(let f=0;f<200;f++)step();
    assert.equal(calls,1);
    assert(element('jacket').hidden&&!ctx.isUnboxing&&!element('main').inert);
  }
+ assert.equal(openedWithSound,src===main?12:0);
  // Test a solid cover after a printed one. An unloaded illustration must never stall this opening.
  element('img').removeAttribute=k=>delete element('img')[k];
  ctx.state.classic=true;let calls=0;

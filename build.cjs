@@ -177,6 +177,35 @@ site=site.replace("'Not quite. Try again!':'One left. Give it a tap!'","uiPhrase
 site=site.replace("title.textContent='✦ Close! Let’s reveal the real message…';","title.textContent=uiPhrase('Close! Opening the card…');");
 site=site.replace('</head>','<style>.meaning-entry{display:grid;gap:10px;margin:12px 0}.meaning-entry input{width:100%;min-width:0;background:#fff9eb;color:#242521;border:1px solid #967b5c;border-radius:10px;padding:11px;font-size:16px}.meaning-entry button{width:100%;padding:10px}.riddle .pick{overflow-wrap:anywhere}.riddle .skipQ{min-height:39px}</style>\n</head>');
 assert(!site.includes('Which emoji comes first?')&&!site.includes('Auto-pick in')&&!site.includes('animateQuestion('));
+// Add the same accessible sound switch to the editor, the reveal views and both quiz layouts.
+const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
+const soundPatch=(before,after)=>{
+ assert.equal(site.split(before).length,2,'Missing or ambiguous sound hook: '+before.slice(0,80));
+ site=site.replace(before,()=>after);
+};
+soundPatch(poolAnchor,read('sound-effects.js')+'\n'+poolAnchor);
+soundPatch('installLanguageControls();','installLanguageControls();\nxmasSfx.refresh();');
+soundPatch('<div class="intro">'+languageMode.menu,'<div class="intro"><div class="xmas-settings">'+languageMode.menu+soundToggle+'</div>');
+for(const name of ['result','builder','unwrap']){
+ const region=new RegExp('(<section id="screen-'+name+'"[^>]*>[\\s\\S]*?)(</section>)');
+ const tabs='<div class="xmas-lang-row">'+languageMode.menu+'</div>';
+ assert(region.test(site));
+ site=site.replace(region,(_,start,end)=>start.replace(tabs,'<div class="xmas-lang-row xmas-settings">'+languageMode.menu+soundToggle+'</div>')+end);
+}
+soundPatch('<div class="folio-btns">','<div class="folio-btns">'+soundToggle);
+soundPatch('box.append(status);button(uiPhrase(scratchMode?', 'box.append(status);box.insertAdjacentHTML("beforeend",'+JSON.stringify(soundToggle)+');xmasSfx.refresh();paintLocalizedInterface();button(uiPhrase(scratchMode?');
+soundPatch('turn.onclick=finish;', "turn.onclick=e=>{xmasSfx.play('envelope',e);finish()};");
+soundPatch("const b=button(a,()=>{", "const b=button(a,e=>{");
+soundPatch(" reveal(uiPhrase(tries?", " xmasSfx.play('correct',e);\n reveal(uiPhrase(tries?");
+soundPatch("     b.onclick=()=>{", "     b.onclick=e=>{");
+soundPatch("       b.classList.add('correct');", "       xmasSfx.play('correct',e);\n       b.classList.add('correct');");
+soundPatch('pointer=e.pointerId;drawing=true;lastPt=null;', 'xmasSfx.prepare(e);pointer=e.pointerId;drawing=true;lastPt=null;');
+soundPatch('if(drawing && e.pointerId===pointer)scratchAt(getPoint(e));',
+ "if(drawing && e.pointerId===pointer){const point=getPoint(e);if(lastPt&&Math.hypot(point.x-lastPt.x,point.y-lastPt.y)>2)xmasSfx.play('scratch',e);scratchAt(point);}");
+soundPatch('activeId=e.pointerId;last=null;', 'if(!useFlame)xmasSfx.prepare(e);activeId=e.pointerId;last=null;');
+soundPatch("if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activeId===null))move(e);",
+ "if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activeId===null)){const point=pt(e);if(!useFlame&&last&&Math.hypot(point.x-last.x,point.y-last.y)>2)xmasSfx.play('scratch',e);move(e);}");
+site=site.replace('</head>','<style>.xmas-settings{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px}#screen-hero .xmas-settings{margin-bottom:11px}.xmas-sfx{appearance:none;border:1px solid #c9a667;border-radius:9px;padding:5px 9px;min-height:32px;background:#102f28;color:#fff5dc;font:600 13px/1.2 system-ui;cursor:pointer}.xmas-sfx:before{content:"🔊";margin-right:5px}.xmas-sfx[data-enabled=false]:before{content:"🔇"}.xmas-sfx:focus-visible{outline:2px solid #e9ce96;outline-offset:2px}.folio-btns{flex-wrap:wrap}</style></head>');
 const unwrapAnchor='<div id="unwrap-back-edit-wrap"';
 assert(site.includes(unwrapAnchor));
 site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);

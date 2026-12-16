@@ -22,7 +22,7 @@ function paintLocalizedInterface(){
    '#screen-builder button:not(.emoji-chip)','#screen-builder label','#screen-result button:not(.emoji-chip)',
    '#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
    '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn',
-   '#spell button','#toast','.xmas-lang'
+   '#spell button','#toast','.xmas-lang','.xmas-sfx'
  ];
  document.querySelectorAll(roots.join(',')).forEach(element=>{
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode:n=>{

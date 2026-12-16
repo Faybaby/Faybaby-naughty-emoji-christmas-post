@@ -112,7 +112,8 @@ One left. Give it a tap!|还剩一个选项，点一下！|あと一つ。タッ
 You got it!|猜对了！|正解！|¡Acertaste!
 First try!|一次猜中！|一発で正解！|¡A la primera!
 Card link copied!|贺卡链接已复制！|カードのリンクをコピーしました！|¡Enlace copiado!`;
-const dict={};
+const dict={
+ 'Sound effects':['音效','効果音','Efectos de sonido'],};
 for(const line of rows.split('\n')){
  const [key,zh,ja,es]=line.split('|');
  if(!key||!zh||!ja||!es) throw Error('Bad locale entry: '+line);

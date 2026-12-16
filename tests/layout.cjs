@@ -56,6 +56,7 @@ class Node{
  addEventListener(k,f){this.evt[k]=f}
  removeEventListener(k){delete this.evt[k]}
  querySelector(sel){return this.list.find(n=>n.name===sel)}
+ insertAdjacentHTML(_,markup){const button=new Node('button');button.className=markup.match(/class="([^"]+)"/)[1];this.append(button)}
  append(...args){this.list.push(...args);args.forEach(n=>n.parent=this)}
  prepend(n){this.list.unshift(n);n.parent=this}
  after(n){this.parent.append(n)}
@@ -76,9 +77,9 @@ const liveQuiz=part(quizStart,quizEnd);
 for(const authored of [true,false]){
  const dialog=new Node('dialog'),card=new Node('card'),screen=new Node('screen');
  card.append(new Node('.scratch-wrap'));
- let reveals=0;
+ let reveals=0,correctSounds=0;
  const c=vm.createContext({document:{getElementById:()=>dialog,createElement:n=>new Node(n)},resultCard:card,screenResult:screen,window:{},state:{role:'bestie',message:'Test',emojis:['🎅','🎄']},
-   uiPhrase:x=>x,questionFor:()=>({question:'What do these emojis mean?',answer:authored?'ok':'winter',answers:authored?['x','y','ok']:['x','winter','z']}),
+   xmasSfx:{refresh(){},play(kind){a.equal(kind,'correct');correctSounds++}},paintLocalizedInterface(){},uiPhrase:x=>x,questionFor:()=>({question:'What do these emojis mean?',answer:authored?'ok':'winter',answers:authored?['x','y','ok']:['x','winter','z']}),
    reduced:{matches:true},scratchMode:true,fitText(){},resultScratch:{paintFoil(){reveals++}},ROLES:{bestie:{foilColors:[]}}});
  vm.runInContext(liveQuiz,c);
  c.quiz(false);
@@ -91,6 +92,7 @@ for(const authored of [true,false]){
  action.click();
  a(!dialog.open);
  a.equal(reveals,1);
+ a.equal(correctSounds,1);
 }
 a(!html.includes('Which emoji comes first?')&&!html.includes('Auto-pick in')&&!html.includes('animateQuestion('));
 a(html.includes('authoredMeanings.get(meaningKey(msg,icons))'));
@@ -137,3 +139,42 @@ for(const modal of [false,true]){
  }
 }
 console.log('PASS legacy offline quiz regression checks.');
+
+// Exercise the hosted sound engine without browser-specific audio hardware.
+{
+ const soundCode=part('const xmasSfx=', '\n})();')+'\n})();';
+ const listeners={},prefs=new Map(),hits=[];
+ const button={dataset:{},setAttribute(k,v){this[k]=v}};
+ const knob={value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
+ const node=()=>({gain:{...knob},frequency:{...knob},Q:{},connect(){},disconnect(){},start(){hits.push(this.type||'noise')},stop(){}});
+ let instance,opens=0;
+ class Audio {
+  constructor(){instance=this;opens++;this.currentTime=0;this.sampleRate=8000;this.state='running'}
+  createGain(){return node()}
+  createOscillator(){return node()}
+  createBiquadFilter(){return node()}
+  createBufferSource(){return node()}
+  createBuffer(_,n){return {getChannelData:()=>new Float32Array(n)}}
+ }
+ const document={hidden:false,addEventListener:(e,fn)=>listeners[e]=fn,querySelectorAll:()=>[button]};
+ const localStorage={getItem:k=>prefs.get(k),setItem:(k,v)=>prefs.set(k,v)};
+ const run=()=>vm.runInNewContext(soundCode+'\nxmasSfx',{window:{AudioContext:Audio},document,localStorage});
+ let sound=run();
+ a.equal(opens,0);
+ sound.play('envelope',{isTrusted:false});a.equal(opens,0);
+ sound.play('envelope',{isTrusted:true});a.deepEqual(hits,['noise','triangle']);
+ sound.play('scratch',{isTrusted:true});sound.play('scratch',{isTrusted:true});
+ a.equal(hits.length,3);
+ instance.currentTime+=.11;
+ sound.play('scratch',{isTrusted:true});a.equal(hits.length,4);
+ sound.play('correct',{isTrusted:true});a.deepEqual(hits.slice(-2),['sine','triangle']);
+ listeners.click({isTrusted:true,target:{closest:()=>button}});
+ a.equal(button['aria-pressed'],'false');
+ sound.play('correct',{isTrusted:true});a.equal(hits.length,6);
+ sound=run();sound.refresh();a.equal(button.dataset.enabled,'false');
+ a.equal(opens,1);
+ a.equal((html.match(/xmasSfx\.play\('correct',e\)/g)||[]).length,2);
+ a.equal((html.match(/xmasSfx\.play\('scratch',e\)/g)||[]).length,2);
+ a(!offline.includes('xmas-sound-effects'));
+ console.log('Trusted gestures, sound switch, noise rate limit, and three sound cues verified.');
+}
