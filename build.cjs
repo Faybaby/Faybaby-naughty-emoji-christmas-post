@@ -1,5 +1,6 @@
 // Run from the repository root with Node.js 18 or later. No network or package install needed.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const homeGuide=require('./src/home-guide.cjs');
 const output='dist/';
 const read=file=>fs.readFileSync('src/'+file,'utf8');
 const asBase64=file=>fs.readFileSync('src/'+file).toString('base64');
@@ -48,12 +49,16 @@ site=site.replace('</head>',[
  '<meta property="og:image" content="'+ogImage+'">',
  '<meta property="og:image:width" content="1200">',
  '<meta property="og:image:height" content="630">',
- '<meta property="og:image:alt" content="A Christmas envelope with a red wax seal">',
+ '<meta property="og:image:alt" content="An open Christmas envelope revealing a gold scratch-off card">',
  '<meta name="twitter:card" content="summary_large_image">',
  '<meta name="twitter:title" content="'+ogTitle+'">',
  '<meta name="twitter:description" content="'+seoDescription+'">',
  '<meta name="twitter:image" content="'+ogImage+'">',
- '<script type="application/ld+json">'+JSON.stringify(schema)+'</script>',
+ '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[schema,{
+  '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
+ }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
+ '<script>if(/^#card=[A-Za-z0-9_-]+$/.test(location.hash))document.documentElement.setAttribute("data-ax-unwrapping","");</script>',
+ '<style>'+read('home-guide.css')+'</style>',
  '<style>#screen-hero .site-note{grid-column:1/-1;justify-self:center;text-align:center;color:#fff4dc;padding:14px 4px;font:14px/1.45 system-ui}#screen-hero .site-note a,#screen-unwrap .own-card{text-decoration:underline;text-underline-offset:3px;color:#f3d99a}#screen-unwrap .own-card{display:block;text-align:center;margin:14px auto 0;font:600 15px/1.45 system-ui}#screen-unwrap.locked .own-card{display:none}</style>',
  '</head>'
 ].join('\n'));
@@ -61,7 +66,34 @@ site=site.replace('Pick a recipient and unwrap a surprise card.<br>Guess the emo
  'Make a free animated Christmas card, then send the link by text.<br>Open a surprise envelope and solve an emoji clue to reveal the message.');
 const footerAnchor='</section>\n<section id="screen-result"';
 assert(site.includes(footerAnchor));
-site=site.replace(footerAnchor,'<footer class="site-note"><a href="/privacy/">Privacy &amp; card links</a></footer>\n'+footerAnchor);
+site=site.replace('<small>North Pole Post</small>\n <h1>Christmas<br><span>Blind Box</span></h1>','<small>Christmas Blind Box · North Pole Post</small>\n <h1>Free Animated<br><span>Christmas Cards</span></h1>');
+site=site.replace('<section id="screen-hero" class="screen-enter">','<span id="card-maker"></span><section id="screen-hero" class="screen-enter">');
+site=site.replace('<button id="btn-hero-create"',homeGuide.anchors+'<button id="btn-hero-create"');
+const mainEnd='  </main>';
+assert(site.includes(mainEnd));
+site=site.replace(mainEnd,homeGuide.body+'\n'+mainEnd);
+site=site.replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");');
+const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
+assert(site.includes(initCTA));
+site=site.replace(initCTA,()=>initCTA+`
+      const guidePresets=${JSON.stringify(homeGuide.payload)};
+      function openGuidePreset(key) {
+        if(!Object.hasOwn(guidePresets,key)||!Object.hasOwn(ROLES,key)) return;
+        const choice=guidePresets[key];
+        state.recipient=''; state.unwrapData=null; state.cameFromBuilder=false;
+        drawStationery();
+        loadRoleTemplate(key,0,true);
+        state.message=choice.message; state.emojis=[...choice.emojis]; state.ref='';
+        showScreen('builder');
+        roleBtns.find(button=>button.dataset.role===key)?.focus({preventScroll:true});
+      }
+      byId('ax-home-guide').addEventListener('click', event=>{
+        const preset=event.target.closest('[data-select-recipient]');
+        if(preset) openGuidePreset(preset.dataset.selectRecipient);
+        if(event.target.closest('[data-ax-start]')){ event.preventDefault(); openGuidePreset(state.role||'bestie'); }
+      });
+`);
+site=site.replace('<img id="miniCover" hidden alt="Cover preview"','<img id="miniCover" hidden alt="Your selected Christmas card cover"');
 const unwrapAnchor='<div id="unwrap-back-edit-wrap"';
 assert(site.includes(unwrapAnchor));
 site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);

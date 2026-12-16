@@ -7,7 +7,7 @@ assert.equal(read(dist+'card-source.txt'),raw);
 for(const src of [main,raw]){
  let i=0;
  for(const m of src.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g)){
-  if(m[1]?.includes('application/ld+json')){ const data=JSON.parse(m[2]); assert.equal(data['@type'],'WebApplication'); continue; }
+  if(m[1]?.includes('application/ld+json')){ const data=JSON.parse(m[2]); assert(data['@graph'].some(item=>item['@type']==='WebApplication')); assert.equal(data['@graph'].find(item=>item['@type']==='FAQPage').mainEntity.length,7); continue; }
   new vm.Script(m[2]);i++;
  }
  assert(i>1);
