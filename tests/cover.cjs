@@ -1,0 +1,57 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const dist='dist/';
+const read=f=>fs.readFileSync(f,'utf8');
+const main=read(dist+'index.html');
+const raw=read('index.html');
+assert.equal(read(dist+'card-source.txt'),raw);
+for(const src of [main,raw]){
+ let i=0;
+ for(const m of src.matchAll(/<script(?:\s.*?)?>([\s\S]*?)<\/script>/g)){new vm.Script(m[1]);i++}
+ assert(i>1);
+ const stampData=[...src.matchAll(/#bookTools #swapPrint \[data-stamp="(\d+)"\] \{[^}]*?url\("([^"]+)"\)/g)].map(v=>v[2]);
+ assert.equal(stampData.length,18);assert.equal(new Set(stampData).size,18);
+ const frames=new Map();let clock=0,no=0;
+ function step(){
+  clock+=20;
+  const a=[...frames.values()];frames.clear();
+  a.forEach(f=>f(clock))
+ }
+ const holders={};
+ function element(id){
+  if(!holders[id])holders[id]={hidden:id==='jacket',isConnected:true,complete:true,style:{setProperty(){}},focus(){},contains(){return false},classList:{toggle(){},add(){},remove(){},contains(){return false}},querySelector:element};
+  return holders[id];
+ }
+ const document={activeElement:element('focus'),querySelector:element,querySelectorAll:()=>Array.from(src.matchAll(/<img class="mini"/g),()=>({})),addEventListener(){},removeEventListener(){},getElementById:element};
+ const ctx=vm.createContext({document,state:{role:'bestie'},design:10,ROLE_KEYS:['bestie'],isUnboxing:false,unboxOverlay:element('overlay'),Image:class {},performance:{now:()=>clock},
+ requestAnimationFrame:f=>{frames.set(++no,f);return no},cancelAnimationFrame:j=>frames.delete(j)});
+ vm.runInContext(src.slice(src.indexOf('const coverNames='),src.indexOf('const stampTitles='))+src.slice(src.indexOf('function coverHue('),src.indexOf('function openScene('))+';this.present=showCover;this.urls=covers;',ctx);
+ for(let i=0;i<20;i++){
+   ctx.state.coverIndex=i;let calls=0;
+   ctx.present(()=>calls++);
+   assert(!element('jacket').hidden&&ctx.isUnboxing);
+   assert.equal(element('img').src,ctx.urls[i]);
+   assert(element('outside').style.backgroundImage.includes(ctx.urls[i]));
+   if(src===main)assert(fs.existsSync(dist+ctx.urls[i]));
+   for(let f=0;f<34;f++)step();
+   document.hidden=true;
+   for(let f=0;f<160;f++)step();
+   assert.equal(calls,0);document.hidden=false;
+   if(i%2===0)element('button').onclick();
+   for(let f=0;f<200;f++)step();
+   assert.equal(calls,1);
+   assert(element('jacket').hidden&&!ctx.isUnboxing&&!element('main').inert);
+ }
+ // Test a solid cover after a printed one. An unloaded illustration must never stall this opening.
+ element('img').removeAttribute=k=>delete element('img')[k];
+ ctx.state.classic=true;let calls=0;
+ element('img').complete=false;
+ ctx.present(()=>calls++);
+ assert.equal(element('img').src,undefined);
+ assert.equal(element('outside').style.backgroundImage,'none');
+ for(let f=0;f<125;f++)step();
+ assert.equal(calls,1);
+ assert(element('jacket').hidden&&!ctx.isUnboxing&&!element('main').inert);
+ ctx.state.classic=false;ctx.state.coverIndex=3;ctx.syncFoldFace();
+ assert(element('outside').style.backgroundImage.includes(ctx.urls[3]));
+}
+console.log('PASS website + offline script checks, 18 stamp assets, 20 art reveals in each format, manual and timed opening, hidden tab pause, solid covers and offline downloads.');
