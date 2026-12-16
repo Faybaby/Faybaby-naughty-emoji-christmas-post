@@ -1560,7 +1560,7 @@ body:not(.wide)[data-front=print][data-deck="1"] .post-name span { color:inherit
 .animalCard .post-frame .village { mix-blend-mode:multiply }
 /* The full penguin is square. Leave space beside the address while keeping the
    same illustration height used by the 3:2 stationery and the print canvas. */
-body:not(.wide)[data-front=print][data-deck="7"] .post-frame .village {
+body:not(.wide)[data-front=print].singleArt .post-frame .village {
   width:64%; margin-left:auto; aspect-ratio:24/25; background-size:100% auto;
 }
 body:not(.wide)[data-front=simple] .post-frame .village { width:90%; margin:5cqw auto 4cqw; aspect-ratio:3 }
@@ -1571,7 +1571,7 @@ body:not(.wide)[data-front=simple] :is(.post-date,.postage-stamp) { display:none
 body:not(.wide)[data-front=simple] .post-name { font-size:11.2cqw; color:#173f38 }
 .post-frame .post-divider { display:flex; width:28%; margin:2.8cqw auto; height:2.6cqw; gap:3cqw; color:#b48b49; opacity:.85 }
 .post-divider span { font:2.4cqw/1 Georgia,serif }
-body[data-front=print][data-deck="7"] .post-frame .post-divider { display:none }
+body[data-front=print].singleArt .post-frame .post-divider { display:none }
 
 .post-frame .post-emoji {
   position:relative; align-self:center; width:max-content; max-width:90%; margin:0 auto 3.7cqw;
@@ -1685,38 +1685,38 @@ body[data-postmark="15"] .post-header .postage-stamp, #album .samples span[data-
 body[data-postmark="16"] .post-header .postage-stamp, #album .samples span[data-stamp="16"], #bookTools #swapPrint [data-stamp="16"] { background-image:url("art/33.webp") }
 body[data-postmark="17"] .post-header .postage-stamp, #album .samples span[data-stamp="17"], #bookTools #swapPrint [data-stamp="17"] { background-image:url("art/34.webp") }
 /* On the upright card the postal mark, greeting and name share a single axis. */
-body:not(.wide)[data-front=print][data-deck="7"] .post-header {
+body:not(.wide)[data-front=print].singleArt .post-header {
   left:3.45cqw; top:0; height:66.67cqw; width:35cqw;
   display:flex; flex-direction:column-reverse; align-items:center; justify-content:center; gap:4.3cqw;
 }
-body:not(.wide)[data-front=print][data-deck="7"] .postage-stamp {
+body:not(.wide)[data-front=print].singleArt .postage-stamp {
   --stamp:27cqw; position:relative; inset:auto; margin:0 1.2cqw 0 0;
 }
-body:not(.wide)[data-front=print][data-deck="7"] .post-heading { flex:none; width:100%; text-align:center }
-body:not(.wide)[data-front=print][data-deck="7"] .post-date { display:none }
-body:not(.wide)[data-front=print][data-deck="7"] .post-greeting {
+body:not(.wide)[data-front=print].singleArt .post-heading { flex:none; width:100%; text-align:center }
+body:not(.wide)[data-front=print].singleArt .post-date { display:none }
+body:not(.wide)[data-front=print].singleArt .post-greeting {
   font:700 2.32cqw/1.45 Georgia,serif; letter-spacing:.24cqw; color:#285448; text-transform:uppercase;
 }
-body:not(.wide)[data-front=print][data-deck="7"] .post-name {
+body:not(.wide)[data-front=print].singleArt .post-name {
   margin:2.1cqw auto 0; font-size:9cqw; line-height:1.1; text-align:center;
 }
 /* The landscape page is a little shorter and the picture extends into the
    original paper margin on each side. Its aspect ratio never changes. */
-body.wide[data-front=print][data-deck="7"] :is(#result-card,#unwrap-card):not(.long-note) .post-frame {
+body.wide[data-front=print].singleArt :is(#result-card,#unwrap-card):not(.long-note) .post-frame {
   min-height:59.5cqw; padding:3.2cqw 54.1cqw 5.45cqw 3.6cqw;
   --greeting:4.12cqw; --stamp:13.8cqw;
 }
-body.wide[data-front=print][data-deck="7"] .stationery-card:not(.long-note) .post-frame::after {left:48%}
-body.wide[data-front=print][data-deck="7"] .stationery-card:not(.long-note) .village { width:51.8% }
-body.wide[data-front=print][data-deck="7"] .village { background-position:center; background-size:108% auto }
-body.wide[data-front=print][data-deck="7"] .post-header { margin-bottom:1.95cqw; padding-right:0 }
-body.wide[data-front=print][data-deck="7"] .postage-stamp { right:0; top:-1.35cqw }
-body.wide[data-front=print][data-deck="7"] .post-date { margin-bottom:1.05cqw; color:#285448 }
-body.wide[data-front=print][data-deck="7"] .post-name { font-size:6cqw; margin-top:2.95cqw; line-height:1.09 }
-body.wide[data-front=print][data-deck="7"] .post-emoji { margin-bottom:2.2cqw; padding-block:1.1cqw }
-body.wide[data-front=print][data-deck="7"] .stationery-card:not(.long-note) .post-message { font-size:max(10.4px,3.22cqw); line-height:1.29; margin-bottom:1.85cqw }
-body.wide[data-front=print][data-deck="7"] .stationery-card:not(.long-note) .post-sign { font-size:max(9.4px,2.82cqw) }
-body.wide[data-front=print][data-deck="7"] .post-frame::before { left:3.6cqw }
+body.wide[data-front=print].singleArt .stationery-card:not(.long-note) .post-frame::after {left:48%}
+body.wide[data-front=print].singleArt .stationery-card:not(.long-note) .village { width:51.8% }
+body.wide[data-front=print].singleArt .village { background-position:center; background-size:108% auto }
+body.wide[data-front=print].singleArt .post-header { margin-bottom:1.95cqw; padding-right:0 }
+body.wide[data-front=print].singleArt .postage-stamp { right:0; top:-1.35cqw }
+body.wide[data-front=print].singleArt .post-date { margin-bottom:1.05cqw; color:#285448 }
+body.wide[data-front=print].singleArt .post-name { font-size:6cqw; margin-top:2.95cqw; line-height:1.09 }
+body.wide[data-front=print].singleArt .post-emoji { margin-bottom:2.2cqw; padding-block:1.1cqw }
+body.wide[data-front=print].singleArt .stationery-card:not(.long-note) .post-message { font-size:max(10.4px,3.22cqw); line-height:1.29; margin-bottom:1.85cqw }
+body.wide[data-front=print].singleArt .stationery-card:not(.long-note) .post-sign { font-size:max(9.4px,2.82cqw) }
+body.wide[data-front=print].singleArt .post-frame::before { left:3.6cqw }
 .wide .postage-stamp { top:-1.4cqw }
 .wide .long-note .post-frame .postage-stamp { --stamp:13.8cqw }
 
@@ -1975,8 +1975,22 @@ body:not(.wide)[data-front=simple] .post-header{gap:2cqw}
 body:not(.wide)[data-front=simple] .post-header .post-heading{text-align:left}
 body:not(.wide)[data-front=simple] .post-header .post-greeting{font-size:6.2cqw}
 .post-frame .post-divider{display:none}
-body:not(.wide):not([data-deck="7"]) .post-emoji,body:not(.wide):not([data-front=print]) .post-emoji{margin-top:3.6cqw}
-body.wide:not([data-deck="7"]) .post-emoji{margin-top:1cqw}
+body:not(.wide):not(.singleArt) .post-emoji,body:not(.wide):not([data-front=print]) .post-emoji{margin-top:3.6cqw}
+body.wide:not(.singleArt) .post-emoji{margin-top:1cqw}
+/* Standalone 687 x 763 drawings. Keep the entire antler span, pompom and boots visible. */
+body[data-deck="23"]:not(.customPhoto) .village{background-image:url(art/63.webp)}
+body[data-deck="24"]:not(.customPhoto) .village{background-image:url(art/64.webp)}
+body[data-deck="25"]:not(.customPhoto) .village{background-image:url(art/65.webp)}
+body[data-deck="26"]:not(.customPhoto) .village{background-image:url(art/70.webp)}
+body[data-deck="27"]:not(.customPhoto) .village{background-image:url(art/71.webp)}
+body:not(.wide)[data-front=print].nailong .post-frame .village{width:61%;margin:0 1% 0 auto;aspect-ratio:915/1000;background-size:100% auto}
+body.wide[data-front=print].nailong .post-frame .village{background-position:center;background-size:var(--trio-fit,100%) auto}
+body:not(.wide)[data-front=print].newTrio .post-frame .village {
+ width:60%;margin:0 1% 0 auto;aspect-ratio:687/763;background-size:100% auto;
+}
+body.wide[data-front=print].newTrio .post-frame .village {background-position:center;background-size:var(--trio-fit,100%) auto}
+#screen-result.writing #styles button:is([data-art="25"],[data-art="26"],[data-art="27"]) {font-size:clamp(9.8px,2.62vw,12px)}
+@media(max-width:430px){#screen-result.writing #styles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <style>
 /* Same centered letter in both modes. The folded sheet never moves for a quiz. */

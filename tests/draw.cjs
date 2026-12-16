@@ -30,8 +30,12 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
  const {cardData,encodePayload,decodePayload,drawStationery,restore}=script;
  const saved=(x=cardData())=>decodePayload(encodePayload(x));
  const checkStamp=shuffled('stamp',18,state.postmark);
- const checkCover=shuffled('cover',20,state.coverIndex);
- const checkFamily=shuffled('cover family',10,state.coverIndex%10);
+ const checkCover=shuffled('cover',24,state.coverIndex);
+ const family=n=>n<20?n%10:10+Math.floor((n-20)/2);
+ assert.equal(script.pairedIllustration(22),26);
+ assert.equal(script.pairedIllustration(23),27);
+ for(let n=0;n<22;n++)assert.equal(script.pairedIllustration(n),null);
+ const checkFamily=shuffled('cover family',12,family(state.coverIndex));
  function checkDraw(previous,expectedClassic){
    const {classic,coverIndex,postmark}=state;
    assert.equal(typeof classic,'boolean');
@@ -40,7 +44,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    assert.equal(dataset.coverIndex,String(coverIndex));
    checkStamp(postmark);
    if(classic)assert.equal(coverIndex,previous,'solid cover advanced the illustration');
-   else {checkFamily(coverIndex%10);checkCover(coverIndex)}
+   else {checkFamily(family(coverIndex));checkCover(coverIndex)}
  }
  function drawWithRoll(roll,expectedClassic){
    const previous=state.coverIndex;
@@ -51,6 +55,13 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    assert.deepEqual(saved(),data);
  }
  for(let n=0;n<1800;n++)drawWithRoll(.15,false);
+
+ for(const [coverIndex,deck] of [[22,26],[23,27]]){
+   const data=saved({...cardData(),coverIndex,deck,classic:false});
+   assert.equal(data.deck,deck);
+   assert.equal(data.coverIndex,coverIndex);
+   assert.equal(script.pairedIllustration(data.coverIndex),data.deck);
+ }
 
  // Adjacent representable values on each side of 30%, with consecutive solids.
  const mixed=[[0,false],[.3,true],[.8,true],[.29999999999999993,false],[.30000000000000004,true],
@@ -71,12 +82,12 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    assert(Math.abs(illustrated/total-.3)<.01,'illustrated share outside 29–31%');
  }
 
- for(const [key,size] of Object.entries({postmark:18,coverIndex:20})){
+ for(const [key,size] of Object.entries({postmark:18,coverIndex:24})){
    for(const bad of [null,true,'1',-1,1.5,undefined,{},[],size,1e6])assert.equal(saved({...cardData(),[key]:bad})[key],0);
  }
  for(const classic of [false,true]){
    for(let postmark=0;postmark<18;postmark++){
-     for(let coverIndex=0;coverIndex<20;coverIndex++){
+     for(let coverIndex=0;coverIndex<24;coverIndex++){
        const data=saved({...cardData(),postmark,coverIndex,classic});
        state.classic=!classic;
        restore(data);
@@ -94,5 +105,5 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    restore(saved({...cardData(),classic}));
    assert.equal(state.classic,false,'missing or invalid classic flag');
  }
- console.log(mode,'1800 illustrated + 1800 mixed draws, 720 shares, invalid and missing values passed');
+ console.log(mode,'1800 illustrated + 1800 mixed draws, 864 shares, invalid and missing values passed');
 }

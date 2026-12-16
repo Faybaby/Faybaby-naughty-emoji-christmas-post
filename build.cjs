@@ -18,7 +18,7 @@ const raw=template.replace(/art\/\d+\.webp/g,file=>{
  fs.copyFileSync('src/'+file,output+file);
  return 'data:image/webp;base64,'+asBase64(file);
 });
-assert.equal(assets.size,53);
+assert.equal(assets.size,62);
 assert(!raw.includes('/* @embed'));
 fs.writeFileSync('index.html',raw);
 fs.writeFileSync(output+'card-source.txt',raw);
@@ -45,8 +45,8 @@ assert(site.includes('const payload=encodePayload(cardData());'));
 assert(site.includes(`content="'+payload+'">`));
 const originalCovers=JSON.parse(raw.match(/const covers=(\[.*?\]);/)[1]);
 const hostedCovers=JSON.parse(site.match(/const covers=(\[.*?\]);/)[1]);
-assert.equal(hostedCovers.length,20);
-assert.equal(new Set(originalCovers).size,20);
+assert.equal(hostedCovers.length,24);
+assert.equal(new Set(originalCovers).size,24);
 for(const [i,src] of hostedCovers.entries()){
  assert.equal('data:image/webp;base64,'+fs.readFileSync(output+src).toString('base64'),originalCovers[i]);
 }

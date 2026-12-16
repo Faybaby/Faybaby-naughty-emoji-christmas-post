@@ -4,14 +4,14 @@ const html=fs.readFileSync(root+'index.html','utf8');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
 const ids=Array.from(html.matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
-a.equal(ids.length,53);a.deepEqual(ids,Array.from({length:62},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
-a.equal(fs.readdirSync(root+'art').length,53);
+a.equal(ids.length,62);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:71},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
+a.equal(fs.readdirSync(root+'art').length,62);
 let index=0;
 for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  const file=root+'art/'+String(ids[index++]).padStart(2,'0')+'.webp';
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
-a.equal(index,53);
+a.equal(index,62);
 for(const page of [html,offline]){
  a(!/PANO_NIGHT|PANO_SNOW|PAW_IMGS| Paws| Hooves|Snowy Cabin|Starry Village|\.pawCard|const side=dw|folioQuiz.style.left|\bqx=|\bqy=/.test(page));
  a(page.includes('inset:50% auto auto 50%; margin:0;\n transform:translate(-50%,-50%)'));
@@ -23,7 +23,16 @@ for(let n=0;n<=22;n++){
  for(const s of ['panoramic-night','panoramic-snow'])a.equal(resolver(n,s),7);
 }
 for(let n=1;n<=14;n++)a(html.includes('body[data-deck="'+n+'"]:not(.customPhoto) .village{background-image:url(art/'+String(n+1).padStart(2,'0')+'.webp)'));
-console.log('PASS 14 retained designs, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 53 exact inline and hosted images.');
+for(const id of [23,24,25]){
+ a.equal(resolver(id),id);
+ a(html.includes('body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+40)+'.webp)'));
+}
+for(const id of [26,27]){
+ a.equal(resolver(id),id);
+ a(html.includes('body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)'));
+}
+a.equal(resolver(28),7);
+console.log('PASS 19 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 62 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
 let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){

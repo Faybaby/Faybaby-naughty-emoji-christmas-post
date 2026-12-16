@@ -481,7 +481,13 @@ function getPoint(e) {
       }
 
       // Stamp and cover have independent shuffle cycles. Draw only for new cards.
-      const postmarkCount=18,coverCount=20;
+      const postmarkCount=18;
+      // Keep the original twenty share IDs stable as new cover pairs join the album.
+      const coverPairs=[...Array.from({length:10},(_,i)=>[i,i+10]),[20,21],[22,23]];
+      const coverCount=coverPairs.length*2;
+      function pairedIllustration(index){
+        return index===22?26:index===23?27:null;
+      }
       function stationeryBag(count){
         let bag=[];
         return previous=>{
@@ -501,15 +507,15 @@ function getPoint(e) {
         };
       }
       const nextPostmark=stationeryBag(postmarkCount);
-      const nextFamily=stationeryBag(10);
+      const nextFamily=stationeryBag(coverPairs.length);
       let variants=[];
       let used=0;
       function nextCover(previous){
-        if(!used)variants=Array.from({length:10},()=>Math.random()<.5?0:1);
-        const family=nextFamily(previous%10);
-        const variant=used<10?variants[family]:1-variants[family];
+        if(!used)variants=coverPairs.map(()=>Math.random()<.5?0:1);
+        const family=nextFamily(coverPairs.findIndex(pair=>pair.includes(previous)));
+        const variant=used<coverPairs.length?variants[family]:1-variants[family];
         used=(used+1)%coverCount;
-        return family+variant*10;
+        return coverPairs[family][variant];
       }
       function setPostmark(index){
         state.postmark=index;
@@ -616,6 +622,11 @@ function getPoint(e) {
       }
 
 const deckNames=[null,'Nocturne','Fir','Kitten','Pup','Deer','Owls','Penguin','Bunny','Goose','Hamster','Sheep','Sloth','Bear','Fox'];
+// IDs 15 through 22 are carried by legacy cards. Do not recycle them.
+Object.assign(deckNames,{23:'Santa',24:'Reindeer',25:'Gingerbread',26:'Nailong Gift',27:'Nailong Tree'});
+const isTrio=id=>id>=23&&id<=25;
+const isNailong=id=>id===26||id===27;
+const centeredArt=id=>id===7||isTrio(id)||isNailong(id);
 let design=7,chosenStyle=false;
 function printableDesign(id,legacyStyle){
  if(legacyStyle==='panoramic-snow'||legacyStyle==='panoramic-night')return 7;
@@ -636,8 +647,11 @@ function updateArtwork(){
  body.dataset.deck=design;
  body.dataset.front=print?'print':'simple';
  body.classList.toggle('animalCard',print&&design>=7);
+ body.classList.toggle('singleArt',print&&centeredArt(design));
+ body.classList.toggle('newTrio',print&&isTrio(design));
+ body.classList.toggle('nailong',print&&isNailong(design));
  body.classList.toggle('customPhoto',!!applied);
- body.style.setProperty('--art-size',(print?100/(1-artStarts[design]):100)+'%');
+ body.style.setProperty('--art-size',(print?100/(1-(artStarts[design]||0)):100)+'%');
  body.style.setProperty('--title-width',(titleWidths[design]||37)+'cqw');
  for(const v of layers)v.style.backgroundImage=src?'url("'+src+'")':'';
  for(const button of styleBar.children)button.setAttribute('aria-pressed',Number(button.dataset.art)===design);
@@ -656,7 +670,7 @@ function fitText(card){
  const frame=card.querySelector('.post-frame'),stamp=card.querySelector('.postage-stamp');
  name.style.removeProperty('font-size');
  const baseSize=parseFloat(getComputedStyle(name).fontSize);
- const maxH=print&&design===7?frame.clientWidth*.242:print?(stamp.offsetHeight?stamp.getBoundingClientRect().top:frame.getBoundingClientRect().top+frame.clientWidth*.625)-name.getBoundingClientRect().top-frame.clientWidth*.021:baseSize*2.5;
+ const maxH=print&&centeredArt(design)?frame.clientWidth*.242:print?(stamp.offsetHeight?stamp.getBoundingClientRect().top:frame.getBoundingClientRect().top+frame.clientWidth*.625)-name.getBoundingClientRect().top-frame.clientWidth*.021:baseSize*2.5;
  let size=baseSize;
  for(let n=0;n<13 && size>baseSize*.31 && (name.offsetHeight>maxH+1||name.scrollWidth>name.clientWidth+1);n++){
    size*=.91;
@@ -672,6 +686,12 @@ function fitText(card){
      const factor=(emojis.clientWidth-pad)/(emojis.scrollWidth-pad);
      emojis.style.fontSize=(parseFloat(style.fontSize)*Math.max(.45,factor*.97))+'px';
    }
+ }
+ if(wide&&(isTrio(design)||isNailong(design))){
+  const illustration=card.querySelector('.village');
+  const maxScale=isNailong(design)?1.02:design===24?1.035:1.065;
+  const fit=illustration.clientHeight*(isNailong(design)?1:687/763)/Math.max(1,illustration.clientWidth);
+  illustration.style.setProperty('--trio-fit',(100*Math.min(fit,maxScale))+'%');
  }
 }
 function fitVisibleText(){
@@ -738,7 +758,7 @@ async function previewIllustration(v,editing){
    if(!v.clientWidth||elapsed>=sketch.duration||(editing&&!v.closest('.writing'))||reduced.matches){cancel();return}
    if(lastWide!==wide){
     lastWide=wide;
-    const right=wide&&id!==7;
+    const right=wide&&!centeredArt(id);
     const ratio=parseFloat(getComputedStyle(v).backgroundSize)||100;
     Object.assign(board.style,{width:ratio+'%',left:right?'auto':'50%',right:right?'0':'auto',
      transform:right?'translateY(-50%)':'translate(-50%,-50%)'});
@@ -760,7 +780,14 @@ deckNames.forEach((name,id)=>{
  if(!name)return;
  const button=document.createElement('button');
  button.type='button';button.textContent=name;button.dataset.art=id;
- button.onclick=()=>{chosenStyle=true;setDesign(id);updateBookTools()};
+ button.onclick=()=>{
+  chosenStyle=true;
+  if(isNailong(id)){
+   state.classic=false;
+   setCoverIndex(id===26?22:23);
+  }
+  setDesign(id);updateBookTools();
+ };
  styleBar.append(button);
 });
 setDesign(7);
@@ -789,9 +816,14 @@ const MOTE_SVGS=[
  '<svg viewBox="0 0 24 24"><path d="M13.5 2L4 14h6.5l-1 8L20 10h-6.5l1-8z"/></svg>',
  '<svg viewBox="0 0 24 24"><path d="M11 2h2v4.6l2.3-2.3 1.4 1.4L13 9.4V11h1.6l3.7-3.7 1.4 1.4L17.4 11H22v2h-4.6l2.3 2.3-1.4 1.4L14.6 13H13v1.6l3.7 3.7-1.4 1.4L13 17.4V22h-2v-4.6l-2.3 2.3-1.4-1.4L11 14.6V13H9.4l-3.7 3.7-1.4-1.4L6.6 13H2v-2h4.6L4.3 8.7l1.4-1.4L9.4 11H11V9.4L7.3 5.7l1.4-1.4L11 6.6V2z"/></svg>'
 ];
+const nextHolidayGuest=stationeryBag(3);
 function showMagic(k){
  const j=Math.max(0,ROLE_KEYS.indexOf(k)),[name,seal,bright,dark,id,tag,...moves]=cast[j];
- if(!chosenStyle)setDesign(7+j);
+ // Keep each recipient's signature character and mix in the holiday guests.
+ if(!chosenStyle){
+  const pair=state.classic?null:pairedIllustration(state.coverIndex);
+  setDesign(pair??(Math.random()<.25?23+nextHolidayGuest(design-23):7+j));
+ }
  unboxOverlay.style.setProperty('--hi',bright);unboxOverlay.style.setProperty('--lo',dark);
  mailbox.querySelector('.wax').innerHTML=MOTE_SVGS[j];
  unboxOverlay.querySelector('small').textContent='✦  '+tag.toUpperCase()+'  ✦';
@@ -994,18 +1026,25 @@ function quiz(friend){
  box.focus({preventScroll:true});scratchQuiz.scrollTop=0;
  animateQuestion(box,right);
 }
-const useNote=document.createElement('button');useNote.id='useNote';useNote.textContent='Use this animal’s message';styleBar.after(useNote);
+const useNote=document.createElement('button');useNote.id='useNote';useNote.textContent='Use this illustration’s message';styleBar.after(useNote);
 useNote.onclick=()=>{
- const note=specials[(design-7)%8];
+ const holidayNotes={
+  23:["I checked the list twice. You’re still my favorite.",'🎅 📜 👀 ❤️ 🎁'],
+  24:["I got a little tangled up in Christmas. Worth it for you.",'🦌 💡 🎄 🧣 ❤️'],
+  25:["You’re the icing on my slightly burnt year.",'🍪 🔥 ❄️ 🍬 ❤️'],
+  26:["I tried to wrap a hug. This is as close as I got.",'🎁 🎀 🤗 💛'],
+  27:["I brought the whole tree. One little star wasn’t enough for you.",'⭐ 🎄 🧣 💛']
+ };
+ const note=holidayNotes[design]||specials[design-7];
  if(!snapshot||!note)return;
  resultMessageDisplay.textContent=note[0];
  directEmoji.textContent=note[1];
- showToast('Loaded animal card message ✨');
+ showToast('Loaded holiday message ✨');
 };
 const replay=document.createElement('button');replay.id='replay';replay.textContent='Replay opening';
 btnResultHome.after(replay);
-const coverNames=['Alpine Christmas','Christmas Storybook','Merry Christmas','Happy Holidays','Surprise!','Snow Day!','Meowy Christmas','All is Bright','Silent Night','Home for Christmas','Winter Lodge','The Nutcracker','A Little Joy','Joyeux Noël','Special Delivery!','Ice Ice Kitty','Oh, Fudge!','Fa La La!','Winter Wishes','Christmas Express'];
-const covers=["art/43.webp","art/44.webp","art/45.webp","art/46.webp","art/47.webp","art/48.webp","art/49.webp","art/50.webp","art/51.webp","art/52.webp","art/53.webp","art/54.webp","art/55.webp","art/56.webp","art/57.webp","art/58.webp","art/59.webp","art/60.webp","art/61.webp","art/62.webp"];
+const coverNames=['Alpine Christmas','Christmas Storybook','Merry Christmas','Happy Holidays','Surprise!','Snow Day!','Meowy Christmas','All is Bright','Silent Night','Home for Christmas','Winter Lodge','The Nutcracker','A Little Joy','Joyeux Noël','Special Delivery!','Ice Ice Kitty','Oh, Fudge!','Fa La La!','Winter Wishes','Christmas Express','Niu Lai · Gold','Nailong · Lemon','Nailong · Gift','Nailong · Tree'];
+const covers=["art/43.webp","art/44.webp","art/45.webp","art/46.webp","art/47.webp","art/48.webp","art/49.webp","art/50.webp","art/51.webp","art/52.webp","art/53.webp","art/54.webp","art/55.webp","art/56.webp","art/57.webp","art/58.webp","art/59.webp","art/60.webp","art/61.webp","art/62.webp","art/66.webp","art/67.webp","art/68.webp","art/69.webp"];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 [2,5,4].forEach((n,i)=>fan[i].src=covers[n]);
 const jacket=document.getElementById('jacket');
@@ -1046,7 +1085,14 @@ function pickDesign(stamps){
   button.append(sample);
   button.onclick=()=>{
    if(stamps)setPostmark(i);
-   else {state.classic=i===coverCount;if(!state.classic)setCoverIndex(i)}
+   else {
+    state.classic=i===coverCount;
+    if(!state.classic){
+     setCoverIndex(i);
+     const pair=pairedIllustration(i);
+     if(pair&&!applied){chosenStyle=true;setDesign(pair)}
+    }
+   }
    updateBookTools();
    album.close();fitVisibleText();
   };
@@ -1139,7 +1185,6 @@ function openScene(key,label,done){
 replay.textContent='Unfold card';
 replay.onclick=()=>{if(isUnboxing||snapshot||folio.open)return;stopChoice?.();showCover(()=>unfold(false))};
 
-let openingNumber=0;
 function openBlindBox(avoidCurrentRole){
  if(isUnboxing)return;
  stopPencilPreview?.();
@@ -1151,9 +1196,6 @@ function openBlindBox(avoidCurrentRole){
  refreshPhoto();
  const pool=avoidCurrentRole?ROLE_KEYS.filter(k=>k!==state.role):ROLE_KEYS;
  const key=(!avoidCurrentRole&&select.value)||pool[Math.floor(Math.random()*pool.length)],role=ROLES[key],idx=Math.floor(Math.random()*role.templates.length);
- if(openingNumber++===0&&!avoidCurrentRole&&(!select.value||key==='coworker')){
-  chosenStyle=true;setDesign(7);
- }
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
   if(scratchMode)quiz(false);
@@ -1476,7 +1518,7 @@ function measureCard(data){
   const frame=box(find('.post-frame')),art=box(find('.village')),stamp=box(find('.postage-stamp'));
   stamp.src=getComputedStyle(find('.postage-stamp')).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
   stamp.cancel=getComputedStyle(find('.postage-stamp'),'::after').backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
-  const penguin=document.body.dataset.front==='print'&&design===7;
+  const centerImage=document.body.dataset.front==='print'&&centeredArt(design);
   const divider=box(find('.post-divider')),tape=box(find('.post-emoji')),note=box(find('.scratch-wrap'));
   const lines=[],range=document.createRange();
   for(const key of ['post-date','post-greeting','post-name','post-emoji','post-message','post-sign']){
@@ -1509,7 +1551,7 @@ function measureCard(data){
   }
   const artStyle=getComputedStyle(find('.village'));
   const src=artStyle.backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
-  return {W,H,frame,art,stamp,divider,tape,note,lines,src,penguin,foldWide:wide,
+  return {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,foldWide:wide,
    artFactor:parseFloat(artStyle.backgroundSize)/100||1,blend:artStyle.mixBlendMode,
    front:document.body.dataset.front};
  }finally{card.remove()}
@@ -1595,7 +1637,7 @@ function postOffice(box,stamp,cancel){
 
 async function makePicture(data,live=false){
  await Promise.all([document.fonts.load('100px Pen'),document.fonts.load('48px Kalam')]);
- const {W,H,frame,art,stamp,divider,tape,note,lines,src,penguin,foldWide,artFactor,blend,front}=measureCard(data);
+ const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,foldWide,artFactor,blend,front}=measureCard(data);
  const artId=design;
  const image=new Image(),postage=new Image();image.src=src;
  const cancellation=new Image();
@@ -1635,7 +1677,7 @@ async function makePicture(data,live=false){
  base.save();base.beginPath();base.rect(art.x,art.y,art.w,art.h);base.clip();
  if(blend==='multiply')base.globalCompositeOperation='multiply';
  const dw=art.w*artFactor,dh=dw*image.naturalHeight/image.naturalWidth;
- const dx=foldWide&&front==='print'&&!penguin?art.x+art.w-dw:art.x+(art.w-dw)/2;
+ const dx=foldWide&&front==='print'&&!centerImage?art.x+art.w-dw:art.x+(art.w-dw)/2;
  base.imageSmoothingQuality='high';
  const animateArt=live&&front==='print'&&!!inkPlans[artId]&&!reduced.matches;
  if(animateArt){
@@ -2211,7 +2253,13 @@ directEmoji.ondrop=e=>{if(snapshot)e.preventDefault()};
 directEmoji.onkeydown=e=>{if(snapshot&&e.key==='Enter'){e.preventDefault();directEmoji.blur()}};
 function beginCard(){
  stopPencilPreview?.();
- if(!screenHero.classList.contains('hidden')){drawStationery();if(select.value)loadRoleTemplate(select.value,0,true);showScreen('result')}
+ if(!screenHero.classList.contains('hidden')){
+  drawStationery();
+  const pair=state.classic?null:pairedIllustration(state.coverIndex);
+  if(pair&&!applied){chosenStyle=true;setDesign(pair)}
+  if(select.value)loadRoleTemplate(select.value,0,true);
+  showScreen('result');
+ }
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
  const values=[resultRoleHeading.textContent,state.message.trim()||resultMessageDisplay.textContent.slice(1,-1),state.sender.trim()||ROLES[state.role].defaultSign];
  snapshot={values,applied,design,chosenStyle,postmark:state.postmark,coverIndex:state.coverIndex,classic:state.classic};updateBookTools();activeText=storedRange=null;
