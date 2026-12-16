@@ -1,6 +1,7 @@
 // Run from the repository root with Node.js 18 or later. No network or package install needed.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const homeGuide=require('./src/home-guide.cjs');
+const languageMode=require('./src/language-mode.cjs');
 const output='dist/';
 const read=file=>fs.readFileSync('src/'+file,'utf8');
 const asBase64=file=>fs.readFileSync('src/'+file).toString('base64');
@@ -44,6 +45,7 @@ for(const [name,count] of Object.entries(groupCounts))assert.equal(seasonalMessa
 const poolAnchor='      const state = {';
 assert.equal(site.split(poolAnchor).length,2);
 site=site.replace(poolAnchor,()=>[
+ '      const originalTemplateSizes=Object.fromEntries(Object.values(ROLES).map(role=>[role.key,role.templates.length]));',
  '      const seasonalMessages='+JSON.stringify(seasonalMessages).replaceAll('<','\\u003c')+';',
  '      for(const {keys,emojis,message} of seasonalMessages) for(const key of keys){',
  "        ROLES[key].templates.push({emojis:[...emojis],message,ref:''});",
@@ -129,6 +131,52 @@ site=site.replace(initCTA,()=>initCTA+`
       });
 `);
 site=site.replace('<img id="miniCover" hidden alt="Cover preview"','<img id="miniCover" hidden alt="Your selected Christmas card cover"');
+const localeData=[
+ 'const uiLocaleIndex='+JSON.stringify({en:-1,'zh-CN':0,ja:1,es:2})+';',
+ 'const uiDictionary='+JSON.stringify(languageMode.dict).replaceAll('<','\\u003c')+';',
+ 'const localizedWishes='+JSON.stringify(languageMode.localized).replaceAll('<','\\u003c')+';'
+].join('\n');
+assert(site.includes(poolAnchor));
+site=site.replace(poolAnchor,()=>localeData+'\n'+read('language-runtime.js')+'\n'+poolAnchor);
+assert(site.includes('<div class="intro">'));
+site=site.replace('<div class="intro">','<div class="intro">'+languageMode.menu);
+for(const name of ['result','builder','unwrap']){
+ const region=new RegExp('(<section id="screen-'+name+'"[^>]*>[\\s\\S]*?)(</section>)');
+ assert(region.test(site));
+ site=site.replace(region,(_,start,end)=>start+'<div class="xmas-lang-row">'+languageMode.menu+'</div>'+end);
+}
+site=site.replace('</head>','<style>'+languageMode.css+'</style>\n</head>');
+const addLocaleHook='const hashMatch = window.location.hash.match';
+assert(site.includes(addLocaleHook));
+site=site.replace(addLocaleHook,'installLanguageControls();\n'+addLocaleHook);
+site=site.replace('document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");','document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");\n queueMicrotask(paintLocalizedInterface);');
+site=site.replace('idx=Math.floor(Math.random()*role.templates.length)','idx=Math.floor(Math.random()*templatesFor(role).length)');
+site=site.replace('const safeIdx = idx % role.templates.length;\n        const tpl = role.templates[safeIdx];','const choices=templatesFor(role);\n        const safeIdx = idx % choices.length;\n        const tpl = choices[safeIdx];');
+site=site.replace('const total=ROLES[state.role].templates.length;','const total=templatesFor(ROLES[state.role]).length;');
+site=site.replace('const list = ROLES[state.role].templates;','const list = templatesFor(ROLES[state.role]);');
+site=site.replace('state.templateIdx % role.templates.length) + 1}/${role.templates.length}','state.templateIdx % templatesFor(role).length) + 1}/${templatesFor(role).length}');
+
+const seasonalClueMeanings=read('emoji-meanings.txt').trim().split(/\r?\n/);
+assert.equal(seasonalClueMeanings.length,seasonalMessages.length);
+const oldQuestion=site.indexOf('const puzzles='),questionEnd=site.indexOf('const scratchQuiz=',oldQuestion);
+assert(oldQuestion>=0&&questionEnd>oldQuestion&&site.includes('const originalTemplateSizes='));
+site=site.slice(0,oldQuestion)+'const seasonalClueMeanings='+JSON.stringify(seasonalClueMeanings)+';\n'+read('meaning-quiz.js')+site.slice(questionEnd);
+const removeAutoStart=site.indexOf('function animateQuestion('),removeAutoEnd=site.indexOf('function quiz(friend){',removeAutoStart);
+assert(removeAutoStart>=0&&removeAutoEnd>removeAutoStart);
+site=site.slice(0,removeAutoStart)+site.slice(removeAutoEnd);
+site=site.replace(" if(!icons.length)return;\n const box=document.createElement('div');box.className='riddle';box.tabIndex=-1;"," if(!icons.length){card.classList.add('solved');foil.paintFoil((ROLES[friend?state.unwrapData.k:state.role]||ROLES.bestie).foilColors);return}\n const box=document.createElement('div');box.className='riddle';box.tabIndex=-1;");
+site=site.replace(" let right;\n let tries=0;"," let tries=0;");
+site=site.replace("reveal((b.dataset.autoPicked?'Auto-picked':tries?'You got it!':'First try!')+'  ✦  '+a,a);","reveal(uiPhrase(tries?'You got it!':'First try!')+'  ✦  '+a,a);");
+site=site.replace(" if(a===answer)right=b;\n });\n box.append(status);button(scratchMode?'Skip to scratch':'Reveal message'"," });\n box.append(status);button(uiPhrase(scratchMode?'Skip to scratch':'Reveal message')");
+site=site.replace(" animateQuestion(box,right);\n}", "}");
+
+site=site.replace("title.textContent=b.dataset.autoPicked?'✦ Auto-picked! Unlocking your card…':'✦ Spot on! Unlocking your card…';","title.textContent=uiPhrase('Spot on! Opening your card…');");
+site=site.replace("   animateQuestion(box,btns.find(x=>x.a===answer)?.b,true);","   const skip=document.createElement('button');skip.type='button';skip.className='skipQ';skip.textContent=uiPhrase('Skip to the card');skip.onclick=()=>proceed();box.append(skip);");
+site=site.replace("folioHint.textContent='Choose an answer to unlock the message';","folioHint.textContent=uiPhrase('Guess what the emojis mean, or skip to the card');");
+site=site.replace("'Not quite. Try again!':'One left. Give it a tap!'","uiPhrase('Not quite. Try again!'):uiPhrase('One left. Give it a tap!')");
+site=site.replace("title.textContent='✦ Close! Let’s reveal the real message…';","title.textContent=uiPhrase('Close! Opening the card…');");
+site=site.replace('</head>','<style>.meaning-entry{display:grid;gap:10px;margin:12px 0}.meaning-entry input{width:100%;min-width:0;background:#fff9eb;color:#242521;border:1px solid #967b5c;border-radius:10px;padding:11px;font-size:16px}.meaning-entry button{width:100%;padding:10px}.riddle .pick{overflow-wrap:anywhere}.riddle .skipQ{min-height:39px}</style>\n</head>');
+assert(!site.includes('Which emoji comes first?')&&!site.includes('Auto-pick in')&&!site.includes('animateQuestion('));
 const unwrapAnchor='<div id="unwrap-back-edit-wrap"';
 assert(site.includes(unwrapAnchor));
 site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);

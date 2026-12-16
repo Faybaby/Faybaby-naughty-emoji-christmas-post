@@ -69,7 +69,42 @@ class Node{
  getBoundingClientRect(){const top=this.name==='button'?305-this.parent.parent.scrollTop:100;return {top,bottom:top+(this.name==='button'?41:180),left:50,right:370,width:320,height:41}}
  click(){this.parent.evt.click?.({target:this});this.onclick?.()}
 }
-const testLogic=part("const scratchQuiz=document.getElementById('scratchQuiz');",'const useNote=document.createElement');
+const quizStart="const scratchQuiz=document.getElementById('scratchQuiz');";
+const quizEnd='const useNote=document.createElement';
+const testLogic=offline.slice(offline.indexOf(quizStart),offline.indexOf(quizEnd));
+const liveQuiz=part(quizStart,quizEnd);
+for(const authored of [true,false]){
+ const dialog=new Node('dialog'),card=new Node('card'),screen=new Node('screen');
+ card.append(new Node('.scratch-wrap'));
+ let reveals=0;
+ const c=vm.createContext({document:{getElementById:()=>dialog,createElement:n=>new Node(n)},resultCard:card,screenResult:screen,window:{},state:{role:'bestie',message:'Test',emojis:['🎅','🎄']},
+   uiPhrase:x=>x,questionFor:()=>({question:'What do these emojis mean?',answer:authored?'ok':'winter',answers:authored?['x','y','ok']:['x','winter','z']}),
+   reduced:{matches:true},scratchMode:true,fitText(){},resultScratch:{paintFoil(){reveals++}},ROLES:{bestie:{foilColors:[]}}});
+ vm.runInContext(liveQuiz,c);
+ c.quiz(false);
+ const box=dialog.list[0];
+ a(dialog.open);
+ a.equal(reveals,0);
+ a.equal(box.list.filter(n=>n.className==='pick').length,3);
+ const action=box.list.find(n=>n.textContent===(authored?'ok':'winter'));
+ a(action);
+ action.click();
+ a(!dialog.open);
+ a.equal(reveals,1);
+}
+a(!html.includes('Which emoji comes first?')&&!html.includes('Auto-pick in')&&!html.includes('animateQuestion('));
+a(html.includes('authoredMeanings.get(meaningKey(msg,icons))'));
+a(html.includes('seasonalMessages.forEach((item,i)=>authoredMeanings.set'));
+const customLogic=part('function questionFor(msg,icons){','const scratchQuiz=');
+const meaningTest=vm.runInNewContext(customLogic+';questionFor',{activeLanguage:'en',authoredMeanings:new Map(),meaningKey:()=>'',uiPhrase:x=>x});
+for(const [icons,expected] of [[['🍕','🥧','🎄'],'Getting together for holiday food'],[['🎮','🏆','🎅'],'A wish for good luck in a game'],[['🎄','✨'],'A festive greeting']]){
+ const {answer,answers}=meaningTest('private wish',icons);
+ a.equal(answer,expected);
+ a.equal(new Set(answers).size,3);
+ a.equal(answers.filter(x=>x===answer).length,1);
+ a(!answers.includes('private wish'));
+}
+console.log('PASS online semantic quiz, three semantic choices with one correct answer, optional skip, no auto-guess.');
 for(const modal of [false,true]){
  for(const mode of ['auto','manual','late','reduced','cancel']){
   let t=0,frames=new Map(),id=0,clicked=0,correct,container;
@@ -101,4 +136,4 @@ for(const modal of [false,true]){
   a.equal(!!correct.dataset.autoPicked,mode==='auto'||mode==='reduced');
  }
 }
-console.log('PASS fold and scratch quiz scripts, automatic, manual, last-second tap, hidden tab, reduced motion, cancel.');
+console.log('PASS legacy offline quiz regression checks.');

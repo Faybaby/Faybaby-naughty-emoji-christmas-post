@@ -1,0 +1,128 @@
+const names={en:'English','zh-CN':'简体中文',ja:'日本語',es:'Español'};
+const rows=`Language|语言|言語|Idioma
+Christmas Blind Box · North Pole Post|圣诞盲盒 · 北极邮局|クリスマス福袋 · 北極郵便局|Caja sorpresa · Correo del Polo Norte
+Free Animated|免费的动画|無料の|Tarjetas animadas
+Christmas Cards|圣诞贺卡|クリスマスカード|de Navidad gratis
+Make a free animated Christmas card, then send the link by text.|免费制作动画圣诞贺卡，再把链接发给朋友。|無料のクリスマスカードを作って、リンクをメッセージで送りましょう。|Crea una tarjeta de Navidad animada gratis y envía el enlace por mensaje.
+Open a surprise envelope and solve an emoji clue to reveal the message.|打开惊喜信封，猜表情线索，揭晓祝福。|サプライズの封筒を開き、絵文字のヒントからメッセージを当てましょう。|Abre el sobre sorpresa y descifra la pista de emojis para descubrir el mensaje.
+How It Works|玩法|遊び方|Cómo funciona
+Card Ideas|贺卡灵感|カードのアイデア|Ideas de tarjetas
+FAQ|常见问题|よくある質問|Preguntas frecuentes
+Create a card|制作贺卡|カードを作る|Crear una tarjeta
+Open Blind Box|打开盲盒|福袋を開く|Abrir la caja sorpresa
+Open blind box|打开盲盒|福袋を開く|Abrir la caja sorpresa
+Scratch-off mode|刮刮乐模式|スクラッチモード|Modo de rascar
+Choose a recipient|选择收件人|相手を選ぶ|Elige a quién va dirigida
+Surprise me|随机选择|おまかせ|Sorpréndeme
+For Crush|送给心动的人|気になる人へ|Para alguien que te gusta
+For Bestie|送给好友|親友へ|Para tu mejor amistad
+For Lover|送给恋人|恋人へ|Para tu pareja
+For Coworker|送给同事|同僚へ|Para un colega
+For Mom|送给妈妈|お母さんへ|Para mamá
+For Dad|送给爸爸|お父さんへ|Para papá
+For Sibling|送给兄弟姐妹|きょうだいへ|Para tu hermano o hermana
+For Family|送给家人|家族へ|Para la familia
+💘 Crush|💘 心动的人|💘 気になる人|💘 Persona especial
+🤡 Bestie|🤡 好友|🤡 親友|🤡 Mejor amistad
+❤️‍🔥 Lover|❤️‍🔥 恋人|❤️‍🔥 恋人|❤️‍🔥 Pareja
+💼 Work|💼 同事|💼 同僚|💼 Trabajo
+💐 Mom|💐 妈妈|💐 お母さん|💐 Mamá
+🛋️ Dad|🛋️ 爸爸|🛋️ お父さん|🛋️ Papá
+😈 Sibling|😈 兄弟姐妹|😈 きょうだい|😈 Hermanos
+🏠 Relatives|🏠 家人|🏠 家族|🏠 Familia
+Home|首页|ホーム|Inicio
+Done|完成|完了|Listo
+Done · View card|完成 · 查看贺卡|完了・カードを見る|Listo · Ver tarjeta
+Copy link|复制链接|リンクをコピー|Copiar enlace
+Copy Card Link|复制贺卡链接|カードのリンクをコピー|Copiar enlace de la tarjeta
+Copy Scratch Card Link|复制刮刮乐链接|スクラッチカードのリンクをコピー|Copiar enlace de la tarjeta para rascar
+Link (no photo)|链接（不含照片）|リンク（写真なし）|Enlace sin foto
+Save card file|保存互动贺卡|カードファイルを保存|Guardar archivo de tarjeta
+Save PNG|保存 PNG|PNG を保存|Guardar PNG
+Share image|分享图片|画像を共有|Compartir imagen
+New card|新建贺卡|新しいカード|Nueva tarjeta
+✎  Edit card|✎ 编辑贺卡|✎ カードを編集|✎ Editar tarjeta
+✓ Done editing|✓ 完成编辑|✓ 編集完了|✓ Terminar edición
+Edit card|编辑贺卡|カードを編集|Editar tarjeta
+Friend preview|预览收件人页面|受け取る側のプレビュー|Vista del destinatario
+🎲 Shuffle Roast|🎲 随机换一句|🎲 メッセージを変える|🎲 Cambiar mensaje al azar
+🎁 Draw Blind Box|🎁 抽盲盒|🎁 福袋を引く|🎁 Sacar una caja sorpresa
+More templates & emoji →|更多模板及表情 →|その他のテンプレート・絵文字 →|Más plantillas y emojis →
+Cancel changes|取消修改|変更を取り消す|Cancelar cambios
+Open a Blind Box Back 🎁|回赠一张盲盒贺卡 🎁|福袋カードをお返しする 🎁|Enviar una caja sorpresa de vuelta 🎁
+Copy Result 📋|复制结果 📋|結果をコピー 📋|Copiar resultado 📋
+Reveal|揭晓|メッセージを開く|Revelar
+Reveal message|揭晓祝福|メッセージを開く|Revelar el mensaje
+Unfold card|展开贺卡|カードを開く|Desplegar tarjeta
+Skip|跳过|スキップ|Omitir
+Tap to open|轻触打开|タップして開く|Toca para abrir
+Skip animation|跳过动画|アニメーションを飛ばす|Saltar animación
+Continue to card →|查看贺卡 →|カードへ進む →|Ir a la tarjeta →
+Light all 🔥|全部点亮 🔥|すべてに火を灯す 🔥|Encender todo 🔥
+✨ Scratch the foil to reveal the message|✨ 刮开金箔查看祝福|✨ ホイルを削ってメッセージを読む|✨ Rasca la lámina para revelar el mensaje
+Create your own free card →|制作你的免费贺卡 →|自分のカードを無料で作る →|Crea tu propia tarjeta gratis →
+Create your free card|制作免费贺卡|無料カードを作る|Crea tu tarjeta gratis
+Talking Letter|有声贺卡|音声付きカード|Carta sonora
+✦  Talking Letter  ♫|✦ 有声贺卡 ♫|✦ 音声付きカード ♫|✦ Carta sonora ♫
+♫  Read aloud|♫ 朗读|♫ 読み上げ|♫ Leer en voz alta
+Stop|停止|停止|Detener
+Natural|自然|ナチュラル|Natural
+Gentle|轻柔|おだやか|Suave
+Bright|明快|明るく|Alegre
+Write a holiday message…|写一句节日祝福…|お祝いの言葉を書く…|Escribe un saludo navideño…
+Your name or nickname|你的名字或昵称|名前またはニックネーム|Tu nombre o apodo
+Guess their message before scratching (optional)...|刮开前先猜一句（可选）…|削る前にメッセージを予想する（任意）…|Adivina el mensaje antes de rascar (opcional)…
+Send an animated Christmas card in 3 steps|三步发送动画圣诞贺卡|アニメーションカードを送る3ステップ|Envía una tarjeta animada en 3 pasos
+Pick a recipient|选择收件人|贈る相手を選ぶ|Elige a quién se la envías
+Make it yours|写成你的祝福|メッセージをアレンジ|Personaliza el mensaje
+Copy the link and send it|复制链接并发送|リンクをコピーして送る|Copia el enlace y envíalo
+Made for group chats|适合发到群聊|グループチャットにぴったり|Ideal para chats de grupo
+Find a Christmas card for your person|选一张适合对方的圣诞贺卡|相手にぴったりのカードを探す|Encuentra una tarjeta para esa persona
+Pick a preset to open the editor with the wish and emojis you see here.|选择预设，即可把显示的祝福及表情带入编辑器。|テンプレートを選ぶと、表示中のメッセージと絵文字がエディターに入ります。|Elige una plantilla para cargar el saludo y los emojis en el editor.
+Customize this card →|编辑这张贺卡 →|このカードを編集 →|Personalizar esta tarjeta →
+What makes it a blind-box eCard?|盲盒式电子贺卡是什么？|福袋風の電子カードとは？|¿Qué es una tarjeta digital sorpresa?
+Frequently asked questions|常见问题|よくある質問|Preguntas frecuentes
+Ready to send a festive surprise?|准备好送一份节日惊喜了吗？|サプライズを贈りませんか？|¿Listo para enviar una sorpresa?
+Write a wish. Give your friend something to open.|写下祝福，送给朋友一份惊喜。|メッセージを書いて、開く楽しみを贈りましょう。|Escribe un deseo y regala una sorpresa.
+Privacy & Card Links|隐私及贺卡链接|プライバシーとカードリンク|Privacidad y enlaces
+Terms|使用条款|利用規約|Términos
+Contact|联系|お問い合わせ|Contacto
+What do these emojis mean?|这些表情是什么意思？|この絵文字は何を伝えている？|¿Qué significan estos emojis?
+A sweet note for someone special|写给特别的人的甜蜜祝福|大切な人へのやさしいメッセージ|Un saludo cariñoso para alguien especial
+A Christmas surprise|一份圣诞惊喜|クリスマスのサプライズ|Una sorpresa de Navidad
+A playful holiday joke|一个节日玩笑|お祝いのジョーク|Una broma navideña
+A festive wish for an animal lover|送给爱动物的人的祝福|動物好きの人へのお祝い|Un saludo para quien adora a los animales
+Getting together for holiday food|节日聚餐|みんなで楽しむごちそう|Una reunión para comer en fiestas
+Taking a break from work|忙完工作，放假休息|仕事を休んでひと息|Un descanso del trabajo
+A cozy winter wish|一句温暖的冬日祝福|あたたかい冬のメッセージ|Un deseo cálido para el invierno
+A wish for good luck in a game|祝你游戏好运|ゲームでの幸運を願う|Un deseo de buena suerte en un juego
+Which theme best fits these emojis?|哪种意思最符合这组表情？|この絵文字に一番合うテーマは？|¿Qué tema encaja mejor con estos emojis?
+A festive greeting|一句节日问候|お祝いのあいさつ|Un saludo festivo
+A weather report from the airport|机场天气预报|空港の天気予報|Un parte meteorológico del aeropuerto
+Instructions for changing a tire|更换轮胎的说明|タイヤの交換方法|Instrucciones para cambiar un neumático
+What’s your guess?|写下你的猜测|どんな意味だと思う？|¿Qué crees que significan?
+Reveal the message|揭晓祝福|メッセージを読む|Revelar el mensaje
+Skip to scratch|跳过，直接刮开|スキップして削る|Saltar y rascar
+Skip to the card|跳过，打开贺卡|スキップしてカードを開く|Saltar a la tarjeta
+Guess what the emojis mean, or skip to the card|猜表情的意思，也可以跳过直接打开|絵文字の意味を当てるか、カードへ進む|Adivina el significado o salta a la tarjeta
+Spot on! Opening your card…|猜对了！正在打开贺卡…|正解！カードを開いています…|¡Acertaste! Abriendo la tarjeta…
+Close! Opening the card…|差一点！正在打开贺卡…|惜しい！カードを開いています…|¡Casi! Abriendo la tarjeta…
+Not quite. Try again!|还差一点，再试一次！|惜しい。もう一度！|No del todo. ¡Inténtalo otra vez!
+One left. Give it a tap!|还剩一个选项，点一下！|あと一つ。タップしてみて！|Queda una opción. ¡Pruébala!
+You got it!|猜对了！|正解！|¡Acertaste!
+First try!|一次猜中！|一発で正解！|¡A la primera!
+Card link copied!|贺卡链接已复制！|カードのリンクをコピーしました！|¡Enlace copiado!`;
+const dict={};
+for(const line of rows.split('\n')){
+ const [key,zh,ja,es]=line.split('|');
+ if(!key||!zh||!ja||!es) throw Error('Bad locale entry: '+line);
+ dict[key]=[zh,ja,es];
+}
+const localized={
+ 'zh-CN':{mom:['妈妈，圣诞快乐！今天换我给你准备惊喜。','谢谢你总记得我爱吃什么。圣诞快乐，妈妈！'],dad:['爸爸，圣诞快乐！今天的遥控器归你。','祝你吃好、睡好，今天谁也别碰暖气开关。'],bestie:['圣诞快乐！第一份礼物是我没把去年那张照片发进群。','蛋糕留一半给我。至于礼物，这张卡先顶着。'],crush:['圣诞快乐。如果你也刚好想找我聊天，就当这张卡是暗号。','我只是借圣诞节找个理由，先给你发条消息。'],lover:['圣诞快乐，亲爱的。最好的礼物还是跟你一起过。','毯子可以全给你，但热可可要给我留一杯。'],coworker:['圣诞快乐！愿你的收件箱放假，临时会议统统取消。','祝你休息得比电脑重启还彻底。节日快乐！'],sibling:['圣诞快乐！今天不抢遥控器，只抢最后一块饼干。','给你留了份惊喜。别说我这个兄弟姐妹只会抢零食。'],family:['圣诞快乐！愿家里暖暖的，餐桌上都是喜欢的人。','祝大家节日愉快，吃好、睡好，下次见面再慢慢聊。']},
+ ja:{mom:['お母さん、メリークリスマス！今日は私からのサプライズだよ。','いつもありがとう。あったかくして、ゆっくり過ごしてね。'],dad:['お父さん、メリークリスマス！今日はリモコンを独り占めしていいよ。','ごちそうも昼寝も、今日は遠慮なくどうぞ。'],bestie:['メリークリスマス！去年の写真をグループに流さないのが今年のプレゼント。','ケーキは半分取っておいてね。プレゼントはひとまずこのカードで。'],crush:['メリークリスマス。今日は、先に連絡するきっかけがほしかっただけ。','もし君も話したいと思ってたなら、このカードが合図ってことで。'],lover:['メリークリスマス。一緒に過ごせるのが、いちばんのプレゼント。','毛布はあげるから、ホットココアは一杯残しておいてね。'],coworker:['メリークリスマス！休み中は通知も会議もお休みになりますように。','今年もおつかれさま。パソコンを閉じて、ゆっくり休んでね。'],sibling:['メリークリスマス！今日はリモコンは取らないけど、最後のクッキーは別。','サプライズを置いとくね。たまにはお菓子を取る以外のこともするよ。'],family:['メリークリスマス！大好きな人たちと、あたたかい時間を。','みんな元気で、楽しいクリスマスを。次に会ったらゆっくり話そうね。']},
+ es:{mom:['¡Feliz Navidad, mamá! Hoy la sorpresa corre por mi cuenta.','Gracias por acordarte siempre de lo que me gusta comer. ¡Te quiero, mamá!'],dad:['¡Feliz Navidad, papá! Hoy el mando es todo tuyo.','Que no te falten una buena cena, una siesta y un partido que sí gane tu equipo.'],bestie:['¡Feliz Navidad! Este año mi regalo es no mandar aquella foto al chat del grupo.','Resérvame un pedazo de tarta. Mientras tanto, esta tarjeta cuenta como regalo.'],crush:['¡Feliz Navidad! Solo necesitaba una excusa para escribirte primero.','Si tú también tenías ganas de hablar, tomemos esta tarjeta como señal.'],lover:['¡Feliz Navidad, amor! El mejor regalo es pasarla contigo.','Puedes quedarte con toda la manta si me guardas un chocolate caliente.'],coworker:['¡Feliz Navidad! Que la bandeja de entrada descanse y que no haya reuniones sorpresa.','Cierra el portátil y disfruta del descanso. ¡Felices fiestas!'],sibling:['¡Feliz Navidad! Hoy no te quito el mando, pero la última galleta no la prometo.','Te guardé una sorpresa. Que no se diga que solo paso por aquí a robarte las patatas.'],family:['¡Feliz Navidad! Que haya buena comida, casa calentita y gente querida a la mesa.','Felices fiestas a toda la familia. Que la próxima vez que nos veamos tengamos mucho que contar.']}
+};
+const menu='<label class="xmas-lang"><span>Language</span><select class="xmas-language" aria-label="Language">'+Object.entries(names).map(([key,label])=>'<option value="'+key+'" lang="'+key+'">'+label+'</option>').join('')+'</select></label>';
+const css=`.xmas-lang{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:6px 10px;border:1px solid #e9ce96a0;border-radius:9px;color:#fff5dc;background:#102f28;font:600 13px/1.2 system-ui;max-width:max-content}.xmas-lang select{color:#fff5dc;background:#102f28;border:none;max-width:100%;padding:2px;font:inherit}.xmas-lang:focus-within{outline:2px solid #e9ce96;outline-offset:2px}#screen-hero .intro>.xmas-lang{margin-bottom:11px}.xmas-lang-row{text-align:center;margin:12px 0}html:not([lang=en]) #screen-hero .intro h1{font-size:clamp(38px,5.6vw,79px)}html:not([lang=en]) #screen-hero .intro h1 span{font-family:Georgia,serif}@media(max-width:700px){html:not([lang=en]) #screen-hero .intro h1{font-size:clamp(34px,9vw,58px)}}`;
+module.exports={dict,localized,menu,css};
