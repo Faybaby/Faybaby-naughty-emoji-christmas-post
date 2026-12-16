@@ -31,7 +31,7 @@ const faq=[
  ['Can my friend send a card back?','Yes. Open a Blind Box Back starts a new card. Your friend can customize it and send its link back in your chat.']
 ];
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const title=(id,k,h,sub='')=>'<header class="ax-head"><p class="ax-eyebrow">'+e(k)+'</p><h2 id="'+id+'">'+e(h)+'</h2>'+(sub?'<p>'+e(sub)+'</p>':'')+'</header>';
+const title=(id,k,h,sub='')=>'<div class="ax-head"><p class="ax-eyebrow">'+e(k)+'</p><h2 id="'+id+'">'+e(h)+'</h2>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div>';
 const section=(id,k,h,sub,body)=>'<section id="'+id+'" class="ax-section" aria-labelledby="'+id+'-title">'+title(id+'-title',k,h,sub)+body+'</section>';
 const payload=Object.fromEntries(roles.map(([key,,,emojis,message])=>[key,{emojis:emojis.split(' '),message}]));
 const anchors='<nav class="ax-topnav" aria-label="On this page"><a href="#how-it-works">How It Works</a><a href="#card-ideas">Card Ideas</a><a href="#faq">FAQ</a></nav>';

@@ -3,6 +3,8 @@ const dist='dist/';
 const read=f=>fs.readFileSync(f,'utf8');
 const main=read(dist+'index.html');
 const raw=read('index.html');
+assert.equal((main.match(/<div class="ax-head">/g)||[]).length,5);
+assert(!main.includes('<header class="ax-head">'));
 assert.equal(read(dist+'card-source.txt'),raw);
 for(const src of [main,raw]){
  let i=0;
