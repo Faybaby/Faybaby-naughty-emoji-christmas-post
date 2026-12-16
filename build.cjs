@@ -25,6 +25,41 @@ fs.writeFileSync('index.html',raw);
 fs.writeFileSync(output+'card-source.txt',raw);
 // The online build fetches its portable card file only when requested.
 let site=template;
+const groupCounts={Friends:15,Bestie:10,'Crush & Lover':8,Work:7,Family:10};
+const roleKeys=new Set(['crush','bestie','lover','mom','dad','sibling','coworker','family']);
+let group='';
+const seasonalMessages=read('random-messages.txt').trim().split(/\r?\n/).flatMap(line=>{
+ const heading=line.match(/^\[([^\]]+)\]$/);
+ if(heading){group=heading[1];assert(Object.hasOwn(groupCounts,group));return []}
+ const [roles,clue,message,...extra]=line.split('|');
+ const keys=roles.split(',');
+ const emojis=clue.trim().split(/\s+/);
+ assert(keys.every(key=>roleKeys.has(key))&&group&&message&&!extra.length);
+ assert(emojis.length>=2&&emojis.length<=10&&message.length<=380);
+ return [{group,keys,emojis,message}];
+});
+assert.equal(seasonalMessages.length,50);
+assert.equal(new Set(seasonalMessages.map(x=>x.message)).size,50);
+for(const [name,count] of Object.entries(groupCounts))assert.equal(seasonalMessages.filter(x=>x.group===name).length,count);
+const poolAnchor='      const state = {';
+assert.equal(site.split(poolAnchor).length,2);
+site=site.replace(poolAnchor,()=>[
+ '      const seasonalMessages='+JSON.stringify(seasonalMessages).replaceAll('<','\\u003c')+';',
+ '      for(const {keys,emojis,message} of seasonalMessages) for(const key of keys){',
+ "        ROLES[key].templates.push({emojis:[...emojis],message,ref:''});",
+ '      }',
+ poolAnchor
+].join('\n'));
+
+const oldShuffle="btnRandomRoast.addEventListener('click', () => loadRoleTemplate(state.role, state.templateIdx + 1, false));";
+assert(site.includes(oldShuffle));
+site=site.replace(oldShuffle,`btnRandomRoast.addEventListener('click', () => {
+ const total=ROLES[state.role].templates.length;
+ if(total<2) return;
+ const current=state.templateIdx % total;
+ const draw=Math.floor(Math.random()*(total-1));
+ loadRoleTemplate(state.role,draw>=current?draw+1:draw,false);
+});`);
 const homepage='https://animatedxmascards.com/';
 const seoTitle='Free Animated Christmas Cards to Send by Text | Naughty Emoji';
 const seoDescription='Make a free animated Christmas card. Choose a surprise envelope, write a message and copy a link to share. No sign-up needed.';
