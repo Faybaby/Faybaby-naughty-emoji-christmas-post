@@ -24,6 +24,49 @@ fs.writeFileSync('index.html',raw);
 fs.writeFileSync(output+'card-source.txt',raw);
 // The online build fetches its portable card file only when requested.
 let site=template;
+const homepage='https://animatedxmascards.com/';
+const seoTitle='Free Animated Christmas Cards to Send by Text | Naughty Emoji';
+const seoDescription='Make a free animated Christmas card. Choose a surprise envelope, write a message and copy a link to share. No sign-up needed.';
+const ogTitle='Naughty Emoji Christmas Post | Open a Surprise Card';
+const ogImage=homepage+'og-cover.jpg';
+const schema={
+  '@context':'https://schema.org',
+  '@type':'WebApplication',
+  name:'Naughty Emoji · Christmas Post', url:homepage,
+  applicationCategory:'DesignApplication', browserRequirements:'Requires JavaScript',
+  description:seoDescription, offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}
+};
+site=site.replace('<title>Naughty Emoji · Christmas Post</title>', '<title>'+seoTitle+'</title>');
+site=site.replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+seoDescription+'">');
+site=site.replace('</head>',[
+ '<link rel="canonical" href="'+homepage+'">',
+ '<meta property="og:type" content="website">',
+ '<meta property="og:site_name" content="Naughty Emoji · Christmas Post">',
+ '<meta property="og:url" content="'+homepage+'">',
+ '<meta property="og:title" content="'+ogTitle+'">',
+ '<meta property="og:description" content="'+seoDescription+'">',
+ '<meta property="og:image" content="'+ogImage+'">',
+ '<meta property="og:image:width" content="1200">',
+ '<meta property="og:image:height" content="630">',
+ '<meta property="og:image:alt" content="A Christmas envelope with a red wax seal">',
+ '<meta name="twitter:card" content="summary_large_image">',
+ '<meta name="twitter:title" content="'+ogTitle+'">',
+ '<meta name="twitter:description" content="'+seoDescription+'">',
+ '<meta name="twitter:image" content="'+ogImage+'">',
+ '<script type="application/ld+json">'+JSON.stringify(schema)+'</script>',
+ '<style>#screen-hero .site-note{grid-column:1/-1;justify-self:center;text-align:center;color:#fff4dc;padding:14px 4px;font:14px/1.45 system-ui}#screen-hero .site-note a,#screen-unwrap .own-card{text-decoration:underline;text-underline-offset:3px;color:#f3d99a}#screen-unwrap .own-card{display:block;text-align:center;margin:14px auto 0;font:600 15px/1.45 system-ui}#screen-unwrap.locked .own-card{display:none}</style>',
+ '</head>'
+].join('\n'));
+site=site.replace('Pick a recipient and unwrap a surprise card.<br>Guess the emoji clue to reveal your message.',
+ 'Make a free animated Christmas card, then send the link by text.<br>Open a surprise envelope and solve an emoji clue to reveal the message.');
+const footerAnchor='</section>\n<section id="screen-result"';
+assert(site.includes(footerAnchor));
+site=site.replace(footerAnchor,'<footer class="site-note"><a href="/privacy/">Privacy &amp; card links</a></footer>\n'+footerAnchor);
+const unwrapAnchor='<div id="unwrap-back-edit-wrap"';
+assert(site.includes(unwrapAnchor));
+site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);
+fs.cpSync('public',output,{recursive:true});
+
 site=site.replace("const originalDocument='<!DOCTYPE html>\\n'+document.documentElement.outerHTML;",'let originalDocument=null;');
 assert(site.includes('let originalDocument=null;'));
 site=site.replace('function shareCard(offline){','async function shareCard(offline){');
@@ -50,6 +93,9 @@ assert.equal(new Set(originalCovers).size,24);
 for(const [i,src] of hostedCovers.entries()){
  assert.equal('data:image/webp;base64,'+fs.readFileSync(output+src).toString('base64'),originalCovers[i]);
 }
-for(const match of site.matchAll(/<script(?:\s.*?)?>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
+for(const match of site.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g)){
+ if(match[1]?.includes('application/ld+json')) JSON.parse(match[2]);
+ else new vm.Script(match[2]);
+}
 fs.writeFileSync(output+'index.html',site);
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');

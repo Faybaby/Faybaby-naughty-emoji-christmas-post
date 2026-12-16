@@ -6,7 +6,10 @@ const raw=read('index.html');
 assert.equal(read(dist+'card-source.txt'),raw);
 for(const src of [main,raw]){
  let i=0;
- for(const m of src.matchAll(/<script(?:\s.*?)?>([\s\S]*?)<\/script>/g)){new vm.Script(m[1]);i++}
+ for(const m of src.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g)){
+  if(m[1]?.includes('application/ld+json')){ const data=JSON.parse(m[2]); assert.equal(data['@type'],'WebApplication'); continue; }
+  new vm.Script(m[2]);i++;
+ }
  assert(i>1);
  const stampData=[...src.matchAll(/#bookTools #swapPrint \[data-stamp="(\d+)"\] \{[^}]*?url\("([^"]+)"\)/g)].map(v=>v[2]);
  assert.equal(stampData.length,18);assert.equal(new Set(stampData).size,18);
