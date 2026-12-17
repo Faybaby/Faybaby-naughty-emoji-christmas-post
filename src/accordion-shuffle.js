@@ -1,6 +1,6 @@
 const ACCORDION_DURATION=8000;
 const ACCORDION_SWEEP=7100;
-const ACCORDION_DOMINO_AT=4000;
+const ACCORDION_DOMINO_AT=5000;
 const ACCORDION_COLUMNS=9;
 // Atlas cells follow the published cover order, then the three showcase variants.
 const accordionAtlasSrc='art/150.webp';
@@ -22,7 +22,7 @@ function accordionEase(t){
 function accordionFrame(age){
  // Open on the entire deck. Each inhale/exhale follows the previous one without a cut.
  if(age>=ACCORDION_DOMINO_AT)return {final:age>=ACCORDION_SWEEP,domino:true,spread:1};
- const beats=[[0,1],[320,1],[1210,.22],[2150,1],[3050,.29],[ACCORDION_DOMINO_AT,1]];
+ const beats=[[0,1],[270,1],[1050,.23],[1990,1],[3020,.26],[4000,1],[ACCORDION_DOMINO_AT,1]];
  for(let i=1;i<beats.length;i++){
   const [end,b]=beats[i], [start,a]=beats[i-1];
   if(age<end)return {final:false,spread:a+(b-a)*accordionEase((age-start)/(end-start))};
@@ -30,27 +30,19 @@ function accordionFrame(age){
  return {final:true,spread:beats.at(-1)[1]};
 }
 function dominoAmount(age,id,count){
- const lead=age-ACCORDION_DOMINO_AT-id*2320/Math.max(1,count-1);
- return accordionEase(lead/470);
+ const lead=age-ACCORDION_DOMINO_AT-id*1680/Math.max(1,count-1);
+ return accordionEase(lead/370);
 }
 function accordionLayout(width,height,count,spread,age=0){
- const span=width*.94,usable=height*.78;
- let columns=1,w=0;
- for(let cols=1;cols<=count;cols++){
-  const rows=Math.ceil(count/cols);
-  const fit=Math.min(span/(cols+(cols-1)*.07),usable/(rows*4/3+(rows-1)*.08));
-  if(fit>w){w=fit;columns=cols}
- }
- const rows=Math.ceil(count/columns),h=w*4/3,midY=height*.47;
- const pressure=1-spread;
+ // One strip, never rows. The cards overlap like the leaves of an accordion.
+ const span=width*.94,w=Math.min(width*.137,height*.28,150),h=w*4/3;
+ const midX=width*.5,midY=height*.47,pressure=1-spread;
+ const step=(span-w)/Math.max(1,count-1)*(.19+.81*spread);
  return Array.from({length:count},(_,id)=>{
-  const row=Math.floor(id/columns),n=Math.min(columns,count-row*columns);
-  const index=id%columns,col=(row%2?n-1-index:index)-(n-1)/2;
-  const dx=col*w*1.07*(.25+.75*spread);
-  const dy=(row-(rows-1)/2)*(h+w*.08)*(.81+.19*spread);
-  const turn=(id%2?1:-1)*pressure;
-  return {id,w,h,x:width/2+dx+Math.sin(row*.76+age/710)*w*.29*pressure,
-   y:midY+dy+turn*h*.12,fold:1-pressure*.45,tilt:turn*.34,sheen:turn};
+  const column=id-(count-1)/2,turn=(id%2?1:-1)*pressure;
+  return {id,w,h,x:midX+column*step,
+   y:midY+h*.17*pressure*Math.sin(id*.24-age/245),
+   fold:1-pressure*.57,tilt:turn*.23,sheen:turn};
  });
 }
 function playAccordionDeck(host,selected,solidColor){
@@ -80,7 +72,7 @@ function playAccordionDeck(host,selected,solidColor){
   const frame=accordionFrame(age);
   const midY=height*.47;
   function card(id,x,y,w,h,fold,tilt,sheen=0,final=false,fall=0){
-   ctx.save();ctx.translate(x,y+h*.43*fall);ctx.rotate(tilt);
+   ctx.save();ctx.translate(x,y+h*.67*fall);ctx.rotate(tilt);
    ctx.transform(fold,0,sheen*.18,.999-.84*fall,0,0);
    ctx.beginPath();
    if(ctx.roundRect)ctx.roundRect(-w/2,-h/2,w,h,Math.max(2,w*.038));
@@ -100,7 +92,7 @@ function playAccordionDeck(host,selected,solidColor){
   if(!frame.final){
    for(const tile of accordionLayout(width,height,count,frame.spread,age)){
     const fall=frame.domino?dominoAmount(age,tile.id,count):0;
-    const drift=tile.w*.28*fall;
+    const drift=tile.w*.20*fall;
     card(tile.id,tile.x+drift,tile.y,tile.w,tile.h,tile.fold,tile.tilt+fall*.34,
      frame.domino?-fall:tile.sheen,false,fall);
    }
@@ -108,7 +100,7 @@ function playAccordionDeck(host,selected,solidColor){
    const pull=accordionEase((age-ACCORDION_SWEEP)/(ACCORDION_DURATION-ACCORDION_SWEEP));
    ctx.save();ctx.globalAlpha=1-accordionEase(pull/.54);
    for(const tile of accordionLayout(width,height,count,1,age)){
-    if(tile.id!==selected)card(tile.id,tile.x+tile.w*.28,tile.y,tile.w,tile.h,tile.fold,.34,-1,false,1);
+    if(tile.id!==selected)card(tile.id,tile.x+tile.w*.20,tile.y,tile.w,tile.h,tile.fold,.34,-1,false,1);
    }
    ctx.restore();
    const w=Math.min(width*.46,height*.44,264)*(.37+.63*pull);

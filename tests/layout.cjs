@@ -276,19 +276,20 @@ for(const page of [html,offline]){
   const firstTiles=Array.from(model.accordionLayout(w,h,63,first.spread));
   a.deepEqual(firstTiles.map(c=>c.id),Array.from({length:63},(_,i)=>i),'all cards appear at frame zero');
   a(firstTiles.every(c=>c.x-c.w/2>0&&c.x+c.w/2<w&&c.y-c.h/2>0&&c.y+c.h/2<h&&c.fold===1));
-  for(const c of firstTiles)for(const d of firstTiles){
-   if(c!==d)a(Math.abs(c.x-d.x)>=(c.w+d.w)/2||Math.abs(c.y-d.y)>=(c.h+d.h)/2,'first-frame cards do not overlap');
-  }
+  a(firstTiles.every((c,i)=>c.y===firstTiles[0].y&&(!i||c.x>firstTiles[i-1].x)),'one horizontal row, never a mosaic');
+  a(firstTiles[0].x-firstTiles[0].w/2<w*.05);
+  a(firstTiles.at(-1).x+firstTiles.at(-1).w/2>w*.95,'first frame stretches edge to edge');
+  a(firstTiles[1].x-firstTiles[0].x<firstTiles[0].w,'cards fan and overlap like an accordion');
  }
- a(model.accordionFrame(1210).spread<.25);
- a.equal(model.accordionFrame(2150).spread,1,'whole deck opens again after folding');
- a(!model.accordionFrame(3999).domino);
- a(model.accordionFrame(4000).domino,'domino starts on second four');
- a.equal(model.accordionFrame(4000).spread,1);
- a.equal(model.dominoAmount(4000,0,63),0);
- a(model.dominoAmount(4350,0,63)>0);
- a.equal(model.dominoAmount(4350,62,63),0);
- a.equal(model.dominoAmount(6790,62,63),1);
+ a(model.accordionFrame(1050).spread<.25);
+ a.equal(model.accordionFrame(4000).spread,1,'four seconds of folding and spreading');
+ a(!model.accordionFrame(4999).domino);
+ a(model.accordionFrame(5000).domino,'dominoes begin at the five-second mark');
+ a.equal(model.accordionFrame(5000).spread,1);
+ a.equal(model.dominoAmount(5000,0,63),0);
+ a(model.dominoAmount(5270,0,63)>0);
+ a.equal(model.dominoAmount(5270,62,63),0);
+ a.equal(model.dominoAmount(7050,62,63),1);
  a(model.accordionFrame(7100).final);
  a(page.includes('if(!modern){playClassicFoil(j,bright);return}'));
  const classicPath=page.slice(page.indexOf('function familyFoilArc'),page.indexOf('function playClassicFoil'));
