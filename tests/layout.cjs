@@ -44,7 +44,7 @@ for(const page of [html,offline]){
  const fake={Image,fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path,closest:()=>strip,parentElement:{animate}})),
   document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},
   covers:coverPairs.map(p=>p.image),clearInterval:()=>{timer=null},setInterval:(fn,ms)=>{a.equal(ms,10000);timer=fn;return 1}};
- const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;';
+ const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;this.manual=switchHeroGroupByMouse;';
  vm.runInNewContext(code,fake);
  a.deepEqual(imagePaths,featureArt[0]);a.equal(timer,undefined);fake.visible(true);
  const seen=new Set();
@@ -78,6 +78,19 @@ for(const page of [html,offline]){
   if(seen.size===featureArt.length-1)seen.clear();
   a(!seen.has(imagePaths.join('/')));seen.add(imagePaths.join('/'));
  }
+ const gestureCode=page.slice(page.indexOf('function heroGestureStep('),page.indexOf('function installHeroCoverGesture('));
+ const gesture=vm.runInNewContext(gestureCode+';heroGestureStep');
+ const origin={rightUntil:0};
+ a.equal(gesture(origin,-50,0,100,40).next,false);
+ a.equal(gesture(origin,50,45,100,40).rightUntil,0);
+ const armed=gesture(origin,51,6,100,40);a(armed.rightUntil>100&&!armed.next);
+ a.equal(gesture(armed,-49,2,550,40).next,true);
+ a.equal(gesture(armed,-49,2,4000,40).next,false);
+ a(page.includes('installHeroCoverGesture(heroMail)'));
+ const hold={setAttribute(){},removeAttribute(){}};
+ fake.peek(hold);const prior=[...imagePaths];fake.manual();
+ const manualSlide=outgoing.at(-1);manualSlide.onfinish();
+ a.notDeepEqual(imagePaths,prior);animated.at(-3).onfinish();fake.peek(null);
  fake.document.hidden=true;fake.visible(true);a.equal(timer,null);
  fake.document.hidden=false;fake.visible(true);a.equal(typeof timer,'function');
  const hit=()=>({setAttribute(){this.lifted=true},removeAttribute(){this.lifted=false}});

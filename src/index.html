@@ -1904,7 +1904,8 @@ body:has(#screen-hero:not(.hidden)){
 .mail .mini-slot:nth-child(2){--x:17%;--y:7%;--angle:19deg}
 .mail .mini-slot:nth-child(3){--x:-3%;--y:-1%;--angle:-6deg}
 @media(hover:hover) and (pointer:fine){
- .mail .mini-slot{pointer-events:auto;cursor:pointer}
+ .mail .mini-slot{pointer-events:auto;cursor:grab}
+ .mail[data-cover-drag] .mini-slot{cursor:grabbing;user-select:none}
  .mail .mini-slot:hover{z-index:1}
  .mail .mini-slot:hover .mini{transform:rotate(calc(-1 * var(--angle))) translateY(-23%) rotate(var(--angle))}
 }

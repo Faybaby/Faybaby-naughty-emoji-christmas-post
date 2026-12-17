@@ -1193,7 +1193,7 @@ function stopHeroCoverSlide(){
  const slide=heroCoverSlide;heroCoverSlide=null;
  for(const animation of slide.animations)animation.cancel();
 }
-function swapHeroCoverGroup(){
+function swapHeroCoverGroup(manual=false){
  if(heroCoverSlide||heroNextGroup===null||heroNextImages.some(img=>!img.complete))return;
  const next=heroNextGroup;
  if(heroNextImages.some(img=>img.naturalWidth===0)){
@@ -1212,10 +1212,10 @@ function swapHeroCoverGroup(){
   [{transform:'translateX(0)',opacity:1},{transform:'translateX('+direction*13+'%)',opacity:0}],
   {duration:175,easing:'cubic-bezier(.33,.04,.52,.97)',fill:'forwards'}
  );
- const slide=heroCoverSlide={animations:[out]};
+ const slide=heroCoverSlide={animations:[out],manual};
  out.onfinish=()=>{
   if(heroCoverSlide!==slide)return;
-  if(!heroCoversActive||heroCoverPeek||document.hidden){stopHeroCoverSlide();return}
+  if(!heroCoversActive||(!manual&&heroCoverPeek)||document.hidden){stopHeroCoverSlide();return}
   commit();
   const incoming=heroCoverStrip.animate(
    [{transform:'translateX('+(-direction*13)+'%)',opacity:0},{opacity:1,offset:.43},{transform:'translateX(0)',opacity:1}],
@@ -1230,8 +1230,19 @@ function syncHeroCoverTimer(){
  if(heroCoversActive&&!document.hidden&&!heroCoverPeek){
   prepareHeroCoverGroup();
   heroCoverTimer=setInterval(swapHeroCoverGroup,10000);
- }else stopHeroCoverSlide();
+ }else if(!heroCoverSlide?.manual||!heroCoversActive||document.hidden)stopHeroCoverSlide();
 }
+
+function switchHeroGroupByMouse(){
+ if(!heroCoversActive||document.hidden)return;
+ prepareHeroCoverGroup();
+ if(heroNextImages.every(im=>im.complete)){swapHeroCoverGroup(true);return}
+ const group=heroNextGroup;
+ Promise.allSettled(heroNextImages.map(im=>im.decode())).then(()=>{
+  if(heroCoversActive&&!document.hidden&&heroNextGroup===group)swapHeroCoverGroup(true);
+ });
+}
+/* @embed cover-gesture.js */
 
 paintHeroCovers();
 document.addEventListener('visibilitychange',syncHeroCoverTimer);
@@ -2510,6 +2521,7 @@ function renderUnwrap() {
       btnStart.addEventListener('click', () => openBlindBox(false));
       const heroMail = document.querySelector('#screen-hero .mail');
       if (heroMail) {
+        installHeroCoverGesture(heroMail);
         for(const card of heroMail.querySelectorAll('.mini-slot')){
           card.addEventListener('pointerenter',e=>{
             if(e.pointerType==='mouse'||e.pointerType==='pen')setHeroCoverPeek(card);
