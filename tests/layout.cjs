@@ -108,16 +108,16 @@ for(const page of [html,offline]){
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
  a(page.includes('if(spell.open)drawSpellSnow(ms);'));
  a(page.includes("timer=setTimeout(open,reduced.matches?60:1800)"));
- a(page.includes('const BLIND_SHUFFLE_MS=980'));
- a(page.includes('2*Math.PI*n/7'));
- a(page.includes('@keyframes blindDrawPick'));
+ a(page.includes('const BLIND_DRAW_COUNT=10,BLIND_SHUFFLE_MS=690'));
+ a(page.includes('2*Math.PI*slot/count+2.55*spin'));
+ a(page.includes('card.animate(drawOrbitFrames('));
  a(page.includes('picked?coverHue(state.role,design)'));
  a(page.includes('drawCoverSlots(state.coverIndex,cards.length)'));
  a(page.includes(':is(#jacket.classic,.blind-draw-stack) .bound'));
  a(page.includes('celebrateLandedCard(card,sec);'));
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
  a(page.includes('const shuffling=shuffle&&!reduced.matches'));
- a(page.includes('@keyframes blindDrawShuffle'));
+
  a(/unfold\(false,prePic\);\s*\},true\)/.test(page));
  a(page.includes('const burstCount=innerWidth<600?118:156, coloredCount=innerWidth<600?94:124'));
  a(page.includes('for(let n=0;n<burstCount;n++)'));

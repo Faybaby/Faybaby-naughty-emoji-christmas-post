@@ -873,35 +873,48 @@ mailbox.before(flight);flight.className='flight';flight.append(mailbox);
 const motes=document.createElement('div');motes.className='motes';unboxOverlay.append(motes);
 const drawStack=document.createElement('div');drawStack.className='blind-draw-stack';
 drawStack.hidden=true;drawStack.setAttribute('aria-hidden','true');
-for(let n=0;n<7;n++){
+const BLIND_DRAW_COUNT=10,BLIND_SHUFFLE_MS=690;
+for(let n=0;n<BLIND_DRAW_COUNT;n++){
  const cover=document.createElement('span');cover.className='bound';
  cover.innerHTML='<span class="classicType">For you</span><img alt="" decoding="async">';
  drawStack.append(cover);
 }
 unboxOverlay.append(drawStack);
-const BLIND_SHUFFLE_MS=980;
 function drawCoverSlots(index,count){
  const near=heroCoverGroups.find(group=>group.includes(index))||[];
  const sameDisplay=heroCoverGroups[heroCoverGroup]||[];
- const neighbors=[...new Set([...near,...sameDisplay,...[1,-1,2,-2,3,-3].map(d=>(index+d+covers.length)%covers.length)])]
+ const neighbors=[...new Set([...near,...sameDisplay,...[1,-1,2,-2,3,-3,4,-4,5,-5].map(d=>(index+d+covers.length)%covers.length)])]
   .filter(i=>i!==index&&covers[i]);
  return Array.from({length:count},(_,i)=>i===0?index:neighbors[i-1]??index);
 }
+// Sample a real orbit rather than interpolating straight lines between parked cards.
+function drawOrbitFrames(slot,count,rx,ry,picked){
+ const smooth=t=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x)};
+ return Array.from({length:25},(_,step)=>{
+  const t=step/24;
+  const spin=1-Math.pow(1-Math.min(1,t/.70),2);
+  const angle=-Math.PI/2+2*Math.PI*slot/count+2.55*spin-.55;
+  const pull=smooth((t-.51)/(picked?.31:.27));
+  const spread=(1-Math.pow(1-Math.min(1,t/.31),3))*(1-pull);
+  const x=Math.cos(angle)*rx*spread,y=Math.sin(angle)*ry*spread+(1-spread)*(picked?0:23*pull);
+  const tilt=(32*Math.sin(angle+.33)+12*spin)*(1-pull)-(picked?2*pull:0);
+  const zoom=.74+.26*smooth(t/.26)+(picked?.35:-.26)*pull;
+  const opacity=smooth(t/.105)*(1-smooth((t-(picked?.90:.51))/(picked?.10:.29)));
+  return {offset:t,opacity,transform:'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+tilt.toFixed(2)+'deg) scale('+zoom.toFixed(3)+')'};
+ });
+}
 function setBlindDrawRing(){
- const rx=Math.min(innerWidth*.31,240),ry=Math.min(innerHeight*.25,185);
+ const rx=Math.min(innerWidth*.30,227),ry=Math.min(innerHeight*.24,165);
  const cards=[...drawStack.children],winner=state.coverIndex%cards.length;
  const coverSlots=state.classic?[]:drawCoverSlots(state.coverIndex,cards.length);
  const roleIndex=Math.max(0,ROLE_KEYS.indexOf(state.role));
  cards.forEach((card,n)=>{
   const offset=(n-winner+cards.length)%cards.length,picked=offset===0;
-  const angle=-Math.PI/2+2*Math.PI*n/7;
-  const point=(a,ratio)=>[Math.cos(a)*rx*ratio,Math.sin(a)*ry*ratio];
-  const [x1,y1]=point(angle-.44,.97),[x2,y2]=point(angle+.11,1.08);
   card.dataset.draw=picked?'picked':'pass';
   const hue=picked?coverHue(state.role,design):coverHue(ROLE_KEYS[(roleIndex+offset)%ROLE_KEYS.length],design>=7?design:(design+offset)%7);
-  const vars={'--ring-x':x1+'px','--ring-y':y1+'px','--spin-x':x2+'px','--spin-y':y2+'px',
-   '--tilt':(n%2?-1:1)*(15+n*2)+'deg','--classic-color':hue};
-  for(const [key,val] of Object.entries(vars))card.style.setProperty(key,val);
+  card.style.setProperty('--classic-color',hue);
+  card.getAnimations().forEach(animation=>animation.cancel());
+  card.animate(drawOrbitFrames(n,cards.length,rx,ry,picked),{duration:BLIND_SHUFFLE_MS,easing:'linear',fill:'both'});
   card.querySelector('.classicType').textContent=uiPhrase('For you');
   const image=card.querySelector('img'),src=covers[coverSlots[offset]];
   card.classList.remove('has-art');
@@ -1213,8 +1226,8 @@ function openScene(key,label,done,shuffle=false){
  const overlay=unboxOverlay,main=document.querySelector('main'),skip=document.getElementById('skipOpen');
  overlay.classList.remove('hidden');main.inert=true;
  const shuffling=shuffle&&!reduced.matches;
- if(shuffling)setBlindDrawRing();
  overlay.classList.toggle('blind-shuffling',shuffling);drawStack.hidden=!shuffling;
+ if(shuffling)setBlindDrawRing();
  unboxSlotLabel.textContent=label;
  overlay.style.setProperty('--time','1.55s');
  if(!state.classic){const warm=new Image();warm.src=covers[state.coverIndex]}
