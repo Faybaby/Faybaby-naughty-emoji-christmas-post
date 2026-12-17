@@ -1,0 +1,46 @@
+const icon=require('./guide-icons.cjs');
+const {renderFooter}=require('./site-footer.cjs');
+const {homeSection}=require('./guide-postcards.cjs');
+const {renderTour}=require('./post-office-tour.cjs');
+const deliveryCompare=require('./delivery-compare.cjs');
+const roles=[
+ ['crush','💘 Crush','Flirty & subtle','🎄 👀 ❄️ 💌 ✨','All I want for Christmas is an excuse to text you first. Scratch the foil if you agree.'],
+ ['bestie','🤡 Bestie','Bestie roast','🎅 😈 🍷 😂 🎄','Merry Christmas to the only person who knows all my bad decisions and still defends me.'],
+ ['lover','❤️‍🔥 Lover','Cozy & romantic','🔥 🧣 ❄️ ❤️ 🎁','You’re still my favorite gift under the tree—even when you steal all the blankets.'],
+ ['coworker','💼 Work','Coworkers & teams','💻 ☕ 🎄 🗓️ 🎉','Wishing you a Merry Christmas and an inbox that magically stays at zero until January.'],
+ ['mom','💐 Mom','Warm chaos for Mom','🎅 🤫 👑 💐 ❤️','Merry Christmas from your objectively favorite child. Love you, Mom!'],
+ ['dad','🛋️ Dad','Classic Dad energy','🛋️ 🧦 📺 🎄 😴','Merry Christmas, Dad! May your naps be uninterrupted and your thermostat stay untouched.'],
+ ['sibling','😈 Sibling','Sibling menace','🎁 😈 🎄 😂 ✨','Merry Christmas! I didn’t get you a gift because my presence is already doing the heavy lifting.'],
+ ['family','🏠 Relatives','Sweet & family-safe','🏠 🥧 ❄️ 🎄 ✨','Sending warm wishes, cozy winter nights, and joyful holiday cheer to the whole family!']
+];
+const faq=[
+ ['Are these animated Christmas cards free with no sign-up?','Yes. You can make and share a card without creating an account or entering payment details.'],
+ ['How do I send a Christmas card by text or WhatsApp?','Make a card, copy its link, then paste it into iMessage, SMS, WhatsApp, or another chat. The recipient taps the link to open the card.'],
+ ['Why doesn’t the link include my selected photo?','The card link does not carry your photo. Use Save PNG or Share image to include it in an image you send separately.'],
+ ['Does the recipient need an app?','No separate app is required. Open the link in a browser with JavaScript enabled. If a chat preview does not open properly, try opening the link in your browser.'],
+ ['How do emoji clues and Chemistry Match work?','Choose emojis to hint at your wish. In scratch mode, a friend can enter a guess before revealing the message. The score appears only if they entered a guess.'],
+ ['Can the card read my wish aloud?','Open Talking Letter to try Tiny Voice, Secret Whisper, or Elf Courier playback. Custom messages use the device’s available speech engine, so voices vary.'],
+ ['Can my friend send a card back?','Yes. Open a Blind Box Back starts a new card. Your friend can customize it and send its link back in your chat.']
+];
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const marks={'how-it-works-title':'envelope','features-title':'foil','card-ideas-title':'friends','guide-title':'book','faq-title':'question'};
+const title=(id,k,h,sub='')=>'<div class="ax-head"><p class="ax-eyebrow">'+e(k)+'</p>'+icon(marks[id])+'<h2 id="'+id+'">'+e(h)+'</h2>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div>';
+const section=(id,k,h,sub,body)=>'<section id="'+id+'" class="ax-section" aria-labelledby="'+id+'-title">'+title(id+'-title',k,h,sub)+body+'</section>';
+const payload=Object.fromEntries(roles.map(([key,,,emojis,message])=>[key,{emojis:emojis.split(' '),message}]));
+const sampleCovers={crush:131,coworker:127};
+const samples='<div class="ax-showcase"><h3>Two cards you can try</h3><div class="ax-grid-2">'+[
+ ['crush',sampleCovers.crush,'A Christmas note for your crush','A playful opener you can send as a surprise.','sample'],
+ ['coworker',sampleCovers.coworker,'A card for your work bestie','A stocking puppy for someone who’s ready to log off.','sample']
+].map(([key,source,title,description,edition])=>'<figure class="ax-card ax-sample"><img src="/art/'+source+'.webp" width="540" height="720" alt="'+e(title)+' cover" loading="lazy" decoding="async" class="ax-sample-cover"><figcaption><h4>'+e(title)+'</h4><p>'+e(description)+'</p><a href="/?preset='+key+ '&amp;note=0'+(edition?'&amp;edition='+edition:'')+'#card-maker">Try this card <span aria-hidden="true">→</span></a></figcaption></figure>').join('')+'</div></div>';
+const rackAlternateCovers={crush:115,sibling:108};
+const roleCovers=[120,109,116,112,119,113,68,53];
+const rackArrow=direction=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(direction==='left'?'M19 12H5m6-6-6 6 6 6':'M5 12h14m-6-6 6 6-6 6')+'"/></svg>';
+const rack='<div class="ax-recipient-rack" data-recipient-rack><div class="ax-rack-controls" hidden><p>Swipe to browse</p><div><button type="button" data-rack-prev aria-label="Previous card">'+rackArrow('left')+'</button><span data-rack-count aria-live="polite">01 / 08</span><button type="button" data-rack-next aria-label="Next card">'+rackArrow('right')+'</button></div></div><div class="ax-rack-track" tabindex="0" aria-label="Recipient cards. Use left and right arrows to browse.">'+roles.map(([key,label,h,emojis,msg],i)=>'<article class="ax-recipient ax-rack-card ax-rack-'+key+'" data-rack-card><div class="ax-rack-art"><div class="ax-rack-seal">'+icon(['wink','friends','heart','case','flower','mug','star','home'][i],['rose','mint','rose','gold','rose','lavender','gold','mint'][i])+'</div><span class="ax-rack-num" aria-hidden="true">No. 0'+(i+1)+'</span><img class="ax-rack-img" src="/art/'+(rackAlternateCovers[key]??roleCovers[i])+'.webp" width="540" height="720" alt="" loading="lazy" decoding="async" draggable="false"><span class="ax-rack-clue" aria-hidden="true">'+e(emojis)+'</span></div><div class="ax-rack-copy"><p class="ax-rack-to">'+e(label.replace(/^\S+\s/,''))+'</p><h3>'+e(h)+'</h3><blockquote>“'+e(msg)+'”</blockquote><div class="ax-rack-actions"><button class="ax-tpl-btn" type="button" data-select-recipient="'+key+'" aria-label="Customize '+e(h)+' card">'+icon('edit')+'<span>Use this card</span></button></div></div></article>').join('')+'</div></div>';
+const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+
+ section('how-it-works','How it works','Send an animated Christmas card in 3 steps','No account to make one. No separate app to open it.',renderTour())+
+ section('card-ideas','From the postcard rack','Find a Christmas card for your person','Pick a preset to open the editor with the wish and emojis you see here.',rack+samples)+
+ section('guide','Delivery','Send your card','',deliveryCompare())+
+ section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
+ '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+
+ renderFooter(true)+'</div>';
+module.exports={faq,payload,body,sampleCovers,rackAlternateCovers,presetCovers:Object.fromEntries(roles.map(([key],i)=>[key,roleCovers[i]]))};

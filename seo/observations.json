@@ -1,0 +1,25 @@
+{
+  "property": "sc-domain:animatedxmascards.com",
+  "snapshots": [
+    {
+      "checkedAt": "2026-12-17T17:53:00+08:00",
+      "timePrecision": "approximate",
+      "source": "Google Search Console interface",
+      "evidence": {
+        "performance": "https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Aanimatedxmascards.com",
+        "sitemap": "https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Aanimatedxmascards.com"
+      },
+      "homeIndexStatus": "not_indexed_google_does_not_know_url",
+      "siteIndexReport": "processing",
+      "indexedPageCount": null,
+      "sitemapLastRead": "2026-12-16",
+      "sitemapDiscoveredPages": 1,
+      "searchType": "web",
+      "performanceWindow": "last_24_hours",
+      "performanceStatus": "processing",
+      "impressions": null,
+      "clicks": null,
+      "queries": []
+    }
+  ]
+}

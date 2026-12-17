@@ -1,0 +1,20 @@
+#screen-result.writing #styles::before{display:none}
+#screen-result.writing #styles{display:flex;gap:10px;border:0;background:none;padding:0;margin:0 0 12px}
+body.customPhoto #screen-result.writing #styles{display:none}
+#screen-result.writing #styles button,
+body.animalCard:not(.customPhoto) #screen-result.writing #styles #useNote{
+ flex:1;display:block;min-height:40px;font-size:14px;color:#ffdfaa;
+ padding:7px 4px;margin:0;background:#ffe2a10f;border:1px solid #f4d39c66;border-radius:10px
+}
+#screen-result.writing #styles button:hover{background:#f4d39c33}
+#album .album-head{flex-wrap:wrap}
+#album .album-filters{width:100%;display:flex;gap:4px;overflow:auto;padding:2px 2px 5px}
+#album .album-filters[hidden]{display:none}
+#album .album-filters button{font:500 14px/1.2 system-ui;border-radius:30px;min-height:35px;height:auto;width:auto;white-space:nowrap;padding:6px 12px}
+#album .album-filters button[aria-pressed=true]{background:#21473c;color:ivory;outline:none}
+#album .samples:not(.postmarks){grid-template-columns:repeat(3,1fr);gap:16px 14px}
+#album .samples:not(.postmarks) button{display:flex;align-items:center;justify-content:center;border-radius:5px;scroll-margin-top:120px}
+#album .samples:not(.postmarks) button span{width:47%;font-size:18px}
+#album .samples:not(.postmarks) button [data-scene]{background-color:#fff9eb;background-size:contain;background-position:center;background-blend-mode:multiply;width:53%;aspect-ratio:0.845}
+#album .samples:not(.postmarks) button [data-scene]:is([data-scene='1'],[data-scene='2'],[data-scene='3'],[data-scene='4'],[data-scene='5'],[data-scene='6'],[data-scene='8'],[data-scene='9'],[data-scene='10'],[data-scene='11'],[data-scene='12'],[data-scene='13'],[data-scene='14']){background-size:cover;background-position:right center}
+@media(max-width:525px){#album .samples:not(.postmarks){grid-template-columns:repeat(2,1fr)}#album .album-filters button{padding:6px 9px}}
