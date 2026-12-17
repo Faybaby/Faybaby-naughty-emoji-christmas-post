@@ -909,7 +909,8 @@ function quiz(friend){
 const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
-[2,5,4].forEach((n,i)=>fan[i].src=covers[n]);
+const heroCoverIndexes=/* @embed heroCoverIndexes */[];
+heroCoverIndexes.forEach((n,i)=>fan[i].src=covers[n]);
 const jacket=document.getElementById('jacket');
 const artwork=jacket.querySelector('img');
 const stampTitles=['Tinsel tree','Santa’s sleigh','Gingerbread','Holiday mailbox','Snowy cottage','Snowman','Wreath','Stockings','Toy soldier','Snow globe','Gifts','Fir tree','Kitten','Christmas car','Bells','Fox','Candy canes','Penguin'];
@@ -1019,7 +1020,7 @@ function openBlindBox(avoidCurrentRole){
  if(isUnboxing)return;
  stopPencilPreview?.();
  drawStationery();
- hideToast();clearInterval(heroInterval);
+ hideToast();
  applied=null;state.recipient='';recipient.value='';
  state.unwrapData=null;state.cameFromBuilder=false;
  refreshPhoto();
@@ -1033,14 +1034,6 @@ function openBlindBox(avoidCurrentRole){
  });
  showScreen('result',true);
  if(!scratchMode&&!reduced.matches)prePic=makePicture(cardData(),true).catch(()=>null);
-}
-let heroInterval=null;
-let homeVisits=0;
-function startHeroCycle(){
- if(homeVisits++>0){
-  const ids=Array.from({length:covers.length},(_,i)=>i);
-  fan.forEach(img=>{img.src=covers[ids.splice(Math.floor(Math.random()*ids.length),1)[0]]});
- }
 }
 function renderResult(opening=false) {
         const role = ROLES[state.role] || ROLES.bestie;
@@ -1081,17 +1074,13 @@ function renderResult(opening=false) {
         screenUnwrap.classList.add('hidden');
         if (name === 'hero') {
           screenHero.classList.remove('hidden');
-          startHeroCycle();
         } else if (name === 'result') {
-          clearInterval(heroInterval);
           screenResult.classList.remove('hidden');
           renderResult(opening);
         } else if (name === 'builder') {
-          clearInterval(heroInterval);
           screenBuilder.classList.remove('hidden');
           renderBuilder();
         } else if (name === 'unwrap') {
-          clearInterval(heroInterval);
           screenUnwrap.classList.remove('hidden');
           renderUnwrap();
         }

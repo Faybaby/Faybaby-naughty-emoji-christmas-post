@@ -12,7 +12,10 @@ const deckNames=[];
 for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
-const embed={soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+// Left, right, front: the homepage is a showcase, not part of the blind-box draw.
+const heroCoverIndexes=[113,112,123].map(image=>pairs.findIndex(pair=>pair.image===image));
+assert(heroCoverIndexes.every(i=>i>=0),'Missing featured homepage cover');
+const embed={heroCoverIndexes,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)}').join('\n');
 const template=read('index.html')

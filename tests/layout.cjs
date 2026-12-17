@@ -12,6 +12,13 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
 a.equal(index,131);
+const coverPairs=require('../src/covers.json');
+const featured=[113,112,123].map(art=>coverPairs.findIndex(p=>p.image===art));
+a(featured.every(i=>i>=0));
+for(const page of [html,offline]){
+ a(page.includes('const heroCoverIndexes='+JSON.stringify(featured)));
+ a(!page.includes('startHeroCycle'));
+}
 for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);
  const header=page.match(/<header class="hero-header">[\s\S]*?<\/header>/)[0];
