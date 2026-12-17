@@ -92,7 +92,8 @@ for(const page of [html,offline]){
  a(page.includes('id="result-preferences"><button'));
  a(page.includes("const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children]]"));
  a(!page.includes("function resultMenu("));
- a(page.includes("row.after(btnResultRedraw)"));
+ a(page.includes("cardActions.before(btnResultRedraw)"));
+ a(page.includes("result-action-circle"));
  a(page.includes("btnResultRedraw.className='draw-again'"));
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('id="share-voice-card"'));

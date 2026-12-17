@@ -55,6 +55,7 @@ Save card file|保存互动贺卡|カードファイルを保存|Guardar archivo
 Save PNG|保存 PNG|PNG を保存|Guardar PNG
 Share image|分享图片|画像を共有|Compartir imagen
 New card|新建贺卡|新しいカード|Nueva tarjeta
+Edit card|编辑贺卡|カードを編集|Editar tarjeta
 Draw again|再抽一次|もう一度引く|Sacar otra tarjeta
 ✎  Edit card|✎ 编辑贺卡|✎ カードを編集|✎ Editar tarjeta
 ✓ Done editing|✓ 完成编辑|✓ 編集完了|✓ Terminar edición

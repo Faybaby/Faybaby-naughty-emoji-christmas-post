@@ -2242,7 +2242,7 @@ recipient.oninput=()=>state.recipient=recipient.value.trim();
 const row=document.createElement('div');row.className='editRow';
 const talking=screenResult.querySelector('.voiceBtn');
 talking.before(row);row.append(btnResultCustomize,talking);
-btnResultCustomize.textContent='✎  Edit card';
+btnResultCustomize.textContent='Edit card';
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
 const titles=['Recipient','Message','Signature'], limits=[28,190,32];
 const cover=resultCard.querySelector('.village');
@@ -2358,7 +2358,7 @@ function endCard(save){
  directEmoji.textContent=state.emojis.join(' ');
  stopPencilPreview?.();screenResult.classList.remove('writing');
  paintRich(editable,state.rich,save?[state.recipient||ROLES[state.role].toLabel.replace("To:","To"),state.message,state.sender]:values);
- snapshot=null;btnResultCustomize.textContent='✎  Edit card';
+ snapshot=null;btnResultCustomize.textContent='Edit card';
  fitText(resultCard);autoReveal(false);
  return true
 }
@@ -2382,7 +2382,7 @@ btnResultCopy.classList.add('send-primary');
 const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children]];
 btnResultRedraw.className='draw-again';
 btnResultRedraw.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffedca" stroke-width="1.55" stroke-linejoin="round"><path fill="#f46670" d="M4 10h16v11H4z"/><path fill="#ff7b79" d="M2.5 7h19v4h-19z"/><path d="M12 7v14m0-14C7.2 7 5.8 5.4 6.7 3.6c1.1-2.2 4-.5 5.3 3.4Zm0 0c4.8 0 6.2-1.6 5.3-3.4-1.1-2.2-4-.5-5.3 3.4Z"/></svg><span>Draw again</span>';
-row.after(btnResultRedraw);
+cardActions.before(btnResultRedraw);
 for(const actions of actionGroups){
  const group=document.createElement('div');group.className='result-action-group';
  group.append(...actions);actionPanel.append(group);
