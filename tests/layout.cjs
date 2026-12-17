@@ -13,7 +13,7 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
 }
 a.equal(index,131);
 const coverPairs=require('../src/covers.json');
-const featureArt=[[115,108,114],[120,113,122],[118,112,110],[116,111,123],[117,109,119],[51,124,125],[129,133,136]];
+const featureArt=[[115,108,114],[120,113,122],[118,112,110],[116,111,123],[117,109,119],[51,124,125],[45,125,62]];
 for(let slot=0;slot<3;slot++)a.equal(new Set(featureArt.map(group=>group[slot])).size,featureArt.length);
 a.deepEqual(featureArt[0],[115,108,114]);
 const preferred=[false,true,true,true,true,false,false];
@@ -29,6 +29,7 @@ for(const [i,group] of featureArt.entries()){
  }else a(names.every(name=>!character(name)));
 }
 a.deepEqual(featureArt[5],[51,124,125]);
+a.deepEqual(featureArt[6],[45,125,62]);
 const featured=featureArt.map(row=>row.map(art=>coverPairs.findIndex(p=>p.image===art)));
 a(featured.flat().every(i=>i>=0));
 for(const page of [html,offline]){

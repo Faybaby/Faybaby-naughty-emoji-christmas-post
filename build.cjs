@@ -17,7 +17,7 @@ const heroCoverGroups=[
  [115,108,114], // The requested opening composition.
  [120,113,122], [118,112,110], [116,111,123], [117,109,119], // Niu Lai and Nailong only.
  [51,124,125], // Three Christmas trees.
- [129,133,136] // Three winter animal illustrations.
+ [45,125,62] // Ribbon and bells, evergreen tree, Christmas Express.
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.flat().every(i=>i>=0),'Missing featured homepage cover');
 const heroCoverPriority=heroCoverGroups.map((group,index)=>{
