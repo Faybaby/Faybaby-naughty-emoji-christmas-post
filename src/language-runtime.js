@@ -30,7 +30,7 @@ function paintLocalizedInterface(){
    '#screen-hero','#ax-home-guide h2','#ax-home-guide .ax-eyebrow','#ax-home-guide .ax-tpl-btn','#ax-home-guide nav','#ax-home-guide .ax-cta',
    '#screen-builder button:not(.emoji-chip)','#screen-builder label','#screen-result button:not(.emoji-chip)',
    '#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
-   '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn',
+   '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn','#folio-read-letter',
    '#spell button','#toast','#album','.xmas-sfx'
  ];
  document.querySelectorAll(roots.join(',')).forEach(element=>{
@@ -46,7 +46,7 @@ function paintLocalizedInterface(){
    uiOriginals.set(node,{english,rendered});
   }
  });
- document.querySelectorAll('#chooseRole, #screen-builder [placeholder], #friend-guess-input').forEach(element=>{
+ document.querySelectorAll('#chooseRole, #screen-builder [placeholder], #friend-guess-input, #folio-sound').forEach(element=>{
    let attrs=uiAttrOriginals.get(element);
    if(!attrs){attrs={};uiAttrOriginals.set(element,attrs)}
    for(const name of ['aria-label','placeholder']){

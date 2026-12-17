@@ -967,9 +967,10 @@ unboxInsert.prepend(unboxPrint,unboxMark);
 // Family's blue envelope: silver-blue streams rise from the mouth, then fall outward.
 function familyFoilArc(phase,q){
  const n=Math.round(phase*56),mirror=n%2?1:-1,lane=n>>1;
- const feather=((lane%7)-3)/3,travel=q*(.81+(lane*5%11)*.017);
- const cross=mirror*(.035+1.02*travel+.055*feather*Math.sin(Math.PI*travel));
- const lift=-(.53+.14*feather)*Math.sin(Math.PI*travel)+.45*travel*travel;
+ const feather=((lane%7)-3)/3,travel=q*(.86+(lane*5%11)*.013);
+ const fan=Math.sin(Math.PI*travel/2)**.62;
+ const cross=mirror*(.023+.93*fan+.04*feather*Math.sin(Math.PI*travel));
+ const lift=-(.60+.12*feather)*Math.sin(Math.PI*travel)+.77*travel*travel;
  return [cross,lift];
 }
 function classicFoilPoint(j,phase,q){
@@ -985,8 +986,13 @@ function classicFoilPoint(j,phase,q){
  default:return familyFoilArc(phase,q);
  }
 }
+function classicFoilBounds(j,width,height){
+ const regular=Math.min(width*.52,height*.64,570);
+ // Use the full usable stage width independently of its height for Family's snow.
+ return j===7?[Math.min(width*.48,width/2-18),height*.70]:[regular,regular];
+}
 function playClassicFoil(j,bright){
- const size=Math.min(innerWidth*.52,innerHeight*.64,570),pieces=document.createDocumentFragment();
+ const [spanX,spanY]=classicFoilBounds(j,innerWidth,innerHeight),pieces=document.createDocumentFragment();
  for(let n=0;n<56;n++){
   const bit=document.createElement('i'),phase=n/56,h=phase*17%1;
   bit.className='legacy-mote';bit.innerHTML=MOTE_SVGS[j];
@@ -998,7 +1004,7 @@ function playClassicFoil(j,bright){
    const t=i/24,q=j===0?1-Math.pow(1-t,2):t;
    const [x,y]=classicFoilPoint(j,phase,q);
    const strength=Math.min(1,t*6,(1-t)*5);
-   return {offset:t,transform:'translate3d('+x*size+'px,'+y*size+'px,0) rotate('+(j===0?0:200*q*(.4+h))+'deg) scale('+(.64+.36*Math.sin(Math.PI*t))+')',opacity:strength*.94};
+   return {offset:t,transform:'translate3d('+x*spanX+'px,'+y*spanY+'px,0) rotate('+(j===0?0:200*q*(.4+h))+'deg) scale('+(.64+.36*Math.sin(Math.PI*t))+')',opacity:strength*.94};
   });
   bit.animate(frames,{duration:1170,delay:390+h*78,easing:'linear',fill:'both'});
  }
@@ -2829,7 +2835,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
       buildPickerGrid();
 
       updateShareLabels();
-      const folio=byId('folio'),sheet=byId('sheet'),leaf=byId('leaf'),skipFold=byId('skipFold'),folioFoil=byId('folioFoil'),folioQuiz=byId('folioQuiz'),folioHint=byId('folioHint'),folioRevealBtn=byId('folioRevealBtn');
+      const folio=byId('folio'),sheet=byId('sheet'),leaf=byId('leaf'),skipFold=byId('skipFold'),folioFoil=byId('folioFoil'),folioQuiz=byId('folioQuiz'),folioHint=byId('folioHint'),folioRevealBtn=byId('folioRevealBtn'),folioRead=byId('folio-read-letter');
 const shuffleButton=byId('hero-wax-shuffle');
 let waxTurn;
 const shufflePreferenceKey='north-pole-draw-shuffle';
@@ -2880,7 +2886,7 @@ function finishFold(){
  folioFoil.hidden=true;folioFoil.classList.remove('cleared');
  folioFoil.width=folioFoil.height=1;
  folioQuiz.hidden=true;folioQuiz.classList.remove('fade-out');folioQuiz.replaceChildren();
- folioRevealBtn.hidden=true;folioRevealBtn.onclick=null;
+ folioRevealBtn.hidden=true;folioRevealBtn.onclick=null;folioRead.hidden=true;
  skipFold.classList.remove('done-ready');skipFold.textContent='Skip';
  folioHint.textContent='';
  if(folio.open)folio.close();
@@ -2897,6 +2903,13 @@ function finishFold(){
 folio.oncancel=e=>{e.preventDefault();finishFold()};
 folio.onclose=()=>{if(!folio.open)finishFold()};
 skipFold.onclick=finishFold;
+folioRead.onclick=()=>{
+ const ctx=folioContext;
+ if(!ctx||folioRead.hidden)return;
+ const section=ctx.friend?screenUnwrap:screenResult;
+ finishFold();
+ section.querySelector('.voice-wand')?.click();
+};
 function autoReveal(friend){
  const foil=friend?unwrapScratch:resultScratch;
  if(!foil.isRevealed()){
@@ -3066,7 +3079,7 @@ async function unfold(friend=false,prePicture=null){
    if(!secretGlyphs.length){
     folioHint.textContent='✦ All revealed ✦';
     skipFold.textContent='Continue to card →';
-    skipFold.classList.add('done-ready');
+    skipFold.classList.add('done-ready');folioRead.hidden=false;
     return;
    }
    const totalDur=scheduleGlyphs(secretGlyphs,120,42);
@@ -3083,7 +3096,7 @@ async function unfold(friend=false,prePicture=null){
      for(const g of pieces){g.drawImage(base,0,0);g.drawImage(pic.ink,0,0)}
      folioHint.textContent='✦ Every word revealed — take a moment to enjoy ✦';
      skipFold.textContent='Continue to card →';
-     skipFold.classList.add('done-ready');
+     skipFold.classList.add('done-ready');folioRead.hidden=false;
     }
    }
    requestAnimationFrame(renderSecret);

@@ -87,6 +87,7 @@ Stop|停止|停止|Detener
 More actions|更多操作|その他の操作|Más acciones
 Save or share|保存图片|画像を保存|Guardar imagen
 Voice card|语音贺卡|音声カード|Tarjeta con voz
+Read letter|读信|手紙を読む|Leer carta
 Play voice card|播放语音贺卡|音声カードを再生|Reproducir tarjeta
 Share voice card|转发语音贺卡|音声カードを共有|Compartir tarjeta
 Save voice card|保存语音贺卡|音声カードを保存|Guardar tarjeta con voz

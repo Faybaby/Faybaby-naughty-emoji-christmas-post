@@ -1758,11 +1758,19 @@ body.wide[data-front=print].singleArt .post-frame::before { left:3.6cqw }
   justify-self: center;
 }
 #folio .folio-btns { gap: 8px; max-width: 100%; }
-#folio #skipFold, #folio #folioRevealBtn {
+#folio #skipFold, #folio #folioRevealBtn, #folio #folio-read-letter {
   min-height: 42px;
   padding-inline: clamp(10px,4vw,20px);
   touch-action: manipulation;
 }
+#folio #folio-read-letter{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffe0a475;border-radius:999px;background:#ffe0a418;color:#ffe8bc;font:650 13px system-ui;cursor:pointer}
+#folio #folio-read-letter[hidden]{display:none}
+#folio #folio-read-letter:hover{background:#ffe0a42d}
+#folio #folio-sound.xmas-sfx{position:absolute;z-index:5;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;background:transparent;border:0;border-radius:50%;color:#ffe6b3}
+#folio #folio-sound.xmas-sfx:hover{background:#ffe0a418}
+#folio #folio-sound.xmas-sfx::before{content:none}
+#folio #folio-sound svg{width:19px;height:19px}
+#folio #folio-sound[data-enabled="false"] .sound-on,#folio #folio-sound:not([data-enabled="false"]) .sound-off{display:none}
 #desk > #folioQuiz {
   height: auto;
   padding: 12px;
@@ -2071,6 +2079,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
   <span id="folioHint" role="status" aria-live="polite"></span>
   <div class="folio-btns">
    <button id="folioRevealBtn" type="button" hidden>Reveal message</button>
+   <button id="folio-read-letter" type="button" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 10-10m-7 7 3 3m4-16v4m-2-2h4m4 5v4m-2-2h4m-3-10v4m-2-2h4"/></svg><span>Read letter</span></button>
    <button id="skipFold" type="button">Skip</button>
   </div>
  </div>

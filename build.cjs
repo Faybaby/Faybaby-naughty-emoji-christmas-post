@@ -226,7 +226,8 @@ for(const name of ['builder','unwrap']){
  assert(region.test(site));
  site=site.replace(region,(_,start)=>start+'<div class="xmas-settings">'+soundToggle+'</div>');
 }
-soundPatch('<div class="folio-btns">','<div class="folio-btns">'+soundToggle);
+const folioSound=headerSound.replace('class="xmas-sfx hero-sound"','id="folio-sound" class="xmas-sfx" aria-label="Sound effects"').replace('<span>Sound effects</span>','');
+soundPatch('<div class="folio-aura" aria-hidden="true"></div>','<div class="folio-aura" aria-hidden="true"></div>'+folioSound);
 soundPatch('turn.onclick=finish;', "turn.onclick=e=>{xmasSfx.play('envelope',e);finish()};");
 soundPatch('pointer=e.pointerId;drawing=true;lastPt=null;', 'xmasSfx.prepare(e);pointer=e.pointerId;drawing=true;lastPt=null;');
 soundPatch('if(drawing && e.pointerId===pointer)scratchAt(getPoint(e));',

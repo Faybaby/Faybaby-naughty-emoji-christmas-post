@@ -131,6 +131,19 @@ for(const page of [html,offline]){
  a(drawn[1]>0&&drawn[2]>0);
  a.equal(paintPortrait(context,{complete:false},1024,1280),false);
  a(page.includes('id="share-voice-card"'));
+ const folioMarkup=page.match(/<dialog id="folio"[\s\S]+?<\/dialog>/)?.[0]||'';
+ a(/id="folio-sound"[^>]+aria-label="Sound effects"[^>]*><svg/.test(folioMarkup));
+ a(/class="folio-btns"[\s\S]*id="folio-read-letter"[^>]+hidden/.test(folioMarkup));
+ a(!/class="folio-btns"[\s\S]*xmas-sfx/.test(folioMarkup));
+ const folioVoice=page.slice(page.indexOf('folioRead.onclick='),page.indexOf('function autoReveal('));
+ const read={},callOrder=[],mockSection=name=>({querySelector(selector){a.equal(selector,'.voice-wand');return {click(){callOrder.push(name)}}}});
+ const runFolioVoice=vm.runInNewContext('friend=>{let folioContext={friend};'+folioVoice+';folioRead.onclick()}',{
+   folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(){callOrder.push('close folio')}
+ });
+ read.hidden=true;runFolioVoice(true);a.deepEqual(callOrder,[]);
+ read.hidden=false;runFolioVoice(true);runFolioVoice(false);
+ a.deepEqual(callOrder,['close folio','recipient','close folio','sender']);
+
  a(page.includes('const christmasMusic=createChristmasMusic(musicButtons)'));
  a(page.includes('christmasMusic.voice(true)'));
  a(page.includes('christmasMusic.voice(false)'));
@@ -174,6 +187,20 @@ for(const page of [html,offline]){
  a(blueLeft[0]<-.33&&blueRight[0]>.33);
  a(blueLeft[1]<0&&heart(7,0,1)[1]>blueLeft[1]);
  a(Math.abs(heart(7,0,0)[0])<.05);
+ const bounds=vm.runInNewContext(classicPath+';classicFoilBounds');
+ for(const [w,h] of [[1440,800],[1920,1080],[390,844],[844,390]]){
+  const [sx,sy]=bounds(7,w,h),[oldX,oldY]=bounds(0,w,h);
+  a.equal(oldX,Math.min(w*.52,h*.64,570));a.equal(oldY,oldX);
+  const paths=Array.from({length:56},(_,n)=>Array.from({length:25},(_,i)=>heart(7,n/56,i/24)));
+  const farthest=Math.max(...paths.map(points=>Math.abs(points[16][0])*sx));
+  const legacyFarthest=Math.max(...Array.from({length:56},(_,n)=>{const l=n>>1,t=(16/24)*(.81+(l*5%11)*.017);return (.035+1.02*t+.055*(((l%7)-3)/3)*Math.sin(Math.PI*t))*oldX}));
+  a(farthest>w*.34&&farthest>legacyFarthest*1.05,'snow fans far out before fading');
+  for(const points of paths)for(const [x,y] of points){
+   a(Math.abs(x*sx)<=w/2-18,'snow stays inside the viewport horizontally');
+   a(h*.44+y*sy>=12&&h*.44+y*sy<=h-12,'snow stays inside the viewport vertically');
+  }
+  a(Math.max(...paths.map(points=>points[22][1]*sy))>h*.30,'snow falls well below the envelope mouth');
+ }
  a(page.includes('const burstCount=innerWidth<600?118:156, coloredCount=innerWidth<600?94:124'));
  a(page.includes('for(let n=0;n<burstCount;n++)'));
  a(page.includes('@keyframes candyFoilTurn'));
