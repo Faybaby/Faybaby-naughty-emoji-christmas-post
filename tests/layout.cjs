@@ -40,7 +40,7 @@ for(const page of [html,offline]){
  const fake={Image,fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
   window:{addEventListener(){}},performance:{now:()=>now},
   covers:coverPairs.map(p=>p.image),coverNames:coverPairs.map(p=>p.name),setInterval:()=>{throw Error('Cover groups must never auto-advance')}};
- const mail={clientWidth:450,addEventListener(k,fn){hostHandlers[k]=fn},contains:()=>true,querySelectorAll:()=>cards};
+ const mail={clientWidth:450,addEventListener(k,fn){hostHandlers[k]=fn},contains:()=>true,querySelector:()=>null,querySelectorAll:()=>cards};
  fake.mail=mail;
  const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;prepareHeroCoverGroup()};this.manual=switchHeroGroupByMouse;installHeroCoverGesture(mail);';
  vm.runInNewContext(code,fake);
@@ -485,45 +485,53 @@ for(const page of [html,offline]){
 }
 console.log('PASS countdown, manual cancel, background pause and restarts on wrong answer or language change.');
 
-const touchEvents={},docEvents={},windowEvents={};
-const mailFixture={
- clientWidth:390,
- addEventListener(key,fn){touchEvents[key]=fn},
+const touchEvents={},docEvents={},windowEvents={},status={textContent:''};
+const mailFixture={clientWidth:390,
+ addEventListener(key,fn,options){touchEvents[key]={fn,options}},
  contains(){return true},
- querySelectorAll(){return []}
+ querySelector(){return status},
+ querySelectorAll(){return []},
+ setAttribute(){}
 };
-let touchNow=0,groupAdvances=0;
+let touchNow=0,groupAdvances=0,prevented=0;
 const touchTarget={closest(){return null}};
-const touchDoc={hidden:false,addEventListener(key,fn){docEvents[key]=fn}};
-const touchCtx={heroCoversActive:true,document:touchDoc,window:{addEventListener(key,fn){windowEvents[key]=fn}},performance:{now:()=>touchNow},switchHeroGroupByMouse(){groupAdvances++},mailFixture};
+const touchDoc={hidden:false,documentElement:{lang:'en'},addEventListener(key,fn,options){docEvents[key]={fn,options}}};
+const touchCtx={heroCoversActive:true,document:touchDoc,window:{addEventListener(key,fn){windowEvents[key]=fn}},
+ performance:{now:()=>touchNow},switchHeroGroupByMouse(done){groupAdvances++;done?.()},mailFixture,setTimeout:()=>1,clearTimeout(){}};
 vm.runInNewContext(fs.readFileSync('src/cover-gesture.js','utf8')+';installHeroCoverGesture(mailFixture);',touchCtx);
-const event=(x,y=80,props={})=>({pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,target:touchTarget,button:0,buttons:0,detail:1,...props});
-const down=(x,y)=>touchEvents.pointerdown(event(x,y)),up=(x,y)=>docEvents.pointerup(event(x,y));
-const move=(x,y)=>{touchNow+=120;docEvents.pointermove(event(x,y))};
-down(55);
-for(let i=0;i<2;i++){move(275);move(55);a.equal(groupAdvances,0);}
-move(275);move(55);a.equal(groupAdvances,1);
-move(275);move(55);a.equal(groupAdvances,1);
-up(55);
-let swallowed=false;
-touchEvents.click(event(55,80,{preventDefault(){swallowed=true},stopImmediatePropagation(){}}));
-a(swallowed);
-down(55);up(55);swallowed=false;
-touchEvents.click(event(55,80,{preventDefault(){swallowed=true},stopImmediatePropagation(){}}));
-a(!swallowed,'Ordinary tap still selects a card');
+a.equal(docEvents.touchmove.options.passive,false);
+const event=(x,y=80,props={})=>({pointerId:7,pointerType:'mouse',clientX:x,clientY:y,target:touchTarget,button:0,buttons:0,
+ detail:1,touches:[{identifier:7,clientX:x,clientY:y}],changedTouches:[{identifier:7,clientX:x,clientY:y}],cancelable:true,preventDefault(){prevented++},...props});
+const down=(x,y)=>touchEvents.touchstart.fn(event(x,y)),up=(x,y)=>docEvents.touchend.fn(event(x,y));
+const move=(x,y)=>{touchNow+=120;docEvents.touchmove.fn(event(x,y))};
+down(45);
+touchEvents.contextmenu.fn(event(45));
+a.equal(prevented,1,'Suppress the envelope long-press context menu');
+for(let i=0;i<2;i++){move(255);move(45);a.equal(groupAdvances,0);a(status.textContent.endsWith((i+1)+'/3'));}
+move(255);move(45);a.equal(groupAdvances,1);a.equal(status.textContent,'Set changed');
+move(255);move(45);a.equal(groupAdvances,1);
+up(45);
+let clicked=false;
+touchEvents.click.fn(event(45,80,{preventDefault(){clicked=true},stopImmediatePropagation(){}}));
+a(clicked);
+down(45);up(45);clicked=false;
+touchEvents.click.fn(event(45,80,{preventDefault(){clicked=true},stopImmediatePropagation(){}}));
+a(!clicked,'Ordinary tap still selects a card');
 windowEvents.blur();
-for(let i=0;i<3;i++){down(55);move(275);up(275);down(275);move(55);up(55);}
-a.equal(groupAdvances,2,'Separate strokes can finish three round trips');
+for(let i=0;i<3;i++){down(255);move(45);up(45);down(45);move(255);up(255);}
+a.equal(groupAdvances,2,'Separate strokes can start left and finish three round trips');
 windowEvents.blur();
-down(55);move(275);move(55);move(275);move(55);
-touchNow+=2600;
-move(275);move(55);
+down(45);move(255);move(45);move(255);move(45);
+touchNow+=5500;
+move(255);move(45);
 a.equal(groupAdvances,2,'Pause resets the sequence');
-docEvents.pointercancel(event(55));down(55);move(58,175);move(61,285);up(61,285);
+docEvents.touchcancel.fn();down(45);let before=prevented;move(48,175);move(51,285);up(51,285);
 a.equal(groupAdvances,2,'Vertical scroll does not change the set');
+a.equal(prevented,before,'Vertical scroll is never canceled');
 windowEvents.blur();
-docEvents.pointermove(event(55,80,{pointerType:'mouse'}));
-touchNow+=120;docEvents.pointermove(event(275,80,{pointerType:'mouse'}));
-touchNow+=120;docEvents.pointermove(event(55,80,{pointerType:'mouse'}));
+docEvents.pointermove.fn(event(45));
+touchNow+=120;docEvents.pointermove.fn(event(255));
+touchNow+=120;docEvents.pointermove.fn(event(45));
 a.equal(groupAdvances,3,'One mouse round trip still advances');
-console.log('PASS touch cover groups: three round trips, one advance, no accidental tap, vertical scroll and unchanged mouse gesture.');
+a(fs.readFileSync('src/hero-toolbar.css','utf8').includes('-webkit-touch-callout:none'));
+console.log('PASS native touch: opposite-direction strokes, visible progress, no long-press menu, natural vertical scroll and unchanged mouse gesture.');

@@ -44,3 +44,10 @@
 
 /* Horizontal touch strokes over the envelope change groups; vertical page scrolling stays native. */
 #screen-hero .mail,#screen-hero .mail .mini-slot{touch-action:pan-y pinch-zoom}
+/* Suppress iOS image callouts inside the envelope only. Leave pinch/vertical scroll available. */
+#screen-hero .mail,#screen-hero .mail *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#screen-hero .mail .mini{-webkit-user-drag:none}
+#screen-hero [data-hero-touch-status]{display:none;position:absolute;z-index:4;bottom:-24px;left:50%;transform:translateX(-50%);color:#fff0ce;font:650 12px/1.2 system-ui;white-space:nowrap;pointer-events:none}
+#screen-hero .mail[data-touch-seen] [data-hero-touch-status]{display:block}
+@media(any-pointer:coarse){#screen-hero [data-hero-touch-status]{display:block}}
+html[data-xmas-theme=day] #screen-hero [data-hero-touch-status]{color:#385362}
