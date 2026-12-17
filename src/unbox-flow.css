@@ -132,3 +132,6 @@
 @media(prefers-reduced-motion:reduce){
  #jacket:not([hidden]),#jacket .bound{animation:none!important}
 }
+
+/* The blue Work envelope scatters ice crystals instead of foil envelopes. */
+#unbox-overlay .motes .work-snow{filter:drop-shadow(0 0 5px #adddff88)}

@@ -22,6 +22,16 @@ for(const page of pages){
   a(Object.hasOwn(p,query.get('preset')));
  }
 }
+const app=fs.readFileSync('src/app.js','utf8');
+const snowPoint=vm.runInNewContext(app.slice(app.indexOf('function workSnowPoint'),app.indexOf('function playWorkSnow'))+';workSnowPoint');
+for(const [width,height] of [[390,844],[1200,800]]){
+ const positions=Array.from({length:108},(_,n)=>snowPoint(n,.87,width,height));
+ a(Math.min(...positions.map(p=>p[0]))<-width*.38);
+ a(Math.max(...positions.map(p=>p[0]))>width*.38);
+ a(snowPoint(15,.4,width,height)[1]<-height*.18);
+ a(snowPoint(15,1,width,height)[1]>height*.25);
+}
+a(app.includes("if(k==='coworker'){playWorkSnow();return}"));
 const code=fs.readFileSync('src/christmas-music.js','utf8');
 let played=0,stopped=0,stored,visible={};
 const control={props:{},setAttribute(k,v){this.props[k]=v},addEventListener(k,f){this[k]=f}};

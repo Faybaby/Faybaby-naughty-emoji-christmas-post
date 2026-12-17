@@ -1020,10 +1020,43 @@ function playClassicFoil(j,bright){
  }
  motes.append(pieces);
 }
+const workSnowflake='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8v20.4M3.2 6.9l17.6 10.2M3.2 17.1 20.8 6.9M8.8 4.3 12 7.5l3.2-3.2m-6.4 15.4 3.2-3.2 3.2 3.2M3.9 10.9l4.4-1.2-1.2-4.4m9.8 13.4-1.2-4.4 4.4-1.2M7.1 18.7l1.2-4.4-4.4-1.2m16.2-2.2-4.4-1.2 1.2-4.4" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function workSnowPoint(slot,t,width,height){
+ const side=slot%2?1:-1,i=slot>>1;
+ const a=(i*37%101)/100,b=((i*53+19)%103)/102;
+ const fan=1-Math.pow(1-t,2.75);
+ const wave=Math.sin(Math.PI*t);
+ const span=Math.min(width*.475,720),rise=Math.min(height*.46,420),drop=height*.54;
+ const x=side*(6+span*(.34+.64*a)*fan+(16+24*b)*Math.sin(2.9*t+b*.8)*t);
+ const y=-18-rise*(.55+.43*b)*wave+drop*(.54+.46*a)*t*t;
+ return [x,y];
+}
+function playWorkSnow(){
+ const small=innerWidth<600,count=small?108:152,pieces=document.createDocumentFragment();
+ const tints=['#f9fdff','#d9f0ff','#b8dcff','#e8f3ff'];
+ for(let n=0;n<count;n++){
+  const flake=document.createElement('i'),seed=(n*23%109)/108,soft=n%4===0;
+  flake.className='work-snow';
+  flake.style.color=tints[n%4];
+  flake.style.fontSize=((soft?4:8)+seed*(small?10:17))+'px';
+  flake.innerHTML=workSnowflake;
+  pieces.append(flake);
+  const frames=Array.from({length:29},(_,i)=>{
+   const t=i/28,[x,y]=workSnowPoint(n,t,innerWidth,innerHeight);
+   const rotation=(n*19%360)+(n%2?1:-1)*(85+seed*175)*t;
+   const scale=.42+.72*Math.sin(Math.PI*t*.93);
+   return {offset:t,transform:'translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+rotation.toFixed(1)+'deg) scale('+scale.toFixed(3)+')',
+    opacity:Math.min(t*11,1,(1-t)*3.8)*(soft?.7:1)};
+  });
+  flake.animate(frames,{duration:1135+seed*185,delay:215+((n*29)%239),easing:'linear',fill:'both'});
+ }
+ motes.append(pieces);
+}
 function showMagic(k,modern=false){
  const j=Math.max(0,ROLE_KEYS.indexOf(k)),[,,bright,dark,,tag]=cast[j];
  unboxOverlay.style.setProperty('--hi',bright);unboxOverlay.style.setProperty('--lo',dark);
- mailbox.querySelector('.wax').innerHTML=MOTE_SVGS[j];
+ const mark=k==='coworker'?workSnowflake:MOTE_SVGS[j];
+ mailbox.querySelector('.wax').innerHTML=mark;
  unboxOverlay.querySelector('small').textContent='✦  '+tag.toUpperCase()+'  ✦';
  // Print the actual inside illustration on the note, not the glossy jacket cover.
  const illustration=!state.classic&&!applied
@@ -1031,9 +1064,10 @@ function showMagic(k,modern=false){
  unboxPrint.hidden=!illustration;
  unboxMark.hidden=!!illustration;
  if(illustration)unboxPrint.src=illustration;
- else{unboxPrint.removeAttribute('src');unboxMark.innerHTML=MOTE_SVGS[j]}
+ else{unboxPrint.removeAttribute('src');unboxMark.innerHTML=mark}
  motes.replaceChildren();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(k==='coworker'){playWorkSnow();return}
  if(!modern){playClassicFoil(j,bright);return}
  // The front layer reads as foil ejected from the opening; fine sugar flecks follow.
  const foil=['#fc536b','#ffce58','#70e9b0','#75ccff','#e791eb','#fff0a8'];
