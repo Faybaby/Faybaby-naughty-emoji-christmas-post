@@ -19,30 +19,38 @@ function prepareAccordion(){
 function accordionEase(t){
  t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);
 }
+const ACCORDION_BEATS=[
+ // Milliseconds, open width, horizontal travel. The rail itself never wobbles.
+ [0,1,0],[180,1,0],[980,.21,-.29],[1140,.21,-.29],
+ [1990,1,0],[2130,1,0],[2980,.21,.29],[3140,.21,.29],
+ [4000,1,0],[4390,.73,0],[4800,1,0],[ACCORDION_DOMINO_AT,1,0]
+];
 function accordionFrame(age){
- // Open on the entire deck. Each inhale/exhale follows the previous one without a cut.
- if(age>=ACCORDION_DOMINO_AT)return {final:age>=ACCORDION_SWEEP,domino:true,spread:1};
- const beats=[[0,1],[270,1],[1050,.23],[1990,1],[3020,.26],[4000,1],[ACCORDION_DOMINO_AT,1]];
- for(let i=1;i<beats.length;i++){
-  const [end,b]=beats[i], [start,a]=beats[i-1];
-  if(age<end)return {final:false,spread:a+(b-a)*accordionEase((age-start)/(end-start))};
+ if(age>=ACCORDION_DOMINO_AT)return {final:age>=ACCORDION_SWEEP,domino:true,spread:1,pan:0};
+ for(let i=1;i<ACCORDION_BEATS.length;i++){
+  const [end,width,right]=ACCORDION_BEATS[i], [start,base,left]=ACCORDION_BEATS[i-1];
+  if(age<end){
+   const t=accordionEase((age-start)/(end-start));
+   return {final:false,spread:base+(width-base)*t,pan:left+(right-left)*t};
+  }
  }
- return {final:true,spread:beats.at(-1)[1]};
+ return {final:false,spread:1,pan:0};
 }
 function dominoAmount(age,id,count){
  const lead=age-ACCORDION_DOMINO_AT-id*1680/Math.max(1,count-1);
  return accordionEase(lead/370);
 }
-function accordionLayout(width,height,count,spread,age=0){
+function accordionLayout(width,height,count,spread,pan=0){
  // One strip, never rows. The cards overlap like the leaves of an accordion.
- const span=width*.94,w=Math.min(width*.137,height*.28,150),h=w*4/3;
- const midX=width*.5,midY=height*.47,pressure=1-spread;
- const step=(span-w)/Math.max(1,count-1)*(.19+.81*spread);
+ const span=width*.94,w=Math.min(width*.23,height*.30,178),h=w*4/3;
+ const midY=height*.47,pressure=1-spread;
+ const step=(span-w)/Math.max(1,count-1)*(.10+.90*spread);
+ const panLimit=Math.max(0,(span-w-(count-1)*step)/2);
+ const midX=width*.5+Math.max(-panLimit,Math.min(pan*width,panLimit));
  return Array.from({length:count},(_,id)=>{
   const column=id-(count-1)/2,turn=(id%2?1:-1)*pressure;
-  return {id,w,h,x:midX+column*step,
-   y:midY+h*.17*pressure*Math.sin(id*.24-age/245),
-   fold:1-pressure*.57,tilt:turn*.23,sheen:turn};
+  return {id,w,h,x:midX+column*step,y:midY,
+   fold:1-pressure*.42,tilt:0,sheen:turn};
  });
 }
 function playAccordionDeck(host,selected,solidColor){
@@ -72,8 +80,11 @@ function playAccordionDeck(host,selected,solidColor){
   const frame=accordionFrame(age);
   const midY=height*.47;
   function card(id,x,y,w,h,fold,tilt,sheen=0,final=false,fall=0){
-   ctx.save();ctx.translate(x,y+h*.67*fall);ctx.rotate(tilt);
-   ctx.transform(fold,0,sheen*.18,.999-.84*fall,0,0);
+   const depth=Math.cos(fall*1.47);
+   ctx.save();
+   // Tilt in depth around the bottom edge, not sideways around the card center.
+   ctx.translate(x,y+h*(1-depth)/2);ctx.rotate(tilt);
+   ctx.transform(fold,0,0,depth,0,0);
    ctx.beginPath();
    if(ctx.roundRect)ctx.roundRect(-w/2,-h/2,w,h,Math.max(2,w*.038));
    else ctx.rect(-w/2,-h/2,w,h);
@@ -89,23 +100,42 @@ function playAccordionDeck(host,selected,solidColor){
    ctx.lineWidth=Math.max(1,w*.02);ctx.strokeStyle='#e9c889';ctx.stroke();ctx.restore();
   }
   ctx.clearRect(0,0,width,height);
+  const tiles=accordionLayout(width,height,count,frame.spread,frame.pan);
+  const sweep=frame.domino?accordionEase((age-ACCORDION_DOMINO_AT)/2100):0;
+  const ground=midY+(tiles[0]?.h||0)/2;
+  if(width&&height){
+   const beam=ctx.createRadialGradient(width*.5,midY,0,width*.5,midY,Math.max(width*.54,height*.25));
+   beam.addColorStop(0,'rgba(152,116,61,.20)');
+   beam.addColorStop(.58,'rgba(54,100,69,.13)');
+   beam.addColorStop(1,'rgba(31,66,49,0)');
+   ctx.fillStyle=beam;ctx.fillRect(0,0,width,height);
+   const seam=ctx.createLinearGradient(0,ground,width,ground);
+   seam.addColorStop(0,'rgba(224,182,114,0)');
+   seam.addColorStop(.5,'rgba(224,182,114,.36)');
+   seam.addColorStop(1,'rgba(224,182,114,0)');
+   ctx.fillStyle=seam;ctx.fillRect(0,ground+1,width,1);
+  }
   if(!frame.final){
-   for(const tile of accordionLayout(width,height,count,frame.spread,age)){
+   for(const tile of tiles){
     const fall=frame.domino?dominoAmount(age,tile.id,count):0;
-    const drift=tile.w*.20*fall;
-    card(tile.id,tile.x+drift,tile.y,tile.w,tile.h,tile.fold,tile.tilt+fall*.34,
+    ctx.save();
+    if(frame.domino)ctx.globalAlpha=1-.92*accordionEase((fall-.60)/.40);
+    card(tile.id,tile.x,tile.y,tile.w,tile.h,tile.fold,0,
      frame.domino?-fall:tile.sheen,false,fall);
+    ctx.restore();
+   }
+   if(frame.domino&&width&&sweep<1){
+    const lead=width*(.05+.90*sweep);
+    const glow=ctx.createRadialGradient(lead,ground,0,lead,ground,Math.max(14,width*.055));
+    glow.addColorStop(0,'rgba(247,204,134,.35)');
+    glow.addColorStop(1,'rgba(247,204,134,0)');
+    ctx.fillStyle=glow;ctx.fillRect(lead-width*.07,ground-14,width*.14,28);
    }
   }else{
    const pull=accordionEase((age-ACCORDION_SWEEP)/(ACCORDION_DURATION-ACCORDION_SWEEP));
-   ctx.save();ctx.globalAlpha=1-accordionEase(pull/.54);
-   for(const tile of accordionLayout(width,height,count,1,age)){
-    if(tile.id!==selected)card(tile.id,tile.x+tile.w*.20,tile.y,tile.w,tile.h,tile.fold,.34,-1,false,1);
-   }
-   ctx.restore();
-   const w=Math.min(width*.46,height*.44,264)*(.37+.63*pull);
-   ctx.save();ctx.globalAlpha=accordionEase(pull/.24)*(1-accordionEase((pull-.83)/.17));
-   card(selected,width*.5,midY+(1-pull)*height*.08,w,w*4/3,.65+.35*pull,(1-pull)*.19,0,true);
+   const w=Math.min(width*.54,height*.44,280)*(.54+.46*pull);
+   ctx.save();ctx.globalAlpha=accordionEase(pull/.24)*(1-accordionEase((pull-.91)/.09));
+   card(selected,width*.5,midY+(1-pull)*height*.08,w,w*4/3,.65+.35*pull,0,0,true);
    ctx.restore();
   }
   if(age<ACCORDION_DURATION)job=requestAnimationFrame(paint);

@@ -16,6 +16,10 @@ const coverPairs=require('../src/covers.json');
 const bonusArt=[147,149,148];
 const character=name=>/^(Niu Lai|Nailong)/.test(name);
 for(const page of [html,offline]){
+ if(page===html){
+  a(page.includes('class="ax-pick-pocket"'),'the pick step uses the red wax-seal pocket illustration');
+  a(page.includes('class="ax-pick-postmark"'));
+ }
  const featureArt=JSON.parse(page.match(/const heroCoverGroups=(\[.*?\]);/)[1])
   .map(group=>group.map(i=>coverPairs[i]?.image??bonusArt[i-coverPairs.length]));
  const bonusPaths=JSON.parse(page.match(/const heroOnlyCovers=(\[.*?\]);/)[1]).map(x=>x.src);
@@ -281,7 +285,12 @@ for(const page of [html,offline]){
   a(firstTiles.at(-1).x+firstTiles.at(-1).w/2>w*.95,'first frame stretches edge to edge');
   a(firstTiles[1].x-firstTiles[0].x<firstTiles[0].w,'cards fan and overlap like an accordion');
  }
- a(model.accordionFrame(1050).spread<.25);
+ a(model.accordionFrame(1000).spread<.25&&model.accordionFrame(1000).pan<-.25,'first contraction drives left');
+ a.equal(model.accordionFrame(2000).spread,1,'second beat stretches the entire spread');
+ a(model.accordionFrame(3000).spread<.25&&model.accordionFrame(3000).pan>.25,'second contraction drives right');
+ a(model.accordionFrame(4390).spread<.75&&model.accordionFrame(4800).spread===1,'last squeeze prepares the first domino');
+ const closed=Array.from(model.accordionLayout(390,844,63,.42));
+ a(closed.every(tile=>tile.y===closed[0].y&&tile.tilt===0),'folding keeps the row level; individual cards never wag');
  a.equal(model.accordionFrame(4000).spread,1,'four seconds of folding and spreading');
  a(!model.accordionFrame(4999).domino);
  a(model.accordionFrame(5000).domino,'dominoes begin at the five-second mark');
