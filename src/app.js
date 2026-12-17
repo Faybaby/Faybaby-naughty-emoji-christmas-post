@@ -1198,7 +1198,7 @@ function heroRotation(start){
  const order=heroCoverGroups.map((_,i)=>(i+start)%heroCoverGroups.length);
  if(start===1){
   const train=order.findIndex(i=>coverNames[heroCoverGroups[i][2]]==='Christmas Express');
-  if(train>2)order.splice(2,0,order.splice(train,1)[0]);
+  if(train>1)order.splice(1,0,order.splice(train,1)[0]); // Day: train second, zombie third.
  }
  return order;
 }

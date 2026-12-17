@@ -72,8 +72,9 @@ for(const page of [html,offline]){
  const dayShown=new Set(imagePaths);
  const dayOrder=[...featureArt.slice(1),featureArt[0]];
  const trainIndex=dayOrder.findIndex(group=>group[2]===62);
- dayOrder.splice(2,0,dayOrder.splice(trainIndex,1)[0]);
- a.deepEqual(dayOrder[2],[45,43,62],'Christmas Express is centered in the third day trio');
+ dayOrder.splice(1,0,dayOrder.splice(trainIndex,1)[0]);
+ a.deepEqual(dayOrder[1],[45,43,62],'Christmas Express is centered in the second day trio');
+ a.deepEqual(dayOrder[2],[66,67,145],'the exact Zombie trio is third in day mode');
  a.equal(featureArt.filter(group=>group.includes(66)&&group.includes(67)).length,1,'only the zombie trio uses the Gold and Lemon pair');
  for(let i=1;i<featureArt.length;i++){
   fake.manual();a.deepEqual(imagePaths,dayOrder[i]);
