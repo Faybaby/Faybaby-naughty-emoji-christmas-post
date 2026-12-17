@@ -17,6 +17,12 @@ a.deepEqual([27,24,4].map(i=>showcase[i].image),[111,108,47]);
 for(const page of [html,offline]){
  a(page.includes('[27,24,4].forEach((n,i)=>fan[i].src=covers[n]);'));
  a(!page.includes('startHeroCycle'));
+ a.equal((page.match(/class="mini-slot"/g)||[]).length,3);
+ a(page.includes('width:57%;left:21.5%'));
+ a(page.includes('--x:-16%;--y:11%;--angle:-22deg'));
+ a(page.includes('--x:17%;--y:7%;--angle:19deg'));
+ a(page.includes('--x:-3%;--y:-1%;--angle:-6deg'));
+ a(page.includes('.mini-slot:hover .mini{transform:rotate(calc(-1 * var(--angle))) translateY(-23%) rotate(var(--angle))}'));
 }
 for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);
