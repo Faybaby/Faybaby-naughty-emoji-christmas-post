@@ -23,7 +23,6 @@ const raw=template.replace(/art\/\d+\.webp/g,file=>{
 assert.equal(assets.size,62);
 assert(!raw.includes('/* @embed'));
 fs.writeFileSync('index.html',raw);
-fs.writeFileSync(output+'card-source.txt',raw);
 // The online build fetches its portable card file only when requested.
 let site=template;
 const groupCounts={Friends:15,Bestie:10,'Crush & Lover':8,Work:7,Family:10};
@@ -43,6 +42,7 @@ assert.equal(seasonalMessages.length,50);
 assert.equal(new Set(seasonalMessages.map(x=>x.message)).size,50);
 for(const [name,count] of Object.entries(groupCounts))assert.equal(seasonalMessages.filter(x=>x.group===name).length,count);
 const poolAnchor='      const state = {';
+function withSeasonalPool(site){
 assert.equal(site.split(poolAnchor).length,2);
 site=site.replace(poolAnchor,()=>[
  '      const originalTemplateSizes=Object.fromEntries(Object.values(ROLES).map(role=>[role.key,role.templates.length]));',
@@ -62,6 +62,9 @@ site=site.replace(oldShuffle,`btnRandomRoast.addEventListener('click', () => {
  const draw=Math.floor(Math.random()*(total-1));
  loadRoleTemplate(state.role,draw>=current?draw+1:draw,false);
 });`);
+return site;
+}
+site=withSeasonalPool(site);
 const homepage='https://animatedxmascards.com/';
 const seoTitle='Free Animated Christmas Cards to Send by Text | Naughty Emoji';
 const seoDescription='Make a free animated Christmas card. Choose a surprise envelope, write a message and copy a link to share. No sign-up needed.';
@@ -131,11 +134,25 @@ site=site.replace(initCTA,()=>initCTA+`
       });
 `);
 site=site.replace('<img id="miniCover" hidden alt="Cover preview"','<img id="miniCover" hidden alt="Your selected Christmas card cover"');
+const translatedClues=Object.fromEntries(read('quiz-translations.txt').trim().split(/\r?\n/).map(line=>{
+ const [answer,...translations]=line.split('|');
+ assert(answer&&translations.length===3&&translations.every(Boolean));
+ return [answer,translations];
+}));
+const originalAnswers=read('app.js').match(/const meanings=\[([\s\S]*?)\]\.join/)[1]
+ .split('\n').flatMap(line=>line.match(/^'(.*)'[,]?$/)?.[1].split('|')??[]);
+const seasonalClueMeanings=read('emoji-meanings.txt').trim().split(/\r?\n/);
+assert.equal(seasonalClueMeanings.length,seasonalMessages.length);
+const allAnswers=[...new Set([...originalAnswers,...seasonalClueMeanings])];
+assert.equal(Object.keys(translatedClues).length,allAnswers.length);
+for(const answer of allAnswers)assert(translatedClues[answer], 'Missing translation for '+answer);
+for(let i=0;i<3;i++)assert.equal(new Set(allAnswers.map(a=>translatedClues[a][i])).size,allAnswers.length);
 const localeData=[
  'const uiLocaleIndex='+JSON.stringify({en:-1,'zh-CN':0,ja:1,es:2})+';',
- 'const uiDictionary='+JSON.stringify(languageMode.dict).replaceAll('<','\\u003c')+';',
+ 'const uiDictionary='+JSON.stringify({...languageMode.dict,...translatedClues}).replaceAll('<','\\u003c')+';',
  'const localizedWishes='+JSON.stringify(languageMode.localized).replaceAll('<','\\u003c')+';'
 ].join('\n');
+function withLanguages(site){
 assert(site.includes(poolAnchor));
 site=site.replace(poolAnchor,()=>localeData+'\n'+read('language-runtime.js')+'\n'+poolAnchor);
 assert(site.includes('<div class="intro">'));
@@ -156,8 +173,10 @@ site=site.replace('const total=ROLES[state.role].templates.length;','const total
 site=site.replace('const list = ROLES[state.role].templates;','const list = templatesFor(ROLES[state.role]);');
 site=site.replace('state.templateIdx % role.templates.length) + 1}/${role.templates.length}','state.templateIdx % templatesFor(role).length) + 1}/${templatesFor(role).length}');
 
-const seasonalClueMeanings=read('emoji-meanings.txt').trim().split(/\r?\n/);
-assert.equal(seasonalClueMeanings.length,seasonalMessages.length);
+return site;
+}
+site=withLanguages(site);
+function withMeaningQuiz(site){
 const oldQuestion=site.indexOf('const puzzles='),questionEnd=site.indexOf('const scratchQuiz=',oldQuestion);
 assert(oldQuestion>=0&&questionEnd>oldQuestion&&site.includes('const originalTemplateSizes='));
 site=site.slice(0,oldQuestion)+'const seasonalClueMeanings='+JSON.stringify(seasonalClueMeanings)+';\n'+read('meaning-quiz.js')+site.slice(questionEnd);
@@ -175,8 +194,31 @@ site=site.replace("   animateQuestion(box,btns.find(x=>x.a===answer)?.b,true);",
 site=site.replace("folioHint.textContent='Choose an answer to unlock the message';","folioHint.textContent=uiPhrase('Guess what the emojis mean, or skip to the card');");
 site=site.replace("'Not quite. Try again!':'One left. Give it a tap!'","uiPhrase('Not quite. Try again!'):uiPhrase('One left. Give it a tap!')");
 site=site.replace("title.textContent='✦ Close! Let’s reveal the real message…';","title.textContent=uiPhrase('Close! Opening the card…');");
-site=site.replace('</head>','<style>.meaning-entry{display:grid;gap:10px;margin:12px 0}.meaning-entry input{width:100%;min-width:0;background:#fff9eb;color:#242521;border:1px solid #967b5c;border-radius:10px;padding:11px;font-size:16px}.meaning-entry button{width:100%;padding:10px}.riddle .pick{overflow-wrap:anywhere}.riddle .skipQ{min-height:39px}</style>\n</head>');
+site=site.replace('</head>','<style>.meaning-entry{display:grid;gap:10px;margin:12px 0}.meaning-entry input{width:100%;min-width:0;background:#fff9eb;color:#242521;border:1px solid #967b5c;border-radius:10px;padding:11px;font-size:16px}.meaning-entry button{width:100%;padding:10px}.riddle .pick{overflow-wrap:anywhere}.riddle .skipQ{min-height:39px}.quiz-language{margin-block:8px 2px;text-align:center}.quiz-language select{font-size:16px}</style>\n</head>');
 assert(!site.includes('Which emoji comes first?')&&!site.includes('Auto-pick in')&&!site.includes('animateQuestion('));
+site=site.replaceAll('title.textContent=question;box.append(title);','quizLabel(title,question);box.append(title);');
+site=site.replace("const b=button(a,()=>{","const b=button(uiPhrase(a),()=>{");
+site=site.replace("});b.dataset.letter='ABC'[j];","});quizLabel(b,a);b.dataset.letter='ABC'[j];");
+site=site.replace("b.textContent=a;b.dataset.letter='ABC'[j];","quizLabel(b,a);b.dataset.letter='ABC'[j];");
+site=site.replace("+'  ✦  '+a,a);","+'  ✦  '+uiPhrase(a),uiPhrase(a));");
+site=site.replace("button(uiPhrase(scratchMode?'Skip to scratch':'Reveal message'),()=>reveal(''),'skipQ');","quizLabel(button('',()=>reveal(''),'skipQ'),scratchMode?'Skip to scratch':'Reveal message');");
+site=site.replace("skip.textContent=uiPhrase('Skip to the card');","quizLabel(skip,'Skip to the card');");
+site=site.replace(" scratchQuiz.showModal();"," attachQuizLanguage(box);\n scratchQuiz.showModal();");
+site=site.replace("   folioQuiz.append(box);","   folioQuiz.append(box);\n   attachQuizLanguage(box);");
+site=site.replace("    const btns=[];\n","").replace("     btns.push({b,a});\n","").replace("      const rightBtn=btns.find(x=>x.a===answer)?.b;\n","");
+site=site.replace("       ctx.timer=setTimeout(()=>proceed(a),620);","       ctx.timer=setTimeout(()=>proceed(uiPhrase(a)),620);");
+site=site.replace("       if(rightBtn)rightBtn.classList.add('correct');\n       title.textContent=uiPhrase('Close! Opening the card…');","       quizLabel(title,'Not quite. Try again!');");
+site=site.replace("       ctx.timer=setTimeout(()=>proceed(a),860);","       picked=false;");
+site=site.replace("       title.textContent=uiPhrase('Spot on! Opening your card…');","       quizLabel(title,'Spot on! Opening your card…');");
+assert(!site.includes('ctx.timer=setTimeout(()=>proceed(a),860)'));
+return site;
+}
+site=withMeaningQuiz(site);
+// The repository-root HTML remains the older standalone snapshot. Newly saved cards
+// use the same quiz and language implementation as the hosted page.
+const offline=withMeaningQuiz(withLanguages(withSeasonalPool(raw)));
+for(const m of offline.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g))new vm.Script(m[2]);
+fs.writeFileSync(output+'card-source.txt',offline);
 // Add the same accessible sound switch to the editor, the reveal views and both quiz layouts.
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
 const soundPatch=(before,after)=>{
@@ -193,9 +235,9 @@ for(const name of ['result','builder','unwrap']){
  site=site.replace(region,(_,start,end)=>start.replace(tabs,'<div class="xmas-lang-row xmas-settings">'+languageMode.menu+soundToggle+'</div>')+end);
 }
 soundPatch('<div class="folio-btns">','<div class="folio-btns">'+soundToggle);
-soundPatch('box.append(status);button(uiPhrase(scratchMode?', 'box.append(status);box.insertAdjacentHTML("beforeend",'+JSON.stringify(soundToggle)+');xmasSfx.refresh();paintLocalizedInterface();button(uiPhrase(scratchMode?');
+soundPatch('box.append(status);quizLabel(button(', 'box.append(status);box.insertAdjacentHTML("beforeend",'+JSON.stringify(soundToggle)+');xmasSfx.refresh();paintLocalizedInterface();quizLabel(button(');
 soundPatch('turn.onclick=finish;', "turn.onclick=e=>{xmasSfx.play('envelope',e);finish()};");
-soundPatch("const b=button(a,()=>{", "const b=button(a,e=>{");
+soundPatch("const b=button(uiPhrase(a),()=>{", "const b=button(uiPhrase(a),e=>{");
 soundPatch(" reveal(uiPhrase(tries?", " xmasSfx.play('correct',e);\n reveal(uiPhrase(tries?");
 soundPatch("     b.onclick=()=>{", "     b.onclick=e=>{");
 soundPatch("       b.classList.add('correct');", "       xmasSfx.play('correct',e);\n       b.classList.add('correct');");

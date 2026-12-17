@@ -1,14 +1,14 @@
 # Christmas Post · 圣诞盲盒贺卡
 
-[打开在线版](https://naughty-emoji-christmas-post.workspace-223531.chatgpt.site) · [下载完整 ZIP](https://github.com/Faybaby/Faybaby-naughty-emoji-christmas-post/archive/refs/heads/main.zip)
+[打开在线版](https://animatedxmascards.com/) · [下载完整 ZIP](https://github.com/Faybaby/Faybaby-naughty-emoji-christmas-post/archive/refs/heads/main.zip)
 
-解压后用浏览器打开根目录的 **index.html** 就能离线运行。字体、插画、邮票和预录语音都已内嵌。手机上的文件预览器可能无法执行动画，建议用系统浏览器打开在线版。
+想把新版互动贺卡发给朋友，请在在线版点击 **Save card file**。已下载的旧 HTML 不会自动更新，请重新保存。仓库 ZIP 根目录的 **index.html** 是旧版独立快照。字体、插画、邮票和预录语音都已内嵌。手机上的文件预览器可能无法执行动画，建议用系统浏览器打开在线版。
 
 ## 开卡
 
 - 每次新开盲盒独立抽取封面，彩图概率为 30%，纯色为 70%。24 款彩图按 12 组主题轮换，抽到纯色时会保留下一个彩图名额。18 枚复古邮票单独洗牌。
 - 19 张内页都有独立的铅笔路径，先画轮廓，再分区上色。展开贺卡时还会依次贴邮票、盖邮戳。系统开启减少动态效果时会简化动画。
-- 问答提供三个选项。等待 3 秒仍未操作时，模拟指针会移向答案并点选。用户可随时抢先作答。
+- 新版问答提供三个选项，只有一个正确答案。切换语言只翻译选项。答错可重试，也可以跳过。网页及新下载的贺卡都不会自动代答。
 - 圣诞老人、驯鹿和姜饼人会随机出现在盲盒中。也可以在编辑栏点 **Santa**、**Reindeer** 或 **Gingerbread** 直接使用。
 - 奶龙有两套配对款。点 **Nailong Gift** 或 **Nailong Tree** 会同时选好内页和封面，之后可以单独更换封面。两款黄色极简封面也收录在 **Choose cover** 里。
 - 在 **Edit card** 里可以改文字、换内页、指定封面和邮票。**Unfold card** 会重播这张卡。横竖版切换和分享都会保留已选款式。
@@ -23,7 +23,7 @@ npm run build
 npm test
 ```
 
-构建会生成可携带的单文件 `index.html` 和适合静态托管的 `dist/`。部署时请保留 `dist/art/` 和 `dist/card-source.txt`。后者供在线用户下载完整离线贺卡。
+构建生成适合静态托管的 `dist/`。新版离线模板是 `dist/card-source.txt`，可以复制为 `card.html` 后在浏览器中离线打开。部署时请保留 `dist/art/` 和 `dist/card-source.txt`。后者供在线用户下载完整离线贺卡。
 
 | 文件 | 用途 |
 | --- | --- |

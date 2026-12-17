@@ -7,8 +7,13 @@ const originalRiddles=[
 const authoredMeanings=new Map(originalRiddles.map(([message,icons],i)=>[meaningKey(message,icons),meanings[i]]));
 seasonalMessages.forEach((item,i)=>authoredMeanings.set(meaningKey(item.message,item.emojis),seasonalClueMeanings[i]));
 function questionFor(msg,icons){
- const answer=activeLanguage==='en'?authoredMeanings.get(meaningKey(msg,icons)):null;
- const question=uiPhrase('What do these emojis mean?');
+ const answer=authoredMeanings.get(meaningKey(msg,icons));
+ const key=meaningKey(msg,icons);
+ // Keep the same options and ordering whenever the same card is opened.
+ let seed=2166136261;
+ for(let i=0;i<key.length;i++)seed=Math.imul(seed^key.charCodeAt(i),16777619);
+ const next=n=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)%n};
+ const question='What do these emojis mean?';
  if(!answer){
    const cues=[
     [/💌|💘|💕|💍|❤️|😘|🥰/gu,'A sweet note for someone special'],
@@ -28,17 +33,17 @@ function questionFor(msg,icons){
    // If someone uses many unrelated emoji, keep distractors outside the recognized themes.
    pool.push('A weather report from the airport','Instructions for changing a tire');
    const choices=[matchedMeaning];
-   while(choices.length<3) choices.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+   while(choices.length<3) choices.push(pool.splice(next(pool.length),1)[0]);
    for(let i=choices.length-1;i>0;i--){
-     const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];
+     const j=next(i+1);[choices[i],choices[j]]=[choices[j],choices[i]];
    }
-   return {question:uiPhrase('Which theme best fits these emojis?'),answer:uiPhrase(matchedMeaning),answers:choices.map(uiPhrase)};
+   return {question:'Which theme best fits these emojis?',answer:matchedMeaning,answers:choices};
  }
  const distractors=[...new Set(authoredMeanings.values())].filter(value=>value&&value!==answer);
  const answers=[answer];
- while(answers.length<3&&distractors.length)answers.push(distractors.splice(Math.floor(Math.random()*distractors.length),1)[0]);
+ while(answers.length<3&&distractors.length)answers.push(distractors.splice(next(distractors.length),1)[0]);
  for(let i=answers.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]];
+   const j=next(i+1);[answers[i],answers[j]]=[answers[j],answers[i]];
  }
  return {question,answer,answers};
 }

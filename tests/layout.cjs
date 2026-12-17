@@ -74,25 +74,28 @@ const quizStart="const scratchQuiz=document.getElementById('scratchQuiz');";
 const quizEnd='const useNote=document.createElement';
 const testLogic=offline.slice(offline.indexOf(quizStart),offline.indexOf(quizEnd));
 const liveQuiz=part(quizStart,quizEnd);
-for(const authored of [true,false]){
+for(const [format,logic] of [['web',liveQuiz],['download',testLogic]]) for(const authored of [true,false]){
  const dialog=new Node('dialog'),card=new Node('card'),screen=new Node('screen');
  card.append(new Node('.scratch-wrap'));
- let reveals=0,correctSounds=0;
+ let reveals=0,correctSounds=0;const timers=[];
  const c=vm.createContext({document:{getElementById:()=>dialog,createElement:n=>new Node(n)},resultCard:card,screenResult:screen,window:{},state:{role:'bestie',message:'Test',emojis:['🎅','🎄']},
-   xmasSfx:{refresh(){},play(kind){a.equal(kind,'correct');correctSounds++}},paintLocalizedInterface(){},uiPhrase:x=>x,questionFor:()=>({question:'What do these emojis mean?',answer:authored?'ok':'winter',answers:authored?['x','y','ok']:['x','winter','z']}),
+   setTimeout:fn=>timers.push(fn),quizLabel:(n,t)=>{n.textContent=t},attachQuizLanguage(){},xmasSfx:{refresh(){},play(kind){a.equal(kind,'correct');correctSounds++}},paintLocalizedInterface(){},uiPhrase:x=>x,questionFor:()=>({question:'What do these emojis mean?',answer:authored?'ok':'winter',answers:authored?['x','y','ok']:['x','winter','z']}),
    reduced:{matches:true},scratchMode:true,fitText(){},resultScratch:{paintFoil(){reveals++}},ROLES:{bestie:{foilColors:[]}}});
- vm.runInContext(liveQuiz,c);
+ vm.runInContext(logic,c);
  c.quiz(false);
  const box=dialog.list[0];
  a(dialog.open);
  a.equal(reveals,0);
  a.equal(box.list.filter(n=>n.className==='pick').length,3);
+ a.equal(timers.length,0);
+ box.list.find(n=>n.textContent==='x').click();
+ a(dialog.open);a.equal(reveals,0);
  const action=box.list.find(n=>n.textContent===(authored?'ok':'winter'));
  a(action);
  action.click();
  a(!dialog.open);
  a.equal(reveals,1);
- a.equal(correctSounds,1);
+ a.equal(correctSounds,format==='web'?1:0);
 }
 a(!html.includes('Which emoji comes first?')&&!html.includes('Auto-pick in')&&!html.includes('animateQuestion('));
 a(html.includes('authoredMeanings.get(meaningKey(msg,icons))'));
@@ -106,39 +109,39 @@ for(const [icons,expected] of [[['🍕','🥧','🎄'],'Getting together for hol
  a.equal(answers.filter(x=>x===answer).length,1);
  a(!answers.includes('private wish'));
 }
-console.log('PASS online semantic quiz, three semantic choices with one correct answer, optional skip, no auto-guess.');
-for(const modal of [false,true]){
- for(const mode of ['auto','manual','late','reduced','cancel']){
-  let t=0,frames=new Map(),id=0,clicked=0,correct,container;
-  const scratch=new Node('dialog'),folio=new Node('folio'),folioQuiz=new Node('panel'),resultCard=new Node('card');
-  folio.open=modal;resultCard.append(new Node('.scratch-wrap'));
-  const unboxOverlay=new Node('envelope');unboxOverlay.classList.add('hidden');
-  const c=vm.createContext({innerWidth:414,innerHeight:580,requestAnimationFrame:f=>{frames.set(++id,f);return id},cancelAnimationFrame:n=>frames.delete(n),
-    document:{getElementById:()=>scratch,createElement:n=>new Node(n)},resultCard,screenResult:new Node('screen'),window:{},state:{role:'bestie',message:'Test',emojis:['🎅','🎄']},
-    questionFor:()=>({question:'Guess!',answer:'ok',answers:['x','y','ok']}),isUnboxing:false,unboxOverlay,reduced:{matches:mode==='reduced'},getComputedStyle:()=>({transform:'none'}),folio,folioQuiz,
-    scratchMode:true,fitText(){},resultScratch:{paintFoil(){clicked++}},ROLES:{bestie:{foilColors:[]}}});
-  vm.runInContext(testLogic,c);
-  if(!modal){
-   c.quiz(false);container=scratch.list[0];a(scratch.open);a.equal(container.list.filter(n=>n.className==='pick').length,3);correct=container.list.find(n=>n.textContent==='ok');
-  }else{
-   container=new Node('box');correct=new Node('button');correct.onclick=()=>clicked++;
-   container.append(new Node('strong'),correct);folioQuiz.append(container);c.animateQuestion(container,correct,true);
-  }
-  const step=ms=>{for(let j=0;j<ms;j+=10){let f=[...frames.values()];frames.clear();t+=10;f.forEach(fn=>fn(t))}};
-  step(110);c.document.hidden=true;step(4400);a.equal(clicked,0);c.document.hidden=false;
-  if(mode==='manual')correct.click();
-  if(mode==='cancel'){if(modal){folio.open=false}else scratch.oncancel({preventDefault(){}})}
-  step(2820);
-  if(mode==='auto'||mode==='late'||mode==='reduced')a.equal(clicked,0);
-  if(mode==='late'){step(760);a.equal(clicked,0);correct.click()}
-  step(2100);
-  a.equal(clicked,mode==='cancel'&&modal?0:1);
-  if(!modal)a(!scratch.open);
-  a.equal(frames.size,0);
-  a.equal(!!correct.dataset.autoPicked,mode==='auto'||mode==='reduced');
- }
+// Both builds use canonical answer keys and a localized label for each key.
+function segment(page,start,end){
+ const from=page.indexOf(start),to=page.indexOf(end,from+1);a(from>=0&&to>from);
+ return page.slice(from,to);
 }
-console.log('PASS legacy offline quiz regression checks.');
+let previous;
+for(const page of [html,offline]){
+ a(!page.includes('Auto-pick in')&&!page.includes('Which emoji comes first?'));
+ a(!page.includes('ctx.timer=setTimeout(()=>proceed(a),860)'));
+ const dictionaries=vm.runInNewContext(segment(page,'const uiLocaleIndex=','const localizedWishes=')+';uiDictionary');
+ const seasonal=vm.runInNewContext(segment(page,'const seasonalMessages=','for(const {keys,emojis,message} of seasonalMessages)')+';seasonalMessages');
+ const clues=vm.runInNewContext(segment(page,'const seasonalClueMeanings=','// Key by the message and emoji run.')+';seasonalClueMeanings');
+ const fn=segment(page,'function questionFor(msg,icons){','const scratchQuiz=');
+ const key=(m,e)=>JSON.stringify([m,e.join('')]);
+ const answers=new Map(seasonal.map((item,i)=>[key(item.message,item.emojis),clues[i]]));
+ const result=vm.runInNewContext(fn+';questionFor',{authoredMeanings:answers,meaningKey:key});
+ const fingerprints=[];
+ for(const item of seasonal){
+  const choices=result(item.message,item.emojis);
+  a.equal(choices.answer,answers.get(key(item.message,item.emojis)));
+  a.equal(choices.answers.length,3);
+  for(const locale of [-1,0,1,2]){
+   const labels=choices.answers.map(id=>locale<0?id:dictionaries[id][locale]);
+   const correct=locale<0?choices.answer:dictionaries[choices.answer][locale];
+   a.equal(labels.filter(label=>label===correct).length,1);
+   a.equal(new Set(labels).size,3);
+  }
+  fingerprints.push([...choices.answers]);
+ }
+ a.equal(dictionaries['A lag spike ate your gift'][0],'网络太卡，礼物没送出去');
+ if(previous)a.deepEqual(fingerprints,previous);else previous=fingerprints;
+}
+console.log('PASS web and download quizzes: 50 curated cards × four languages, matching choices, one correct answer, no automatic picks.');
 
 // Exercise the hosted sound engine without browser-specific audio hardware.
 {

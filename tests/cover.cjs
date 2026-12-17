@@ -2,10 +2,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const dist='dist/';
 const read=f=>fs.readFileSync(f,'utf8');
 const main=read(dist+'index.html');
-const raw=read('index.html');
+const raw=read(dist+'card-source.txt');
 assert.equal((main.match(/<div class="ax-head">/g)||[]).length,5);
 assert(!main.includes('<header class="ax-head">'));
-assert.equal(read(dist+'card-source.txt'),raw);
+assert(!raw.includes('function animateQuestion('));
+assert(raw.includes('const authoredMeanings='));
 for(const src of [main,raw]){
  let i=0;
  for(const m of src.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g)){

@@ -15,8 +15,22 @@ function uiPhrase(text){
  const translated=uiDictionary[text.trim()]?.[uiLocaleIndex[activeLanguage]];
  return translated?text.replace(text.trim(),()=>translated):text;
 }
+function quizLabel(node,label){
+ node.dataset.quizLabel=label;
+ node.textContent=uiPhrase(label);
+}
+function attachQuizLanguage(box){
+ const settings=document.createElement('div');
+ settings.className='quiz-language';
+ settings.innerHTML=document.querySelector('.xmas-lang').outerHTML;
+ settings.querySelector('select').value=activeLanguage;
+ settings.querySelector('span').textContent=uiPhrase('Language');
+ settings.querySelector('select').setAttribute('aria-label',uiPhrase('Language'));
+ box.append(settings);
+}
 function paintLocalizedInterface(){
  document.documentElement.lang=activeLanguage;
+ document.querySelectorAll('[data-quiz-label]').forEach(node=>{node.textContent=uiPhrase(node.dataset.quizLabel)});
  const roots=[
    '#screen-hero','#ax-home-guide h2','#ax-home-guide .ax-eyebrow','#ax-home-guide .ax-tpl-btn','#ax-home-guide nav','#ax-home-guide .ax-cta',
    '#screen-builder button:not(.emoji-chip)','#screen-builder label','#screen-result button:not(.emoji-chip)',
@@ -37,7 +51,7 @@ function paintLocalizedInterface(){
    uiOriginals.set(node,{english,rendered});
   }
  });
- document.querySelectorAll('#chooseRole, #screen-builder [placeholder], #friend-guess-input, .xmas-language').forEach(element=>{
+ document.querySelectorAll('#chooseRole, #screen-builder [placeholder], #friend-guess-input').forEach(element=>{
    let attrs=uiAttrOriginals.get(element);
    if(!attrs){attrs={};uiAttrOriginals.set(element,attrs)}
    for(const name of ['aria-label','placeholder']){
@@ -49,15 +63,20 @@ function paintLocalizedInterface(){
      attrs[name]={english:original,rendered};
    }
  });
- document.querySelectorAll('.xmas-language').forEach(select=>{if(select.value!==activeLanguage)select.value=activeLanguage});
+ document.querySelectorAll('.xmas-language').forEach(select=>{
+   if(select.value!==activeLanguage)select.value=activeLanguage;
+   select.setAttribute('aria-label',uiPhrase('Language'));
+   select.previousElementSibling.textContent=uiPhrase('Language');
+ });
 }
 function installLanguageControls(){
- document.querySelectorAll('.xmas-language').forEach(picker=>picker.addEventListener('change',()=>{
-   if(!Object.hasOwn(uiLocaleIndex,picker.value))return;
+ document.addEventListener('change',event=>{
+   const picker=event.target;
+   if(!picker.matches?.('.xmas-language')||!Object.hasOwn(uiLocaleIndex,picker.value))return;
    activeLanguage=picker.value;
    try{localStorage.setItem('xmas-ui-language',activeLanguage)}catch{}
    paintLocalizedInterface();
- }));
+ });
  paintLocalizedInterface();
  // Only watch controls whose labels the existing tool changes after user actions.
  let pending=false;
