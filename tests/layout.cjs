@@ -17,12 +17,12 @@ const character=name=>/^(Niu Lai|Nailong)/.test(name);
 for(const page of [html,offline]){
  const featureArt=JSON.parse(page.match(/const heroCoverGroups=(\[.*?\]);/)[1])
   .map(group=>group.map(i=>coverPairs[i].image));
- a.deepEqual(featureArt.slice(0,2),[[115,108,114],[67,66,145]]);
+ a.deepEqual(featureArt.slice(0,3),[[115,108,114],[67,66,145],[131,134,127]]);
  a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
  a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
  a.deepEqual(new Set(featureArt.flat()),new Set(coverPairs.map(p=>p.image)));
  let ordinary=false;
- for(const group of featureArt.slice(2)){
+ for(const group of featureArt.slice(3)){
   a.equal(new Set(group).size,3);
   const names=group.map(id=>coverPairs.find(p=>p.image===id).name);
   if(names.some(character)){

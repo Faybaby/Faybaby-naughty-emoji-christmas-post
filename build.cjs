@@ -20,7 +20,7 @@ const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">So
 // Slots are left, right, center. Keep the opening trio unchanged.
 const sageTrio=[67,66,145];
 const heroCoverGroups=[
- [115,108,114], sageTrio, [112,110,116],
+ [115,108,114], sageTrio, [131,134,127], [112,110,116],
  [120,113,122], [111,123,121], [117,109,119], [66,67,118], [68,69,108], // Niu Lai and Nailong.
  [51,124,125], [45,43,62], // Trees; then a tree, decorations, and the Christmas train.
  [52,53,61], [44,54,56], [46,55,140],
