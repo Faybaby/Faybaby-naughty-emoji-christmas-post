@@ -121,7 +121,22 @@ a(portraitIndex>=0);
 a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex]})+';'));
 a(appFiles.includes("edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}"));
 a(appFiles.includes("preset.closest('[data-rack-card]')?'rack':null"));
-a(home.includes('/?preset=crush&amp;note=0&amp;edition=pearl#card-maker'));
+const petCases={crush:[8,131],coworker:[4,127]};
+const showcase=home.slice(home.indexOf('class="ax-showcase"'),home.indexOf('id="guide"'));
+for(const [role,[deck,image]] of Object.entries(petCases)){
+ a(showcase.includes('src="/art/'+image+'.webp"'));
+ a(showcase.includes('/?preset='+role+'&amp;note=0&amp;edition=sample#card-maker'));
+ a(covers.some(p=>p.id===deck&&p.image===image));
+}
+const showcaseSamples=Object.fromEntries(Object.entries(petCases).map(([role,[deck,image]])=>[role,[deck,covers.findIndex(p=>p.image===image)]]));
+a(appFiles.includes('const showcaseSamples='+JSON.stringify(showcaseSamples)+';'));
+const showcaseStart=appFiles.indexOf('const showcaseSamples='), showcaseEnd=appFiles.indexOf("byId('ax-home-guide').addEventListener",showcaseStart);
+for(const [key,[deck,index]] of Object.entries(showcaseSamples)){
+ const ctx={state:{},guidePresets:{[key]:{message:'old',emojis:[]}},ROLES:{[key]:{}},drawStationery(){ctx.state.classic=true},loadRoleTemplate(){},pairArtwork(id,i){ctx.design=id;ctx.index=i},localNote:x=>x,sceneNotes:new Map([[deck,[{message:'pet wish',emojis:['🎁']}]]]),matchedMessages:new Map(),showScreen(){},roleBtns:[]};
+ vm.runInNewContext(appFiles.slice(showcaseStart,showcaseEnd)+'openGuidePreset('+JSON.stringify(key)+',"sample")',ctx);
+ a.equal(ctx.design,deck);a.equal(ctx.index,index);a.equal(ctx.state.classic,false);
+ a.equal(ctx.state.message,'pet wish');a.equal(ctx.matchedMessages.get('pet wish'),deck);
+}
 a(covers.some(x=>x.image===108&&x.id===28));
 
 const crushPage=htmlFor('/christmas-card-for-crush/');

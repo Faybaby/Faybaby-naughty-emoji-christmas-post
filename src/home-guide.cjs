@@ -27,9 +27,10 @@ const marks={'how-it-works-title':'envelope','features-title':'foil','card-ideas
 const title=(id,k,h,sub='')=>'<div class="ax-head"><p class="ax-eyebrow">'+e(k)+'</p>'+icon(marks[id])+'<h2 id="'+id+'">'+e(h)+'</h2>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div>';
 const section=(id,k,h,sub,body)=>'<section id="'+id+'" class="ax-section" aria-labelledby="'+id+'-title">'+title(id+'-title',k,h,sub)+body+'</section>';
 const payload=Object.fromEntries(roles.map(([key,,,emojis,message])=>[key,{emojis:emojis.split(' '),message}]));
+const sampleCovers={crush:131,coworker:127};
 const samples='<div class="ax-showcase"><h3>Two cards you can try</h3><div class="ax-grid-2">'+[
- ['crush',108,'A Christmas note for your crush','A playful opener you can send as a surprise.','pearl'],
- ['coworker',112,'A card for your work bestie','An inbox joke for someone who’s ready to log off.']
+ ['crush',sampleCovers.crush,'A Christmas note for your crush','A playful opener you can send as a surprise.','sample'],
+ ['coworker',sampleCovers.coworker,'A card for your work bestie','A stocking puppy for someone who’s ready to log off.','sample']
 ].map(([key,source,title,description,edition])=>'<figure class="ax-card ax-sample"><img src="/art/'+source+'.webp" width="540" height="720" alt="'+e(title)+' cover" loading="lazy" decoding="async" class="ax-sample-cover"><figcaption><h4>'+e(title)+'</h4><p>'+e(description)+'</p><a href="/?preset='+key+ '&amp;note=0'+(edition?'&amp;edition='+edition:'')+'#card-maker">Try this card <span aria-hidden="true">→</span></a></figcaption></figure>').join('')+'</div></div>';
 const rackAlternateCovers={crush:115,sibling:108};
 const roleCovers=[120,109,116,112,119,113,68,53];
@@ -42,4 +43,4 @@ const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+
  section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
  '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+
  renderFooter(true)+'</div>';
-module.exports={faq,payload,body,rackAlternateCovers,presetCovers:Object.fromEntries(roles.map(([key],i)=>[key,roleCovers[i]]))};
+module.exports={faq,payload,body,sampleCovers,rackAlternateCovers,presetCovers:Object.fromEntries(roles.map(([key],i)=>[key,roleCovers[i]]))};

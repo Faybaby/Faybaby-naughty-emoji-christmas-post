@@ -154,24 +154,32 @@ assert(site.includes(mainEnd));
 site=site.replace(mainEnd,homeGuide.body+'\n'+mainEnd);
 site=site.replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");');
 const pearlSample=pairs.findIndex(cover=>cover.image===108);
-const rackSamples=Object.fromEntries(Object.entries(homeGuide.rackAlternateCovers).map(([key,image])=>{
+const samplePairs=(entries)=>Object.fromEntries(Object.entries(entries).map(([key,image])=>{
  const index=pairs.findIndex(cover=>cover.image===image);
- assert(index>=0,'Missing homepage rack cover: '+key);
+ assert(index>=0,'Missing homepage sample cover: '+key);
  return [key,[pairs[index].id,index]];
 }));
+const rackSamples=samplePairs(homeGuide.rackAlternateCovers);
+const showcaseSamples=samplePairs(homeGuide.sampleCovers);
 assert(pearlSample>=0);
 const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
 assert(site.includes(initCTA));
 site=site.replace(initCTA,()=>initCTA+`
       const guidePresets=${JSON.stringify(homeGuide.payload)};
       const rackSamples=${JSON.stringify(rackSamples)};
+      const showcaseSamples=${JSON.stringify(showcaseSamples)};
       function openGuidePreset(key,edition=null) {
         if(!Object.hasOwn(guidePresets,key)||!Object.hasOwn(ROLES,key)) return;
-        const choice=guidePresets[key];
+        let choice=guidePresets[key];
         state.recipient=''; state.unwrapData=null; state.cameFromBuilder=false;
         drawStationery();
         loadRoleTemplate(key,0,true);
         if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});
+        else if(edition==='sample'&&Object.hasOwn(showcaseSamples,key)){
+          const [scene,index]=showcaseSamples[key];
+          state.classic=false;pairArtwork(scene,index);
+          choice=localNote(sceneNotes.get(scene)[0]);
+        }
         else if(edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}
         else pairArtwork(presetArt[key]);
         matchedMessages.set(choice.message,design);
