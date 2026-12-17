@@ -1954,9 +1954,9 @@ const stage=pick('canvas'),shareVoice=pick('#share-voice-card'),voiceShareStatus
 const wandIcon='<svg class="voice-wand-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 21 12-12 3 3L6 24z" transform="translate(0 -2)"/><path d="M16 2v5m-2.5-2.5h5M21 7v4m-2-2h4M8 4v4M6 6h4"/></svg>';
 const voicePortrait=document.createElement('img');
 voicePortrait.className='voice-portrait';voicePortrait.alt='';voicePortrait.hidden=true;
-let voicePortraitUrl=null,voicePortraitRun=0,voiceCardData=null,voiceCardOwner=false;
+let voicePortraitUrl=null,voicePortraitRun=0,voicePortraitRevision=0,voiceCardData=null,voiceCardOwner=false;
 function clearVoicePortrait(){
- voicePortraitRun++;
+ voicePortraitRun++;voicePortraitRevision++;voicePortrait.onload=null;
  if(voicePortraitUrl)URL.revokeObjectURL(voicePortraitUrl);
  voicePortraitUrl=null;voicePortrait.hidden=true;voicePortrait.removeAttribute('src');
 }
@@ -1969,7 +1969,9 @@ function drawVoicePortrait(data){
   voicePortraitUrl=URL.createObjectURL(blob);
   voicePortrait.onload=()=>{
    if(run!==voicePortraitRun||!spell.open)return;
+   voicePortraitRevision++;
    if(!spell.classList.contains('live'))showVoiceRest();
+   else if(letterUnavailable)showPaperCard();
   };
   voicePortrait.src=voicePortraitUrl;
  }).catch(()=>{});
@@ -2099,21 +2101,25 @@ let renderLetter,level=0,letterFrame=0,letterRendering=false,letterUnavailable=f
 function showVoiceRest(){
  cancelAnimationFrame(letterFrame);letterRendering=false;
  rig.classList.remove('howling');stage.hidden=true;
+ showPaperCard();
+}
+function showPaperCard(){
  const ready=voicePortrait.complete&&voicePortrait.naturalWidth>0;
  voicePortrait.hidden=!ready;fallback.hidden=ready;
 }
 function showVoiceHowler(){
  rig.classList.add('howling');voicePortrait.hidden=true;
- stage.hidden=letterUnavailable;fallback.hidden=!letterUnavailable;
+ stage.hidden=letterUnavailable;fallback.hidden=true;
+ if(letterUnavailable)showPaperCard();
  mouth(0);
 }
 function usePaperHowler(){
  letterUnavailable=true;letterRendering=false;renderLetter=null;
- cancelAnimationFrame(letterFrame);stage.hidden=true;fallback.hidden=false;
- fallback.textContent=voiceText;
+ cancelAnimationFrame(letterFrame);stage.hidden=true;
+ fallback.textContent=voiceText;showPaperCard();
 }
 function mouth(a){
- level=a;fallback.style.setProperty('--jaw',String(1+.15*a));
+ level=a;rig.style.setProperty('--jaw',String(1+.15*a));
  if(stage.hidden||!spell.open||letterRendering)return;
  try{renderLetter??=buildLetter()}catch(e){console.warn(e);usePaperHowler();return}
  letterRendering=true;
@@ -2124,6 +2130,15 @@ function mouth(a){
  }
  letterFrame=requestAnimationFrame(update);
 }
+// Use the same PNG the voice viewer shows, fitted inside the moving mouth without cropping.
+function paintHowlerPostcard(ctx,image,W,H){
+ if(!image.complete||!image.naturalWidth||!image.naturalHeight)return false;
+ const scale=Math.min(W*.76/image.naturalWidth,H*.78/image.naturalHeight);
+ const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+ ctx.imageSmoothingQuality='high';
+ ctx.drawImage(image,(W-w)/2,(H-h)/2,w,h);
+ return true;
+}
 function buildLetter(){
  const T=THREE,R=new T.WebGLRenderer({canvas:stage,alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
  stage.addEventListener('webglcontextlost',e=>{e.preventDefault();usePaperHowler();},{once:true});
@@ -2132,10 +2147,11 @@ function buildLetter(){
  scene.add(book);cam.position.set(0,.25,11.35);cam.lookAt(0,0,0);
  const page=document.createElement('canvas');page.width=1024;page.height=1280;
  const ctx=page.getContext('2d'),tex=new T.CanvasTexture(page);tex.anisotropy=4;
- let last='',voicePostmark=-1;
+ let last='',voicePostmark=-1,lastPortrait=-1;
  const voiceStamp=new Image();
  voiceStamp.onload=()=>{last=null};
  function write(){
+ lastPortrait=voicePortraitRevision;
  if(voicePostmark!==state.postmark){
    voicePostmark=state.postmark;
    const stamp=resultCard.querySelector('.postage-stamp');
@@ -2146,6 +2162,11 @@ function buildLetter(){
  const gbg=ctx.createLinearGradient(0,0,1024,1280);
  gbg.addColorStop(0,'#fffdf4');gbg.addColorStop(0.55,'#fcf4e2');gbg.addColorStop(1,'#f6e8cc');
  ctx.fillStyle=gbg;ctx.fillRect(0,0,1024,1280);
+ if(paintHowlerPostcard(ctx,voicePortrait,page.width,page.height)){
+  stage.dataset.voiceSurface='postcard';
+  tex.needsUpdate=true;last=voiceText;return;
+ }
+ stage.dataset.voiceSurface='text';
  // North Pole Airmail diagonal stripes along left & right edges to match Hero & Result Postcard
  ctx.save();
  for(const edgeX of [0, 996]){
@@ -2220,7 +2241,7 @@ function buildLetter(){
  return [.195*u+.17*v+.16*sin(v*4+t*3)*v,.08-v*(h+.19)+tip*1.42+.12*u*v+.10*sw*v*v,spine(.48)+.15+v*2.60+.22*sin(v*5.8)+.22*sw*v-.08*u*v+.03*cos(u*2.1),.93+.10*cos(v*16)-.25*pow(1-v,6)-.18*pow(abs(u),12)]
  },false,true);
  return (time,amp)=>{
- if(last!==voiceText||voicePostmark!==state.postmark)write();
+ if(last!==voiceText||voicePostmark!==state.postmark||lastPortrait!==voicePortraitRevision)write();
  t=time;A+=.67*(amp-A);sw=.5*sin(7*t)+.5*A;
  h=1.16+[.86,.48,.73][tone]*A+.08*sin(t*3);
  book.rotation.set(.265+.06*cos(t*2.6)-A*.06,.44+.16*sin(t*1.85)+A*.09,.06*sin(t*3.4)-.04+A*.042*sin(21*t));

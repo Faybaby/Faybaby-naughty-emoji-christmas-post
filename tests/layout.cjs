@@ -99,6 +99,18 @@ for(const page of [html,offline]){
  a(!page.includes("#screen-result:not(.writing) #btn-result-customize{background:"));
  a(page.includes("btnResultRedraw.className='draw-again'"));
  a(page.includes('makePicture(data,false,true)'));
+ a(page.includes('paintHowlerPostcard(ctx,voicePortrait,page.width,page.height)'));
+ a(page.includes('lastPortrait!==voicePortraitRevision'));
+ const portraitCode=page.slice(page.indexOf('function paintHowlerPostcard('),page.indexOf('function buildLetter('));
+ const paintPortrait=vm.runInNewContext(portraitCode+';paintHowlerPostcard');
+ let drawn;
+ const context={drawImage(...args){drawn=args}};
+ const sent={complete:true,naturalWidth:1200,naturalHeight:1600};
+ a.equal(paintPortrait(context,sent,1024,1280),true);
+ a.equal(drawn[0],sent);
+ a(Math.abs(drawn[3]/drawn[4]-.75)<.00001);
+ a(drawn[1]>0&&drawn[2]>0);
+ a.equal(paintPortrait(context,{complete:false},1024,1280),false);
  a(page.includes('id="share-voice-card"'));
  a(page.includes('source=null;halt()}'));
  const snowCode=page.slice(page.indexOf('function snowfallWeather('),page.indexOf('const spellFlakes='));
