@@ -1,5 +1,5 @@
 let pickedHeroCard=null,pickedHeroTimer=null,heroPairAnimating=false,heroCoverOrder=null;
-let centerCardTapTimes=[],centerCardLayerMotion=null;
+let centerCardTapTimes=[],centerCardLayerMotion=null,heroCoverRevision=0;
 function centerTripleTap(now,times){
  const recent=times.filter(t=>now-t>=0&&now-t<=740);
  if(recent.length&&now-recent[recent.length-1]>340)recent.length=0;
@@ -7,6 +7,7 @@ function centerTripleTap(now,times){
  return {times:recent.length===3?[]:recent,toggle:recent.length===3};
 }
 function resetCenterCardLayer(mail){
+ heroCoverRevision++;
  centerCardTapTimes=[];centerCardLayerMotion?.cancel();centerCardLayerMotion=null;
  if(mail)delete mail.dataset.centerBehind;
 }
@@ -53,7 +54,7 @@ function installHeroPairSelection(mail){
    pickedHeroTimer=setTimeout(()=>{clearPickedHeroCard()},5000);
    return;
   }
-  const first=pickedHeroCard,pair=[buttons[first],btn],runGroup=heroCoverGroup;
+  const first=pickedHeroCard,pair=[buttons[first],btn],runRevision=heroCoverRevision;
   clearTimeout(pickedHeroTimer);heroPairAnimating=true;
   btn.setAttribute('aria-pressed','true');mail.dataset.pairMotion='';
   const motions=[];
@@ -71,7 +72,7 @@ function installHeroPairSelection(mail){
      {transform:base[1-i]}
     ],{duration:335,easing:'cubic-bezier(.25,.72,.25,1)',fill:'forwards'})));
    }
-   if(heroCoverGroup!==runGroup||!heroCoversActive)return;
+   if(heroCoverRevision!==runRevision||!heroCoversActive)return;
    heroCoverOrder=exchangeCoverSlots(heroCoverOrder||heroCoverGroups[heroCoverGroup],first,second);
    paintHeroCovers();
   }catch{

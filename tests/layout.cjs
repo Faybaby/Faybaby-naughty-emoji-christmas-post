@@ -36,11 +36,14 @@ for(const page of [html,offline]){
  a(start>=0&&end>start);
  const imagePaths=[],preloaded=[],handlers={},hostHandlers={};let now=100;
  class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this)}}
- const cards=featureArt[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>{if(k==='src')imagePaths[i]=path}}));
- const fake={Image,fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
+ const cards=featureArt[0].map((_,i)=>({parentElement:{setAttribute(){}},getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>{if(k==='src')imagePaths[i]=path}}));
+ const fake={Image,clearTimeout,fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
   window:{addEventListener(){}},performance:{now:()=>now},
   covers:coverPairs.map(p=>p.image),coverNames:coverPairs.map(p=>p.name),setInterval:()=>{throw Error('Cover groups must never auto-advance')}};
  const mail={clientWidth:450,addEventListener(k,fn){hostHandlers[k]=fn},contains:()=>true,querySelector:()=>null,querySelectorAll:()=>cards};
+ let themeChanged;
+ fake.document.documentElement={dataset:{}};
+ fake.MutationObserver=class {constructor(fn){themeChanged=fn}observe(){}};
  fake.mail=mail;fake.heroMail={dataset:{}};
  const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;prepareHeroCoverGroup()};this.manual=switchHeroGroupByMouse;installHeroCoverGesture(mail);';
  vm.runInNewContext(code,fake);
@@ -63,6 +66,19 @@ for(const page of [html,offline]){
  now+=100;handlers.pointermove(point(224,55,1));now+=100;handlers.pointermove(point(156,55,1));
  handlers.pointerup(point(156,55));a.deepEqual(imagePaths,featureArt[0],'dragging wraps back to the opening set');
  let blocked=false;hostHandlers.click({detail:1,preventDefault(){},stopImmediatePropagation(){blocked=true}});a(blocked,'drag does not open the blind box');
+ fake.document.documentElement.dataset.xmasTheme='day';themeChanged();
+ a.deepEqual(imagePaths,featureArt[1],'day shows the Niu Lai trio immediately');
+ const dayShown=new Set(imagePaths);
+ for(let i=1;i<featureArt.length;i++){
+  fake.manual();a.deepEqual(imagePaths,featureArt[(i+1)%featureArt.length]);
+  imagePaths.forEach(id=>dayShown.add(id));
+ }
+ a.deepEqual(dayShown,shown,'day rotation also covers all images');
+ fake.manual();a.deepEqual(imagePaths,featureArt[1],'day wraps to its opening trio');
+ delete fake.document.documentElement.dataset.xmasTheme;themeChanged();
+ a.deepEqual(imagePaths,featureArt[0],'night restores the rabbit trio');
+ fake.document.documentElement.dataset.xmasTheme='day';vm.runInNewContext(code,{...fake});
+ a.deepEqual(imagePaths,featureArt[1],'saved day mode starts with the Niu Lai trio');
  a(page.includes('installHeroCoverGesture(heroMail)'));
  a(page.includes('installHeroPairSelection(heroMail)'));
  a.equal((page.match(/<button class="mini-slot" type="button" aria-pressed="false"/g)||[]).length,3);
@@ -546,7 +562,7 @@ console.log('PASS native touch: hidden three-round-trip gesture, no long-press m
 // Exercise real click listeners: the secret gesture changes paint order only.
 for(const file of ['dist/index.html','dist/card-source.txt']){
  const page=require('./hosted.cjs')(file);
- const start=page.indexOf('let pickedHeroCard='),end=page.indexOf('paintHeroCovers();\nconst jacket=',start);
+ const start=page.indexOf('let pickedHeroCard='),end=page.indexOf('function syncHeroOpeningGroup()',start);
  let ms=0,opened=0;
  const buttons=Array.from({length:3},()=>({attrs:{},firstElementChild:{},addEventListener(k,f){this.fire=f},setAttribute(k,v){this.attrs[k]=v}}));
  const mail={dataset:{},querySelectorAll:()=>buttons};

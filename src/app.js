@@ -1193,13 +1193,17 @@ const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
-let heroCoverGroup=0,heroCoversActive=false;
-let heroCoverBag=heroCoverGroups.slice(1).map((_,i)=>i+1);
+function heroOpeningGroup(){return document.documentElement?.dataset.xmasTheme==='day'?1:0}
+function heroRotation(start){
+ return heroCoverGroups.map((_,i)=>(i+start)%heroCoverGroups.length);
+}
+let heroFirstGroup=heroOpeningGroup(),heroCoverGroup=heroFirstGroup,heroCoversActive=false;
+let heroCoverBag=heroRotation(heroFirstGroup).slice(1);
 let heroNextGroup=null,heroNextImages=[];
 function prepareHeroCoverGroup(){
  if(heroNextGroup!==null||!heroCoversActive||document.hidden)return;
  // Fixed themed trios cover the full library. Include the opening trio on subsequent rounds.
- if(!heroCoverBag.length)heroCoverBag=heroCoverGroups.map((_,i)=>i);
+ if(!heroCoverBag.length)heroCoverBag=heroRotation(heroFirstGroup);
  heroNextGroup=heroCoverBag.shift();
  heroNextImages=heroCoverGroups[heroNextGroup].map(i=>{
   const img=new Image();img.src=covers[i];return img;
@@ -1218,7 +1222,7 @@ function switchHeroGroupByMouse(){
  const next=heroNextGroup,images=heroNextImages;
  if(next===null)return;
  const commit=()=>{
-  if(!heroCoversActive||document.hidden||heroPairAnimating||heroNextGroup!==next)return;
+  if(!heroCoversActive||document.hidden||heroPairAnimating||heroNextImages!==images)return;
   if(images.some(image=>!image.complete||!image.naturalWidth))return;
   heroCoverGroup=next;heroCoverOrder=null;resetCenterCardLayer(heroMail);paintHeroCovers();
   heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();
@@ -1226,7 +1230,7 @@ function switchHeroGroupByMouse(){
  const ready=()=>images.every(image=>image.complete&&image.naturalWidth);
  if(ready()){commit();return}
  Promise.allSettled(images.map(image=>image.decode())).then(()=>{
-  if(heroNextGroup!==next)return;
+  if(heroNextImages!==images)return;
   if(ready())commit();
   else{heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup()}
  });
@@ -1234,6 +1238,18 @@ function switchHeroGroupByMouse(){
 /* @embed cover-gesture.js */
 /* @embed cover-pair-swap.js */
 
+function syncHeroOpeningGroup(){
+ const first=heroOpeningGroup();
+ if(first===heroFirstGroup)return;
+ heroFirstGroup=heroCoverGroup=first;
+ heroCoverBag=heroRotation(first).slice(1);
+ heroNextGroup=null;heroNextImages=[];heroCoverOrder=null;
+ clearPickedHeroCard();resetCenterCardLayer(heroMail);
+ paintHeroCovers();prepareHeroCoverGroup();
+}
+if(document.documentElement&&typeof MutationObserver==='function'){
+ new MutationObserver(syncHeroOpeningGroup).observe(document.documentElement,{attributes:true,attributeFilter:['data-xmas-theme']});
+}
 paintHeroCovers();
 const jacket=document.getElementById('jacket');
 const artwork=jacket.querySelector('img');
