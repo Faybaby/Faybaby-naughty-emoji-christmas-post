@@ -12,15 +12,19 @@ a.equal(guideSection(home),guideSection(hub),'Home and hub should share the visu
 for(const p of guides.pages.slice(1)){
  const cards=guideSection(home);
  const card=cards.match(new RegExp('<a class="post-folio[^"]*" href="'+p.path+'"[^>]+>([\\s\\S]*?)</a>'))?.[1];
- a(card?.includes(shotPath(p.key,true))&&card.includes('<h3'),'Art and heading must be inside each functional link');
+ a(card?.includes('<h3'),'Heading must remain inside each functional link');
  a.equal(fs.readFileSync('dist'+shotPath(p.key)).readUInt16BE(0),0xffd8);
  const mp4=fs.readFileSync('dist'+clipPath(p.key));
  a.equal(mp4.toString('ascii',4,8),'ftyp');
  a(mp4.length<200000,'Keep each inline clip small');
- a(cards.includes('data-demo-src="'+clipPath(p.key)+'"'));
- const clearSizes={box:[640,650],emoji:[540,490],voice:[390,768],sharing:[640,550]};
- const [w,h]=clearSizes[p.key];
- a(cards.includes('data-demo-src="'+clipPath(p.key)+'" width="'+w+'" height="'+h+'"'));
+ if(['emoji','sharing'].includes(p.key)){
+  a(card.includes('data-demo-motion="'+p.key+'"'));
+  a(!card.includes('<video'));
+ }else{
+  const [w,h]=p.key==='box'?[640,650]:[390,768];
+  a(card.includes('data-demo-src="'+clipPath(p.key)+'" width="'+w+'" height="'+h+'"'));
+  a(card.includes(shotPath(p.key,true)));
+ }
  a(htmlFor(p.path).includes('data-demo-src="'+clipPath(p.key)+'"'));
 
 }
@@ -61,7 +65,7 @@ const track=tab('track');track.hidden=true;
 const tour={dataset:{},querySelector:()=>track,querySelectorAll:s=>s.includes('tab')?tabs:panels};
 let observe,unobserved;
 const stage={id:'how-it-works',classList:{add(s){this[s]=true}}};
-const mockDocument={getElementById:()=>({querySelector:()=>tour,querySelectorAll:()=>[stage]})};
+const mockDocument={querySelector:()=>null,getElementById:()=>({querySelector:()=>tour,querySelectorAll:()=>[stage]})};
 const mockWindow={IntersectionObserver:true,matchMedia:()=>({matches:false})};
 class MockObserver{constructor(f){observe=f;}observe(){}unobserve(node){unobserved=node;}}
 vm.runInNewContext(fs.readFileSync('dist'+tourScript,'utf8'),{document:mockDocument,window:mockWindow,IntersectionObserver:MockObserver});
@@ -83,16 +87,30 @@ function previewFixture(reduced){
  const group={querySelector:()=>click};
  const make=()=>({dataset:{demoSrc:'/gameplay/a.mp4'},attributes:{},src:'',muted:false,playing:false,events:{},classList:{add(){},remove(){}},closest:()=>group,addEventListener(k,f){this.events[k]=f},play(){this.playing=true;return Promise.resolve()},pause(){this.playing=false;}});
  const films=[make(),make()];
- const doc={hidden:false,events:{},querySelectorAll:()=>films,addEventListener(k,f){this.events[k]=f}};
+ const scene={active:false,closest:()=>group,classList:{toggle(_c,next){scene.active=next}}};
+ const doc={hidden:false,events:{},querySelectorAll:s=>s==='[data-demo-motion]'?[scene]:films,addEventListener(k,f){this.events[k]=f}};
  class Observer{constructor(f){states.observer=f}observe(){}}
  vm.runInNewContext(loadPreview,{document:doc,navigator:{connection:{}},matchMedia:()=>({matches:reduced}),window:{IntersectionObserver:true},IntersectionObserver:Observer});
- return {click,films,doc,show:(n,visible)=>states.observer([{target:films[n],isIntersecting:visible}])};
+ return {click,films,scene,doc,show:(n,visible)=>states.observer([{target:films[n]||scene,isIntersecting:visible}])};
 }
 const v=previewFixture(false);
 a.equal(v.click.hidden,false);a.equal(v.films[0].src,'');
 v.show(0,true);a(v.films[0].playing&&v.films[0].muted);a(!v.films[1].src);
 v.show(1,true);a(v.films[1].playing);v.show(0,false);a(!v.films[0].playing);
-v.click.click();a(!v.films[1].playing);v.click.click();a(v.films[1].playing);
-v.doc.hidden=true;v.doc.events.visibilitychange();a(!v.films[1].playing);
+v.show(2,true);a(v.scene.active);v.click.click();a(!v.films[1].playing&&!v.scene.active);v.click.click();a(v.films[1].playing&&v.scene.active);
+v.doc.hidden=true;v.doc.events.visibilitychange();a(!v.films[1].playing&&!v.scene.active);
 const rm=previewFixture(true);
 rm.show(0,true);a.equal(rm.films[0].src,'');rm.click.click();a(rm.films[0].playing);
+const covers=require('../src/covers.json');
+const paired=vm.runInNewContext('('+fs.readFileSync('src/pairing.js','utf8').match(/const presetArt=(\{[^}]+\})/)[1]+')');
+for(const [role,scene] of Object.entries(paired)){
+ const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+role+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
+ const img=covers.find(x=>x.id===scene).image;
+ a(card.includes('class="ax-rack-img" src="/art/'+img+'.webp"'));
+ a(card.includes('data-select-recipient="'+role+'"'));
+ a(card.includes('class="ax-idea-link"'));
+}
+a(home.includes('data-rack-prev')&&home.includes('data-rack-next')&&home.includes('data-rack-count'));
+
+a(home.includes('/?preset=crush&amp;note=0&amp;edition=pearl#card-maker'));
+a(covers.some(x=>x.image===108&&x.id===28));

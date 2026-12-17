@@ -6,7 +6,7 @@ a(web.includes('https://animatedxmascards.com/animated-xmas-share.jpg'));
 a(!web.includes('/og-cover.jpg'));
 a(fs.statSync('dist/animated-xmas-share.jpg').size<300000);
 const sample=web.match(/<figure class="ax-card ax-sample"><img src="(.*?)"[^>]+class="ax-sample-cover"/);
-a.equal(sample?.[1],'/art/120.webp');
+a.equal(sample?.[1],'/art/108.webp');
 a(web.includes('content="Animated Xmas Cards"'));
 a(web.includes('Animated Xmas Cards</span></a></strong>'));
 a(!/Naughty Emoji/.test(web));

@@ -136,7 +136,7 @@ site=site.replace('</head>',[
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
  '<script>if(/^#card=[A-Za-z0-9_-]+$/.test(location.hash))document.documentElement.setAttribute("data-ax-unwrapping","");</script>',
- '<style>'+read('home-guide.css')+read('guide-postcards.css')+read('post-office-motion.css')+'</style>',
+ '<style>'+read('home-guide.css')+read('guide-postcards.css')+read('post-office-motion.css')+read('recipient-rack.css')+'</style>',
  '<style>#screen-hero .site-note{grid-column:1/-1;justify-self:center;text-align:center;color:#fff4dc;padding:14px 4px;font:14px/1.45 system-ui}#screen-hero .site-note a,#screen-unwrap .own-card{text-decoration:underline;text-underline-offset:3px;color:#f3d99a}#screen-unwrap .own-card{display:block;text-align:center;margin:14px auto 0;font:600 15px/1.45 system-ui}#screen-unwrap.locked .own-card{display:none}</style>',
  '</head>'
 ].join('\n'));
@@ -150,17 +150,20 @@ const mainEnd='  </main>';
 assert(site.includes(mainEnd));
 site=site.replace(mainEnd,homeGuide.body+'\n'+mainEnd);
 site=site.replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");');
+const pearlSample=pairs.findIndex(cover=>cover.image===108);
+assert(pearlSample>=0);
 const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
 assert(site.includes(initCTA));
 site=site.replace(initCTA,()=>initCTA+`
       const guidePresets=${JSON.stringify(homeGuide.payload)};
-      function openGuidePreset(key) {
+      function openGuidePreset(key,edition=null) {
         if(!Object.hasOwn(guidePresets,key)||!Object.hasOwn(ROLES,key)) return;
         const choice=guidePresets[key];
         state.recipient=''; state.unwrapData=null; state.cameFromBuilder=false;
         drawStationery();
         loadRoleTemplate(key,0,true);
-        pairArtwork(presetArt[key]);
+        if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});
+        else pairArtwork(presetArt[key]);
         matchedMessages.set(choice.message,design);
         state.message=choice.message; state.emojis=[...choice.emojis]; state.ref='';
         showScreen('builder');
@@ -184,7 +187,7 @@ const fromUrl=`{
    const seasonal=note.startsWith('s')?seasonalMessages[Number(note.slice(1))]:null;
    const text=seasonal?.keys.includes(key)?seasonal.message:/^[0-7]$/.test(note)?table[key][Number(note)]:'';
    if(text)guidePresets[key]={...guidePresets[key],message:text,emojis:seasonal?.emojis||guidePresets[key].emojis};
-   openGuidePreset(key);
+   openGuidePreset(key,q.get('edition'));
  }
 }`;
 const initialScreen="showScreen('hero');";
@@ -331,7 +334,7 @@ for(const [route,description] of Object.entries(legal)){
  html=html.replace(/<meta name="description"[^>]*>/g,'').replace('<title>','<meta name="description" content="'+seo.e(description)+'"><title>').replace(' | Animated Xmas Cards Christmas Post</title>',' | Animated Xmas Cards</title>');
  fs.writeFileSync(path,html.replace('</main>',' <a href="/about/">About Animated Xmas Cards</a></main>'));
 }
-const tourScript=read('post-office-motion.js');
+const tourScript=read('post-office-motion.js')+'\n'+read('recipient-rack.js');
 new vm.Script(tourScript);
 site=site.replace('</head>','<script defer src="'+writeHash('post-office-motion','js',tourScript)+'"></script></head>');
 const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css'));

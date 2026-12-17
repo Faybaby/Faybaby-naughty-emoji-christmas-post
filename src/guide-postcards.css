@@ -67,3 +67,35 @@
 .post-folio--voice .post-demo-video{object-position:center 39%}
 .field-capture--voice .field-demo-stage{aspect-ratio: .65; max-height:625px}
 .field-capture--voice .field-demo-stage img{height:100%;max-height:none}
+
+/* At postage-stamp scale, show the recognizable action rather than the full UI. */
+.post-mini{position:absolute;inset:0;isolation:isolate;overflow:hidden;display:grid;place-items:center}
+.post-mini :is(.post-quiz-timer i,.post-quiz-options>span:first-child,.post-quiz-options>span:first-child i,.post-share-cover,.post-share-actions>span,.post-share-orbit){animation-play-state:paused}
+.post-mini.demo-running :is(.post-quiz-timer i,.post-quiz-options>span:first-child,.post-quiz-options>span:first-child i,.post-share-cover,.post-share-actions>span,.post-share-orbit){animation-play-state:running}
+.post-mini--emoji{background:radial-gradient(ellipse at 50% 10%,#294d86,#131e40 76%)}
+.post-mini-quiz{width:86%;max-width:205px;padding:clamp(4px,1vw,9px);border:2px solid #f5cc84;border-radius:11px;background:#fff1d5;color:#322527;box-shadow:0 8px 20px #070c227f;rotate:-3deg}
+.post-quiz-clue{text-align:center;white-space:nowrap;font:700 clamp(.77rem,1.7vw,1.31rem)/1.31 system-ui;letter-spacing:.005em}
+.post-quiz-timer{height:3px;margin:4px 3px 5px;background:#d9c7a7;border-radius:5px;overflow:hidden}
+.post-quiz-timer i{display:block;height:100%;background:#386b61;transform-origin:left;animation:stamp-countdown 5.2s infinite}
+.post-quiz-options{display:grid;gap:3px}
+.post-quiz-options>span{white-space:nowrap;display:flex;align-items:center;gap:5px;padding:3px 5px;border:1px solid #c8ab7a7a;border-radius:5px;background:#fffae9;color:#3c2b25;font:700 clamp(.69rem,1.15vw,.83rem)/1.15 system-ui}
+.post-quiz-options b{display:grid;place-items:center;aspect-ratio:1;width:1.38em;border-radius:50%;background:#ead4a7;color:#43261a;font-weight:850}
+.post-quiz-options>span:first-child{animation:stamp-answer 5.2s infinite}
+.post-quiz-options>span:first-child i{margin-left:auto;font-style:normal;color:#285345;animation:stamp-check 5.2s infinite}
+.post-mini--sharing{background:radial-gradient(ellipse at 43% 28%,#48766e,#1c3e39 72%)}
+.post-share-cover{position:absolute;left:8%;width:45%;max-width:122px;padding:3px;background:#f6e4bb;border-radius:4px;box-shadow:0 7px 14px #0c251e8f;animation:stamp-send-card 5.9s infinite}
+.post-share-cover img{width:100%;height:auto;aspect-ratio:3/4;display:block;border-radius:2px}
+.post-share-actions{position:absolute;left:49%;right:4%;display:grid;gap:4px}
+.post-share-actions>span{display:flex;align-items:center;gap:3px;padding:4px 3px;border-radius:5px;border:1px solid #e5d2a65e;background:#204740;color:#fff2d5;white-space:nowrap;font:750 clamp(.66rem,1.12vw,.78rem)/1.16 system-ui;animation:stamp-share-choice 5.9s infinite}
+.post-share-actions>span:nth-child(2){animation-delay:-3.9s}.post-share-actions>span:nth-child(3){animation-delay:-1.9s}
+.post-share-actions svg{width:clamp(10px,1.5vw,17px);height:auto;flex:none}
+.post-share-orbit{position:absolute;z-index:1;top:5%;left:38%;color:#ffdda3;animation:stamp-route 5.9s infinite}
+.post-share-orbit svg{width:17px;height:17px}
+@keyframes stamp-countdown{0%{transform:scaleX(1);animation-timing-function:linear}58%,93%{transform:scaleX(.05)}100%{transform:scaleX(1)}}
+@keyframes stamp-answer{0%,55%,100%{background:#fffae9;border-color:#c8ab7a7a}61%,92%{background:#def0d2;border-color:#578367}}
+@keyframes stamp-check{0%,56%,99%,100%{opacity:0;transform:scale(.55)}63%,92%{opacity:1;transform:scale(1)}}
+@keyframes stamp-send-card{0%,100%{transform:translate(-2px,4px) rotate(-9deg)}52%{transform:translate(3px,-3px) rotate(-4deg)}}
+@keyframes stamp-share-choice{0%,29%,100%{background:#204740;color:#fff2d5;transform:translateX(0)}8%,22%{background:#ffe7b6;color:#223c2e;transform:translateX(-2px)}}
+@keyframes stamp-route{0%,69%,100%{opacity:0;transform:translate(-6px,4px)}16%,44%{opacity:1;transform:translate(9px,-1px)}}
+@media(max-width:500px){.post-folio--emoji .post-folio-stamp,.post-folio--sharing .post-folio-stamp{display:none}}
+@media(prefers-reduced-motion:reduce){.post-mini :is(.post-quiz-timer i,.post-quiz-options>span:first-child,.post-quiz-options>span:first-child i,.post-share-cover,.post-share-actions>span,.post-share-orbit){animation:none}.post-share-cover{rotate:-7deg}}

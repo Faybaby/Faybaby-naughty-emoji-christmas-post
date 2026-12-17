@@ -22,3 +22,5 @@ Open the editor|打开编辑器|編集画面を開く|Abrir el editor
 See sharing options|查看分享方式|共有方法を見る|Ver formas de compartir
 See how it opens|看看贺卡怎么拆|開け方を見る|Ver cómo se abre
 Compare sharing options|比较分享方式|共有方法を比べる|Comparar formas de compartir
+Use this card|用这张卡|このカードを使う|Usar esta tarjeta
+Swipe to browse|左右滑动挑贺卡|スワイプして選ぶ|Desliza para explorar
