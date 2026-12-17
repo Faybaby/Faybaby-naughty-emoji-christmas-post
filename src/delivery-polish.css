@@ -15,8 +15,6 @@ html[data-xmas-theme=day] .delivery-compare{--del-surface:#eaf0f2;--del-paper:#f
 #delivery-live:checked~.delivery-results .delivery-result--png,#delivery-png:checked~.delivery-results .delivery-result--link{display:none}
 .delivery-mini{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:124px;height:100%;border-radius:8px;background:radial-gradient(ellipse at 43% 21%,var(--del-window-lit),var(--del-window) 79%)}
 .delivery-mini::before{position:absolute;inset:7px;border:1px dashed color-mix(in srgb,var(--del-focus) 42%,transparent);border-radius:6px;content:"";pointer-events:none}
-.delivery-mini-img{width:min(67%,112px);height:auto;display:block;border:3px solid #f6f0df;border-radius:5px;box-shadow:0 7px 14px #1426346c;rotate:-7deg;margin:10px auto}
-.delivery-mini--png>span{position:absolute;right:8px;bottom:9px;border-radius:4px;padding:3px 6px;background:#edf2f4;color:#264753;font:770 .61rem/1.2 system-ui}
 .delivery-envelope{position:relative;display:grid;place-items:center;width:73%;aspect-ratio:1.47;isolation:isolate;background:#784354;border:1px solid #d8a2a1;border-radius:5px;rotate:-8deg;box-shadow:0 7px 16px #101e2b68;transition:rotate .27s,translate .27s}
 .delivery-envelope::before,.delivery-envelope::after{position:absolute;inset:0;content:"";background:#9a5e69;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
 .delivery-envelope::after{background:#b6797e;clip-path:polygon(0 100%,50% 39%,100% 100%)}
@@ -53,10 +51,6 @@ html[data-xmas-theme=day] .delivery-compare{--del-surface:#eaf0f2;--del-paper:#f
 }
 .delivery-mini{min-height:110px;border-radius:0;background:none;overflow:visible}
 .delivery-mini::before{display:none}
-.delivery-mini-img{
- width:min(81%,128px);border:2px solid #fffbeb;border-radius:5px;
- box-shadow:1px 8px 13px #4d322b44;margin:5px auto;rotate:-6deg;
-}
 .delivery-copy h3{font-size:clamp(1.08rem,4.8vw,1.7rem);font-weight:700}
 .delivery-copy p{font-size:clamp(.81rem,2.7vw,.95rem)}
 .delivery-copy a{
@@ -74,4 +68,20 @@ html[data-xmas-theme=day] .delivery-compare{--del-surface:#eaf0f2;--del-paper:#f
 .delivery-envelope i{
  width:clamp(22px,6vw,32px);height:clamp(22px,6vw,32px);border-color:#f7c993;
  background:#8f2030;color:#ffe4b3;box-shadow:0 1px 2px #3d201b55;
+}
+
+/* The print and interactive tabs share the same envelope scale and red palette. */
+.delivery-print-mailer{
+ position:relative;display:block;width:min(87%,140px);aspect-ratio:1.32;
+ isolation:isolate;rotate:-6deg;
+}
+.delivery-print-sheet,.delivery-print-pocket{display:block;position:absolute;overflow:visible}
+.delivery-print-sheet{
+ width:71%;left:15%;bottom:37%;rotate:8deg;
+ filter:drop-shadow(0 2px 3px #53312330);
+ transition:translate .27s cubic-bezier(.2,.7,.3,1);
+}
+.delivery-print-pocket{width:100%;left:0;bottom:0;filter:drop-shadow(0 5px 6px #53312344)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .delivery-result--png:hover .delivery-print-sheet{translate:0 -5px}
 }

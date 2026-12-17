@@ -153,7 +153,12 @@ for(const route of ['/guides/','/funny-animated-christmas-cards/','/funny-christ
 a(htmlFor('/guides/').includes('href="/#card-ideas"'));
 
 const paperRule="repeating-linear-gradient(0deg,#ac72410d 0 1px,transparent 1px 5px)";
+const siteSheets=[...home.matchAll(/rel="stylesheet" href="([^"]+)"/g)].map(x=>fs.readFileSync('dist'+x[1],'utf8')).join('\n');
 for(const selector of [".post-folio-copy",".ax-tour-copy",".delivery-switch"]){
- const rules=[...home.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
+ const rules=[...siteSheets.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
  a(rules.some(([,sel,decl])=>sel.trim()===selector&&decl.includes(paperRule)),selector+" uses the same ruled stationery");
 }
+
+const pngPanel=home.slice(home.indexOf('class="delivery-result delivery-result--png"'),home.indexOf('id="faq"'));
+a(pngPanel.includes('class="delivery-print-pocket"')&&pngPanel.includes('class="delivery-print-sheet"'));
+a(!/<img\b/.test(pngPanel),'PNG delivery tile depicts a print rather than a catalog cover');
