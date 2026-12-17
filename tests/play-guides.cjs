@@ -151,3 +151,9 @@ for(const route of ['/guides/','/funny-animated-christmas-cards/','/funny-christ
  a(navHtml.includes('href="'+route+'"'),route);
 }
 a(htmlFor('/guides/').includes('href="/#card-ideas"'));
+
+const paperRule="repeating-linear-gradient(0deg,#ac72410d 0 1px,transparent 1px 5px)";
+for(const selector of [".post-folio-copy",".ax-tour-copy",".delivery-switch"]){
+ const rules=[...home.matchAll(/([^{}]+)\{([^{}]+)\}/g)];
+ a(rules.some(([,sel,decl])=>sel.trim()===selector&&decl.includes(paperRule)),selector+" uses the same ruled stationery");
+}

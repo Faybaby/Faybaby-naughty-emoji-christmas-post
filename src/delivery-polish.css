@@ -40,7 +40,7 @@ html[data-xmas-theme=day] .delivery-compare{--del-surface:#eaf0f2;--del-paper:#f
 #guide .ax-head{margin-bottom:clamp(14px,2vw,23px)}
 #guide .ax-head .ax-art-icon{display:none}
 .delivery-switch{
- background:var(--del-paper);border:0;border-radius:18px;
+ background:repeating-linear-gradient(0deg,#ac72410d 0 1px,transparent 1px 5px),var(--del-paper);border:0;border-radius:18px;
  padding:clamp(11px,2.5vw,19px);gap:4px 8px;
  box-shadow:0 9px 28px #0a211827;
 }
