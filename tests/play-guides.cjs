@@ -106,7 +106,7 @@ const covers=require('../src/covers.json');
 const paired=vm.runInNewContext('('+fs.readFileSync('src/pairing.js','utf8').match(/const presetArt=(\{[^}]+\})/)[1]+')');
 for(const [role,scene] of Object.entries(paired)){
  const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+role+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
- const img=role==='crush'?115:covers.find(x=>x.id===scene).image;
+ const img=role==='crush'?115:role==='sibling'?108:covers.find(x=>x.id===scene).image;
  a(card.includes('class="ax-rack-img" src="/art/'+img+'.webp"'));
  a(card.includes('data-select-recipient="'+role+'"'));
  a(card.includes('class="ax-idea-link"'));
@@ -116,7 +116,10 @@ a(home.includes('data-rack-prev')&&home.includes('data-rack-next')&&home.include
 const coverIndex=covers.findIndex(x=>x.image===115&&x.id===35);
 a(coverIndex>=0);
 const appFiles=[...home.matchAll(/src="(\/assets\/card-[^"]+\.js)"/g)].map(m=>fs.readFileSync('dist'+m[1],'utf8')).join('\n');
-a(appFiles.includes("edition==='rack'&&key==='crush'){state.classic=false;pairArtwork(35,"+coverIndex+");"));
+const portraitIndex=covers.findIndex(x=>x.image===108&&x.id===28);
+a(portraitIndex>=0);
+a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex]})+';'));
+a(appFiles.includes("edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}"));
 a(appFiles.includes("preset.closest('[data-rack-card]')?'rack':null"));
 a(home.includes('/?preset=crush&amp;note=0&amp;edition=pearl#card-maker'));
 a(covers.some(x=>x.image===108&&x.id===28));

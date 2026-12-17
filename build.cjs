@@ -152,12 +152,17 @@ assert(site.includes(mainEnd));
 site=site.replace(mainEnd,homeGuide.body+'\n'+mainEnd);
 site=site.replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");');
 const pearlSample=pairs.findIndex(cover=>cover.image===108);
-const rackCrushSample=pairs.findIndex(cover=>cover.image===homeGuide.rackCrushCover);
-assert(pearlSample>=0&&rackCrushSample>=0);
+const rackSamples=Object.fromEntries(Object.entries(homeGuide.rackAlternateCovers).map(([key,image])=>{
+ const index=pairs.findIndex(cover=>cover.image===image);
+ assert(index>=0,'Missing homepage rack cover: '+key);
+ return [key,[pairs[index].id,index]];
+}));
+assert(pearlSample>=0);
 const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
 assert(site.includes(initCTA));
 site=site.replace(initCTA,()=>initCTA+`
       const guidePresets=${JSON.stringify(homeGuide.payload)};
+      const rackSamples=${JSON.stringify(rackSamples)};
       function openGuidePreset(key,edition=null) {
         if(!Object.hasOwn(guidePresets,key)||!Object.hasOwn(ROLES,key)) return;
         const choice=guidePresets[key];
@@ -165,7 +170,7 @@ site=site.replace(initCTA,()=>initCTA+`
         drawStationery();
         loadRoleTemplate(key,0,true);
         if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});
-        else if(edition==='rack'&&key==='crush'){state.classic=false;pairArtwork(${pairs[rackCrushSample].id},${rackCrushSample});}
+        else if(edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}
         else pairArtwork(presetArt[key]);
         matchedMessages.set(choice.message,design);
         state.message=choice.message; state.emojis=[...choice.emojis]; state.ref='';
