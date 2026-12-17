@@ -136,12 +136,16 @@ for(const page of [html,offline]){
  a(/class="folio-btns"[\s\S]*id="folio-read-letter"[^>]+hidden/.test(folioMarkup));
  a(!/class="folio-btns"[\s\S]*xmas-sfx/.test(folioMarkup));
  const folioVoice=page.slice(page.indexOf('folioRead.onclick='),page.indexOf('function autoReveal('));
+ a(/#folio:has\(#folio-read-letter:not\(\[hidden\]\)\) #sheet\{cursor:url\("data:image\/svg\+xml,/.test(page));
  const read={},callOrder=[],mockSection=name=>({querySelector(selector){a.equal(selector,'.voice-wand');return {click(){callOrder.push(name)}}}});
- const runFolioVoice=vm.runInNewContext('friend=>{let folioContext={friend};'+folioVoice+';folioRead.onclick()}',{
-   folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(){callOrder.push('close folio')}
+ const sheetEvents={};
+ read.click=()=>read.onclick();
+ const runFolioVoice=vm.runInNewContext('friend=>{let folioContext={friend};'+folioVoice+';return sheetEvents.click}',{
+   sheetEvents,sheet:{addEventListener(name,handler){sheetEvents[name]=handler}},folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(){callOrder.push('close folio')}
  });
- read.hidden=true;runFolioVoice(true);a.deepEqual(callOrder,[]);
- read.hidden=false;runFolioVoice(true);runFolioVoice(false);
+ read.hidden=true;runFolioVoice(true)({pointerType:'mouse'});a.deepEqual(callOrder,[]);
+ read.hidden=false;runFolioVoice(true)({pointerType:'touch'});a.deepEqual(callOrder,[]);
+ runFolioVoice(true)({pointerType:'mouse'});runFolioVoice(false);read.click();
  a.deepEqual(callOrder,['close folio','recipient','close folio','sender']);
 
  a(page.includes('const christmasMusic=createChristmasMusic(musicButtons)'));

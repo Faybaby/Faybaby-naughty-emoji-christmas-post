@@ -2910,6 +2910,11 @@ folioRead.onclick=()=>{
  finishFold();
  section.querySelector('.voice-wand')?.click();
 };
+// The revealed paper is a mouse shortcut; the Read letter button remains
+// the keyboard and touch entry, and the paper never steals scratch gestures.
+sheet.addEventListener('click',e=>{
+ if(e.pointerType==='mouse'&&!folioRead.hidden)folioRead.click();
+});
 function autoReveal(friend){
  const foil=friend?unwrapScratch:resultScratch;
  if(!foil.isRevealed()){
