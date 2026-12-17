@@ -1,6 +1,6 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const guides=require('../src/play-guides.cjs');
-const {shotPath}=require('../src/guide-postcards.cjs');
+const {shotPath,clipPath}=require('../src/guide-postcards.cjs');
 const htmlFor=p=>fs.readFileSync('dist'+p+'index.html','utf8');
 const home=htmlFor('/');
 a(home.indexOf('href="/guides/"')>home.indexOf('id="ax-home-guide"'),'Home guide link must be below the tool');
@@ -14,6 +14,12 @@ for(const p of guides.pages.slice(1)){
  const card=cards.match(new RegExp('<a class="post-folio[^"]*" href="'+p.path+'"[^>]+>([\\s\\S]*?)</a>'))?.[1];
  a(card?.includes(shotPath(p.key,true))&&card.includes('<h3'),'Art and heading must be inside each functional link');
  a.equal(fs.readFileSync('dist'+shotPath(p.key)).readUInt16BE(0),0xffd8);
+ const mp4=fs.readFileSync('dist'+clipPath(p.key));
+ a.equal(mp4.toString('ascii',4,8),'ftyp');
+ a(mp4.length<200000,'Keep each inline clip small');
+ a(cards.includes('data-demo-src="'+clipPath(p.key)+'"'));
+ a(htmlFor(p.path).includes('data-demo-src="'+clipPath(p.key)+'"'));
+
 }
 a(!home.includes('<h3>Photos stay out of links</h3>'),'Old static feature panels should be removed');
 for(const p of guides.pages){
@@ -64,3 +70,26 @@ tabs[1].events.keydown({key:'End',preventDefault(){}});a.deepEqual(panels.map(p=
 tabs[2].events.keydown({key:'ArrowRight',preventDefault(){}});a.equal(tabs[0].attrs['aria-selected'],'true');a.equal(focused,tabs[0]);
 a(home.includes('data-ax-start')&&home.includes('/guides/sharing-help/'));
 console.log('Verified 5 gameplay guides, real sample payloads, three-choice practice, retry, 3-second auto-pick, tab pause and skip.');
+
+
+const loader=home.match(/src="(\/assets\/guide-motion[^"]+)"/)[1];
+const loadPreview=fs.readFileSync('dist'+loader,'utf8');
+function previewFixture(reduced){
+ const states={counters:[],observer:null};
+ const click={hidden:true,textContent:'',addEventListener(k,f){this[k]=f}};
+ const group={querySelector:()=>click};
+ const make=()=>({dataset:{demoSrc:'/gameplay/a.mp4'},attributes:{},src:'',muted:false,playing:false,events:{},classList:{add(){},remove(){}},closest:()=>group,addEventListener(k,f){this.events[k]=f},play(){this.playing=true;return Promise.resolve()},pause(){this.playing=false;}});
+ const films=[make(),make()];
+ const doc={hidden:false,events:{},querySelectorAll:()=>films,addEventListener(k,f){this.events[k]=f}};
+ class Observer{constructor(f){states.observer=f}observe(){}}
+ vm.runInNewContext(loadPreview,{document:doc,navigator:{connection:{}},matchMedia:()=>({matches:reduced}),window:{IntersectionObserver:true},IntersectionObserver:Observer});
+ return {click,films,doc,show:(n,visible)=>states.observer([{target:films[n],isIntersecting:visible}])};
+}
+const v=previewFixture(false);
+a.equal(v.click.hidden,false);a.equal(v.films[0].src,'');
+v.show(0,true);a(v.films[0].playing&&v.films[0].muted);a(!v.films[1].src);
+v.show(1,true);a(v.films[1].playing);v.show(0,false);a(!v.films[0].playing);
+v.click.click();a(!v.films[1].playing);v.click.click();a(v.films[1].playing);
+v.doc.hidden=true;v.doc.events.visibilitychange();a(!v.films[1].playing);
+const rm=previewFixture(true);
+rm.show(0,true);a.equal(rm.films[0].src,'');rm.click.click();a(rm.films[0].playing);

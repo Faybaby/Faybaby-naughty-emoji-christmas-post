@@ -53,3 +53,17 @@
 @media(prefers-reduced-motion:reduce){.post-folio:hover .post-folio-stage--capture .post-folio-art,.post-folio:focus-visible .post-folio-stage--capture .post-folio-art{transform:none}}
 
 .post-folio--voice .post-folio-stage--capture .post-folio-art img{object-fit:cover;object-position:50% 50%}
+
+.post-desk-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px 8px}
+.post-demo-toggle{border:1px solid #b69b6373;background:#1c3b33;color:#ffe3ae;min-height:42px;padding:5px 10px;border-radius:8px;font:700 .78rem/1.2 system-ui;cursor:pointer}
+.post-demo-toggle[hidden]{display:none}
+.post-demo-toggle:hover,.post-demo-toggle:focus-visible{color:#312015;background:#f3d397}
+.post-folio-stage--capture .post-folio-art,.field-demo-stage{position:relative}
+.post-demo-video{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;object-fit:contain;pointer-events:none;background:#102b27}
+.post-demo-video.demo-playing{opacity:1}
+.post-folio--voice .post-demo-video,.post-folio--box .post-demo-video{object-fit:cover}
+.field-capture .post-demo-toggle{margin-top:.65rem}
+@media(max-width:500px){.post-desk-actions{flex-direction:column;align-items:stretch}.post-desk .post-demo-toggle{min-height:34px}}
+.post-folio--voice .post-demo-video{object-position:center 39%}
+.field-capture--voice .field-demo-stage{aspect-ratio: .65; max-height:625px}
+.field-capture--voice .field-demo-stage img{height:100%;max-height:none}

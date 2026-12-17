@@ -338,11 +338,15 @@ const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-post
 for(const page of seo.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',seo.render(page,seasonalMessages,contentCss));
 }
+const motionCode=read('guide-motion.js');
+new vm.Script(motionCode);
+const motionJs=writeHash('guide-motion','js',motionCode);
+site=site.replace('</head>','<script defer src="'+motionJs+'"></script></head>');
 const practiceJs=writeHash('emoji-practice','js',read('guide-practice.js').replace('/* @guide-practice */[]',()=>json(playGuides.practice)));
 new vm.Script(fs.readFileSync(output+practiceJs.slice(1),'utf8'));
 for(const page of playGuides.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
- fs.writeFileSync(dir+'index.html',playGuides.render(page,contentCss,practiceJs));
+ fs.writeFileSync(dir+'index.html',playGuides.render(page,contentCss,practiceJs,motionJs));
 }
 fs.mkdirSync(output+'about',{recursive:true});
 const aboutBread={'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:'About Animated Xmas Cards',item:homepage+'about/'}]};
