@@ -34,7 +34,7 @@ function accordionDraw(random=Math.random){
   left=!left;
  }
  // A uniform slot in any permutation gives a uniform ticket. Jitter within
- // its interval to preserve the exact 30% boundary even with 63 cards.
+ // its interval so the cover odds need not be a multiple of 1/63.
  const slot=Math.floor(random()*count);
  return {cut,deck,slot,roll:(deck[slot]+random())/count};
 }

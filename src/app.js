@@ -409,7 +409,7 @@
       }
       // Each new card gets an independent roll. A solid cover saves the next print for later.
       function drawStationery(roll=Math.random()){
-        state.classic=roll>=.30;
+        state.classic=roll>=.40;
         state.classicColor=null;
         setPostmark(nextPostmark(state.postmark));
         if(!state.classic){

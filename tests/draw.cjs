@@ -112,9 +112,9 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    assert.equal(script.pairedIllustration(data.coverIndex),data.deck);
  }
 
- // Adjacent representable values on each side of 30%, with consecutive solids.
- const mixed=[[0,false],[.3,true],[.8,true],[.29999999999999993,false],[.30000000000000004,true],
-              [.99,true],[.5,true],[.125,false],[.4,true],[.9999999999999999,true]];
+ // Adjacent representable values on each side of 40%, plus the old boundary.
+ const mixed=[[0,false],[.4,true],[.8,true],[.39999999999999997,false],[.4000000000000001,true],
+              [.99,true],[.5,true],[.125,false],[.3,false],[.9999999999999999,true]];
  for(let n=0;n<180;n++)for(const [roll,classic] of mixed)drawWithRoll(roll,classic);
 
  // Exercise the unmodified, no-argument entry point independently of injected rolls.
@@ -128,7 +128,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
  }
  if(mode==='random'){
    console.log('Random draws:',illustrated,'illustrated,',total-illustrated,'solid');
-   assert(Math.abs(illustrated/total-.3)<.01,'illustrated share outside 29–31%');
+   assert(Math.abs(illustrated/total-.4)<.01,'illustrated share outside 39–41%');
  }
 
  for(const [key,size] of Object.entries({postmark:18,coverIndex:pairs.length})){
