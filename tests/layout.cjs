@@ -12,53 +12,6 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
 a.equal(index,131);
-const coverPairs=require('../src/covers.json');
-const featureArt=[[120,111,125],[119,113,136],[118,112,62],[122,108,61],[69,114,56],[117,115,124]];
-a.equal(new Set(featureArt.flat()).size,18);
-a(!featureArt.flat().includes(47));
-for(const group of featureArt){
- a(coverPairs.find(p=>p.image===group[0]).name.startsWith('Nailong'));
- a(coverPairs.find(p=>p.image===group[1]).name.startsWith('Niu Lai'));
-}
-const featured=featureArt.map(row=>row.map(art=>coverPairs.findIndex(p=>p.image===art)));
-a(featured.flat().every(i=>i>=0));
-for(const page of [html,offline]){
- a(page.includes('const heroCoverGroups='+JSON.stringify(featured)));
- const start=page.indexOf('const heroCoverGroups='),end=page.indexOf("window.addEventListener('pageshow',syncHeroCoverTimer);",start);
- a(start>=0&&end>start);
- let timer;const imagePaths=[],preloaded=[];
- class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this);}}
- const fake={Image,fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path})),
-  document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},
-  covers:coverPairs.map(p=>p.image),clearInterval:()=>{timer=null},setInterval:(fn,ms)=>{a.equal(ms,5000);timer=fn;return 1}};
- const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;';
- vm.runInNewContext(code,fake);
- a.deepEqual(imagePaths,featureArt[0]);a.equal(timer,undefined);fake.visible(true);
- const seen=new Set([imagePaths.join('/')]);
- for(let i=0;i<18;i++){
-  const before=[...imagePaths];
-  if(i===0){
-   preloaded.at(-1).complete=false;timer();a.deepEqual(imagePaths,before);
-   preloaded.at(-1).complete=true;
-  }
-  timer();
-  a(imagePaths.every((art,j)=>art!==before[j]));
-  a(featureArt.some(group=>group.join('/')===imagePaths.join('/')));
-  if(seen.size===featureArt.length)seen.clear();
-  a(!seen.has(imagePaths.join('/')));seen.add(imagePaths.join('/'));
- }
- fake.document.hidden=true;fake.visible(true);a.equal(timer,null);
- fake.document.hidden=false;fake.visible(true);a.equal(typeof timer,'function');
- const hit=()=>({setAttribute(){this.lifted=true},removeAttribute(){this.lifted=false}});
- const left=hit(),right=hit();
- fake.peek(left);a.equal(left.lifted,true);a.equal(timer,null);
- fake.peek(right);a.equal(left.lifted,false);a.equal(right.lifted,true);a.equal(timer,null);
- fake.peek(null);a.equal(right.lifted,false);a.equal(typeof timer,'function');
- fake.visible(false);a.equal(timer,null);
- a.equal((page.match(/class="mini-slot"/g)||[]).length,3);
- a(page.includes('width:51%;left:24.5%'));
- a(page.includes('.mini-slot[data-peek] .mini{transform:rotate(calc(-1 * var(--fan-angle))) translateY(-23%) rotate(var(--fan-angle))}'));
-}
 for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);
  const header=page.match(/<header class="hero-header">[\s\S]*?<\/header>/)[0];
