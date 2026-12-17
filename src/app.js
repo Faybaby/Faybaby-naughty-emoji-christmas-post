@@ -1248,7 +1248,9 @@ function coverHue(key,id){
 function syncFoldFace(){
  const foldFace=document.getElementById('outside');
  foldFace.classList.toggle('plain',!!state.classic);
- foldFace.style.backgroundImage=state.classic?'none':'url("'+covers[state.coverIndex]+'")';
+ const image=state.classic?'none':'url("'+covers[state.coverIndex]+'")';
+ foldFace.style.backgroundImage=image;
+ foldFace.style.setProperty('--fold-cover-art',image);
 }
 const showCover=(onFinish)=>{
  const index=state.coverIndex;

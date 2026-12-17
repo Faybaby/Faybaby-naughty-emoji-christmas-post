@@ -131,6 +131,10 @@ for(const page of [html,offline]){
  runFolioVoice(true)({pointerType:'mouse'});runFolioVoice(false);read.click();
  a.deepEqual(callOrder,['stop sound','recipient','stop sound','sender']);
 
+ a(page.includes("foldFace.style.setProperty('--fold-cover-art',image)"));
+ a(/#sheet\.vertical-fold #outside:not\(\.plain\)\{\s*background-size:cover/.test(page));
+ a(/#sheet\.vertical-fold #outside:not\(\.plain\)::before\{[\s\S]*?var\(--fold-cover-art\)[\s\S]*?filter:blur\(14px\)/.test(page));
+ a(/#sheet\.vertical-fold #outside:not\(\.plain\)::after\{[\s\S]*?background-size:contain/.test(page));
  a(page.includes('const christmasMusic=createChristmasMusic([musicButton])'));
  a(page.includes("byId('globalLanguage').prepend(musicButton)"));
  const picture=page.match(/<dialog id="picture"[\s\S]+?<\/dialog>/)?.[0]||'';
