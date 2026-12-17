@@ -37,15 +37,16 @@ for(const page of [html,offline]){
  const imagePaths=[],preloaded=[],handlers={},hostHandlers={};let now=100;
  class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this)}}
  const cards=featureArt[0].map((_,i)=>({parentElement:{setAttribute(){}},getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>{if(k==='src')imagePaths[i]=path}}));
- const fake={Image,clearTimeout,fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
+ const timers=new Map(),motion={matches:false,addEventListener(k,fn){this.change=fn}};let nextTimer=0,focused=false;
+ const fake={Image,queueMicrotask:fn=>fn(),matchMedia:()=>motion,setTimeout(fn,ms){timers.set(++nextTimer,{fn,ms});return nextTimer},clearTimeout(id){timers.delete(id)},fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
   window:{addEventListener(){}},performance:{now:()=>now},
-  covers:coverPairs.map(p=>p.image),coverNames:coverPairs.map(p=>p.name),setInterval:()=>{throw Error('Cover groups must never auto-advance')}};
- const mail={clientWidth:450,addEventListener(k,fn){hostHandlers[k]=fn},contains:()=>true,querySelector:()=>null,querySelectorAll:()=>cards};
+  covers:coverPairs.map(p=>p.image),coverNames:coverPairs.map(p=>p.name),setInterval:()=>{throw Error('Rotation must use a resettable timeout')}};
+ const mail={matches:()=>focused,clientWidth:450,addEventListener(k,fn){hostHandlers[k]=fn},contains:()=>true,querySelector:()=>null,querySelectorAll:()=>cards};
  let themeChanged;
  fake.document.documentElement={dataset:{}};
  fake.MutationObserver=class {constructor(fn){themeChanged=fn}observe(){}};
  fake.mail=mail;fake.heroMail={dataset:{}};
- const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;prepareHeroCoverGroup()};this.manual=switchHeroGroupByMouse;installHeroCoverGesture(mail);';
+ const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;prepareHeroCoverGroup();restartHeroAuto()};this.manual=switchHeroGroupByMouse;installHeroCoverGesture(mail);installHeroAuto(mail);';
  vm.runInNewContext(code,fake);
  a.deepEqual(imagePaths,featureArt[0]);fake.visible(true);
  a.equal(page.slice(start,end).includes('.animate(' + 'heroGroupPopFrames'),false);
@@ -77,6 +78,15 @@ for(const page of [html,offline]){
  fake.manual();a.deepEqual(imagePaths,featureArt[1],'day wraps to its opening trio');
  delete fake.document.documentElement.dataset.xmasTheme;themeChanged();
  a.deepEqual(imagePaths,featureArt[0],'night restores the rabbit trio');
+ const fire=()=>{a.equal(timers.size,1);const [id,t]=[...timers][0];a.equal(t.ms,6000);timers.delete(id);t.fn()};
+ fire();a.deepEqual(imagePaths,featureArt[1],'all three covers advance after six seconds');
+ hostHandlers.pointerenter({pointerType:'mouse'});a.equal(timers.size,0);
+ hostHandlers.pointerleave({pointerType:'mouse'});fire();a.deepEqual(imagePaths,featureArt[2]);
+ hostHandlers.touchstart();a.equal(timers.size,0);handlers.touchend({touches:[]});
+ focused=true;fire();a.deepEqual(imagePaths,featureArt[2],'keyboard focus pauses rotation');
+ focused=false;hostHandlers.focusout();a.equal(timers.size,1);fake.document.hidden=true;handlers.visibilitychange();a.equal(timers.size,0);
+ fake.document.hidden=false;handlers.visibilitychange();motion.matches=true;motion.change();a.equal(timers.size,0);
+ motion.matches=false;motion.change();fake.visible(false);a.equal(timers.size,0);
  fake.document.documentElement.dataset.xmasTheme='day';vm.runInNewContext(code,{...fake});
  a.deepEqual(imagePaths,featureArt[1],'saved day mode starts with the Niu Lai trio');
  a(page.includes('installHeroCoverGesture(heroMail)'));

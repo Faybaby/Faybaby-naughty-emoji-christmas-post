@@ -1200,6 +1200,37 @@ function heroRotation(start){
 let heroFirstGroup=heroOpeningGroup(),heroCoverGroup=heroFirstGroup,heroCoversActive=false;
 let heroCoverBag=heroRotation(heroFirstGroup).slice(1);
 let heroNextGroup=null,heroNextImages=[];
+const heroAutoDelay=6000;
+let heroAutoTimer=null,heroAutoMail=null,heroAutoMotion=null,heroAutoHover=false,heroAutoTouch=false;
+function heroAutoAllowed(){
+ return heroAutoMail&&heroCoversActive&&!document.hidden&&!heroAutoMotion?.matches&&
+  !heroAutoHover&&!heroAutoTouch&&!heroAutoMail.matches(':focus-visible, :has(:focus-visible), .drawing');
+}
+function restartHeroAuto(){
+ clearTimeout(heroAutoTimer);heroAutoTimer=null;
+ if(!heroAutoAllowed())return;
+ heroAutoTimer=setTimeout(()=>{
+  heroAutoTimer=null;
+  if(heroAutoAllowed()&&pickedHeroCard===null&&!heroPairAnimating)switchHeroGroupByMouse(true);
+  if(heroAutoTimer===null)restartHeroAuto();
+ },heroAutoDelay);
+}
+function installHeroAuto(mail){
+ heroAutoMail=mail;
+ heroAutoMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ heroAutoMotion.addEventListener?.('change',restartHeroAuto);
+ mail.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'){heroAutoHover=true;restartHeroAuto()}});
+ mail.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){heroAutoHover=false;restartHeroAuto()}});
+ mail.addEventListener('focusout',()=>queueMicrotask(restartHeroAuto));
+ mail.addEventListener('touchstart',()=>{heroAutoTouch=true;restartHeroAuto()},{passive:true});
+ const release=e=>{if(heroAutoTouch&&!e.touches.length){heroAutoTouch=false;restartHeroAuto()}};
+ document.addEventListener('touchend',release,{passive:true});
+ document.addEventListener('touchcancel',release,{passive:true});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)heroAutoTouch=false;
+  restartHeroAuto();
+ });
+}
 function prepareHeroCoverGroup(){
  if(heroNextGroup!==null||!heroCoversActive||document.hidden)return;
  // Fixed themed trios cover the full library. Include the opening trio on subsequent rounds.
@@ -1215,7 +1246,7 @@ function paintHeroCovers(){
   fan[i].setAttribute('alt',coverNames[n]+' Christmas card cover');
  });
 }
-function switchHeroGroupByMouse(){
+function switchHeroGroupByMouse(automatic=false){
  if(!heroCoversActive||document.hidden||heroPairAnimating)return;
  if(pickedHeroCard!==null)clearPickedHeroCard();
  prepareHeroCoverGroup();
@@ -1223,9 +1254,10 @@ function switchHeroGroupByMouse(){
  if(next===null)return;
  const commit=()=>{
   if(!heroCoversActive||document.hidden||heroPairAnimating||heroNextImages!==images)return;
+  if(automatic&&(!heroAutoAllowed()||pickedHeroCard!==null))return;
   if(images.some(image=>!image.complete||!image.naturalWidth))return;
   heroCoverGroup=next;heroCoverOrder=null;resetCenterCardLayer(heroMail);paintHeroCovers();
-  heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();
+  heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();restartHeroAuto();
  };
  const ready=()=>images.every(image=>image.complete&&image.naturalWidth);
  if(ready()){commit();return}
@@ -1245,7 +1277,7 @@ function syncHeroOpeningGroup(){
  heroCoverBag=heroRotation(first).slice(1);
  heroNextGroup=null;heroNextImages=[];heroCoverOrder=null;
  clearPickedHeroCard();resetCenterCardLayer(heroMail);
- paintHeroCovers();prepareHeroCoverGroup();
+ paintHeroCovers();prepareHeroCoverGroup();restartHeroAuto();
 }
 if(document.documentElement&&typeof MutationObserver==='function'){
  new MutationObserver(syncHeroOpeningGroup).observe(document.documentElement,{attributes:true,attributeFilter:['data-xmas-theme']});
@@ -1423,6 +1455,8 @@ function renderResult(opening=false) {
  if(name==='hero'||name==='builder')christmasMusic.opened();
  syncLanguagePlacement(name);
  heroCoversActive=name==='hero';
+ if(!heroCoversActive){heroAutoHover=false;heroAutoTouch=false;}
+ restartHeroAuto();
  if(heroCoversActive)prepareHeroCoverGroup();
  else {clearPickedHeroCard();resetCenterCardLayer(document.querySelector("#screen-hero .mail"));}
  stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
@@ -2545,6 +2579,7 @@ function renderUnwrap() {
       if (heroMail) {
         installHeroCoverGesture(heroMail);
         installHeroPairSelection(heroMail);
+        installHeroAuto(heroMail);
         const triggerHeroDraw = event => {
           if(isUnboxing||heroMail.classList.contains('drawing'))return;
           christmasMusic.open(event);
