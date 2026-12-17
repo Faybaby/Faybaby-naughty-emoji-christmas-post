@@ -108,11 +108,15 @@ for(const page of [html,offline]){
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
  a(page.includes('if(spell.open)drawSpellSnow(ms);'));
  a(page.includes("timer=setTimeout(open,reduced.matches?60:1800)"));
- a(page.includes('const BLIND_DRAW_COUNT=10,BLIND_SHUFFLE_MS=690'));
+ a(page.includes('const BLIND_DRAW_COUNT=10,BLIND_BASE_MS=690,DRAW_SLOW_EXTRA_MS=420'));
  a(page.includes('2*Math.PI*slot/count+2.55*spin'));
  a(page.includes('card.animate(drawOrbitFrames('));
- a(page.includes('animation:blindDrawLens .69s both'));
- a(page.includes('@keyframes blindDrawLens'));
+ a(page.includes("drawStack.animate(drawLensFrames(),{duration:BLIND_SHUFFLE_MS"));
+ const mapCode=page.slice(page.indexOf('function drawTimelineOffset('),page.indexOf('function drawLensEase('));
+ const map=vm.runInNewContext('const BLIND_BASE_MS=690,DRAW_SLOW_EXTRA_MS=420,BLIND_SHUFFLE_MS=1110;'+mapCode+';drawTimelineOffset');
+ for(const normal of [.1,.31])a(Math.abs(1110*map(normal)-690*normal)<.01);
+ for(const after of [.82,.9,1])a(Math.abs(1110*map(after)-690*after-420)<.01);
+ a(1110*(map(.82)-map(.32))>690*(.82-.32)*2);
  a(page.includes('picked?coverHue(state.role,design)'));
  a(page.includes('drawCoverSlots(state.coverIndex,cards.length)'));
  a(page.includes(':is(#jacket.classic,.blind-draw-stack) .bound'));

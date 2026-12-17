@@ -873,7 +873,8 @@ mailbox.before(flight);flight.className='flight';flight.append(mailbox);
 const motes=document.createElement('div');motes.className='motes';unboxOverlay.append(motes);
 const drawStack=document.createElement('div');drawStack.className='blind-draw-stack';
 drawStack.hidden=true;drawStack.setAttribute('aria-hidden','true');
-const BLIND_DRAW_COUNT=10,BLIND_SHUFFLE_MS=690;
+const BLIND_DRAW_COUNT=10,BLIND_BASE_MS=690,DRAW_SLOW_EXTRA_MS=420;
+const BLIND_SHUFFLE_MS=BLIND_BASE_MS+DRAW_SLOW_EXTRA_MS;
 for(let n=0;n<BLIND_DRAW_COUNT;n++){
  const cover=document.createElement('span');cover.className='bound';
  cover.innerHTML='<span class="classicType">For you</span><img alt="" decoding="async">';
@@ -886,6 +887,26 @@ function drawCoverSlots(index,count){
  const neighbors=[...new Set([...near,...sameDisplay,...[1,-1,2,-2,3,-3,4,-4,5,-5].map(d=>(index+d+covers.length)%covers.length)])]
   .filter(i=>i!==index&&covers[i]);
  return Array.from({length:count},(_,i)=>i===0?index:neighbors[i-1]??index);
+}
+// Preserve the initial fling and the final cut. Stretch only the full ring → picked card.
+function drawTimelineOffset(t){
+ const slow=Math.max(0,Math.min(1,(t-.32)/(.82-.32)));
+ const added=DRAW_SLOW_EXTRA_MS*slow*slow*(3-2*slow);
+ return (t*BLIND_BASE_MS+added)/BLIND_SHUFFLE_MS;
+}
+function drawLensEase(t,x1,y1,x2,y2){
+ const cubic=(a,b,u)=>3*(1-u)**2*u*a+3*(1-u)*u*u*b+u**3;
+ let lo=0,hi=1;
+ for(let i=0;i<14;i++){const mid=(lo+hi)/2;if(cubic(x1,x2,mid)<t)lo=mid;else hi=mid}
+ return cubic(y1,y2,(lo+hi)/2);
+}
+function drawLensFrames(){
+ return Array.from({length:49},(_,i)=>{
+  const t=i/48;
+  const scale=t<=.09?1.08:t<.34?1.08-.17*drawLensEase((t-.09)/.25,.22,.7,.28,1)
+   :t<=.49?.91:t<.84?.91+.37*drawLensEase((t-.49)/.35,.27,.08,.21,1):1.28;
+  return {offset:drawTimelineOffset(t),transform:'scale('+scale.toFixed(5)+')'};
+ });
 }
 // Sample a real orbit rather than interpolating straight lines between parked cards.
 function drawOrbitFrames(slot,count,rx,ry,picked){
@@ -900,10 +921,12 @@ function drawOrbitFrames(slot,count,rx,ry,picked){
   const tilt=(32*Math.sin(angle+.33)+12*spin)*(1-pull)-(picked?2*pull:0);
   const zoom=.74+.26*smooth(t/.26)+(picked?.35:-.26)*pull;
   const opacity=smooth(t/.105)*(1-smooth((t-(picked?.90:.51))/(picked?.10:.29)));
-  return {offset:t,opacity,transform:'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+tilt.toFixed(2)+'deg) scale('+zoom.toFixed(3)+')'};
+  return {offset:drawTimelineOffset(t),opacity,transform:'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+tilt.toFixed(2)+'deg) scale('+zoom.toFixed(3)+')'};
  });
 }
 function setBlindDrawRing(){
+ drawStack.getAnimations().forEach(animation=>animation.cancel());
+ drawStack.animate(drawLensFrames(),{duration:BLIND_SHUFFLE_MS,easing:'linear',fill:'both'});
  const rx=Math.min(innerWidth*.30,227),ry=Math.min(innerHeight*.24,165);
  const cards=[...drawStack.children],winner=state.coverIndex%cards.length;
  const coverSlots=state.classic?[]:drawCoverSlots(state.coverIndex,cards.length);
