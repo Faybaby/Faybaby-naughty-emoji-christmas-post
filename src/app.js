@@ -1141,33 +1141,13 @@ const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
-const heroCoverPriority=/* @embed heroCoverPriority */[];
 let heroCoverGroup=0,heroCoversActive=false;
-let heroCoverBag=[],heroNextGroup=null,heroNextImages=[];
-const heroShown=new Set();
-const heroRotationGroups=heroCoverGroups.slice(1).map((_,i)=>i+1);
+let heroCoverBag=heroCoverGroups.slice(1).map((_,i)=>i+1);
+let heroNextGroup=null,heroNextImages=[];
 function prepareHeroCoverGroup(){
  if(heroNextGroup!==null||!heroCoversActive||document.hidden)return;
- if(!heroCoverBag.length){
-  const available=heroRotationGroups.filter(i=>!heroShown.has(i));
-  if(!available.length){
-   heroShown.clear();
-   available.push(...heroRotationGroups);
-  }
-  for(let i=available.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1));
-   [available[i],available[j]]=[available[j],available[i]];
-  }
-  // Bring the two recurring characters back sooner, not in a long clump.
-  const featured=available.filter(i=>heroCoverPriority[i]),others=available.filter(i=>!heroCoverPriority[i]);
-  // The first change after loading is the hand-picked turquoise card trio.
-  if(heroCoverGroup===0){
-   const openingRotation=featured.indexOf(heroRotationGroups[0]);
-   if(openingRotation>0)featured.unshift(featured.splice(openingRotation,1)[0]);
-  }
-  while(featured.length||others.length)heroCoverBag.push(...featured.splice(0,2),...others.splice(0,1));
-  if(heroCoverBag[0]===heroCoverGroup)[heroCoverBag[0],heroCoverBag[1]]=[heroCoverBag[1],heroCoverBag[0]];
- }
+ // Fixed themed trios cover the full library. Include the opening trio on subsequent rounds.
+ if(!heroCoverBag.length)heroCoverBag=heroCoverGroups.map((_,i)=>i);
  heroNextGroup=heroCoverBag.shift();
  heroNextImages=heroCoverGroups[heroNextGroup].map(i=>{
   const img=new Image();img.src=covers[i];return img;
@@ -1187,7 +1167,7 @@ function switchHeroGroupByMouse(){
  const commit=()=>{
   if(!heroCoversActive||document.hidden||heroPairAnimating||heroNextGroup!==next)return;
   if(images.some(image=>!image.complete||!image.naturalWidth))return;
-  heroCoverGroup=next;heroCoverOrder=null;heroShown.add(next);paintHeroCovers();
+  heroCoverGroup=next;heroCoverOrder=null;paintHeroCovers();
   heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();
  };
  const ready=()=>images.every(image=>image.complete&&image.naturalWidth);

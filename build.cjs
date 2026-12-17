@@ -12,23 +12,25 @@ const deckNames=[];
 for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
-// Each row is a coordinated left, right and center trio.
+// Slots are left, right, center. The opening trios retain their exact positions.
 const heroCoverGroups=[
- [115,108,114], // The requested opening composition.
- [112,110,116], [120,113,122], [116,111,123], [117,109,119], // Niu Lai and Nailong only.
- [51,124,125], // Three Christmas trees.
- [45,125,62] // Ribbon and bells, evergreen tree, Christmas Express.
+ [115,108,114], [112,110,116],
+ [120,113,122], [111,123,121], [117,109,119], [66,67,118], [68,69,108], // Niu Lai and Nailong.
+ [51,124,125], [45,43,62], // Trees; then a tree, decorations, and the Christmas train.
+ [52,53,61], [44,54,56], [46,55,140],
+ [47,57,50], [48,58,49], [59,60,126],
+ [127,135,136], [128,129,134], [130,131,132],
+ [133,137,138], [139,62,124] // Two matching repeats complete the last trio.
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
-assert(heroCoverGroups.flat().every(i=>i>=0),'Missing featured homepage cover');
-const heroCoverPriority=heroCoverGroups.map((group,index)=>{
- if(index===0)return false; // The hand-picked opening arrangement is not part of the rotation.
+assert(heroCoverGroups.every(group=>group.length===3&&new Set(group).size===3&&group.every(i=>i>=0)));
+assert.equal(new Set(heroCoverGroups.flat()).size,pairs.length,'Every cover must appear in the homepage rotation');
+heroCoverGroups.slice(1).forEach(group=>{
  const names=group.map(i=>pairs[i].name);
  const niu=names.filter(n=>n.startsWith('Niu Lai')).length;
  const nai=names.filter(n=>n.startsWith('Nailong')).length;
  assert(niu+nai===0||(niu>0&&nai>0&&niu+nai===3),'Do not mix other illustrations into character trios');
- return niu>0&&nai>0;
 });
-const embed={sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroCoverPriority,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const embed={sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)}').join('\n');
 const template=read('index.html')

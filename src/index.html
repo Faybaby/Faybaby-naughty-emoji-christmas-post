@@ -1622,6 +1622,10 @@ body.wide .post-frame .village {
   position:absolute; inset:0 0 0 auto; width:49.8%; height:100%; margin:0; aspect-ratio:auto;
   background-size:var(--art-size,100%) auto; background-position:right center; background-repeat:no-repeat;
 }
+/* Fill the Pup print's tall landscape panel with matching paper, keeping the drawing uncropped. */
+body.wide[data-front=print][data-deck="4"] .post-frame .village {
+ background-color:#f2dec6;
+}
 body.wide[data-front=simple] .post-frame .village { background-size:94% auto; background-position:center }
 .wide .post-header { position:relative; align-items:flex-start; padding-right:1cqw }
 .wide .post-heading { width:100% }

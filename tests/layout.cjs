@@ -13,33 +13,30 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
 }
 a.equal(index,131);
 const coverPairs=require('../src/covers.json');
-const featureArt=[[115,108,114],[112,110,116],[120,113,122],[116,111,123],[117,109,119],[51,124,125],[45,125,62]];
-for(let slot=0;slot<3;slot++)a.equal(new Set(featureArt.map(group=>group[slot])).size,featureArt.length);
-a.deepEqual(featureArt[0],[115,108,114]);
-const preferred=[false,true,true,true,true,false,false];
-const named=art=>coverPairs.find(p=>p.image===art).name;
-const character=name=>/^Niu Lai|^Nailong/.test(name);
-for(const [i,group] of featureArt.entries()){
- if(!i)continue;
- const names=group.map(named);
- if(preferred[i]){
-  a(names.every(character));
-  a(names.some(name=>name.startsWith('Niu Lai')));
-  a(names.some(name=>name.startsWith('Nailong')));
- }else a(names.every(name=>!character(name)));
-}
-a.deepEqual(featureArt[5],[51,124,125]);
-a.deepEqual(featureArt[6],[45,125,62]);
-const featured=featureArt.map(row=>row.map(art=>coverPairs.findIndex(p=>p.image===art)));
-a(featured.flat().every(i=>i>=0));
+const character=name=>/^(Niu Lai|Nailong)/.test(name);
 for(const page of [html,offline]){
- a(page.includes('const heroCoverGroups='+JSON.stringify(featured)));
- a(page.includes('const heroCoverPriority='+JSON.stringify(preferred)));
+ const featureArt=JSON.parse(page.match(/const heroCoverGroups=(\[.*?\]);/)[1])
+  .map(group=>group.map(i=>coverPairs[i].image));
+ a.deepEqual(featureArt.slice(0,2),[[115,108,114],[112,110,116]]);
+ a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
+ a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
+ a.deepEqual(new Set(featureArt.flat()),new Set(coverPairs.map(p=>p.image)));
+ let ordinary=false;
+ for(const group of featureArt.slice(1)){
+  a.equal(new Set(group).size,3);
+  const names=group.map(id=>coverPairs.find(p=>p.image===id).name);
+  if(names.some(character)){
+   a(!ordinary);a(names.every(character));
+   a(names.some(name=>name.startsWith('Niu Lai')));
+   a(names.some(name=>name.startsWith('Nailong')));
+  }else ordinary=true;
+ }
+ a(/body\.wide\[data-front=print\]\[data-deck="4"\] \.post-frame \.village \{\s*background-color:#f2dec6/.test(page));
  const start=page.indexOf('const heroCoverGroups='),end=page.indexOf('const jacket=document.getElementById',start);
  a(start>=0&&end>start);
  const imagePaths=[],preloaded=[],handlers={},hostHandlers={};let now=100;
  class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this)}}
- const cards=featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path}));
+ const cards=featureArt[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path}));
  const fake={Image,fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
   window:{addEventListener(){}},performance:{now:()=>now},
   covers:coverPairs.map(p=>p.image),setInterval:()=>{throw Error('Cover groups must never auto-advance')}};
@@ -53,17 +50,18 @@ for(const page of [html,offline]){
  handlers.pointermove(point(150,55));now+=120;handlers.pointermove(point(226,57));
  a.deepEqual(imagePaths,featureArt[0],'a right sweep alone does not change the cards');
  now+=80;handlers.pointermove(point(150,55));a.deepEqual(imagePaths,featureArt[1],'moving the mouse without clicking switches');
- const shown=new Set([1]);
+ const shown=new Set(featureArt[0].concat(featureArt[1]));
  for(let i=0;i<featureArt.length-2;i++){
   const prior=[...imagePaths];fake.manual();
   const j=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
-  a(j>0&&prior.join()!==imagePaths.join()&&!shown.has(j));shown.add(j);
+  a.equal(j,i+2);a.notDeepEqual(prior,imagePaths);for(const id of imagePaths)shown.add(id);
  }
+ a.deepEqual(shown,new Set(coverPairs.map(p=>p.image)));
  const still=[...imagePaths];fake.document.hidden=true;fake.manual();a.deepEqual(imagePaths,still);
  fake.document.hidden=false;
  now+=500;hostHandlers.pointerdown(point(160,55,1));handlers.pointermove(point(160,55,1));
  now+=100;handlers.pointermove(point(224,55,1));now+=100;handlers.pointermove(point(156,55,1));
- handlers.pointerup(point(156,55));a.notDeepEqual(imagePaths,still,'dragging also switches');
+ handlers.pointerup(point(156,55));a.deepEqual(imagePaths,featureArt[0],'dragging wraps back to the opening set');
  let blocked=false;hostHandlers.click({detail:1,preventDefault(){},stopImmediatePropagation(){blocked=true}});a(blocked,'drag does not open the blind box');
  a(page.includes('installHeroCoverGesture(heroMail)'));
  a(page.includes('installHeroPairSelection(heroMail)'));
