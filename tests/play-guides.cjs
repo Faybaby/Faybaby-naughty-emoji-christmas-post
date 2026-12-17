@@ -1,5 +1,6 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const guides=require('../src/play-guides.cjs');
+const {shotPath}=require('../src/guide-postcards.cjs');
 const htmlFor=p=>fs.readFileSync('dist'+p+'index.html','utf8');
 const home=htmlFor('/');
 a(home.indexOf('href="/guides/"')>home.indexOf('id="ax-home-guide"'),'Home guide link must be below the tool');
@@ -11,14 +12,14 @@ a.equal(guideSection(home),guideSection(hub),'Home and hub should share the visu
 for(const p of guides.pages.slice(1)){
  const cards=guideSection(home);
  const card=cards.match(new RegExp('<a class="post-folio[^"]*" href="'+p.path+'"[^>]+>([\\s\\S]*?)</a>'))?.[1];
- a(card?.includes('/art/'+p.art+'.webp')&&card.includes('<h3'),'Art and heading must be inside each functional link');
- a(fs.existsSync('dist/art/'+p.art+'.webp'));
+ a(card?.includes(shotPath(p.key))&&card.includes('<h3'),'Art and heading must be inside each functional link');
+ a.equal(fs.readFileSync('dist'+shotPath(p.key)).readUInt16BE(0),0xffd8);
 }
 a(!home.includes('<h3>Photos stay out of links</h3>'),'Old static feature panels should be removed');
 for(const p of guides.pages){
  const html=htmlFor(p.path);
  a(html.includes('id="quick-answer"')&&html.includes('"@type":"BreadcrumbList"'));
- a(html.includes('src="/art/'+p.art+'.webp"'));
+ a(html.includes('src="'+(shotPath(p.key)||'/art/'+p.art+'.webp')+'"'));
  a.equal((html.match(/<h1>/g)||[]).length,1);
  const link=html.match(/href="\/#card=([^"]+)"/);
  const card=JSON.parse(Buffer.from(link[1],'base64url').toString());

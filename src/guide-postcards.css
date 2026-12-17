@@ -38,3 +38,16 @@
 @media(max-width:760px){.post-folios{grid-template-columns:repeat(2,minmax(0,1fr))}.post-folio-stage{aspect-ratio:1.34}}
 @media(max-width:350px){.post-folio-copy{padding-inline:8px}.post-desk a.post-desk-all{padding-inline:8px}.post-folio-copy h3{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){.post-folios .post-folio,.post-folio-art,.post-folio-action svg{transition:none}.post-folios .post-folio:hover,.post-folio:active{transform:none}.post-folio:hover .post-folio-art,.post-folio:focus-visible .post-folio-art{transform:rotate(-8deg) translateY(3%)}.post-folio:hover .post-folio-action svg{translate:none}}
+
+/* Real captures replace unrelated cover crops. Keep controls legible and uncut. */
+.post-folio-stage--capture .post-folio-art{width:100%;max-width:none;align-self:stretch;padding:0;border-radius:0;background:var(--post-deep);box-shadow:none;transform:none}
+.post-folio-stage--capture .post-folio-art img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border-radius:0}
+.post-folio--box .post-folio-stage--capture img{object-fit:cover;object-position:50% 56%}
+.post-folio-stage--capture .post-folio-stamp{top:5%;right:5%;width:25px}
+.post-folio:hover .post-folio-stage--capture .post-folio-art,.post-folio:focus-visible .post-folio-stage--capture .post-folio-art{transform:scale(1.025)}
+.field-hero--with-capture{grid-template-columns:minmax(0,1fr)}
+.field-guide .field-capture{float:none;width:100%;max-width:660px;margin:1.25rem auto 2rem;padding:0}
+.field-capture a{display:block;border:1px solid #d8b9788c;border-radius:13px;overflow:hidden;background:#102b26}
+.field-capture a img{display:block;width:100%;height:auto;max-height:570px;object-fit:contain}
+.field-capture figcaption{margin-top:.55rem;color:#e9d4b2;font-size:.88rem;line-height:1.45}
+@media(prefers-reduced-motion:reduce){.post-folio:hover .post-folio-stage--capture .post-folio-art,.post-folio:focus-visible .post-folio-stage--capture .post-folio-art{transform:none}}

@@ -51,3 +51,10 @@ V22 附件作为研究参考，不写入部署包。审读其页型、`visualPro
 - `src/play-guides.cjs`：页面配置、原文、真实样卡与题库；`src/seo-pages.css`：响应式皮肤；`src/guide-practice.js`：键盘/触屏同逻辑；`build.cjs`：HTML、版本化资源、站点地图；`seo/search-map.json` 同步新增 5 个目标，均未标成真实出词。
 - 用 `npm test` 构建并运行旧站回归、新攻略链接/结构/交互测试。部署包为整个 `dist/`，不是单一 HTML；原有 `card-source.txt` 仍是自包含的离线贺卡模板。
 - 可视核对基线：手机三步演示为单列单场景，≤650px 时画面排在操作文字上方。邮票四列在 ≤760px 变两列。攻略详情容器规则独立。自动化结构检查不等于四台设备真机录屏，验收汇报需分开。
+
+### 线上实拍素材
+- `public/gameplay/box.jpg`：主页真实红信封及三张牌。
+- `public/gameplay/emoji.jpg`：从公开示范卡打开的真实三选一画面；可见计时提示。
+- `public/gameplay/voice.jpg`：用站内预录祝福打开语音模式后，显示三个音色及转发按钮。
+- `public/gameplay/sharing.jpg`：完成一张样卡，通过 More actions → Save or share 打开的真实导出界面。
+- 四张图同时用于首页、目录及对应攻略详情。素材为线上浏览器截图，没有把预设封面冒充功能图。图中只使用站内默认样卡内容。
