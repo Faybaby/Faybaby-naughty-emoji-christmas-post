@@ -28,7 +28,7 @@ const heroCoverPriority=heroCoverGroups.map((group,index)=>{
  assert(niu+nai===0||(niu>0&&nai>0&&niu+nai===3),'Do not mix other illustrations into character trios');
  return niu>0&&nai>0;
 });
-const embed={heroCoverGroups,heroCoverPriority,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const embed={sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroCoverPriority,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)}').join('\n');
 const template=read('index.html')

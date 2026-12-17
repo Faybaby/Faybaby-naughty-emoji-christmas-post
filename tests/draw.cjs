@@ -41,7 +41,21 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    }
    const styled={...sample,rich:[[['小兔',1,'#9d3024']],[[sample.m,2,'']], [['Santa',0,'']]]};
    assert.equal(JSON.stringify(saved(styled).rich),JSON.stringify(styled.rich));
-   assert.equal(decodePayload(Buffer.from('[3,0,0,7,14,12,[],"x"]').toString('base64url')),null);
+   assert.equal(decodePayload(Buffer.from('[9,0,0,7,14,12,[],"x"]').toString('base64url')),null);
+   const base='https://animatedxmascards.com/#card='.length;
+   const previous=d=>Buffer.from(JSON.stringify(script.compactCard(d))).toString('base64url');
+   const preset={...sample,m:require('../src/share-presets-v1.json')[0],to:'',r:'',rich:null};
+   const custom={...sample,to:'Ava',r:'',m:'For all the little things you did this year, for making room at the table, for the tea after dinner, and for always, always making us laugh. Merry Christmas, Ava.'};
+   const rows=[];
+   for(const [label,d] of [['preset',preset],['custom',custom],['styled',styled]]){
+      const old=previous(d),next=encodePayload(d);
+      assert(next.length<=old.length);
+      assert.deepEqual(decodePayload(old),decodePayload(next),label);
+      rows.push(label+': '+(old.length+base)+' → '+(next.length+base));
+   }
+   assert(encodePayload(preset).length<previous(preset).length);
+   assert.equal(decodePayload(Buffer.from([1,128,0,0]).toString('base64url')),null);
+   console.log('V2 vs current URL lengths: '+rows.join(', '));
    console.log('Same sample URL:',old.length+35,'→',now.length+35,'characters; old links and rich text preserved.');
  }
  const checkStamp=shuffled('stamp',18,state.postmark);

@@ -529,6 +529,61 @@ function getPoint(e) {
       setPostmark(Math.floor(Math.random()*postmarkCount));
       setCoverIndex(Math.floor(Math.random()*coverCount));
 
+      // These numbered texts are frozen. Do not reorder or edit share-presets-v1.json:
+      // future copy revisions can add a separate dictionary without breaking old links.
+      const sharePresets=/* @embed sharePresets */[];
+      const sharePresetIds=new Map(sharePresets.map((message,id)=>[message,id]));
+      const maxPackedCardBytes=45000;
+
+      // Bytewise literal/back-reference encoding, confined to this card. Marker 1
+      // cannot begin valid JSON, so uncompressed JSON links remain readable.
+      function packShareCard(bytes){
+        const output=[1],last=new Map();
+        let i=0,start=0;
+        const key=at=>bytes[at]*16777216+bytes[at+1]*65536+bytes[at+2]*256+bytes[at+3];
+        function literal(end){
+          while(start<end){
+            const n=Math.min(128,end-start);
+            output.push(n-1);
+            for(let j=0;j<n;j++)output.push(bytes[start++]);
+          }
+        }
+        while(i+3<bytes.length){
+          const k=key(i),before=last.get(k);
+          last.set(k,i);
+          const distance=i-before;
+          if(distance>0&&distance<=65535){
+            let length=4;
+            while(length<131&&i+length<bytes.length&&bytes[before+length]===bytes[i+length])length++;
+            literal(i);
+            output.push(128+length-4,distance>>8,distance&255);
+            for(let j=1;j<length&&i+j+3<bytes.length;j++)last.set(key(i+j),i+j);
+            i+=length;start=i;
+          }else i++;
+        }
+        literal(bytes.length);
+        return Uint8Array.from(output);
+      }
+      function unpackShareCard(bytes){
+        const out=new Uint8Array(maxPackedCardBytes);
+        let i=1,w=0;
+        while(i<bytes.length){
+          const head=bytes[i++];
+          if(head<128){
+            const n=head+1;
+            if(i+n>bytes.length||w+n>out.length)throw new Error('Invalid card');
+            out.set(bytes.subarray(i,i+n),w);i+=n;w+=n;
+          }else{
+            const n=head-128+4;
+            if(i+2>bytes.length||w+n>out.length)throw new Error('Invalid card');
+            const back=bytes[i++]*256+bytes[i++];
+            if(!back||back>w)throw new Error('Invalid card');
+            for(let j=0;j<n;j++){out[w]=out[w-back];w++}
+          }
+        }
+        return out.subarray(0,w);
+      }
+
       // Version 2 is a compact array. Older object links still decode as before.
       function compactCard(obj){
         const flags=(obj.wide===true?1:0)|(obj.auto===true?2:0)|(obj.scratch===true?4:0)
@@ -542,15 +597,27 @@ function getPoint(e) {
         return fields;
       }
       function expandCard(fields){
-        if(fields[0]!==2||fields.length<8||fields.length>13)return null;
+        if(![2,3].includes(fields[0])||fields.length<8||fields.length>13)return null;
         const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich]=fields;
         if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>127)return null;
         return {k:ROLE_KEYS[role],wide:flags&32?!!(flags&1):undefined,auto:!!(flags&2),scratch:!!(flags&4),
           classic:!!(flags&8),voice:!!(flags&16),cardStyle:flags&64?'editorial':undefined,
-          deck,postmark,coverIndex,e,m,to,f,r,v:v??0,rich:rich??undefined};
+          deck,postmark,coverIndex,e,m:fields[0]===3?(Number.isInteger(m)&&m>=0?sharePresets[m]:undefined):m,
+          to,f,r,v:v??0,rich:rich??undefined};
       }
       function encodePayload(obj) {
-        const bytes = new TextEncoder().encode(JSON.stringify(compactCard(obj)));
+        const encoder=new TextEncoder(),fields=compactCard(obj);
+        let bytes=encoder.encode(JSON.stringify(fields));
+        const preset=sharePresetIds.get(obj.m);
+        if(preset!==undefined){
+          const indexed=fields.slice();indexed[0]=3;indexed[7]=preset;
+          const candidate=encoder.encode(JSON.stringify(indexed));
+          if(candidate.length<bytes.length)bytes=candidate;
+        }
+        if(bytes.length<=maxPackedCardBytes){
+          const packed=packShareCard(bytes);
+          if(packed.length<bytes.length)bytes=packed;
+        }
         let binary = '';
         bytes.forEach((b) => { binary += String.fromCharCode(b); });
         return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -564,7 +631,7 @@ function getPoint(e) {
           const binary = atob(b64);
           const bytes = new Uint8Array(binary.length);
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          const raw = JSON.parse(new TextDecoder().decode(bytes));
+          const raw = JSON.parse(new TextDecoder().decode(bytes[0]===1?unpackShareCard(bytes):bytes));
           const parsed=Array.isArray(raw)?expandCard(raw):raw;
           if(!parsed||!Array.isArray(parsed.e)||parsed.e.length>10||parsed.e.some(e=>typeof e!=='string'||e.length>90)||
              typeof parsed.m!=='string'||!parsed.m.trim()||parsed.m.length>380)return null;
