@@ -1,0 +1,58 @@
+/* Polar daylight and ink-blue night. Greeting artwork keeps its authored palette. */
+:root{--day-ink:#1b323d;--day-muted:#405764;--day-link:#244e67;--day-paper:#fffefa;--day-frost:#e9f0f3;--day-rule:#aebec6;--day-action:#254e66}
+.xmas-theme-toggle{appearance:none;display:inline-grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid #78929c;background:#132e3a;color:#ecdfc4;cursor:pointer;touch-action:manipulation}
+.xmas-theme-toggle[hidden]{display:none}
+.xmas-theme-toggle .xmas-theme-moon,.xmas-theme-toggle[aria-pressed=true] .xmas-theme-sun{display:none}
+.xmas-theme-toggle[aria-pressed=true] .xmas-theme-moon{display:block}
+.xmas-theme-toggle:hover{background:#254958;color:#fff8ea}
+.xmas-theme-toggle:focus-visible{outline:2px solid #f4dfad;outline-offset:3px}
+.seo-top .inner-top-actions{display:flex;align-items:center;gap:6px}
+html[data-xmas-theme=day]:not([data-ax-unwrapping]){color-scheme:light;background:#eef3f3;color:var(--day-ink)}
+html[data-xmas-theme=day] body:has(#screen-hero:not(.hidden)){background:radial-gradient(ellipse at 76% 37%,#fff7e7,transparent 57%),linear-gradient(150deg,#f8f9f6,#e5edf1 67%,#dae7eb)!important}
+html[data-xmas-theme=day]:not([data-ax-unwrapping]) .forest{opacity:.24;filter:saturate(.4)}
+html[data-xmas-theme=day]:not([data-ax-unwrapping]) #snow-canvas{opacity:.52;filter:brightness(.64) sepia(.16) hue-rotate(152deg)}
+html[data-xmas-theme=day]:not([data-ax-unwrapping]) .xmas-theme-toggle{background:#fdfbf5;border-color:#9badb5;color:#254455}
+html[data-xmas-theme=day]:not([data-ax-unwrapping]) .xmas-theme-toggle:hover{background:#d9e7ee}
+html[data-xmas-theme=day] #screen-hero header strong,html[data-xmas-theme=day] #screen-hero .intro h1{color:var(--day-ink)}
+html[data-xmas-theme=day] #screen-hero .intro h1 span{color:#8a474b}
+html[data-xmas-theme=day] #screen-hero .intro small,html[data-xmas-theme=day] #screen-hero .intro p{color:var(--day-muted)}
+html[data-xmas-theme=day] #screen-hero #chooseRole{color:var(--day-ink);background:#f9fcfa!important;border:1px solid #aebec6!important;appearance:auto;padding-inline:12px}
+html[data-xmas-theme=day] .hero-header #btn-hero-create,html[data-xmas-theme=day] #hero-preferences .hero-sound{background:#fdfbf5;color:var(--day-ink);border-color:#aebec6}
+html[data-xmas-theme=day] .ax-below-fold{color:var(--day-ink);--ax-border:#afc0c65e;--ax-card:#fffefa;--ax-muted:var(--day-muted);--ax-gold:var(--day-link)}
+html[data-xmas-theme=day] .post-desk .post-desk-head h2{color:var(--day-ink)}
+html[data-xmas-theme=day] .ax-below-fold .post-desk-head p,
+html[data-xmas-theme=day] .ax-rack-controls p,html[data-xmas-theme=day] .ax-rack-controls [data-rack-count]{color:var(--day-link)}
+html[data-xmas-theme=day] .ax-rack-controls button,html[data-xmas-theme=day] .post-demo-toggle,
+html[data-xmas-theme=day] .post-desk a.post-desk-all,html[data-xmas-theme=day] .post-guide-links a,
+html[data-xmas-theme=day] .ax-tour-track button:not([aria-selected=true]){background:#fdfcf7;color:var(--day-link);border-color:#aebec6}
+html[data-xmas-theme=day] .ax-tour-track button[aria-selected=true],html[data-xmas-theme=day] .ax-cta-btn,html[data-xmas-theme=day] .seo-top .inner-maker{background:var(--day-action);color:#fffefa;border-color:var(--day-action);box-shadow:none}
+html[data-xmas-theme=day] .ax-faq summary::after{color:var(--day-link)}
+html[data-xmas-theme=day] .ax-faq details[open]{border-color:#819eaa}
+html[data-xmas-theme=day] .post-footer{--foot-rule:#adbec8;--foot-text:var(--day-ink);--foot-key:var(--day-link)}
+html[data-xmas-theme=day] .post-footer .post-footer-lockup strong{color:var(--day-ink)}
+html[data-xmas-theme=day] .post-footer .post-foot-group{background:#f8fbf9}
+html[data-xmas-theme=day] .seo-top,html[data-xmas-theme=day] .inner-section,html[data-xmas-theme=day] .crush-page{border-color:var(--day-rule)}
+html[data-xmas-theme=day] .seo-top .inner-brand,
+html[data-xmas-theme=day] .crumb a,html[data-xmas-theme=day] .inner-document a{color:var(--day-link)}
+html[data-xmas-theme=day] .crumb,html[data-xmas-theme=day] .crumb-current,
+html[data-xmas-theme=day] .inner-heading>p:last-child:not(.inner-kicker),html[data-xmas-theme=day] .inner-section-note,
+html[data-xmas-theme=day] .crush-header .crush-tip,html[data-xmas-theme=day] .crush-examples>p:not(.crush-kicker){color:var(--day-muted)}
+html[data-xmas-theme=day] .inner-kicker,html[data-xmas-theme=day] .field-guide .field-kicker,
+html[data-xmas-theme=day] .crush-page .crush-kicker,html[data-xmas-theme=day] .inner-note-group>h3,html[data-xmas-theme=day] .crush-note-group>h3{color:var(--day-link)}
+html[data-xmas-theme=day] .inner-notes>li,html[data-xmas-theme=day] .inner-document,html[data-xmas-theme=day] .inner-section details,
+html[data-xmas-theme=day] .crush-page li,html[data-xmas-theme=day] .crush-page details,
+html[data-xmas-theme=day] .field-guide :is(.field-hero,.field-practice,li,details){background:var(--day-paper);border-color:#b7c6cb}
+html[data-xmas-theme=day] .inner-section details>p,html[data-xmas-theme=day] .crush-page details p,html[data-xmas-theme=day] .crush-note-group li p,
+html[data-xmas-theme=day] .field-guide details>p,html[data-xmas-theme=day] .field-guide #quick-answer,html[data-xmas-theme=day] .field-guide figcaption{color:var(--day-muted)}
+html[data-xmas-theme=day] .field-list h3::before{color:var(--day-link)}
+html[data-xmas-theme=day] .inner-note-link,html[data-xmas-theme=day] .inner-jumps a,html[data-xmas-theme=day] .field-guide .field-secondary,
+html[data-xmas-theme=day] .crush-examples nav a,html[data-xmas-theme=day] .crush-related nav a,html[data-xmas-theme=day] .crush-note-group li>a{background:var(--day-frost);color:var(--day-link);border-color:var(--day-rule)}
+html[data-xmas-theme=day] .post-footer a:focus-visible,html[data-xmas-theme=day] .xmas-theme-toggle:focus-visible,html[data-xmas-theme=day] main#main-content a:focus-visible,
+html[data-xmas-theme=day] #screen-hero :focus-visible,html[data-xmas-theme=day] .ax-below-fold :focus-visible{outline-color:#245372}
+@media(max-width:370px){.seo-top .inner-top-actions{gap:3px}.seo-top .inner-maker{padding:0 7px}.seo-top .inner-maker .ax-art-icon{display:none}}
+html[data-xmas-theme=day] .ax-head>.ax-art-icon{color:var(--day-link)}
+html[data-xmas-theme=day] .ax-cta-btn:hover,html[data-xmas-theme=day] .seo-top .inner-maker:hover{background:#1b4258;color:#fffefa}
+html[data-xmas-theme=day] .inner-jumps a:hover,html[data-xmas-theme=day] .inner-note-link:hover,html[data-xmas-theme=day] .field-guide .field-secondary:hover{background:#d9e8ee;color:#1c455d}
+html[data-xmas-theme=day] .post-footer .post-foot-group a:hover,html[data-xmas-theme=day] .post-footer .post-footer-top:hover{background:#d6e6ec;color:#244e67}
+html[data-xmas-theme=day] #hero-preferences :is(#global-christmas-music,.xmas-language){background:#fdfbf5;color:var(--day-ink);border-color:#aebec6}
+html[data-xmas-theme=day] #hero-preferences #global-christmas-music[aria-pressed=true]{background:#254e66;color:#fffefa}

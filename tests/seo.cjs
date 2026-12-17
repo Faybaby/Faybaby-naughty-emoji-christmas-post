@@ -29,6 +29,34 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 a.equal((sitemap.match(/<loc>/g)||[]).length,20);
+const {init}=require('../src/site-theme.cjs');
+const themeAsset=web.match(/src="(\/assets\/site-theme\.[^"]+\.js)"/)[1];
+const themes=fs.readFileSync('dist'+themeAsset,'utf8');
+const prefs={}; const key='animated-xmas-theme';
+const localStorage={getItem:k=>prefs[k],setItem:(k,v)=>{prefs[k]=v}};
+function themePage(lang='en',blocked=false){
+ const listeners={},docEvents={},button={hidden:true,attrs:{},setAttribute:(k,v)=>{button.attrs[k]=v},addEventListener:(k,v)=>listeners[k]=v};
+ const root={dataset:{},lang};const document={documentElement:root,querySelectorAll:()=>[button]};
+ const window={addEventListener:(k,v)=>docEvents[k]=v};
+ const storage=blocked?{getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}}:localStorage;
+ vm.runInNewContext(init.slice(8,-9),{localStorage:storage,document});
+ vm.runInNewContext(themes,{localStorage:storage,document,window});
+ return {root,button,click:listeners.click,sync:docEvents.storage};
+}
+const front=themePage('zh-CN');
+a.equal(front.button.attrs['aria-label'],'白天模式');
+a.equal(front.button.attrs['aria-pressed'],'false');
+front.click();a.equal(prefs[key],'day');a.equal(front.root.dataset.xmasTheme,'day');
+const next=themePage();a.equal(next.button.attrs['aria-pressed'],'true');
+next.click();a.equal(prefs[key],'night');a.equal(next.root.dataset.xmasTheme,undefined);
+front.sync({key,newValue:'night'});a.equal(front.button.attrs['aria-pressed'],'false');
+const blocked=themePage('en',true);blocked.click();a.equal(blocked.button.attrs['aria-pressed'],'true');
+for(const path of ['/','/guides/','/privacy/','/christmas-card-for-sibling/']){
+ const html=fs.readFileSync('dist'+path+'index.html','utf8');
+ a.equal((html.match(/data-theme-switch/g)||[]).length,1,path);
+ a(html.includes(init)&&html.includes(themeAsset),path);
+}
+a(!fs.readFileSync('dist/card-source.txt','utf8').includes('data-theme-switch'));
 const home=fs.readFileSync('dist/index.html','utf8');
 for(const page of pages){
  const html=fs.readFileSync('dist'+page.path+'index.html','utf8');

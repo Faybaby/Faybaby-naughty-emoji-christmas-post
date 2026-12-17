@@ -1,6 +1,6 @@
 const icon=require('./guide-icons.cjs');
 const preview=(variant)=>variant==='link'
- ?'<div class="delivery-mini delivery-mini--link" aria-hidden="true"><div class="delivery-envelope"><i>❄</i></div><div class="delivery-seal">'+icon('link')+'</div></div>'
+ ?'<div class="delivery-mini delivery-mini--link" aria-hidden="true"><div class="delivery-envelope"><i>❄</i></div></div>'
  :'<div class="delivery-mini delivery-mini--png" aria-hidden="true"><img class="delivery-mini-img" src="/art/108.webp" width="540" height="720" alt="" loading="lazy" decoding="async"><span>PNG</span></div>';
 const parts=[
  ['link','An envelope they can open','Use a link for the animation, Emoji clue, or scratch-off reveal. Anyone with the full link can open it.','See the opening','/guides/christmas-blind-box/'],

@@ -3,6 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const homeGuide=require('./src/home-guide.cjs');
 const playGuides=require('./src/play-guides.cjs');
 const {utility}=require('./src/inner-pages.cjs');
+const theme=require('./src/site-theme.cjs');
 const {shotPath}=require('./src/guide-postcards.cjs');
 const seo=require('./src/seo-pages.cjs'),{createHash}=require('node:crypto');
 const languageMode=require('./src/language-mode.cjs');
@@ -344,9 +345,15 @@ for(const [route,description] of Object.entries(legal)){
 const tourScript=read('post-office-motion.js')+'\n'+read('recipient-rack.js');
 new vm.Script(tourScript);
 site=site.replace('</head>','<script defer src="'+writeHash('post-office-motion','js',tourScript)+'"></script></head>');
-const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css')+read('delivery-polish.css')+read('site-footer.css')+read('crush-folio.css')+read('inner-pages.css'));
+const themeScript=writeHash('site-theme','js',read('site-theme.js'));
+const themeTag='<script defer src="'+themeScript+'"></script>';
+const themedPage=html=>html.replace('</head>',themeTag+'</head>');
+const rewriteHomeTheme=html=>themedPage(html.replace('</head>','<style>'+read('site-theme.css')+'</style></head>')
+ .replace(/(<meta charset="[^"]+"[^>]*>)/i,'$1'+theme.init)
+ .replace(/(<div id="hero-preferences"><button\b[\s\S]*?<\/button>)/,'$1'+theme.button));
+const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css')+read('delivery-polish.css')+read('site-footer.css')+read('crush-folio.css')+read('inner-pages.css')+read('site-theme.css'));
 for(const page of seo.pages){
- const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',seo.render(page,seasonalMessages,contentCss));
+ const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',themedPage(seo.render(page,seasonalMessages,contentCss)));
 }
 const motionCode=read('guide-motion.js');
 new vm.Script(motionCode);
@@ -356,12 +363,12 @@ const practiceJs=writeHash('emoji-practice','js',read('guide-practice.js').repla
 new vm.Script(fs.readFileSync(output+practiceJs.slice(1),'utf8'));
 for(const page of playGuides.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
- fs.writeFileSync(dir+'index.html',playGuides.render(page,contentCss,practiceJs,motionJs));
+ fs.writeFileSync(dir+'index.html',themedPage(playGuides.render(page,contentCss,practiceJs,motionJs)));
 }
 fs.mkdirSync(output+'about',{recursive:true});
 const aboutBread={'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:'About Animated Xmas Cards',item:homepage+'about/'}]};
 const aboutBody='<h1>About Animated Xmas Cards</h1><p>Christmas Post is our animated Christmas card maker. A greeting arrives in an illustrated surprise envelope. Add a hidden message, an emoji hint, or a voice reading.</p><p>Making a card is free. You do not need to sign up. Anyone holding the complete link can open it. Local cover photos are not included in interactive links. Export a PNG if you want to send your picture.</p><p><a href="/privacy/">Read how card links work</a> · <a href="/contact/">Contact Animated Xmas Cards</a></p>';
-fs.writeFileSync(output+'about/index.html',seo.layout('/about/','About Animated Xmas Cards','Animated Xmas Cards is a free browser-based card maker. See how Christmas Post works, how card links handle photos, and where to get help.',utility('about',aboutBody),[aboutBread],contentCss,{crumb:'About'}));
+fs.writeFileSync(output+'about/index.html',themedPage(seo.layout('/about/','About Animated Xmas Cards','Animated Xmas Cards is a free browser-based card maker. See how Christmas Post works, how card links handle photos, and where to get help.',utility('about',aboutBody),[aboutBread],contentCss,{crumb:'About'})));
 const utilityPages={
  privacy:['Privacy and card links','Read what card links contain, how local exports work, and what the hosting service receives.'],
  terms:['Terms of use','Read the terms for making and sharing personal holiday cards.'],
@@ -372,13 +379,14 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
  const source=fs.readFileSync(file,'utf8'),copy=source.match(/<main>([\s\S]+?)<\/main>/)[1];
  const titleTag=source.match(/<title>([^<]+)<\/title>/)[1];
  const graph=[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:title,item:seo.origin+path}]}];
- fs.writeFileSync(file,seo.layout(path,title,desc,utility(key,copy),graph,contentCss,{crumb:key[0].toUpperCase()+key.slice(1),titleTag}));
+ fs.writeFileSync(file,themedPage(seo.layout(path,title,desc,utility(key,copy),graph,contentCss,{crumb:key[0].toUpperCase()+key.slice(1),titleTag})));
 }
 const indexed=[{path:'/',images:[115,108,114] },...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+indexed.map(({path,images})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+'</url>').join('\n')+'\n</urlset>');
 fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
-const errorFile=output+'404.html';fs.writeFileSync(errorFile,seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true}));
+const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest"><style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
+site=rewriteHomeTheme(site);
 const cssFont=new Map();
 site=site.replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>{
  const hosted=css.replace(/url\((["']?)(data:font\/woff2;base64,([A-Za-z0-9+/=]+))\1\)/g,(_,q,url,b64)=>{
