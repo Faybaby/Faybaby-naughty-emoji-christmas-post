@@ -1,6 +1,5 @@
 /* Airmail stock: neutral base, blue-gray accents, one wax-red focal point. */
 .delivery-compare{--del-surface:#182a36;--del-paper:#213643;--del-rule:#536b79;--del-text:#f1f3f1;--del-muted:#c7d6dc;--del-selected:#d6e6ee;--del-selected-ink:#1c3441;--del-window:#293f4d;--del-window-lit:#3f5967;--del-link:#e2edf2;--del-focus:#c0dce8;max-width:760px;margin-inline:auto;color:var(--del-text)}
-html[data-xmas-theme=day] .delivery-compare{--del-surface:#eaf0f2;--del-paper:#fffefa;--del-rule:#91a7b2;--del-text:#1d3441;--del-muted:#435a67;--del-selected:#284e65;--del-selected-ink:#fffefd;--del-window:#c7d8e0;--del-window-lit:#e9f0f0;--del-link:#244e67;--del-focus:#315f77}
 .delivery-compare .delivery-intro{text-align:center;color:var(--del-muted);font-size:.91rem;margin:-6px auto 14px;max-width:35ch}
 .delivery-switch{min-width:0;margin:0;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border:1px solid var(--del-rule);border-radius:17px;background:var(--del-surface)}
 .delivery-visually-hidden,.delivery-switch>input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}

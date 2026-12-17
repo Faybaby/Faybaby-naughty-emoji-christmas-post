@@ -140,3 +140,15 @@ async function testFinale(){
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
 console.log('Verified 20 sitemap pages, 50 message links, home asset budget, and trusted opening-only default music.');
+
+// The same palette tokens serve the plain paper, printed text, and wax buttons.
+const daylight=fs.readFileSync('src/site-theme.css','utf8');
+const values=Object.fromEntries([...daylight.matchAll(/--day-([\w-]+):(#[0-9a-f]{6})\b/g)].map(([,k,v])=>[k,v]));
+const luminance=hex=>hex.slice(1).match(/.{2}/g).map(p=>parseInt(p,16)/255)
+ .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+ .reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+for(const [ink,stock] of [['ink','canvas'],['muted','canvas'],['muted','paper'],['pine','paper'],['pine','pine-soft'],['wax','paper'],['gold','canvas']]){
+ const [min,max]=[luminance(values[ink]),luminance(values[stock])].sort((l,r)=>l-r);
+ a((max+.05)/(min+.05)>=4.5,ink+' on '+stock+' retains readable contrast');
+}
+a(daylight.includes('.ax-showcase .ax-sample{\n background:var(--day-lines),var(--day-paper)'));
