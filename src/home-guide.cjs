@@ -1,4 +1,5 @@
 const icon=require('./guide-icons.cjs');
+const {renderFooter}=require('./site-footer.cjs');
 const {homeSection}=require('./guide-postcards.cjs');
 const {renderTour}=require('./post-office-tour.cjs');
 const deliveryCompare=require('./delivery-compare.cjs');
@@ -39,5 +40,5 @@ const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+
  section('guide','Delivery options','How should your card arrive?','',deliveryCompare())+
  section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
  '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+
- '<footer class="ax-footer"><strong>Animated Xmas Cards · Christmas Post</strong><nav aria-label="Footer"><a href="#how-it-works">How It Works</a><a href="#card-ideas">Card Ideas</a><a href="#faq">FAQ</a><a href="/privacy/">Privacy &amp; Card Links</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav></footer></div>';
+ renderFooter(true)+'</div>';
 module.exports={faq,payload,body};

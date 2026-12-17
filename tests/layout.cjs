@@ -83,7 +83,7 @@ for(const page of [html,offline]){
  a(!header.includes('ax-topnav'));
  if(page===html){
   for(const id of ['how-it-works','card-ideas','faq'])a(page.includes('id="'+id+'"'));
-  const footer=page.match(/<footer class="ax-footer">[\s\S]*?<\/footer>/)[0];
+  const footer=page.match(/<footer class="post-footer ax-footer-home" id="site-footer">[\s\S]*?<\/footer>/)[0];
   for(const id of ['how-it-works','card-ideas','faq'])a(footer.includes('href="#'+id+'"'));
  }
 

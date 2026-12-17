@@ -122,3 +122,9 @@ a(crushPage.includes('edition=pearl#card-maker'));
 a(home.includes('id="delivery-live" type="radio" name="delivery-format" checked'));
 a(home.includes('id="delivery-png" type="radio" name="delivery-format"'));
 a(home.includes('See the PNG steps'));
+const navHtml=home.match(/<nav class="post-footer-nav"[\s\S]*?<\/nav>/)[0];
+a.equal((navHtml.match(/class="post-foot-group"/g)||[]).length,3);
+for(const route of ['/guides/','/funny-animated-christmas-cards/','/funny-christmas-card-messages/','/privacy/','/terms/','/about/','/contact/','#how-it-works','#card-ideas','#faq',...Object.values(require('../src/seo-pages.cjs').p).map(p=>p.path)]){
+ a(navHtml.includes('href="'+route+'"'),route);
+}
+a(htmlFor('/guides/').includes('href="/#card-ideas"'));

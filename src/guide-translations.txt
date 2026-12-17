@@ -24,3 +24,12 @@ See how it opens|看看贺卡怎么拆|開け方を見る|Ver cómo se abre
 Compare sharing options|比较分享方式|共有方法を比べる|Comparar formas de compartir
 Use this card|用这张卡|このカードを使う|Usar esta tarjeta
 Swipe to browse|左右滑动挑贺卡|スワイプして選ぶ|Desliza para explorar
+
+Play|玩法|遊び方|Jugar
+How to play|怎么玩|遊び方|Cómo jugar
+Game guides|玩法攻略|プレイガイド|Guías de juego
+Find a card|按收件人找卡|相手から選ぶ|Busca una tarjeta
+Site info|站点信息|サイト情報|Información
+Funny messages|搞笑祝福|面白いメッセージ|Mensajes divertidos
+Funny cards|搞笑贺卡|面白いカード|Tarjetas divertidas
+Top|回到顶部|ページ上部|Arriba

@@ -52,7 +52,7 @@
           "component": "faq",
           "within": {
             "start": "id=\"faq\"",
-            "end": "class=\"ax-footer\"",
+            "end": "id=\"site-footer\"",
             "answer": "You can make and share a card without creating an account or entering payment details."
           }
         },

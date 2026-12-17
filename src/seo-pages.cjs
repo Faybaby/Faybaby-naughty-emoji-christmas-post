@@ -1,4 +1,5 @@
 const home=require('./home-guide.cjs');
+const {renderFooter}=require('./site-footer.cjs');
 const {renderCrush}=require('./crush-folio.cjs');
 const origin='https://animatedxmascards.com';
 const rows=[
@@ -20,8 +21,7 @@ const names={'crush':'a crush','bestie':'your best friend','lover':'your partner
 const e=x=>String(x).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const faqSchema=list=>({'@type':'FAQPage',mainEntity:list.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
 const itemList={'@type':'ItemList',itemListElement:pages.map(({path,title},i)=>({'@type':'ListItem',position:i+1,url:origin+path,name:title}))};
-const cards=pages.map(({path,title})=>'<a href="'+path+'">'+e(title)+'</a>').join('');
-const footer='<footer class="seo-footer"><nav aria-label="Site pages"><a href="/">Card maker</a>'+cards+'<a href="/guides/">Gameplay guides</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav></footer>';
+const footer=renderFooter();
 const descriptions=(page)=>page.key==='messages'?'Pick a funny Christmas card message for friends, coworkers or family. Use any of the 50 examples in a free animated Christmas card.':page.tip;
 const faqFor=page=>[
  [page.key==='messages'?'Can I change a message before sending?':'What should I write '+(names[page.key]?'to '+names[page.key]:'in a funny card')+'?',page.tip],
@@ -45,4 +45,4 @@ function layout(path,title,description,body,graph,css){
  const url=origin+path;
  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(title)+' | Animated Xmas Cards</title><meta name="description" content="'+e(description)+'"><link rel="canonical" href="'+url+'"><link rel="stylesheet" href="'+css+'"><meta property="og:type" content="website"><meta property="og:site_name" content="Animated Xmas Cards"><meta property="og:title" content="'+e(title)+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+origin+'/animated-xmas-share.jpg"><script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')+'</script></head><body><header class="seo-top"><a href="/">Animated Xmas Cards</a><a href="/#card-maker">Make a card</a></header><main><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> '+(path.startsWith('/guides/')&&path!=='/guides/'?'<a href="/guides/">Gameplay guides</a> <span aria-hidden="true">/</span> ':'')+e(title)+'</nav>'+body+'</main>'+footer+'</body></html>';
 }
-module.exports={origin,p,pages,footer,cards,render,layout,itemList,e};
+module.exports={origin,p,pages,footer,render,layout,itemList,e};
