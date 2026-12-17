@@ -484,3 +484,46 @@ for(const page of [html,offline]){
  }
 }
 console.log('PASS countdown, manual cancel, background pause and restarts on wrong answer or language change.');
+
+const touchEvents={},docEvents={},windowEvents={};
+const mailFixture={
+ clientWidth:390,
+ addEventListener(key,fn){touchEvents[key]=fn},
+ contains(){return true},
+ querySelectorAll(){return []}
+};
+let touchNow=0,groupAdvances=0;
+const touchTarget={closest(){return null}};
+const touchDoc={hidden:false,addEventListener(key,fn){docEvents[key]=fn}};
+const touchCtx={heroCoversActive:true,document:touchDoc,window:{addEventListener(key,fn){windowEvents[key]=fn}},performance:{now:()=>touchNow},switchHeroGroupByMouse(){groupAdvances++},mailFixture};
+vm.runInNewContext(fs.readFileSync('src/cover-gesture.js','utf8')+';installHeroCoverGesture(mailFixture);',touchCtx);
+const event=(x,y=80,props={})=>({pointerId:7,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,target:touchTarget,button:0,buttons:0,detail:1,...props});
+const down=(x,y)=>touchEvents.pointerdown(event(x,y)),up=(x,y)=>docEvents.pointerup(event(x,y));
+const move=(x,y)=>{touchNow+=120;docEvents.pointermove(event(x,y))};
+down(55);
+for(let i=0;i<2;i++){move(275);move(55);a.equal(groupAdvances,0);}
+move(275);move(55);a.equal(groupAdvances,1);
+move(275);move(55);a.equal(groupAdvances,1);
+up(55);
+let swallowed=false;
+touchEvents.click(event(55,80,{preventDefault(){swallowed=true},stopImmediatePropagation(){}}));
+a(swallowed);
+down(55);up(55);swallowed=false;
+touchEvents.click(event(55,80,{preventDefault(){swallowed=true},stopImmediatePropagation(){}}));
+a(!swallowed,'Ordinary tap still selects a card');
+windowEvents.blur();
+for(let i=0;i<3;i++){down(55);move(275);up(275);down(275);move(55);up(55);}
+a.equal(groupAdvances,2,'Separate strokes can finish three round trips');
+windowEvents.blur();
+down(55);move(275);move(55);move(275);move(55);
+touchNow+=2600;
+move(275);move(55);
+a.equal(groupAdvances,2,'Pause resets the sequence');
+docEvents.pointercancel(event(55));down(55);move(58,175);move(61,285);up(61,285);
+a.equal(groupAdvances,2,'Vertical scroll does not change the set');
+windowEvents.blur();
+docEvents.pointermove(event(55,80,{pointerType:'mouse'}));
+touchNow+=120;docEvents.pointermove(event(275,80,{pointerType:'mouse'}));
+touchNow+=120;docEvents.pointermove(event(55,80,{pointerType:'mouse'}));
+a.equal(groupAdvances,3,'One mouse round trip still advances');
+console.log('PASS touch cover groups: three round trips, one advance, no accidental tap, vertical scroll and unchanged mouse gesture.');
