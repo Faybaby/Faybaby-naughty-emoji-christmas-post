@@ -139,3 +139,58 @@
 /* The panorama leaves the skip button in the existing overlay. */
 .accordion-card-stage{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 #hero-wax-shuffle[data-shuffle-mode="accordion"]{box-shadow:0 0 0 1px #f7ce82,0 0 13px #e8b75b69}
+
+/* The hand-picked card keeps its canvas texture until it turns edge-on. */
+#jacket .tarot-engraving,#jacket .tarot-orbit{display:none}
+#jacket.tarot{
+ animation:none;
+ --reveal-width:min(76vw,474px,50svh);
+ background:radial-gradient(ellipse at 50% 41%,#233f37 0%,#132d28 38%,#091a1a 75%)
+}
+#jacket.tarot button{
+ position:relative;display:grid;place-items:center;grid-template-rows:auto 33px;
+ gap:21px;padding:0;border:0;perspective:1400px;perspective-origin:50% calc(50% - 27px)
+}
+#jacket.tarot .tarot-back,#jacket.tarot .bound{
+ grid-area:1/1;width:var(--reveal-width);height:auto;aspect-ratio:3/4;
+ transform-origin:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ border-radius:3px 7px 7px 3px;box-shadow:2px 2px #e5c18a,0 18px 45px #01080973
+}
+#jacket.tarot .bound{transform:rotateY(-180deg);animation:none;box-sizing:border-box}
+#jacket.tarot .bound img{width:100%;height:100%;object-fit:contain}
+#jacket.tarot .prompt{grid-area:2/1;opacity:0}
+#jacket.tarot .bound:before{animation:none}
+#jacket.tarot.turning .bound,#jacket.tarot.turning .tarot-back{
+ animation:tarot-turn 1.26s ease-in-out both
+}
+#jacket.tarot.turning .bound{--face-offset:-180deg}
+#jacket.tarot.turning .bound:before{animation:laminate 1.32s .69s both}
+#jacket.tarot.turning .prompt{animation:tarot-prompt .44s 1.07s ease-out forwards}
+#jacket.tarot.classic .tarot-engraving{
+ display:block;position:absolute;inset:0;width:100%;height:100%;color:#ffdf9f;pointer-events:none
+}
+#jacket.tarot.classic .classicType{font-size:calc(var(--reveal-width)*.19)}
+#jacket.tarot .tarot-orbit{
+ position:absolute;display:block;z-index:-1;pointer-events:none;left:50%;top:calc(50% - 27px);
+ width:calc(var(--reveal-width)*2.01);height:auto;max-width:none;
+ color:#fff0bd;opacity:0;translate:-50% -50%;
+ background:radial-gradient(circle,#ffd88c38,transparent 67%)
+}
+#jacket.tarot.turning .tarot-orbit{animation:tarot-ring 2.23s ease-out both}
+#jacket.tarot.turning button:after{
+ content:"";grid-area:1/1;z-index:2;pointer-events:none;width:3px;height:97%;
+ background:#fff0bf;box-shadow:0 0 12px 2px #ffd899ac;opacity:0;animation:tarot-edge 1.26s linear both
+}
+@keyframes tarot-turn{
+ 0%{transform:rotateZ(0deg) rotateY(var(--face-offset,0deg))}
+ 18%{animation-timing-function:cubic-bezier(.48,0,.77,.6);transform:rotateZ(-3deg) rotateY(calc(var(--face-offset,0deg) - 9deg))}
+ 60%{animation-timing-function:cubic-bezier(.26,.45,.4,1.03);transform:rotateZ(1deg) rotateY(calc(var(--face-offset,0deg) + 90deg))}
+ 100%{transform:rotateZ(0deg) rotateY(calc(var(--face-offset,0deg) + 180deg))}
+}
+@keyframes tarot-edge{0%,57%,63%,100%{opacity:0}60%{opacity:1}}
+@keyframes tarot-prompt{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes tarot-ring{
+ 0%{opacity:0;transform:scale(.78) rotate(-18deg)}
+ 42%{opacity:1}
+ 100%{opacity:0;transform:scale(1.12) rotate(9deg)}
+}

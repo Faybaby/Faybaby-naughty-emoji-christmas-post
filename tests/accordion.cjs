@@ -2,10 +2,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const config=require('../src/shuffle-backs.json');
 const source=fs.readFileSync('src/accordion-shuffle.js','utf8')
  .replace('/* @embed shuffleBacks */[]',JSON.stringify(config));
-const model=vm.runInNewContext(source+';({accordionDraw,accordionFrame,accordionLayout,accordionCamera,accordionCut,dominoPose,shuffleBackFor})');
+const model=vm.runInNewContext(source+';({accordionDraw,springDeck,springPose,accordionLayout,accordionCamera,dominoPose,shuffleBackFor,springColors})');
 const count=63,ids=Array.from({length:count},(_,i)=>i);
 assert.deepEqual(JSON.parse(JSON.stringify(model.shuffleBackFor('dad'))),{...config.default,...config.dad});
 assert.deepEqual(JSON.parse(JSON.stringify(model.shuffleBackFor('unknown'))),config.default);
+const style={color:'#123456',colors:['#123456','#234567','#345678']};
+assert.deepEqual(Array.from(model.springColors(style)),style.colors);
+assert.deepEqual(Array.from(model.springColors({...style,image:'art/default.jpg'})),[style.color]);
+assert.deepEqual(Array.from(model.springColors({color:style.color})),[style.color]);
 let seed=7;
 const random=()=>((seed=seed*16807%2147483647)/2147483647);
 for(const rng of [()=>0,()=>.999999999,random]){
@@ -23,6 +27,16 @@ for(const rng of [()=>0,()=>.999999999,random]){
    deck=next;
   }
   assert.equal(Math.floor(draw.roll*count),deck[draw.slot],'the selected leaf determines the draw');
+  const leaves=model.springDeck(draw);
+  assert.equal(leaves.length,13);
+  assert.equal(new Set(leaves.map(c=>c.ticket)).size,13);
+  for(const [i,leaf] of leaves.entries()){
+   assert.equal(leaf.id,i);
+   assert.equal(draw.passes[0].dest[leaf.ticket],leaf.middle);
+   assert.equal(draw.passes[1].dest[leaf.middle],leaf.slot);
+   assert.equal(deck[leaf.slot],leaf.ticket);
+  }
+  assert.equal(leaves.find(c=>c.slot===draw.slot)?.ticket,deck[draw.slot]);
  }
 }
 // Integrate across all 63 tickets, including the fractional 30% boundary.
@@ -32,40 +46,65 @@ let prints=0;
 for(const slot of ids)for(let tenth=0;tenth<10;tenth++){
  const values=[...sequence.slice(0,-2),(slot+.5)/count,(tenth+.5)/10];
  const draw=model.accordionDraw(()=>values.shift());
+ if(!tenth)assert(model.springDeck(draw).some(c=>c.slot===slot&&c.ticket===Math.floor(draw.roll*count)),'every winning ticket is represented');
  prints+=Number(draw.roll<.30);
 }
 assert.equal(prints,189);
-const draw=model.accordionDraw(random);
+const deck=model.springDeck(model.accordionDraw(random));
+const visible=deck.length;
+assert(deck.every(leaf=>leaf.beats.length===2&&leaf.beats[0].end<leaf.beats[1].start));
+for(const pass of [0,1]){
+ const beats=deck.map(leaf=>leaf.beats[pass]).sort((a,b)=>a.start-b.start);
+ assert(beats.every((b,i)=>b.rank===i&&b.end>b.start&&(!i||b.start-beats[i-1].start>80)),'individual releases remain legible at 30 fps');
+ // Check every interval where the number in flight could change, including
+ // sub-frame overlaps. A single leaf is expected at launch and at the end.
+ const events=beats.flatMap(b=>[b.start,b.end]).sort((a,b)=>a-b);
+ for(let i=1;i<events.length;i++){
+  const ms=(events[i]+events[i-1])/2;
+  const airborne=beats.filter(b=>ms>b.start&&ms<b.end).length;
+  const steady=ms>beats[1].start&&ms<beats.at(-2).end;
+  assert(airborne<5&&airborne>=(steady?2:1),'two to four cards cross during the steady spring');
+ }
+}
 for(const [w,h] of [[320,568],[390,844],[844,390],[1440,900],[1920,1080]]){
- const scene=ms=>{
-  const frame=model.accordionFrame(ms);
-  const tiles=model.accordionLayout(w,h,count,frame.spread,frame.pan,ms);
-  return {tiles,camera:model.accordionCamera(ms,tiles,w,h)};
- };
- assert.equal(scene(0).camera.zoom,1);
- assert(scene(1080).camera.zoom>scene(3140).camera.zoom&&scene(3140).camera.zoom>1);
- assert(scene(5730).camera.zoom>1.5);
- assert.equal(scene(7100).camera.zoom,1);
- const {tiles}=scene(5000);
+ const tiles=model.accordionLayout(w,h,visible);
+ const camera=ms=>model.accordionCamera(ms,tiles,w,h);
+ assert.equal(camera(0).zoom,1);
+ assert(camera(1080).zoom>camera(3140).zoom&&camera(3140).zoom>1);
+ assert(camera(5730).zoom>1.5);
+ assert.equal(camera(7100).zoom,1);
+ for(const leaf of deck){
+  const pose=ms=>model.springPose(leaf,ms,w,h,tiles[leaf.id]);
+  for(const k of ['x','y','w','h','tilt']){
+   assert(Math.abs(pose(2179.99)[k]-pose(2180)[k])<.01,'continuous handover at the second grip');
+  }
+  for(const [pass,{start,end}] of leaf.beats.entries()){
+   const begin=pose(start),finish=pose(end);
+   assert.equal(begin.flight,0);
+   assert.equal(finish.flight,1);
+   assert((finish.x-begin.x)*(pass?-1:1)>w*.35,'a complete throw between opposite hands');
+   assert(begin.bow>0&&Math.abs(finish.bow)<.001,'the palm flexes the paper before release');
+   for(let step=0;step<=16;step++){
+    const ms=start+(end-start)*step/16;
+    const card=pose(ms),cam=camera(ms);
+    const x=cam.x+cam.zoom*card.x,y=cam.y+cam.zoom*card.y;
+    const cos=Math.abs(Math.cos(card.tilt)),sin=Math.abs(Math.sin(card.tilt));
+    const dx=(card.w*cos+card.h*sin)*cam.zoom/2,dy=(card.h*cos+card.w*sin)*cam.zoom/2;
+    assert(card.w>0&&card.h>0&&x-dx>0&&x+dx<w&&y-dy>0&&y+dy<h,'the full rotated card stays in frame during flight');
+   }
+  }
+ }
  const last=tiles.at(-1);
  assert(last.x+last.w/2+last.reach<w,'space reserved for the last impact');
  for(const tile of tiles){
-  const at=5000+1680*tile.id/(count-1);
-  const start=model.dominoPose(tile,at,count),mid=model.dominoPose(tile,at+185,count);
-  const end=model.dominoPose(tile,at+500,count);
-  const contact=model.dominoPose(tile,at+1680/(count-1),count);
+  const interval=1680/(visible-1),at=5000+interval*tile.id;
+  const start=model.dominoPose(tile,at,visible),mid=model.dominoPose(tile,at+185,visible);
+  const end=model.dominoPose(tile,at+500,visible);
+  const contact=model.dominoPose(tile,at+interval,visible);
   assert(Math.abs(contact.lean-tile.pitch)<1e-6,'the top reaches the next card on its starting beat');
   assert(Math.abs(start.lean)<1e-8&&start.rise===tile.h);
-  assert(mid.lean>0&&mid.lean<end.lean&&mid.rise<start.rise&&mid.rise>end.rise);
+  assert(mid.lean>contact.lean&&mid.lean<end.lean&&mid.rise<start.rise&&mid.rise>end.rise);
   assert(end.rise<1e-6&&end.edge>0);
  }
- for(const [index,pass] of draw.passes.entries()){
-  for(const t of [.15,.4,.5,.84]){
-   const {tiles}=scene(570+index*2000+1000*t);
-   const moving=model.accordionCut(tiles,pass,t,index?-1:1);
-   assert.deepEqual(Array.from(moving,c=>c.id).sort((a,b)=>a-b),ids);
-   assert(moving.every(c=>c.w>0&&Number.isFinite(c.x+c.y+c.tilt)));
-  }
- }
 }
-console.log('Accordion OK · two riffles, draw identity, 30% threshold, cameras and domino landings');
+console.log('Accordion OK · 63 tickets, 13 tracked cards, two hand springs, 30% threshold, camera bounds and domino contact');

@@ -1,7 +1,7 @@
 // Tiny synthesized Foley cues. The page never starts audio without a gesture.
 const xmasSfx=(()=>{
  const key='xmas-sound-effects';
- let enabled=true,ctx=null,bus=null,grain=null,resuming=null,lastScratch=-Infinity,lastDomino=-Infinity;
+ let enabled=true,ctx=null,bus=null,grain=null,resuming=null,lastScratch=-Infinity,lastDomino=-Infinity,lastFlick=-Infinity;
  let nextStroke=0,previousMs=-1,strokeIndex=0,lastPencil=-Infinity,session=0;
  const active=new Set();
  try{enabled=localStorage.getItem(key)!=='off'}catch{}
@@ -18,7 +18,7 @@ const xmasSfx=(()=>{
   }
   active.clear();
   previousMs=-1;nextStroke=strokeIndex=0;
-  lastScratch=lastPencil=lastDomino=-Infinity;
+  lastScratch=lastPencil=lastDomino=lastFlick=-Infinity;
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  window.addEventListener('pagehide',stop);
@@ -111,11 +111,20 @@ const xmasSfx=(()=>{
      tone(783.99,t+.035,.34,.14);
      tone(1174.66,t+.138,.42,.10);
     }else if(kind==='pleat'){
-     texture(t,.14,.16,2200,570,.45);
-     texture(t+.076,.063,.18,1250,420,.23);
+     // A thumb flexes the packet and rubs across the edges.
+     texture(t,.17,.124,680,1460,.62);
+     texture(t+.094,.084,.108,1950,710,.36);
+    }else if(kind==='flick'){
+     // One dry edge followed by the softer contact of the paper. Coalesce
+     // missed frames so a slow phone cannot emit a burst of overlapping taps.
+     if(t-lastFlick<.043)return;
+     lastFlick=t;
+     const pitch=.92+.16*Math.random(),force=.86+.25*Math.random();
+     texture(t,.021,.148*force,3250*pitch,1520*pitch,.24,1.14);
+     texture(t+.006,.043,.238*force,1060*pitch,350*pitch,.27,.95);
     }else if(kind==='fan'){
-     texture(t,.24,.13,680,2900,.58);
-     texture(t+.09,.18,.11,2300,970,.42);
+     texture(t,.176,.094,680,2150,.53);
+     texture(t+.074,.123,.091,1880,720,.42);
     }else if(kind==='domino'){
      // Keep a single dry contact if several impacts land on one audio frame.
      if(t-lastDomino<.04)return;

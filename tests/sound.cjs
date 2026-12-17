@@ -3,7 +3,7 @@ const input=fs.readFileSync(process.argv[2]||'src/sound-effects.js','utf8');
 function testSystem(opt={}){
  const events={},sources=new Set(),params={setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}};
  let blocked=!!opt.muted,ctx,starts=0,settings=null;
- const node=()=>({connect(){},disconnect(){},gain:params,frequency:params,Q:{},start(){starts++;sources.add(this)},stop(t){if(!t)sources.delete(this)}});
+ const node=()=>({connect(){},disconnect(){},gain:params,frequency:params,Q:{},start(at,offset,duration){starts++;if(duration!==undefined)this.end=at+duration;sources.add(this)},stop(t){if(!t)sources.delete(this)}});
  class Context{
   constructor(){ctx=this;if(opt.fail)throw new Error('Web Audio blocked')}
   state=opt.delay?'suspended':'running';sampleRate=44100;currentTime=0;
@@ -23,7 +23,7 @@ function testSystem(opt={}){
 async function check(){
  for(const event of ['touchend','keydown','click']){
   const s=testSystem(),fx=s.api;
-  s.send(event,false);fx.cue('turn');fx.stroke(0);fx.play('scratch',{isTrusted:false});
+  s.send(event,false);fx.cue('turn');fx.cue('flick');fx.stroke(0);fx.play('scratch',{isTrusted:false});
   assert.equal(s.ctx,undefined);
   s.send(event);
   for(const key of ['turn','stamp','mail','pleat','fan','lift']){const p=s.starts;fx.cue(key);assert(s.starts>p)}
@@ -38,13 +38,24 @@ async function check(){
   assert(count>=26&&count<=46,'stroke rate');
   s.toggle();assert.equal(s.sources.size,0);assert.equal(s.settings,'off');
   assert.equal(s.button['aria-pressed'],'false');const muted=s.starts;
-  fx.stroke(0);fx.cue('mail');fx.cue('domino');fx.play('envelope',{isTrusted:true});assert.equal(s.starts,muted);
+  fx.stroke(0);fx.cue('mail');fx.cue('flick');fx.cue('domino');fx.play('envelope',{isTrusted:true});assert.equal(s.starts,muted);
   s.toggle();assert.equal(s.settings,'on');fx.cue('turn');assert(s.starts>muted);
   s.document.hidden=true;s.send('visibilitychange');assert.equal(s.sources.size,0);
-  fx.cue('turn');fx.stroke(0);assert.equal(s.sources.size,0);
+  fx.cue('turn');fx.cue('flick');fx.stroke(0);assert.equal(s.sources.size,0);
   s.document.hidden=false;fx.stroke(0);assert(s.sources.size>0);
   fx.stop();assert.equal(s.sources.size,0);
  }
+ const packet=testSystem();
+ packet.send('click');
+ for(let i=0;i<26;i++){
+  const now=i*.072;
+  packet.ctx.currentTime=now;packet.api.cue('flick');
+  packet.ctx.currentTime=now+.02;packet.api.cue('flick');
+  assert.equal(packet.starts,2*(i+1),'one edge and one landing per release');
+  assert([...packet.sources].every(s=>s.end<=now+.07),'each release decays within 70 ms');
+ }
+ packet.api.stop();assert.equal(packet.sources.size,0);
+ packet.api.cue('flick');assert.equal(packet.sources.size,2,'stop resets the release clock');
  const deck=testSystem();
  deck.send('click');
  for(let i=0;i<21;i++){

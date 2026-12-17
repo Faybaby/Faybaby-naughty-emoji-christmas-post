@@ -25,7 +25,7 @@ for(const src of [main,raw]){
  }
  const holders={};
  function element(id){
-  if(!holders[id])holders[id]={hidden:id==='jacket',isConnected:true,complete:true,style:{setProperty(){}},focus(){},contains(){return false},classList:{toggle(){},add(){},remove(){},contains(){return false}},querySelector:element};
+  if(!holders[id])holders[id]={hidden:id==='jacket',isConnected:true,complete:true,style:{setProperty(key,value){this[key]=value}},focus(){},contains(){return false},classList:{toggle(){},add(){},remove(){},contains(){return false}},querySelector:element};
   return holders[id];
  }
  const document={activeElement:element('focus'),querySelector:element,querySelectorAll:()=>Array.from(src.matchAll(/<img class="mini"/g),()=>({getAttribute(){return null},setAttribute(){}})),addEventListener(){},removeEventListener(){},getElementById:element};
@@ -38,7 +38,11 @@ for(const src of [main,raw]){
    ctx.present(()=>calls++);
    assert(!element('jacket').hidden&&ctx.isUnboxing);
    assert.equal(element('img').src,ctx.urls[i]);
-   assert(element('outside').style.backgroundImage.includes(ctx.urls[i]));
+   const foldStyle=element('outside').style;
+   const foldURL=src===main?'/'+ctx.urls[i]:ctx.urls[i];
+   assert.equal(foldStyle.backgroundImage,'url("'+foldURL+'")');
+   assert.equal(foldStyle['--fold-cover-art'],foldStyle.backgroundImage);
+   assert.equal(new URL(foldURL,'https://example.org/assets/card.css').href,new URL(ctx.urls[i],'https://example.org/').href);
    if(src===main)assert(fs.existsSync(dist+ctx.urls[i]));
    for(let f=0;f<34;f++)step();
    document.hidden=true;
@@ -57,10 +61,29 @@ for(const src of [main,raw]){
  ctx.present(()=>calls++);
  assert.equal(element('img').src,undefined);
  assert.equal(element('outside').style.backgroundImage,'none');
+ assert.equal(element('outside').style['--fold-cover-art'],'none');
  for(let f=0;f<125;f++)step();
  assert.equal(calls,1);
  assert(element('jacket').hidden&&!ctx.isUnboxing&&!element('main').inert);
  ctx.state.classic=false;ctx.state.coverIndex=3;ctx.syncFoldFace();
  assert(element('outside').style.backgroundImage.includes(ctx.urls[3]));
+ // The exact chosen back stays mounted until the reveal finishes or is skipped.
+ let faceDown=null,turnCount=0,finished=0;
+ const classes=new Set();
+ element('jacket').classList={add:k=>classes.add(k),remove:(...keys)=>keys.forEach(k=>classes.delete(k)),toggle(){}};
+ element('button').prepend=back=>{faceDown=back};
+ const back={setAttribute(){},remove(){faceDown=null}};
+ ctx.xmasSfx.cue=cue=>{assert.equal(cue,'turn');turnCount++};
+ ctx.christmasMusic={open(event){assert(event.isTrusted)}};
+ ctx.present(()=>finished++,true,back);
+ assert.equal(faceDown,back);assert(classes.has('tarot'));
+ document.hidden=true;step();assert(!classes.has('turning'));
+ document.hidden=false;step();assert(!classes.has('turning'),'wait for the print to load');
+ element('img').complete=true;step();assert(classes.has('turning'));
+ for(let f=0;f<40;f++)step();
+ assert.equal(turnCount,1);assert.equal(finished,0);
+ element('button').onclick({isTrusted:true});
+ assert.equal(faceDown,null);assert.equal(classes.size,0);
+ assert.equal(finished,1);assert.equal(frames.size,0);
 }
 console.log('PASS website + offline script checks, 18 stamp assets, 60 art reveals in each format, manual and timed opening, hidden tab pause, solid covers and offline downloads.');

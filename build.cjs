@@ -60,6 +60,7 @@ assert(shuffleBacks.default?.color,'Missing default color in shuffle-backs.json'
 for(const [role,back] of Object.entries(shuffleBacks)){
  assert(role==='default'||roleKeys.has(role),'Unknown shuffle back role: '+role);
  if(back.color!==undefined)assert(/^#[a-f0-9]{6}$/i.test(back.color),'Expected #RRGGBB for shuffle back: '+role);
+ if(back.colors!=null)assert(Array.isArray(back.colors)&&back.colors.length<=12&&back.colors.every(color=>/^#[a-f0-9]{6}$/i.test(color)),'Expected an array of #RRGGBB shuffle colors: '+role);
  if(back.image!=null){
   const type=imageTypes[path.extname(back.image).slice(1).toLowerCase()];
   assert(typeof type==='string'&&fs.realpathSync('src/'+back.image).startsWith(fs.realpathSync('src')+path.sep),

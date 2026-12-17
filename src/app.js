@@ -1328,23 +1328,31 @@ function coverHue(key,id){
 function syncFoldFace(){
  const foldFace=document.getElementById('outside');
  foldFace.classList.toggle('plain',!!state.classic);
- const image=state.classic?'none':'url("'+covers[state.coverIndex]+'")';
+ // The fold pseudo-elements resolve CSS variables relative to /assets/.
+ // Anchor hosted artwork at the site root and leave offline data URLs intact.
+ const image=state.classic?'none':'url("'+covers[state.coverIndex].replace(/^art\//,'/art/')+'")';
  foldFace.style.backgroundImage=image;
  foldFace.style.setProperty('--fold-cover-art',image);
 }
-const showCover=(onFinish,musical=false)=>{
+const showCover=(onFinish,musical=false,tarotBack=null)=>{
  const index=state.coverIndex;
  const oldFocus=document.activeElement;
  const main=document.querySelector('main');
  const turn=jacket.querySelector('button');
  const mounted=performance.now();
- let job=0,last=null,elapsed=0,ended=false;
+ let job=0,last=null,elapsed=0,ended=false,turnSound=false;
  isUnboxing=true;
  if(state.classic){
   artwork.removeAttribute('src');artwork.alt='';
   jacket.style.setProperty('--classic-color',coverHue(state.unwrapData?.k||state.role,design));
  }else{
   artwork.alt=coverNames[index];artwork.src=covers[index];
+ }
+ if(tarotBack){
+  tarotBack.className='tarot-back';
+  tarotBack.setAttribute('aria-hidden','true');
+  turn.prepend(tarotBack);
+  jacket.classList.add('tarot');
  }
  jacket.classList.toggle('classic',!!state.classic);
  jacket.hidden=false;
@@ -1358,6 +1366,10 @@ const showCover=(onFinish,musical=false)=>{
   turn.onclick=null;
   document.removeEventListener('keydown',key);
   jacket.hidden=true;isUnboxing=false;
+  if(tarotBack){
+   tarotBack.remove();
+   jacket.classList.remove('tarot','turning');
+  }
   main.inert=false;unboxOverlay.inert=false;
   if(oldFocus?.isConnected && !unboxOverlay.contains(oldFocus))oldFocus.focus({preventScroll:true});
   onFinish();
@@ -1372,7 +1384,14 @@ const showCover=(onFinish,musical=false)=>{
   else {
    if(last!==null)elapsed+=Math.min(90,now-last);
    last=now;
-   if(elapsed>=2400)return finish();
+   if(tarotBack){
+    if(!elapsed)jacket.classList.add('turning');
+    if(!turnSound&&elapsed>=500){
+     turnSound=true;
+     xmasSfx.cue('turn');
+    }
+   }
+   if(elapsed>=(tarotBack?3250:2400))return finish();
   }
   job=requestAnimationFrame(tick);
  }
@@ -1404,7 +1423,15 @@ function openScene(key,label,done,shuffle=false,draw=null){
   showCover(finish,true);
  };
  const startEnvelope=()=>{
+  // Hand the exact winning back to the cover. The face is attached only
+  // now, after the shuffle and pick have finished.
+  const back=stopAccordion?.back;
   stopAccordion?.();stopAccordion=null;
+  if(back){
+   skip.onclick=null;
+   showCover(finish,true,back);
+   return;
+  }
   drawStack.hidden=true;overlay.classList.remove('blind-shuffling');
   showMagic(key,shuffling||accordion);
   timer=setTimeout(open,reduced.matches?60:1800);

@@ -50,87 +50,126 @@ function accordionDraw(random=Math.random){
 function accordionEase(t){
  t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);
 }
-const ACCORDION_BEATS=[
- // Milliseconds, open width, horizontal travel. The rail itself never wobbles.
- [0,1,0],[180,1,0],[980,.21,-.29],[1140,.21,-.29],
- [1990,1,0],[2130,1,0],[2980,.21,.29],[3140,.21,.29],
- [4000,1,0],[4390,.73,0],[4800,1,0],[ACCORDION_DOMINO_AT,1,0]
-];
-function accordionFrame(age){
- if(age>=ACCORDION_DOMINO_AT)return {final:age>=ACCORDION_SWEEP,domino:true,spread:1,pan:0};
- for(let i=1;i<ACCORDION_BEATS.length;i++){
-  const [end,width,right]=ACCORDION_BEATS[i], [start,base,left]=ACCORDION_BEATS[i-1];
-  if(age<end){
-   const t=accordionEase((age-start)/(end-start));
-   return {final:false,spread:base+(width-base)*t,pan:left+(right-left)*t};
-  }
- }
- return {final:false,spread:1,pan:0};
-}
 const accordionMix=(a,b,t)=>a+(b-a)*t;
 const accordionRamp=(ms,start,end)=>accordionEase((ms-start)/(end-start));
 const DOMINO_RUN=1680,DOMINO_FALL=370;
+const SPRING_COUNT=13,SPRING_CHANGE=2180;
+// The draw still shuffles 63 tickets. Track one real ticket per visible
+// group, including the exact chosen ticket. Walk the two permutations
+// backwards once, so its print follows the same leaf across both hands.
+function springDeck(draw){
+ const inverse=draw.passes.map(({dest})=>{
+  const from=[];
+  dest.forEach((to,i)=>from[to]=i);
+  return from;
+ });
+ const deck=Array.from({length:SPRING_COUNT},(_,id)=>{
+  const low=Math.floor(id*ACCORDION_COUNT/SPRING_COUNT);
+  const high=Math.floor((id+1)*ACCORDION_COUNT/SPRING_COUNT);
+  const slot=draw.slot>=low&&draw.slot<high?draw.slot:Math.floor((low+high)/2);
+  const middle=inverse[1][slot],ticket=inverse[0][middle];
+  return {id,slot,middle,ticket};
+ });
+ // Use the original ordering, never the prize or the revealed face, to
+ // assign colours. The second hand receives from the opposite end.
+ const rankBy=key=>{
+  [...deck].sort((a,b)=>a[key]-b[key]).forEach((leaf,i)=>leaf[key+'Rank']=i);
+ };
+ rankBy('ticket');rankBy('middle');
+ for(const leaf of deck){
+  leaf.beats=[leaf.middleRank,deck.length-1-leaf.id].map((rank,pass)=>{
+   const wobble=Math.sin(rank*1.41+pass*.91);
+   const start=(pass?2390:430)+rank*(pass?104:110)+wobble*14;
+   return {rank,start,end:start+(pass?319:347)+Math.cos(rank*1.72)*13};
+  });
+ }
+ return deck;
+}
 function dominoAmount(age,id,count){
  const lead=age-ACCORDION_DOMINO_AT-id*DOMINO_RUN/Math.max(1,count-1);
- // Initial push, acceleration under gravity, then a short, hard contact.
  const t=Math.max(0,Math.min(1,lead/DOMINO_FALL));
  return t*(.48+.52*t);
 }
-function accordionLayout(width,height,count,spread,pan=0,age=0){
- const span=width*.94,midY=height*.47,pressure=1-spread;
- const n=count-1,panels=Math.max(3,Math.min(9,Math.round(span/(height*.32))));
- const w=Math.min(width*.345,height*.32),h=w*4/3;
- const turn=accordionRamp(age,4190,4840);
- // The exposed widths add up to one ribbon. Move the gaps between leaves
- // as the bellows close. A different leaf leads each fold on release.
- const faces=new Array(count).fill(0);
- const shift=accordionRamp(age,810,1300)-2*accordionRamp(age,2750,3300);
- for(let i=0;i<panels;i++){
-  const pos=i*n/(panels-1);
-  const key=Math.round(pos),offset=Math.min(4,Math.floor(n/(panels-1)*.38));
-  const next=i===0||i===panels-1?key:key+Math.sign(shift)*offset;
-  faces[key]+=1-Math.abs(shift);
-  faces[next]+=Math.abs(shift);
- }
- const length=span*(.09+.91*spread);
- const center=width/2+pan*width;
- const open=length*(.72-.3*pressure);
- const pitch=(span-w*.34-h*.72)/n;
- let x=center-length/2;
- // Neighbouring leaves press together in sequence instead of moving as a block.
- const wave=Math.sin(Math.PI*spread)*.36;
- const phase=age<2000?1:-1;
- let crest=0;
- return faces.map((face,id)=>{
-  const u=id/n;
-  const gap=face*open/panels+(1-face)*(length-open)/(count-panels);
-  const exposed=gap*(1+wave*phase*(2*u-1));
-  x+=exposed;
-  const edge=width*.03+w*.34+pitch*id;
-  const right=accordionMix(x,edge,turn);
-  const panelWidth=exposed+(1-face)*Math.min(exposed*.75,w*.05);
-  const size=accordionMix(panelWidth,w*.34,turn);
-  const before=crest;
-  crest=face+(1-face)*Math.max(0,crest-(panels-1)/(count-panels));
-  const relief=(.085+.085*pressure)*(1-turn);
-  return {id,x:right-size/2,y:midY,w:size,h,tilt:0,fold:1-pressure*.6,
-   face,turn,near:(crest-.5)*relief,far:(before-.5)*relief,
-   reach:h*.72,pitch};
- });
+function accordionLayout(width,height,count){
+ const h=Math.min(width*.426,height*.39);
+ const reach=h*.74,cardWidth=h*.315;
+ const span=Math.min(width*.91,cardWidth+reach+(count-1)*reach*.74);
+ const pitch=(span-cardWidth-reach)/(count-1);
+ return Array.from({length:count},(_,id)=>({
+  id,x:(width-span+cardWidth)/2+pitch*id,y:height*.47,w:cardWidth,h,
+  reach,pitch,turn:1,tilt:0
+ }));
 }
-// Track the rail in world coordinates. Keep the focal leaf in frame on narrow screens.
 function accordionCamera(age,tiles,width,height){
- const last=tiles.length-1,h=tiles[0].h;
- const close=Math.min(3.05,.615*height/h,1.48*width/h);
+ const h=tiles[0].h;
  const beat=(start,peak,end)=>accordionRamp(age,start,peak)*(1-accordionRamp(age,peak,end));
- const left=beat(100,1080,2070),right=beat(2140,3140,4040);
- const track=beat(4370,5730,7000);
- const zoom=1+(close-1)*(left+.69*right)+(Math.min(3.1,height*.67/h)-1)*track;
- const follow=accordionRamp(age,4850,6900);
- const target=accordionMix(tiles[0].x,tiles[last].x,follow)+h*.1;
- const middle=(tiles[0].x-tiles[0].w/2+tiles[last].x+tiles[last].w/2)/2;
- const focus=accordionMix(width*.5+(middle-width*.5)*.84,target,track);
+ const close=beat(310,1080,2050),second=beat(2230,3140,3950);
+ const track=beat(4530,5730,7050);
+ const zoom=1+.105*close+.052*second+(Math.min(2.3,height*.67/h)-1)*track;
+ const follow=accordionRamp(age,4860,6930);
+ const target=accordionMix(tiles[0].x,tiles.at(-1).x,follow)+h*.14;
+ const focus=accordionMix(width/2,target,track);
  return {zoom,x:width/2-focus*zoom,y:height*.47*(1-zoom)-h*.03*track};
+}
+// A card under thumb pressure bows before release. While airborne it
+// straightens, rolls towards the camera, then bounces against the palm.
+// All motion is a function of elapsed time, including when frames are missed.
+function springPose(leaf,age,width,height,rail){
+ const pass=Number(age>=SPRING_CHANGE),dir=pass?-1:1;
+ const {start,end,rank}=leaf.beats[pass],last=SPRING_COUNT-1;
+ const u=rank/last;
+ const portrait=accordionRamp(height/width,.78,1.83);
+ const palmH=Math.min(width*.405,height*.356),palmW=palmH*.75;
+ const margin=palmW*.67+width*.053;
+ const carry=accordionRamp(age,0,405);
+ const switchHand=accordionRamp(age,2180,2490);
+ const drift=Math.sin(u*Math.PI);
+ const high=height*(.423-.165*portrait),low=height*(.568+.12*portrait);
+ const fromY=pass?accordionMix(low,high,switchHand):high;
+ const source=pass?width-margin:margin;
+ const catchX=width-source;
+ const depth=pass?leaf.middleRank/last:1-u;
+ const squeeze=accordionRamp(age,start-165,start);
+ const t=Math.max(0,Math.min(1,(age-start)/(end-start)));
+ // Mostly ballistic. No eased stop mid-flight or slow dissolve between poses.
+ const flight=t*.83+.17*accordionEase(t),arc=4*t*(1-t);
+ const rebound=Math.sin(Math.PI*accordionRamp(age,end,end+96));
+ const leftHand=accordionMix(pass?switchHand:carry,0,flight);
+ const gripDir=pass?1-2*switchHand:1;
+ const homeX=pass?source:accordionMix(width*.5,source,carry);
+ const homeY=pass?fromY:accordionMix(height*.47,fromY,carry);
+ const homeAngle=pass?accordionMix(.14,.29,switchHand):accordionMix(-.12,-.29,carry);
+ const grip=depth-.5,landing=u-.5;
+ const push=Math.sin(t*Math.PI*2)*arc;
+ const bow=.067*squeeze*(1-accordionRamp(t,0,.35))-.026*push+.018*rebound;
+ let x=accordionMix(homeX+palmW*(gripDir*grip*.064+dir*.06*squeeze),catchX+dir*palmW*.064*landing,flight);
+ let y=accordionMix(homeY-palmH*grip*.075,low-palmH*landing*.075,flight);
+ const lift=palmH*(.24+.10*drift+.022*Math.sin(rank*2));
+ x+=dir*palmW*(.18*arc*portrait+.024*rebound);
+ y-=arc*lift+palmH*(.033*rebound+.017*squeeze*(1-t));
+ // Roll around the long edge. Shortening is projection, not a face swap.
+ let tilt=accordionMix(homeAngle+gripDir*grip*.054,dir*(.14+.054*landing),flight);
+ tilt+=dir*(push*.29+arc*(pass?-.13:.095)+.085*rebound);
+ const heightScale=1+.47*(1-carry)+arc*(.055+.047*Math.sin(rank*2.8));
+ const h=palmH*heightScale;
+ const w=palmW*heightScale*(1-arc*(.25+.10*Math.sin(rank*1.87))-.105*leftHand);
+ const order=t===0?depth:t===1?u:2+t;
+ const pose={x,y,w,h,order,tilt,bow,edge:h*(.055*dir*arc),arc,flight:t,rank};
+ if(age<3960)return pose;
+
+ // The catching hand spreads the finished pack from its left pivot into
+ // a fan. A travelling bend straightens one leaf at a time onto the rail.
+ const f=leaf.id/last,open=accordionRamp(age,3960+f*157,4450+f*105);
+ const align=accordionRamp(age,4440+f*120,4800+f*145);
+ const angle=(f-.5)*1.26;
+ const fanH=Math.min(height*.39,width*.405);
+ const fanX=width*.5+Math.sin(angle)*width*(.55-.145*portrait);
+ const fanY=height*.426+(1-Math.cos(angle))*fanH*.89;
+ const blend=(a,b,c)=>accordionMix(accordionMix(a,b,open),c,align);
+ return {...pose,x:blend(x,fanX,rail.x),y:blend(y,fanY,rail.y),
+  w:blend(w,fanH*.75,rail.w),h:blend(h,fanH,rail.h),
+  order:1-f,tilt:blend(tilt,angle,0),edge:blend(0,0,rail.h*.15),
+  bow:blend(0,.028*Math.sin(f*7+age*.009),0)};
 }
 
 // Same Great Vibes lettering, pressed spine and double gold rule as .bound.
@@ -176,53 +215,12 @@ function accordionBack({color,image}){
  return paper;
 }
 
-// Riffle the two packets on opposite arcs, then tuck each leaf into its new slot.
-function accordionCut(tiles,pass,t,direction){
- if(t<=0||t>=1)return tiles;
- const start=tiles[0],end=tiles.at(-1);
- const center=(start.x-start.w/2+end.x+end.w/2)/2;
- const moving=tiles.map((tile,i)=>{
-  const destination=pass.dest[i],side=i<pass.cut?-1:1;
-  const depth=(side<0?i/pass.cut:(i-pass.cut)/(tiles.length-pass.cut));
-  const release=destination/tiles.length;
-  const gather=accordionRamp(t,depth*.09,.38);
-  const drop=accordionRamp(t,.43+.27*release,.75+.25*release);
-  const amount=gather*(1-drop),offset=side*direction;
-  const anchor=t<.42?tile:tiles[destination];
-  const h=tile.h;
-  const stackX=center+h*(side*.31+(depth-.5)*.17);
-  return {...anchor,
-   x:accordionMix(anchor.x,stackX,amount),
-   y:anchor.y+h*amount*(offset*.112-depth*.052),
-   w:accordionMix(anchor.w,h*.62,amount),
-   near:anchor.near*Math.max(0,1-amount*4),far:anchor.far*Math.max(0,1-amount*4),
-   face:accordionMix(anchor.face,1,amount),tilt:offset*.145*amount,
-   order:accordionMix(t<.42?i:destination,(offset<0?32:0)+depth*31,amount)};
- });
- // Under a flush packet, draw just the exposed strips of paper. The
- // neighbour closer to the viewer covers the rest, even as both rotate.
- for(let i=1;i<moving.length;i++){
-  const tile=moving[i],front=moving[i-1];
-  if(i===pass.cut||tile.near||tile.far||front.near||front.far)continue;
-  const pad=2+Math.abs(tile.tilt-front.tilt)*tile.h;
-  const dx=front.x-tile.x,dy=front.y-tile.y;
-  const cosine=Math.cos(tile.tilt),sine=Math.sin(tile.tilt);
-  const x=dx*cosine+dy*sine,y=dy*cosine-dx*sine;
-  const l=Math.max(0,x+(tile.w-front.w)/2+pad);
-  const r=Math.max(0,-x+(tile.w-front.w)/2+pad);
-  const top=Math.max(0,y+pad),bottom=Math.max(0,-y+pad);
-  if(l+r<tile.w*.8&&top+bottom<tile.h*.5)
-   tile.trim=[l/tile.w,r/tile.w,top/tile.h,bottom/tile.h];
- }
- return moving.sort((a,b)=>a.order-b.order);
-}
 function dominoPose(tile,age,count){
  const t=dominoAmount(age,tile.id,count);
  // Match the very first contact to the projected gap, even on a phone.
  const first=dominoAmount(ACCORDION_DOMINO_AT+DOMINO_RUN/(count-1),0,count);
- const contact=Math.asin(Math.min(.22,tile.pitch/tile.reach));
- const correction=(contact-first*Math.PI/2)*Math.min(1,t/first)*(1-accordionRamp(t,first,.38));
- const angle=t*Math.PI/2+correction;
+ const contact=Math.asin(Math.min(.98,tile.pitch/tile.reach));
+ const angle=t<first?contact*t/first:accordionMix(contact,Math.PI/2,(t-first)/(1-first));
  const elapsed=age-ACCORDION_DOMINO_AT-tile.id*DOMINO_RUN/(count-1)-DOMINO_FALL;
  const impact=accordionRamp(elapsed,-60,0)*(1-accordionRamp(elapsed,0,140));
  const rebound=elapsed>0&&elapsed<110?Math.sin(elapsed*Math.PI/110)*.032:0;
@@ -230,14 +228,29 @@ function dominoPose(tile,age,count){
   edge:tile.h*.15*tile.turn,impact};
 }
 
+function springColors(style){
+ // A supplied illustration is itself a complete back, not a tint mask.
+ return style.image?[style.color]:[...new Set([style.color,...(style.colors||[])])];
+}
 function playAccordionDeck(host,draw,style){
  const board=document.createElement('canvas');
  board.className='accordion-card-stage';
  board.setAttribute('aria-hidden','true');
- const ctx=board.getContext('2d'),back=accordionBack(style);
- if(!ctx||!back)return null;
+ const ctx=board.getContext('2d');
+ const deck=springDeck(draw),count=deck.length;
+ const winner=deck.findIndex(leaf=>leaf.slot===draw.slot);
+ const colors=springColors(style);
+ const textures=colors.map(color=>accordionBack({...style,color}));
+ if(!ctx||textures.some(t=>!t))return null;
+ // Independent of the winning roll. A colour must never predict a prize.
+ const offset=Math.floor(Math.random()*textures.length);
+ const backs=deck.map(leaf=>textures[(offset+leaf.ticketRank)%textures.length]);
+ const castShadow=document.createElement('canvas');
+ castShadow.width=198;castShadow.height=248;
+ const shade=castShadow.getContext('2d');
+ shade.shadowColor='#08050ac9';shade.shadowBlur=16;
+ shade.shadowOffsetX=256;shade.fillStyle='#110301d0';shade.fillRect(24-256,24,150,200);
  host.append(board);
- const count=ACCORDION_COUNT;
  // Cache the soft light texture. A scaled sprite is cheaper than shading the
  // whole viewport with several independent radial gradients on every frame.
  function lightTexture(color){
@@ -295,125 +308,95 @@ function playAccordionDeck(host,draw,style){
   }
   ctx.fillStyle='#fff4d4';ctx.fill();ctx.restore();
  }
- function leaf(tile,pose,shine){
-  const {x,y,w,h,near,far,tilt,face,turn}=tile;
+ // Shade the curved sheet in horizontal bands. Adjacent bands share a
+ // tangent at their join. Only the cards under tension need subdivision.
+ function springLeaf(pose,back){
+  const {x,y,w,h,tilt,bow,arc,edge}=pose;
+  ctx.save();
+  ctx.translate(x,y);ctx.rotate(tilt);
+  ctx.transform(1,edge/w,0,1,0,0);
+  const bend=h*bow,steps=Math.abs(bend)>.45?14:1;
+  const offset=t=>4*bend*t*(1-t);
+  const shadowOffset=h*(.014+.043*arc);
+  ctx.drawImage(castShadow,-w*.66+h*.012,-h*.62+shadowOffset,w*1.32,h*1.24);
+  for(let i=0;i<steps;i++){
+   const v=i/steps,dx=offset(v),dy=h/steps;
+   ctx.save();ctx.translate(-w/2+dx,-h/2+h*v);
+   ctx.transform(1,0,(offset((i+1)/steps)-dx)/dy,1,0,0);
+   ctx.fillStyle='#efd8a4';
+   ctx.fillRect(.9,1,w,dy+.5);
+   ctx.drawImage(back,0,v*back.height,back.width,back.height/steps,0,0,w,dy+(i+1<steps?.65:0));
+   ctx.restore();
+  }
+  if(arc>.02||steps>1){
+   const sheen=ctx.createLinearGradient(0,-h*.5,w*.26,h*.5);
+   sheen.addColorStop(0,'#fff2c42a');sheen.addColorStop(.35,'#fff0c000');
+   sheen.addColorStop(.76,'#1d030521');sheen.addColorStop(1,'#300f0e0d');
+   ctx.beginPath();ctx.moveTo(-w*.5,-h*.5);ctx.lineTo(w*.5,-h*.5);
+   ctx.quadraticCurveTo(w*.5+2*bend,0,w*.5,h*.5);
+   ctx.lineTo(-w*.5,h*.5);ctx.quadraticCurveTo(-w*.5+2*bend,0,-w*.5,-h*.5);
+   ctx.fillStyle=sheen;ctx.fill();
+  }
+  ctx.restore();
+ }
+ function dominoLeaf(tile,pose,shine,back){
+  const {x,y,w,h,tilt}=tile;
   const {lean,rise,edge,impact}=pose;
   ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
   ctx.translate(-w/2,(h-edge)/2);
-  // Local coordinates are fractions of a card. Rotate the top to the right
-  // around a fixed, receding foot. The resting leaf still has visible depth.
   ctx.transform(w,edge,-lean,rise,0,0);
-  if(tile.trim){
-   const [l,r,t,b]=tile.trim;
-   const strip=(x,y,w,h)=>{
-    if(w&&h)ctx.drawImage(back,x*back.width,y*back.height,w*back.width,h*back.height,x,y-1,w,h);
-   };
-   strip(0,0,l,1);strip(1-r,0,r,1);
-   strip(0,0,1,t);strip(0,1-b,1,b);
-   ctx.restore();return;
-  }
-  const spine=turn===0&&face<.08;
-  const flat=near===0&&far===0;
-  const rim=Math.max(near,far);
-  if(!flat){
-   ctx.beginPath();
-   ctx.moveTo(0,-1-far);ctx.lineTo(1,-1-near);
-   ctx.lineTo(1,near);ctx.lineTo(0,far);ctx.closePath();
-   ctx.clip();
-  }
-  if(flat&&w>h*.44){
-   // The book block projects below and to the right of the cover.
-   ctx.fillStyle='#b9a17a';ctx.fillRect(.012,-.99,1,1);
-   ctx.fillStyle='#faedce';ctx.fillRect(.007,-.994,1,1);
-  }
-  if(spine){
-   ctx.fillStyle=style.color;
-   ctx.fillRect(0,-1.15,1,1.3);
-  }else{
-   ctx.drawImage(back,0,-1-rim,1,1+rim*2);
-  }
-  if(!flat&&face>.55){
-   const shade=ctx.createLinearGradient(0,-1,1,-.89);
-   shade.addColorStop(0,'#04000766');
-   shade.addColorStop(.7,'#0c020808');
-   shade.addColorStop(1,'#ffc87526');
-   ctx.fillStyle=shade;ctx.fillRect(0,-1.15,1,1.3);
-  }
+  ctx.drawImage(back,0,-1,1,1);
   if(shine>0||impact>0){
-   ctx.fillStyle='rgba(255,224,136,'+(shine*.21+impact*.4)+')';
-   ctx.fillRect(0,-1-rim,1,1+rim*2);
+   ctx.fillStyle='rgba(255,224,136,'+(shine*.21+impact*.34)+')';
+   ctx.fillRect(0,-1,1,1);
   }
   ctx.restore();
-  if(!flat){
-   ctx.lineWidth=Math.max(.48,h*.0035);
-   ctx.strokeStyle=spine?'#d0ac71':'#f5cf8a';ctx.stroke();
-  }
  }
- const sounds=[[735,'pleat'],[1180,'fan'],[2735,'pleat'],[3180,'fan'],[4210,'pleat'],[4460,'fan'],[7100,'lift']];
+ const sounds=[[250,'pleat'],[2180,'pleat'],[4110,'fan'],[4700,'pleat'],[7100,'lift']];
+ for(const leaf of deck){
+  for(const beat of leaf.beats)sounds.push([beat.start+18,'flick']);
+  sounds.push([ACCORDION_DOMINO_AT+leaf.id*DOMINO_RUN/(count-1)+DOMINO_FALL,'domino']);
+ }
  function foley(age){
-  for(const [at,cue] of sounds)if(lastAge<at&&age>=at&&age-at<90)xmasSfx.cue(cue);
-  const hit=ms=>Math.floor((ms-ACCORDION_DOMINO_AT-DOMINO_FALL)*(count-1)/(3*DOMINO_RUN));
-  if(hit(age)>=0&&hit(age)<=Math.floor((count-1)/3)&&hit(age)>hit(lastAge))xmasSfx.cue('domino');
+  for(const [at,cue] of sounds)if(lastAge<at&&age>=at&&age-at<85)xmasSfx.cue(cue);
   lastAge=age;
  }
  const began=performance.now();
  function paint(now){
   const age=Math.min(ACCORDION_DURATION,Math.max(0,now-began));
-  // A single slow frame (resize, tab switch) shouldn't change the resolution.
   const delta=age-lastAge;
   slowFrames=delta>38&&delta<180?slowFrames+1:0;
-  if(slowFrames===5&&board.width*board.height>560000&&age<6800){
-   pixelBudget=520000;width=0;
+  if(slowFrames===5&&board.width*board.height>650000&&age<6800){
+   pixelBudget=650000;width=0;
   }
   measure();
   if(age<ACCORDION_DURATION)job=requestAnimationFrame(paint);
   if(!width||!height)return;
-  const frame=accordionFrame(age);
-  let tiles=accordionLayout(width,height,count,frame.spread,frame.pan,age);
+  const tiles=accordionLayout(width,height,count);
   const camera=accordionCamera(age,tiles,width,height);
   const {h,y}=tiles[0],ground=y+h/2;
-  tiles=accordionCut(tiles,draw.passes[0],(age-570)/1000,1);
-  tiles=accordionCut(tiles,draw.passes[1],(age-2570)/1000,-1);
-  const pull=accordionRamp(age,ACCORDION_SWEEP,7760);
-  const fade=accordionRamp(age,7800,8000);
+  const pull=accordionRamp(age,ACCORDION_SWEEP,7790);
   ctx.clearRect(0,0,width,height);
   dust(age,camera);
   ctx.save();
   ctx.translate(camera.x,camera.y);ctx.scale(camera.zoom,camera.zoom);
-  ctx.globalAlpha=1-accordionRamp(age,7090,7540);
-  const first=tiles[0],last=tiles.at(-1);
-  const end=last.x+last.w/2+dominoAmount(age,count-1,count)*last.reach;
-  const start=first.x-first.w/2;
-  glow((start+end)/2,ground,(end-start)*.65,h*.21,-.96);
-  glow((start+end)/2,ground+h*.08,(end-start)*.68,h*.32,.17);
-  const wave=age<2130?age/1550-.14:1.14-(age-2130)/1550;
-  for(let i=count-1;i>=0;i--){
-   const tile=tiles[i];
-   if(frame.final&&i===draw.slot)continue;
-   if(frame.domino){
-    // Cull the parts of the run outside the tracking shot.
-    const left=camera.x+camera.zoom*(tile.x-tile.w/2);
-    if(left>width||left+camera.zoom*(tile.w+tile.reach)<0)continue;
+  if(age<ACCORDION_DOMINO_AT){
+   const poses=deck.map(leaf=>({...springPose(leaf,age,width,height,tiles[leaf.id]),id:leaf.id}));
+   poses.sort((a,b)=>a.order-b.order);
+   const fan=accordionRamp(age,3940,4760);
+   glow(width*.5,ground,width*.51,h*.22,-.58*fan);
+   for(const pose of poses)springLeaf(pose,backs[pose.id]);
+  }else{
+   ctx.globalAlpha=1-accordionRamp(age,7100,7550);
+   const first=tiles[0],last=tiles.at(-1);
+   const end=last.x+last.w/2+dominoAmount(age,count-1,count)*last.reach;
+   const start=first.x-first.w/2;
+   glow((start+end)/2,ground,(end-start)*.65,h*.21,-.75);
+   for(let i=count-1;i>=0;i--){
+    if(age>=ACCORDION_SWEEP&&i===winner)continue;
+    const tile=tiles[i],pose=dominoPose(tile,age,count);
+    dominoLeaf(tile,pose,0,backs[i]);
    }
-   const pose=dominoPose(tile,age,count);
-   const shine=Math.max(0,1-6*Math.abs(i/(count-1)-wave));
-   if(frame.domino&&i>0&&pose.rise===h&&dominoAmount(age,i-1,count)===0){
-    // Standing neighbours occlude all but the leading bevel and right edge.
-    const sliver=Math.min(1,(tile.pitch+1)/tile.w);
-    const cap=pose.edge*sliver+1;
-    ctx.save();ctx.translate(tile.x-tile.w/2,ground-pose.edge/2);
-    ctx.transform(tile.w,pose.edge,0,h,0,0);
-    ctx.drawImage(back,0,0,back.width,back.height*cap/h,0,-1,1,cap/h);
-    ctx.drawImage(back,back.width*(1-sliver),0,back.width*sliver,back.height,1-sliver,-1,sliver,1);
-    ctx.restore();
-    continue;
-   }
-   leaf(tile,pose,shine);
-   if(shine>.5&&tile.face===1&&!tile.tilt){
-    glint(tile.x+tile.w/2,tile.y-h*(.5+tile.near),h*.055*(shine-.5)*2);
-   }
-  }
-  if(frame.domino&&!frame.final){
    const u=(age-ACCORDION_DOMINO_AT-DOMINO_FALL)/DOMINO_RUN;
    const hot=first.x+first.reach+Math.max(0,Math.min(1,u))*(last.x-first.x);
    const intensity=accordionRamp(u,-.06,0)*(1-accordionRamp(u,.98,1.03));
@@ -421,30 +404,30 @@ function playAccordionDeck(host,draw,style){
    glint(hot,ground-h*.06,h*.028*intensity);
   }
   ctx.restore();
-  if(frame.final){
-   const source=tiles[draw.slot],pose=dominoPose(source,age,count);
-   const size=Math.min(width*.64,height*.49);
+  if(age>=ACCORDION_SWEEP){
+   const source=tiles[winner],pose=dominoPose(source,age,count);
+   const size=Math.min(width*.76,474,height*.50);
    const arch=Math.sin(Math.PI*pull);
    const x=accordionMix(source.x,width/2,pull);
-   const cy=accordionMix(ground,height*.47,pull)-arch*height*.11+fade*height*.06;
-   const w=accordionMix(source.w,size,pull)*(1-.38*fade);
-   const rise=size*4/3*pull*(1-.38*fade);
-   ctx.globalAlpha=1-fade;
-   glow(x,cy,size*pull+1,size*pull+1,.64);
-   for(let i=0;i<18;i++){
-    const angle=i*2.4,distance=size*pull*(.7+.26*Math.sin(i*13));
-    const spark=accordionRamp(age,7240+i*18,7500+i*18)*(1-accordionRamp(age,7770,7970));
-    glint(x+Math.cos(angle)*distance,cy+Math.sin(angle)*distance*1.18,size*.024*spark);
+   const cy=accordionMix(ground,height*.5-27,pull)-arch*height*.118;
+   const w=accordionMix(source.w,size,pull);
+   const rise=size*4/3*pull;
+   glow(x,cy,size*pull+1,size*pull+1,.51);
+   for(let i=0;i<14;i++){
+    const angle=i*2.4,distance=size*pull*(.69+.24*Math.sin(i*13));
+    const spark=accordionRamp(age,7200+i*18,7490+i*18)*(1-accordionRamp(age,7770,7990));
+    glint(x+Math.cos(angle)*distance,cy+Math.sin(angle)*distance*1.18,size*.027*spark);
    }
-   leaf({...source,x,y:cy-(h-rise)/2,w,tilt:-.15*arch},
-    {lean:pose.lean*(1-pull),rise,edge:pose.edge*(1-pull),impact:0},arch);
-   glint(x+w/2,cy-rise/2,size*.055*accordionRamp(age,7640,7770));
-   ctx.globalAlpha=1;
+   dominoLeaf({...source,x,y:cy-(h-rise)/2,w,tilt:-.21*arch},
+    {lean:pose.lean*(1-pull),rise,edge:pose.edge*(1-pull),impact:0},arch,backs[winner]);
+   glint(x+w/2,cy-rise/2,size*.053*accordionRamp(age,7590,7720)*(1-accordionRamp(age,7800,7970)));
   }
   foley(age);
  }
  paint(began);
- return ()=>{cancelAnimationFrame(job);board.remove()};
+ const stop=()=>{cancelAnimationFrame(job);board.remove()};
+ stop.back=backs[winner];
+ return stop;
 }
 // These are choices, not a rapid triple-tap gesture.
 function nextShuffleChoice(choice){
