@@ -152,7 +152,8 @@ assert(site.includes(mainEnd));
 site=site.replace(mainEnd,homeGuide.body+'\n'+mainEnd);
 site=site.replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");');
 const pearlSample=pairs.findIndex(cover=>cover.image===108);
-assert(pearlSample>=0);
+const rackCrushSample=pairs.findIndex(cover=>cover.image===homeGuide.rackCrushCover);
+assert(pearlSample>=0&&rackCrushSample>=0);
 const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
 assert(site.includes(initCTA));
 site=site.replace(initCTA,()=>initCTA+`
@@ -164,6 +165,7 @@ site=site.replace(initCTA,()=>initCTA+`
         drawStationery();
         loadRoleTemplate(key,0,true);
         if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});
+        else if(edition==='rack'&&key==='crush')pairArtwork(${pairs[rackCrushSample].id},${rackCrushSample});
         else pairArtwork(presetArt[key]);
         matchedMessages.set(choice.message,design);
         state.message=choice.message; state.emojis=[...choice.emojis]; state.ref='';
@@ -172,7 +174,7 @@ site=site.replace(initCTA,()=>initCTA+`
       }
       byId('ax-home-guide').addEventListener('click', event=>{
         const preset=event.target.closest('[data-select-recipient]');
-        if(preset) openGuidePreset(preset.dataset.selectRecipient);
+        if(preset) openGuidePreset(preset.dataset.selectRecipient,preset.closest('[data-rack-card]')?'rack':null);
         if(event.target.closest('[data-ax-start]')){ event.preventDefault(); openGuidePreset(state.role||'bestie'); }
       });
 `);
