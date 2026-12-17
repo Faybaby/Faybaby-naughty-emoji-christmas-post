@@ -90,7 +90,8 @@ for(const page of [html,offline]){
  a(!page.match(/<div class="intro">[\s\S]*?<\/div>/)[0].includes('xmas-settings'));
  a(page.includes("syncLanguagePlacement(name)"));
  a(page.includes('id="result-preferences"><button'));
- a(page.includes("resultMenu('Preview options',btnResultPreview,replay,btnResultPeek)"));
+ a(page.includes("const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children],[btnResultRedraw]]"));
+ a(!page.includes("function resultMenu("));
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('id="share-voice-card"'));
  a(page.includes('source=null;halt()}'));
@@ -101,7 +102,7 @@ for(const page of [html,offline]){
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
  a(page.includes('if(spell.open)drawSpellSnow(ms);'));
  a(page.includes("timer=setTimeout(open,reduced.matches?60:1550)"));
- a(page.includes('for(let n=0;n<44;n++)'));
+ a(page.includes('for(let n=0;n<76;n++)'));
  a(page.includes('@keyframes candyFoilTurn'));
  a(page.includes('@keyframes candyFoilDrift'));
  a.equal((page.match(/'Reading aloud';showVoiceHowler\(\)/g)||[]).length,2);
@@ -118,8 +119,8 @@ for(const page of [html,offline]){
  a.equal(helpers.voiceSharePayload(sample,7).v,0);
  a.equal(sample.voice,undefined);
  a(helpers.voiceShareUrl(payload).startsWith('https://animatedxmascards.com/#card='));
- a(page.includes("resultMenu('Save options',exportRow)"));
- a(page.includes('row.append(btnResultCopy)'));
+ a(page.includes("cardActions.append(moreActions,actionPanel)"));
+ a(page.includes('row.append(btnResultCopy,cardActions)'));
  const styles=vm.runInNewContext(page.slice(page.indexOf('const narrationStyles='),page.indexOf('const synth=window.speechSynthesis;'))+';({narrationStyles,styleRecording,styleDeviceReading})');
  const clips=[],voices=[];
  for(const profile of styles.narrationStyles){

@@ -10,27 +10,29 @@
 #result-preferences .hero-sound::before{content:none}
 #result-preferences .hero-sound:hover{background:#22473f}
 #screen-result.writing .result-toolbar #btn-result-home{visibility:hidden}
-#screen-result .editRow{margin-top:12px}
+#screen-result .editRow{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr)) 46px;gap:8px;align-items:stretch}
 #screen-result .editRow button{min-height:46px;margin:0;padding:9px 12px}
 #screen-result:not(.writing) #btn-result-customize{background:#ffffff0d;color:#fff2d8;border:1px solid #f2d39d88}
 #screen-result .editRow .send-primary{background:#fff1d1;color:#392519;border:1px solid #fff1d1;box-shadow:none}
-#screen-result.writing .editRow .send-primary,#screen-result.writing .result-utilities{display:none}
-#screen-result.locked .editRow{grid-template-columns:repeat(2,minmax(0,1fr))}
-.result-utilities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px;margin:9px 0 0}
-.result-utilities details{min-width:0}
-.result-utilities summary,#screen-result .result-utilities #btn-result-redraw{display:flex;align-items:center;justify-content:center;gap:7px;
- box-sizing:border-box;min-height:44px;padding:8px 6px;width:100%;border:1px solid #f2d39d44;border-radius:10px;
- background:#ffffff08;color:#f2debc;font:600 13px/1.2 system-ui;text-align:center;cursor:pointer;list-style:none}
-.result-utilities summary::-webkit-details-marker{display:none}
-.result-utilities summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);flex:none}
-.result-utilities details[open] summary:after{transform:translateY(1px) rotate(225deg)}
-.result-utilities :is(summary,button):focus-visible{outline:2px solid #f3ce87;outline-offset:2px}
-.result-menu-panel{display:grid;gap:4px;padding:5px;margin-top:5px;background:#132f2a;border:1px solid #f2d39d44;border-radius:10px}
-#screen-result .result-menu-panel .exportRow{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0}
-#screen-result .result-menu-panel button{width:100%;min-height:44px;margin:0;padding:8px 4px;white-space:normal;
- border:0;border-radius:6px;background:none;color:#fff0d4;font:600 13px/1.2 system-ui;text-align:center}
-#screen-result .result-menu-panel button:hover,.result-utilities summary:hover{background:#ffffff12}
+#screen-result.writing .editRow .send-primary,#screen-result.writing .result-more{display:none}
+#screen-result.locked .editRow{grid-template-columns:repeat(3,minmax(0,1fr)) 46px}
+.result-more{position:relative;min-width:0}
+.result-more summary{display:grid;place-items:center;box-sizing:border-box;min-height:46px;height:100%;padding:0;border:1px solid #f2d39d58;border-radius:10px;
+ background:#ffffff08;color:#efd6a1;cursor:pointer;list-style:none}
+.result-more summary::-webkit-details-marker{display:none}
+.result-more[open] summary,.result-more summary:hover{background:#23483e;border-color:#e9ce96}
+.result-more :is(summary,button):focus-visible{outline:2px solid #f3ce87;outline-offset:2px}
+.result-action-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.result-menu-panel{position:absolute;z-index:6;inset:auto 0 calc(100% + 10px) auto;width:min(250px,calc(100vw - 32px));
+ box-sizing:border-box;padding:6px;background:#102c27;border:1px solid #d7b98480;border-radius:14px;box-shadow:0 12px 32px #030b0ac0;
+ max-height:54dvh;overflow:auto;overscroll-behavior:contain}
+.result-action-group+.result-action-group{border-top:1px solid #f2d39d38;margin-top:4px;padding-top:4px}
+#screen-result .result-menu-panel button{display:block;width:100%;min-height:42px;margin:0;padding:8px 11px;white-space:normal;
+ border:0;border-radius:7px;background:none;color:#fff0d4;font:600 14px/1.25 system-ui;text-align:left;box-shadow:none;cursor:pointer}
+#screen-result .result-menu-panel button:hover{background:#25483e}
 @media(max-width:640px){
  #screen-result .result-toolbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"back prefs" "layout layout";row-gap:6px}
- .result-utilities summary,#screen-result .result-utilities #btn-result-redraw{font-size:12px}
+ #screen-result .editRow,#screen-result.locked .editRow{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr)) 44px}
+ #screen-result .editRow button{font-size:12px;padding-inline:4px;white-space:normal}
+ #screen-result .editRow .voice-wand{gap:3px}
 }

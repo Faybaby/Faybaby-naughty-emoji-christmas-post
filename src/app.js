@@ -811,17 +811,17 @@ function showMagic(k){
  // Fan candy foil out from the envelope rim. The far layer reads like sugar snow.
  const foil=['#ff7487','#ffd070','#81e2bc','#91c9fa','#e6a5e6','#ffe9b4'];
  const pieces=document.createDocumentFragment();
- for(let n=0;n<44;n++){
+ for(let n=0;n<76;n++){
   const bit=document.createElement('i'),face=document.createElement('b');
-  const sugar=n>=28,side=n%2?1:-1, lane=n>>1;
-  const u=(lane*11%23)/22,v=(lane*7%19)/18;
-  const start=side*(22+v*54), spread=side*(28+u*68)*(sugar?1.17:1);
-  const rise=28+v*69+(sugar?16:0), fall=19+u*120;
-  const size=sugar?2+u*2.2:5+u*5.8;
+  const sugar=n>=52,side=n%2?1:-1, lane=n>>1;
+  const u=(lane*11%37)/36,v=(lane*7%41)/40;
+  const start=side*(19+v*63), spread=side*(54+u*115)*(sugar?1.12:1);
+  const rise=54+v*114+(sugar?24:0), fall=31+u*157;
+  const size=sugar?2+u*2.6:5+u*7;
   bit.dataset.foil=sugar?'sugar':['petal','ribbon','pane'][lane%3];
   const props={'--start':start+'px','--crest':spread+'px','--drift':spread*1.45+'px',
    '--rise':-rise+'px','--fall':fall+'px','--chip':size+'px','--tone':sugar?'#fff1cc':foil[(lane+3*(n%2))%foil.length],
-   '--launch':Math.round(460+v*158+(sugar?70:0))+'ms','--float':Math.round(810+u*154)+'ms',
+   '--launch':Math.round(400+v*174+(sugar?75:0))+'ms','--float':Math.round(810+u*154)+'ms',
    '--angle':(u*170-85)+'deg','--roll':side*(150+v*180)+'deg'};
   for(const [prop,val] of Object.entries(props))bit.style.setProperty(prop,val);
   bit.append(face);pieces.append(bit);
@@ -2315,24 +2315,24 @@ builderCard.after(done);done.onclick=()=>{btnBackHero.click();window.scrollTo(0,
       btnResultPreview.addEventListener('click',()=>previewCard('result'));
 
 const previousActions=btnResultRedraw.parentElement;
-const utilityRow=document.createElement('div');utilityRow.className='result-utilities';
-row.after(utilityRow);
-row.append(btnResultCopy);
+const cardActions=document.createElement('details'),moreActions=document.createElement('summary'),actionPanel=document.createElement('div');
+cardActions.className='result-more';
+moreActions.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg><span class="result-action-label">More actions</span>';
+moreActions.setAttribute('aria-controls','result-action-panel');
+actionPanel.id='result-action-panel';actionPanel.className='result-menu-panel';
+row.append(btnResultCopy,cardActions);
 btnResultCopy.classList.add('send-primary');
-function resultMenu(title,...actions){
- const detail=document.createElement('details'),summary=document.createElement('summary'),panel=document.createElement('div');
- summary.textContent=title;panel.className='result-menu-panel';
- panel.append(...actions);detail.append(summary,panel);
- return detail;
+const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children],[btnResultRedraw]];
+for(const actions of actionGroups){
+ const group=document.createElement('div');group.className='result-action-group';
+ group.append(...actions);actionPanel.append(group);
 }
-const previewOptions=resultMenu('Preview options',btnResultPreview,replay,btnResultPeek);
-const downloadOptions=resultMenu('Save options',exportRow);
-utilityRow.append(previewOptions,downloadOptions,btnResultRedraw);
-previousActions.remove();
-for(const detail of [previewOptions,downloadOptions])detail.addEventListener('toggle',()=>{
- if(detail.open)(detail===previewOptions?downloadOptions:previewOptions).open=false;
-});
-
+cardActions.append(moreActions,actionPanel);
+previousActions.remove();exportRow.remove();
+const closeCardActions=(focus=false)=>{if(!cardActions.open)return;cardActions.open=false;if(focus)moreActions.focus()};
+actionPanel.addEventListener('click',e=>{if(e.target.closest('button'))closeCardActions(actionPanel.contains(document.activeElement))});
+document.addEventListener('pointerdown',e=>{if(!cardActions.contains(e.target))closeCardActions()});
+cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open){e.preventDefault();closeCardActions(true)}});
 
       btnBackHero.addEventListener('click', () => showScreen('result'));
 

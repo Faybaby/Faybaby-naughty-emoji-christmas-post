@@ -80,8 +80,7 @@ Talking Letter|有声贺卡|音声付きカード|Carta sonora
 ✦  Talking Letter  ♫|✦ 有声贺卡 ♫|✦ 音声付きカード ♫|✦ Carta sonora ♫
 ♫  Read aloud|♫ 朗读|♫ 読み上げ|♫ Leer en voz alta
 Stop|停止|停止|Detener
-Preview options|预览选项|プレビュー設定|Vista previa
-Save options|保存选项|保存オプション|Guardar
+More actions|更多操作|その他の操作|Más acciones
 Save or share|保存图片|画像を保存|Guardar imagen
 Voice card|语音贺卡|音声カード|Tarjeta con voz
 Play voice card|播放语音贺卡|音声カードを再生|Reproducir tarjeta
