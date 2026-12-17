@@ -529,8 +529,28 @@ function getPoint(e) {
       setPostmark(Math.floor(Math.random()*postmarkCount));
       setCoverIndex(Math.floor(Math.random()*coverCount));
 
+      // Version 2 is a compact array. Older object links still decode as before.
+      function compactCard(obj){
+        const flags=(obj.wide===true?1:0)|(obj.auto===true?2:0)|(obj.scratch===true?4:0)
+          |(obj.classic===true?8:0)|(obj.voice===true?16:0)|(typeof obj.wide==='boolean'?32:0)
+          |(obj.cardStyle==='editorial'?64:0);
+        const role=Math.max(0,ROLE_KEYS.indexOf(obj.k));
+        const signed=typeof obj.f==='string'&&obj.f!==ROLES[ROLE_KEYS[role]]?.defaultSign?obj.f:'';
+        const fields=[2,role,flags,obj.deck??null,obj.postmark??0,obj.coverIndex??0,obj.e,obj.m,
+          obj.to||'',signed,obj.r||'',obj.v||0,obj.rich||null];
+        while(fields.length>8&&['',0,null].includes(fields.at(-1)))fields.pop();
+        return fields;
+      }
+      function expandCard(fields){
+        if(fields[0]!==2||fields.length<8||fields.length>13)return null;
+        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich]=fields;
+        if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>127)return null;
+        return {k:ROLE_KEYS[role],wide:flags&32?!!(flags&1):undefined,auto:!!(flags&2),scratch:!!(flags&4),
+          classic:!!(flags&8),voice:!!(flags&16),cardStyle:flags&64?'editorial':undefined,
+          deck,postmark,coverIndex,e,m,to,f,r,v:v??0,rich:rich??undefined};
+      }
       function encodePayload(obj) {
-        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        const bytes = new TextEncoder().encode(JSON.stringify(compactCard(obj)));
         let binary = '';
         bytes.forEach((b) => { binary += String.fromCharCode(b); });
         return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -544,7 +564,8 @@ function getPoint(e) {
           const binary = atob(b64);
           const bytes = new Uint8Array(binary.length);
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          const parsed = JSON.parse(new TextDecoder().decode(bytes));
+          const raw = JSON.parse(new TextDecoder().decode(bytes));
+          const parsed=Array.isArray(raw)?expandCard(raw):raw;
           if(!parsed||!Array.isArray(parsed.e)||parsed.e.length>10||parsed.e.some(e=>typeof e!=='string'||e.length>90)||
              typeof parsed.m!=='string'||!parsed.m.trim()||parsed.m.length>380)return null;
           const k=ROLE_KEYS.includes(parsed.k)?parsed.k:'bestie';
@@ -786,23 +807,43 @@ const motes=document.createElement('div');motes.className='motes';unboxOverlay.a
 const drawStack=document.createElement('div');drawStack.className='blind-draw-stack';
 drawStack.hidden=true;drawStack.setAttribute('aria-hidden','true');
 for(let n=0;n<7;n++){
- const back=document.createElement('i');back.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20 4 24 16 36 20 24 24 20 36 16 24 4 20 16 16Z"/><circle cx="20" cy="20" r="5"/></svg>';
- drawStack.append(back);
+ const cover=document.createElement('span');cover.className='bound';
+ cover.innerHTML='<span class="classicType">For you</span><img alt="" decoding="async">';
+ drawStack.append(cover);
 }
 unboxOverlay.append(drawStack);
 const BLIND_SHUFFLE_MS=980;
+function drawCoverSlots(index,count){
+ const near=heroCoverGroups.find(group=>group.includes(index))||[];
+ const sameDisplay=heroCoverGroups[heroCoverGroup]||[];
+ const neighbors=[...new Set([...near,...sameDisplay,...[1,-1,2,-2,3,-3].map(d=>(index+d+covers.length)%covers.length)])]
+  .filter(i=>i!==index&&covers[i]);
+ return Array.from({length:count},(_,i)=>i===0?index:neighbors[i-1]??index);
+}
 function setBlindDrawRing(){
  const rx=Math.min(innerWidth*.31,240),ry=Math.min(innerHeight*.25,185);
- const winner=state.coverIndex%drawStack.children.length;
- const backs=['#822c42','#236752','#2a496c','#5c3e64','#922d35','#2d575c','#68512f'];
- [...drawStack.children].forEach((back,n)=>{
+ const cards=[...drawStack.children],winner=state.coverIndex%cards.length;
+ const coverSlots=state.classic?[]:drawCoverSlots(state.coverIndex,cards.length);
+ const roleIndex=Math.max(0,ROLE_KEYS.indexOf(state.role));
+ cards.forEach((card,n)=>{
+  const offset=(n-winner+cards.length)%cards.length,picked=offset===0;
   const angle=-Math.PI/2+2*Math.PI*n/7;
   const point=(a,ratio)=>[Math.cos(a)*rx*ratio,Math.sin(a)*ry*ratio];
   const [x1,y1]=point(angle-.44,.97),[x2,y2]=point(angle+.11,1.08);
-  back.dataset.draw=n===winner?'picked':'pass';
+  card.dataset.draw=picked?'picked':'pass';
+  const hue=picked?coverHue(state.role,design):coverHue(ROLE_KEYS[(roleIndex+offset)%ROLE_KEYS.length],design>=7?design:(design+offset)%7);
   const vars={'--ring-x':x1+'px','--ring-y':y1+'px','--spin-x':x2+'px','--spin-y':y2+'px',
-   '--tilt':(n%2?-1:1)*(15+n*2)+'deg','--back':backs[n]};
-  for(const [key,val] of Object.entries(vars))back.style.setProperty(key,val);
+   '--tilt':(n%2?-1:1)*(15+n*2)+'deg','--classic-color':hue};
+  for(const [key,val] of Object.entries(vars))card.style.setProperty(key,val);
+  card.querySelector('.classicType').textContent=uiPhrase('For you');
+  const image=card.querySelector('img'),src=covers[coverSlots[offset]];
+  card.classList.remove('has-art');
+  image.onload=null;
+  if(!src){image.removeAttribute('src');return}
+  image.fetchPriority=picked?'high':'low';
+  image.onload=()=>{if(image.getAttribute('src')===src&&image.naturalWidth)card.classList.add('has-art')};
+  if(image.getAttribute('src')!==src)image.setAttribute('src',src);
+  if(image.complete&&image.naturalWidth)card.classList.add('has-art');
  });
 }
 const MOTE_SVGS=[
@@ -1322,7 +1363,7 @@ function cardData(){
  };
 }
 function getCurrentCardUrl(){
- return location.href.split('#')[0]+'#card='+encodePayload(cardData());
+ return 'https://animatedxmascards.com/#card='+encodePayload(cardData());
 }
 function updateShareLabels(){
  const label=localFile?'Save card file':'Copy link';

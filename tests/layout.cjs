@@ -111,6 +111,9 @@ for(const page of [html,offline]){
  a(page.includes('const BLIND_SHUFFLE_MS=980'));
  a(page.includes('2*Math.PI*n/7'));
  a(page.includes('@keyframes blindDrawPick'));
+ a(page.includes('picked?coverHue(state.role,design)'));
+ a(page.includes('drawCoverSlots(state.coverIndex,cards.length)'));
+ a(page.includes(':is(#jacket.classic,.blind-draw-stack) .bound'));
  a(page.includes('celebrateLandedCard(card,sec);'));
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
  a(page.includes('const shuffling=shuffle&&!reduced.matches'));

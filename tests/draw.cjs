@@ -29,6 +29,21 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
  vm.runInContext(body,script);
  const {cardData,encodePayload,decodePayload,drawStationery,restore}=script;
  const saved=(x=cardData())=>decodePayload(encodePayload(x));
+ if(mode==='random'){
+   const sample={k:'bestie',classic:true,deck:7,cardStyle:'editorial',postmark:14,coverIndex:12,wide:true,auto:false,
+     scratch:true,voice:true,v:2,to:'小兔',f:'Santa',e:['🎄','💌','✨'],m:'I hope your Christmas wish comes true.',r:'For the holidays'};
+   const old=Buffer.from(JSON.stringify(sample)).toString('base64url');
+   const now=encodePayload(sample);
+   assert(now.length<old.length*.72);
+   for(const key of Object.keys(sample)){
+      const normalized=x=>JSON.stringify(x);
+      assert.equal(normalized(decodePayload(old)[key]),normalized(decodePayload(now)[key]),key);
+   }
+   const styled={...sample,rich:[[['小兔',1,'#9d3024']],[[sample.m,2,'']], [['Santa',0,'']]]};
+   assert.equal(JSON.stringify(saved(styled).rich),JSON.stringify(styled.rich));
+   assert.equal(decodePayload(Buffer.from('[3,0,0,7,14,12,[],"x"]').toString('base64url')),null);
+   console.log('Same sample URL:',old.length+35,'→',now.length+35,'characters; old links and rich text preserved.');
+ }
  const checkStamp=shuffled('stamp',18,state.postmark);
  const checkCover=shuffled('cover',57,state.coverIndex);
  for(const [index,pair] of require('../src/covers.json').entries()){

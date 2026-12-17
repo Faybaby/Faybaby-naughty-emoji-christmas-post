@@ -1912,8 +1912,9 @@ body:has(#screen-hero:not(.hidden)){
 #jacket[hidden]{display:none}
 #jacket{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#365747,#0b2b26 64%,#081c18)}
 #jacket button{display:flex;flex-direction:column;align-items:center;gap:21px;perspective:1100px;transform:none;touch-action:manipulation}
-#jacket .bound{position:relative;overflow:hidden;box-shadow:1px 1px #d2c3a9,2px 2px #faedce,3px 3px #baa17b,4px 4px #c6b597,0px 24px 50px #01090694;border-radius:2px 6px 6px 2px;transform-origin:50% 80%;animation:bookRise .58s cubic-bezier(.18,.88,.24,1.07) both}
-#jacket .bound:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#02040042,transparent 1.1%,#fff4d545 1.5%,#02040030 1.9%,transparent 3.2%);box-shadow:inset 1px 1px #fff4cf44,inset -1px -1px #13060635}
+:is(#jacket,.blind-draw-stack) .bound{position:relative;overflow:hidden;box-shadow:1px 1px #d2c3a9,2px 2px #faedce,3px 3px #baa17b,4px 4px #c6b597,0px 24px 50px #01090694;border-radius:2px 6px 6px 2px}
+#jacket .bound{transform-origin:50% 80%;animation:bookRise .58s cubic-bezier(.18,.88,.24,1.07) both}
+:is(#jacket,.blind-draw-stack) .bound:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#02040042,transparent 1.1%,#fff4d545 1.5%,#02040030 1.9%,transparent 3.2%);box-shadow:inset 1px 1px #fff4cf44,inset -1px -1px #13060635}
 #jacket .bound:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#fff8d629,transparent 68%);animation:laminate 1.55s .23s ease-in-out both}
 #jacket img{display:block;width:auto;max-width:min(82vw,474px,58svh);max-height:77svh;object-fit:contain}
 #jacket .prompt{color:#fbedd4;font:500 16px system-ui;padding:2px 9px 7px;border-bottom:1px solid #eac89288}
@@ -1964,7 +1965,8 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
 #album [aria-pressed=true]{outline:3px solid #bf3a26;outline-offset:3px}
 #album .samples .classicWrap{border:4px double #dfbd7b}
 #bookTools #swapPrint span,#album .samples.postmarks span{background-color:transparent;box-shadow:none;background-size:180% auto;background-repeat:no-repeat;background-position:100% center}
-#jacket.classic .bound{width:min(82vw,474px,55svh);aspect-ratio:3/4;display:grid;place-items:center;background:var(--classic-color,#841b25);color:#ffe1a6;border:6px double #ebc884}
+:is(#jacket.classic,.blind-draw-stack) .bound{aspect-ratio:3/4;display:grid;place-items:center;background:var(--classic-color,#841b25);color:#ffe1a6;border:6px double #ebc884}
+#jacket.classic .bound{width:min(82vw,474px,55svh)}
 #jacket.classic .bound:before{display:none}
 #jacket.classic .bound img{display:none}
 #jacket .classicType{display:none}
