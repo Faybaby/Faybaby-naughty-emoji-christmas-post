@@ -437,9 +437,8 @@ function getPoint(e) {
         const role = ROLES[state.role] || ROLES.bestie;
         screenResult.classList.remove("locked");resultScratchStatus.textContent = '🎉 Revealed! Ready to send';
         btnResultPeek.textContent = 'Add foil';
-        if (!silentOpen && !reduced.matches && typeof window.confetti === 'function') {
-          window.confetti({ particleCount: 55, spread: 62, origin: { y: 0.6 }, colors: role.confettiColors });
-        }
+        if (!silentOpen)christmasMusic.openedAfter(!reduced.matches&&typeof window.confetti==='function'
+          ?window.confetti({particleCount:55,spread:62,origin:{y:.6},colors:role.confettiColors}):null);
       });
 
       const unwrapScratch = createScratchController(unwrapScratchCanvas, () => {
@@ -1332,11 +1331,11 @@ function openScene(key,label,done,shuffle=false){
  else startEnvelope();
 }
 replay.textContent='Unfold card';
-replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic.open(event);stopChoice?.();showCover(()=>unfold(false),true)};
+replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic.open(event,true);stopChoice?.();showCover(()=>unfold(false),true)};
 
 function openBlindBox(avoidCurrentRole,event){
  if(isUnboxing)return;
- christmasMusic.open(event);
+ christmasMusic.open(event,true);
  stopPencilPreview?.();
  scratchMode=false;
  drawStationery();
@@ -1349,7 +1348,7 @@ function openBlindBox(avoidCurrentRole,event){
  newDelivery(key);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
-  if(scratchMode){christmasMusic.opened();quiz(false);}
+  if(scratchMode)quiz(false);
   else unfold(false,prePic);
  },shuffleDraws);
  showScreen('result',true);
@@ -1386,6 +1385,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
+ if(name==='hero'||name==='builder')christmasMusic.opened();
  syncLanguagePlacement(name);
  heroCoversActive=name==='hero';
  if(heroCoversActive)prepareHeroCoverGroup();
@@ -1561,7 +1561,7 @@ function previewCard(from,event){
  state.cameFromBuilder=true;
  state.previewFrom=from;
  state.unwrapData=cardData();
- if(!isUnboxing){christmasMusic.open(event);showCover(()=>showScreen('unwrap'),true);}
+ if(!isUnboxing){christmasMusic.open(event,true);showCover(()=>showScreen('unwrap'),true);}
 }
 
       // =========================================================
@@ -2462,7 +2462,7 @@ function renderUnwrap() {
         state.lastGuess='';state.lastScore=null;
         fitText(unwrapCard);
         unwrapScratch.paintFoil(role.foilColors);
-        if(scratchMode){christmasMusic.opened();quiz(true);screenUnwrap.classList.add('locked')}
+        if(scratchMode){quiz(true);screenUnwrap.classList.add('locked')}
         else unfold(true);
       }
 
@@ -2498,9 +2498,8 @@ function renderUnwrap() {
           unwrapRevealedArea.classList.add('hidden');
         }
 
-        if (!silentOpen && typeof window.confetti === 'function') {
-          window.confetti({ particleCount: 75, spread: 70, origin: { y: 0.56 }, colors: role.confettiColors });
-        }
+        if (!silentOpen)christmasMusic.openedAfter(!reduced.matches&&typeof window.confetti==='function'
+          ?window.confetti({particleCount:75,spread:70,origin:{y:.56},colors:role.confettiColors}):null);
       }
 
       // =========================================================
@@ -2886,24 +2885,26 @@ const folioDesk=byId('desk');
 folioDesk.append(folioQuiz);
 // A smaller final flourish belongs to the static card, outside the modal top layer.
 function celebrateLandedCard(card,sec){
- if(reduced.matches||typeof window.confetti!=='function')return;
- requestAnimationFrame(()=>{
-  if(reduced.matches||folio.open||isUnboxing||sec.classList.contains('hidden'))return;
+ if(reduced.matches||typeof window.confetti!=='function')return null;
+ return new Promise(resolve=>requestAnimationFrame(()=>{
+  if(reduced.matches||folio.open||isUnboxing||sec.classList.contains('hidden')){resolve();return}
   const bounds=card.getBoundingClientRect();
-  if(!bounds.width||!bounds.height)return;
+  if(!bounds.width||!bounds.height){resolve();return}
   const clamp=(value,low,high)=>Math.min(high,Math.max(low,value));
   const y=clamp((bounds.top+bounds.height*.67)/innerHeight,.28,.76);
-  for(const side of [-1,1]){
-   const x=clamp((bounds.left+bounds.width*(side<0?.24:.76))/innerWidth,.14,.86);
-   window.confetti({particleCount:27,angle:90+side*-32,spread:48,startVelocity:35,
-    gravity:1.08,decay:.93,ticks:76,scalar:.83,zIndex:1200,disableForReducedMotion:true,
-    origin:{x,y},colors:['#f76f76','#f7c963','#87dabb','#fff0c5','#9acaf2']});
-  }
- });
+  const bursts=[];
+  try{
+   for(const side of [-1,1]){
+    const x=clamp((bounds.left+bounds.width*(side<0?.24:.76))/innerWidth,.14,.86);
+    bursts.push(window.confetti({particleCount:27,angle:90+side*-32,spread:48,startVelocity:35,
+     gravity:1.08,decay:.93,ticks:76,scalar:.83,zIndex:1200,disableForReducedMotion:true,
+     origin:{x,y},colors:['#f76f76','#f7c963','#87dabb','#fff0c5','#9acaf2']}));
+   }
+  }finally{Promise.allSettled(bursts).then(resolve)}
+ }));
 }
 function finishFold({forVoice=false}={}){
  xmasSfx.stop();
- christmasMusic.opened();
  const ctx=folioContext;
  if(!ctx)return;
  stopChoice?.();
@@ -2927,11 +2928,15 @@ function finishFold({forVoice=false}={}){
  if(wide!==(manualLayout??desktopLayout.matches))fitDevice();
  syncSnow();
  ctx.opener?.focus?.({preventScroll:true});
- if(!forVoice)celebrateLandedCard(card,sec);
+ if(!forVoice)christmasMusic.openedAfter(celebrateLandedCard(card,sec));
+ else christmasMusic.opened();
 }
 folio.oncancel=e=>{e.preventDefault();finishFold()};
 folio.onclose=()=>{if(!folio.open)finishFold()};
 skipFold.onclick=finishFold;
+folio.addEventListener('click',e=>{
+ if(folioContext&&e.target.closest('#sheet,#folioQuiz,#folioRevealBtn,#skipFold')&&!e.target.closest('#folio-read-letter'))christmasMusic.open(e);
+},true);
 folioRead.onclick=()=>{
  const ctx=folioContext;
  if(!ctx||folioRead.hidden)return;
@@ -2958,7 +2963,6 @@ function captureFolioVoice(){
 // The revealed paper is a mouse shortcut; the Read letter button remains
 // the keyboard and touch entry, and the paper never steals scratch gestures.
 sheet.addEventListener('click',e=>{
- if(folioContext?.unfolding)christmasMusic.open(e);
  if(e.pointerType==='mouse'&&!folioRead.hidden)folioRead.click();
 });
 function autoReveal(friend){
@@ -2975,7 +2979,7 @@ async function unfold(friend=false,prePicture=null){
  const run=++foldRun;
  const data=friend?state.unwrapData:{k:state.role,to:state.recipient,m:state.message.trim()||'Merry Christmas, you chaotic legend!',f:state.sender.trim()||ROLES[state.role].defaultSign,e:state.emojis,rich:state.rich};
  const role=ROLES[data.k]||ROLES.bestie;
- const ctx=folioContext={friend,unfolding:true,opener:document.activeElement};
+ const ctx=folioContext={friend,opener:document.activeElement};
  if(reduced.matches){finishFold();return;}
  sheet.style.visibility='hidden';
  folioHint.textContent='Unfolding your card…';
@@ -3468,8 +3472,6 @@ async function unfold(friend=false,prePicture=null){
     leaf.style.transform=foldWide?'translateZ(1px) rotateY(0deg)':'translateZ(2px) rotateX(0deg)';
     sheet.style.transform='none';
     upperShade.style.opacity=.24;lowerShade.style.opacity=.28;
-    ctx.unfolding=false;
-    christmasMusic.opened();
     mountFolioQuiz();
    }
   }

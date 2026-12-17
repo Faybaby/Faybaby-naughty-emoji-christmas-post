@@ -25,7 +25,7 @@ function renderChristmasMusic(rate=24000){
 }
 
 function createChristmasMusic(buttons,Audio=window.AudioContext||window.webkitAudioContext){
- let context,buffer,source,bus,at=0,offset=0,wanted=false,blocked=false,epoch=0,autoOpening=false,muted=false;
+ let context,buffer,source,bus,at=0,offset=0,wanted=false,blocked=false,epoch=0,autoOpening=false,muted=false,openingId=0;
  try{muted=localStorage.getItem("christmas-music")==='off'}catch{}
  function refresh(){
   for(const button of buttons){
@@ -37,7 +37,7 @@ function createChristmasMusic(buttons,Audio=window.AudioContext||window.webkitAu
  function stop(remember){
   epoch++;
   if(source){
-   if(remember)offset=Math.min(buffer.duration,offset+Math.max(0,context.currentTime-at));
+   if(remember){const elapsed=offset+Math.max(0,context.currentTime-at);offset=source.loop?elapsed%buffer.duration:Math.min(buffer.duration,elapsed)}
    source.onended=null;
    try{source.stop();source.disconnect()}catch{}
    source=null;
@@ -62,7 +62,7 @@ function createChristmasMusic(buttons,Audio=window.AudioContext||window.webkitAu
     buffer.getChannelData(0).set(audio);
    }
    if(offset>=buffer.duration-.02){wanted=false;offset=0;refresh();return}
-   const node=context.createBufferSource();node.buffer=buffer;node.connect(bus);
+   const node=context.createBufferSource();node.buffer=buffer;node.loop=autoOpening;node.connect(bus);
    source=node;at=context.currentTime;
    node.onended=()=>{
     if(source!==node)return;
@@ -86,9 +86,21 @@ function createChristmasMusic(buttons,Audio=window.AudioContext||window.webkitAu
  document.addEventListener('xmas-language-change',refresh);
  window.addEventListener('pagehide',()=>{wanted=false;stop(false);refresh()});
  refresh();
+ function opened(){if(!autoOpening)return;autoOpening=false;openingId++;wanted=false;stop(false);refresh()}
  return {
   voice(active){blocked=active;sync()},
-  open(event){if(!event?.isTrusted||muted||wanted||!Audio)return;autoOpening=true;wanted=true;refresh();sync()},
-  opened(){if(!autoOpening)return;autoOpening=false;wanted=false;stop(false);refresh()}
+  open(event,newSequence=false){
+   if(!event?.isTrusted||muted||!Audio)return;
+   if(wanted){if(newSequence&&autoOpening)openingId++;return}
+   autoOpening=true;openingId++;wanted=true;refresh();sync();
+  },
+  opened,
+  openedAfter(animation){
+   if(!autoOpening)return;
+   if(!animation){opened();return}
+   const sequence=openingId;
+   const settle=()=>{if(sequence===openingId)opened()};
+   Promise.resolve(animation).then(settle,settle);
+  }
  };
 }

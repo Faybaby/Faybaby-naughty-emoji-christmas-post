@@ -41,11 +41,11 @@ for(const [width,height] of [[390,844],[1200,800]]){
 }
 a(app.includes("if(k==='coworker'){playWorkSnow();return}"));
 const draw=app.slice(app.indexOf('function openBlindBox'),app.indexOf('let heroInterval'));
-a(draw.includes('christmasMusic.open(event)'));
+a(draw.includes('christmasMusic.open(event,true)'));
 a(draw.includes('else unfold(false,prePic)'));
 a(!/christmasMusic\.opened\(\);\s*if\(scratchMode\)/.test(draw));
-a(/ctx\.unfolding=false;\s*christmasMusic\.opened\(\);\s*mountFolioQuiz\(\)/.test(app));
-a(/function finishFold[\s\S]{0,110}christmasMusic\.opened\(\)/.test(app));
+a(!/christmasMusic\.opened\(\);\s*mountFolioQuiz\(\)/.test(app));
+a(app.includes('christmasMusic.openedAfter(celebrateLandedCard(card,sec))'));
 const code=fs.readFileSync('src/christmas-music.js','utf8');
 let played=0,stopped=0,stored,visible={};
 const control={props:{},setAttribute(k,v){this.props[k]=v},addEventListener(k,f){this[k]=f}};
@@ -66,4 +66,25 @@ api.opened();a.equal(stopped,1);
 api.open({isTrusted:true});control.click({isTrusted:true});a.equal(stored,'off');
 api.open({isTrusted:true});a.equal(played,2,'Honor explicit mute on the next draw');
 control.click({isTrusted:true});api.opened();a.equal(stopped,2,'Do not stop manually enabled music');
+async function testFinale(){
+ // A manual click enabled the current track above. Toggle it back off/on through
+ // the same trusted entry points using an independent controller.
+ const btn={setAttribute(){},addEventListener(){}};
+ const effect=vm.runInNewContext(code+';createChristmasMusic([button],Audio)',{
+  Audio,button:btn,uiPhrase:s=>s,window:{addEventListener(){}},document:{addEventListener(){}}
+ });
+ const before=stopped;
+ effect.open({isTrusted:true},true);
+ let first;const tail=new Promise(resolve=>{first=resolve});
+ effect.openedAfter(tail);
+ await new Promise(setImmediate);a.equal(stopped,before,'play while the final confetti is in flight');
+ effect.open({isTrusted:true},true);
+ first();await new Promise(setImmediate);
+ a.equal(stopped,before,'an earlier finale does not stop a newer card');
+ let next;
+ effect.openedAfter(new Promise(resolve=>{next=resolve}));
+ await new Promise(setImmediate);a.equal(stopped,before);
+ next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
+}
+testFinale().catch(error=>{console.error(error);process.exitCode=1});
 console.log('Verified 15 sitemap pages, 50 message links, home asset budget, and trusted opening-only default music.');

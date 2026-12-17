@@ -124,7 +124,7 @@ for(const page of [html,offline]){
  const sheetEvents={};
  read.click=()=>read.onclick();
  const runFolioVoice=vm.runInNewContext('friend=>{let folioContext={friend},pendingFolioVoice;'+folioVoice+';return sheetEvents.click}',{
-   sheetEvents,reduced:{matches:true},xmasSfx:{stop(){callOrder.push('stop sound')}},sheet:{addEventListener(name,handler){sheetEvents[name]=handler}},folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(opts){a.equal(opts.forVoice,true);callOrder.push('close folio')}
+   sheetEvents,folio:{addEventListener(){}},reduced:{matches:true},xmasSfx:{stop(){callOrder.push('stop sound')}},sheet:{addEventListener(name,handler){sheetEvents[name]=handler}},folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(opts){a.equal(opts.forVoice,true);callOrder.push('close folio')}
  });
  read.hidden=true;runFolioVoice(true)({pointerType:'mouse'});a.deepEqual(callOrder,[]);
  read.hidden=false;runFolioVoice(true)({pointerType:'touch'});a.deepEqual(callOrder,[]);
@@ -191,7 +191,7 @@ for(const page of [html,offline]){
   const earlier=swallow(i/144),next=swallow((i+1)/144);
   a(Math.abs(earlier.sx-next.sx)<.06&&Math.abs(earlier.roll-next.roll)<.7);
  }
- a(page.includes('if(!forVoice)celebrateLandedCard(card,sec)'));
+ a(page.includes('if(!forVoice)christmasMusic.openedAfter(celebrateLandedCard(card,sec))'));
  a(page.includes("copy.getContext('2d').drawImage(snapshot.image,0,0)"));
 
  a(page.includes("timer=setTimeout(open,reduced.matches?60:1800)"));
@@ -207,7 +207,7 @@ for(const page of [html,offline]){
  a(page.includes('picked?coverHue(state.role,design)'));
  a(page.includes('drawCoverSlots(state.coverIndex,cards.length)'));
  a(page.includes(':is(#jacket.classic,.blind-draw-stack) .bound'));
- a(page.includes('celebrateLandedCard(card,sec);'));
+ a(page.includes('openedAfter(celebrateLandedCard(card,sec))'));
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
  a(page.includes('const shuffling=shuffle&&!reduced.matches'));
 
