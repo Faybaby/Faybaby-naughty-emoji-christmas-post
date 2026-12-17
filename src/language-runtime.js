@@ -68,15 +68,13 @@ function paintLocalizedInterface(){
    toggle.setAttribute('aria-label',uiPhrase('Language')+' · '+item.textContent);
  });
 }
-function syncLanguagePlacement(hero){
+function syncLanguagePlacement(screen){
  const control=document.getElementById('globalLanguage');
- const preferences=document.getElementById('hero-preferences');
- if(!control||!preferences)return;
- const target=hero?preferences:document.body;
- if(control.parentElement!==target)target.append(control);
+ const target=(screen==='hero'||screen==='result')?document.getElementById(screen+'-preferences'):document.body;
+ if(control&&target&&control.parentElement!==target)target.append(control);
 }
 function installLanguageControls(){
- syncLanguagePlacement(!document.getElementById('screen-hero').classList.contains('hidden'));
+ syncLanguagePlacement(document.getElementById('screen-hero').classList.contains('hidden')?'other':'hero');
  const control=document.getElementById('globalLanguage');
  const toggle=control.querySelector('.xmas-language');
  const menu=control.querySelector('#languageOptions');

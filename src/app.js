@@ -693,7 +693,7 @@ let wide=desktopLayout.matches,manualLayout=null;
 const switcher=document.createElement('div');switcher.id='layoutSwitch';
 switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Card layout');
 switcher.innerHTML='<button>Auto</button><button>Portrait</button><button>Landscape</button>';
-resultCard.before(switcher);
+btnResultHome.after(switcher);
 function formatCard(v){
  wide=!!v;
  document.body.classList.toggle('wide',wide);
@@ -1072,7 +1072,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
- syncLanguagePlacement(name === 'hero');
+ syncLanguagePlacement(name);
  stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
  window.scrollTo(0,0);
         screenHero.classList.add('hidden');
@@ -1822,6 +1822,21 @@ function getAudioUrl(key,b64){
  return url;
 }
 window.addEventListener('pagehide',()=>{_audioUrls.forEach(u=>URL.revokeObjectURL(u));_audioUrls.clear();});
+// Built-in clips use pitch-linked playback; device voices get their own rate and pitch.
+const narrationStyles=[
+ {clipRate:1, rate:.96,pitch:1,volume:.88},
+ {clipRate:.83,rate:.79,pitch:.76,volume:.72},
+ {clipRate:1.21,rate:1.13,pitch:1.29,volume:.9}
+];
+function styleRecording(audio,style){
+ for(const key of ['preservesPitch','webkitPreservesPitch','mozPreservesPitch']){
+  if(key in audio)audio[key]=false;
+ }
+ audio.playbackRate=style.clipRate;audio.volume=style.volume;
+}
+function styleDeviceReading(utterance,style){
+ utterance.pitch=style.pitch;utterance.rate=style.rate;utterance.volume=style.volume;
+}
 const synth=window.speechSynthesis;
 synth?.getVoices();
 function speakLetter(){
@@ -1829,7 +1844,7 @@ function speakLetter(){
  halt();delete info.dataset.error;const id=voiceRun;
  const fail=()=>{if(id===voiceRun){halt();info.dataset.error='1';info.textContent='No voice available for this text. Check your device speech settings.'}};
  spell.classList.add('live');play.textContent='Stop';info.textContent='Preparing voice…';
- const speed=[1,.92,1.06][tone],volume=[.88,.70,.88][tone];
+ const style=narrationStyles[tone]||narrationStyles[0];
  function device(){
  if(id!==voiceRun)return;
  if(!synth)return fail();
@@ -1839,7 +1854,7 @@ function speakLetter(){
  const rank=v=>Number(v.localService)*10+Number(/natural|premium|enhanced|samantha|ava|serena/i.test(v.name))*4+Number(v.lang===language)*2+Number(v.default);
  const best=voices.sort((a,b)=>rank(b)-rank(a))[0];
  if(best)u.voice=best;
- u.lang=best?.lang||language;u.pitch=1;u.rate=speed*.96;u.volume=volume;
+ u.lang=best?.lang||language;styleDeviceReading(u,style);
  u.onstart=()=>{if(id!==voiceRun)return;info.textContent='Reading aloud';const tick=()=>{mouth(.35+.26*Math.sin(performance.now()/65));frame=requestAnimationFrame(tick)};tick()};
  u.onerror=fail;u.onend=()=>{if(id===voiceRun){utter=null;home()}};
  synth.speak(u)
@@ -1848,7 +1863,7 @@ function speakLetter(){
  if(!Object.hasOwn(readings,voiceText))return device();
  const [clip,levels]=readings[voiceText];
  const sound=source=new Audio(getAudioUrl(voiceText,clip));
- sound.preservesPitch=true;sound.playbackRate=speed;sound.volume=volume;
+ styleRecording(sound,style);
  sound.onended=()=>{if(id===voiceRun){source=null;home()}};
  sound.play().then(()=>{
  if(id!==voiceRun)return;
@@ -2123,6 +2138,26 @@ const done=document.createElement('button');done.id='finishEdit';done.textConten
 builderCard.after(done);done.onclick=()=>{btnBackHero.click();window.scrollTo(0,0)};
 
       btnResultPreview.addEventListener('click',()=>previewCard('result'));
+
+const previousActions=btnResultRedraw.parentElement;
+const utilityRow=document.createElement('div');utilityRow.className='result-utilities';
+row.after(utilityRow);
+row.append(btnResultCopy);
+btnResultCopy.classList.add('send-primary');
+function resultMenu(title,...actions){
+ const detail=document.createElement('details'),summary=document.createElement('summary'),panel=document.createElement('div');
+ summary.textContent=title;panel.className='result-menu-panel';
+ panel.append(...actions);detail.append(summary,panel);
+ return detail;
+}
+const previewOptions=resultMenu('Preview options',btnResultPreview,replay,talking,btnResultPeek);
+const downloadOptions=resultMenu('Save options',exportRow);
+utilityRow.append(previewOptions,downloadOptions,btnResultRedraw);
+previousActions.remove();
+for(const detail of [previewOptions,downloadOptions])detail.addEventListener('toggle',()=>{
+ if(detail.open)(detail===previewOptions?downloadOptions:previewOptions).open=false;
+});
+
 
       btnBackHero.addEventListener('click', () => showScreen('result'));
 

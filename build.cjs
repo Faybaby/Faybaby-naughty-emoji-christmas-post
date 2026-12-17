@@ -205,7 +205,8 @@ soundPatch('installLanguageControls();','installLanguageControls();\nxmasSfx.ref
 
 const headerSound='<button type="button" class="xmas-sfx hero-sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg><span>Sound effects</span></button>';
 soundPatch('<div id="hero-preferences"></div>','<div id="hero-preferences">'+headerSound+'</div>');
-for(const name of ['result','builder','unwrap']){
+soundPatch('<div id="result-preferences"></div>','<div id="result-preferences">'+headerSound+'</div>');
+for(const name of ['builder','unwrap']){
  const region=new RegExp('(<section id="screen-'+name+'"[^>]*>)');
  assert(region.test(site));
  site=site.replace(region,(_,start)=>start+'<div class="xmas-settings">'+soundToggle+'</div>');
@@ -221,7 +222,7 @@ soundPatch("if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activ
 site=site.replace('</head>','<style>.xmas-settings{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px}#screen-hero .xmas-settings{margin-bottom:11px}.xmas-sfx{appearance:none;border:1px solid #c9a667;border-radius:9px;padding:5px 9px;min-height:32px;background:#102f28;color:#fff5dc;font:600 13px/1.2 system-ui;cursor:pointer}.xmas-sfx:before{content:"🔊";margin-right:5px}.xmas-sfx[data-enabled=false]:before{content:"🔇"}.xmas-sfx:focus-visible{outline:2px solid #e9ce96;outline-offset:2px}.folio-btns{flex-wrap:wrap}</style></head>');
 return site;
 }
-const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css')+'</style></head>');
+const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css')+read('result-controls.css')+'</style></head>');
 site=withToolbar(withSound(site));
 const offline=withToolbar(withSound(withMeaningQuiz(withLanguages(withSeasonalPool(raw)))));
 for(const m of offline.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g))new vm.Script(m[2]);

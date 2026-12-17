@@ -782,7 +782,7 @@ body:not(.customPhoto) #inlinePhoto button:not(:first-child){display:none}
 .writing #result-card [contenteditable]{user-select:text;-webkit-user-select:text;cursor:text;outline:none;white-space:pre-wrap;min-width:3em;min-height:1em;border-bottom:1px dashed #99572666;overflow-wrap:anywhere}
 .writing #result-card [contenteditable]:focus{background:#ffcb5521;border-color:#a73930}
 .writing [contenteditable]:empty:before{content:attr(data-hint);opacity:.5}
-.writing .scratch-canvas,.writing .exportRow,.writing .voiceBtn,.writing>div:first-child,.writing .grid.grid-cols-3{display:none!important}
+.writing .scratch-canvas,.writing .exportRow,.writing .voiceBtn,.writing .grid.grid-cols-3{display:none!important}
 .writing .editRow{display:block}
 .writing #result-signoff-display{font-size:16px}
 #result-message-display,#revealed-real-text{white-space:pre-wrap}
@@ -2122,7 +2122,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
 <div hidden><span id="hero-box-icon"></span> <span id="hero-hint-display"></span></div></div>
 </section>
 <section id="screen-result" class="hidden w-full max-w-md mx-auto screen-enter py-2 pb-20 sm:pb-6">
-      <div class="flex items-center justify-between mb-3">
+      <div class="result-toolbar">
         <button id="btn-result-home" type="button"
           class="text-xs sm:text-sm text-[#a6bbb1] hover:text-[#fbf7ef] transition-colors flex items-center gap-1.5 cursor-pointer">
           <span aria-hidden="true">←</span>
@@ -2131,6 +2131,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
         <span id="result-rarity-pill" class="text-[11px] font-medium text-[#e8c682] tracking-wide">
           ✦ Merry Christmas 2026
         </span>
+        <div id="result-preferences"></div>
       </div>
 
       <!-- REAL PHYSICAL POSTCARD / GREETING CARD -->

@@ -80,6 +80,9 @@ Talking Letter|有声贺卡|音声付きカード|Carta sonora
 ✦  Talking Letter  ♫|✦ 有声贺卡 ♫|✦ 音声付きカード ♫|✦ Carta sonora ♫
 ♫  Read aloud|♫ 朗读|♫ 読み上げ|♫ Leer en voz alta
 Stop|停止|停止|Detener
+Preview options|预览选项|プレビュー設定|Vista previa
+Save options|保存选项|保存オプション|Guardar
+Save or share|保存图片|画像を保存|Guardar imagen
 Natural|自然|ナチュラル|Natural
 Gentle|轻柔|おだやか|Suave
 Bright|明快|明るく|Alegre

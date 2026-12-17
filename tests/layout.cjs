@@ -18,7 +18,21 @@ for(const page of [html,offline]){
  a(header.includes('id="btn-hero-create"'));
  a(header.includes('id="hero-preferences"><button type="button" class="xmas-sfx hero-sound"'));
  a(!page.match(/<div class="intro">[\s\S]*?<\/div>/)[0].includes('xmas-settings'));
- a(page.includes("syncLanguagePlacement(name === 'hero')"));
+ a(page.includes("syncLanguagePlacement(name)"));
+ a(page.includes('id="result-preferences"><button'));
+ a(page.includes("resultMenu('Preview options',btnResultPreview,replay,talking,btnResultPeek)"));
+ a(page.includes("resultMenu('Save options',exportRow)"));
+ a(page.includes('row.append(btnResultCopy)'));
+ const styles=vm.runInNewContext(page.slice(page.indexOf('const narrationStyles='),page.indexOf('const synth=window.speechSynthesis;'))+';({narrationStyles,styleRecording,styleDeviceReading})');
+ const clips=[],voices=[];
+ for(const profile of styles.narrationStyles){
+  const clip={preservesPitch:true,webkitPreservesPitch:true},voice={};
+  styles.styleRecording(clip,profile);styles.styleDeviceReading(voice,profile);
+  a.equal(clip.preservesPitch,false);a.equal(clip.webkitPreservesPitch,false);
+  clips.push(clip.playbackRate);voices.push(voice.pitch);
+ }
+ a(clips[1]<.88&&clips[0]===1&&clips[2]>1.15);
+ a(voices[1]<.85&&voices[0]===1&&voices[2]>1.2);
 
  a(!page.includes('attachQuizLanguage')&&!page.includes('quiz-language'));
  a(!/PANO_NIGHT|PANO_SNOW|PAW_IMGS| Paws| Hooves|Snowy Cabin|Starry Village|\.pawCard|const side=dw|folioQuiz.style.left|\bqx=|\bqy=/.test(page));
