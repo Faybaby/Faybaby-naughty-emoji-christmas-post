@@ -87,6 +87,16 @@ for(const page of [html,offline]){
  a.equal(gesture(armed,-49,2,550,40).next,true);
  a.equal(gesture(armed,-49,2,4000,40).next,false);
  a(page.includes('installHeroCoverGesture(heroMail)'));
+ a(page.includes('installHeroPairSelection(heroMail)'));
+ a.equal((page.match(/<button class="mini-slot" type="button" aria-pressed="false"/g)||[]).length,3);
+ const pairCode=page.slice(page.indexOf('function exchangeCoverSlots('),page.indexOf('function clearPickedHeroCard('));
+ const pair=vm.runInNewContext(pairCode+';({exchangeCoverSlots,coverPairPulseFrames})');
+ a.deepEqual(Array.from(pair.exchangeCoverSlots([10,20,30],0,2)),[30,20,10]);
+ for(let i=0;i<2;i++){
+  const track=pair.coverPairPulseFrames(i);
+  a.equal(track.filter(f=>f.transform.includes('-19%')).length,3);
+  a.deepEqual(Array.from(track,(f,n)=>f.transform.includes('-19%')?n:0).filter(Boolean),i===0?[1,5,9]:[3,7,11]);
+ }
  const hold={setAttribute(){},removeAttribute(){}};
  fake.peek(hold);const prior=[...imagePaths];fake.manual();
  const manualSlide=outgoing.at(-1);manualSlide.onfinish();
@@ -104,7 +114,7 @@ for(const page of [html,offline]){
  a(page.includes('--x:-16%;--y:11%;--angle:-22deg'));
  a(page.includes('--x:17%;--y:7%;--angle:19deg'));
  a(page.includes('--x:-3%;--y:-1%;--angle:-6deg'));
- a(page.includes('.mini-slot:hover .mini{transform:rotate(calc(-1 * var(--angle))) translateY(-23%) rotate(var(--angle))}'));
+ a(page.includes(':hover .mini{transform:rotate(calc(-1 * var(--angle))) translateY(-23%) rotate(var(--angle))}'));
 }
 for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);

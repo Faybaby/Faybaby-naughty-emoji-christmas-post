@@ -1173,7 +1173,7 @@ function setHeroCoverPeek(slot){
  syncHeroCoverTimer();
 }
 function paintHeroCovers(){
- heroCoverGroups[heroCoverGroup].forEach((n,i)=>{
+ (heroCoverOrder||heroCoverGroups[heroCoverGroup]).forEach((n,i)=>{
   if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
  });
 }
@@ -1201,7 +1201,7 @@ function swapHeroCoverGroup(manual=false){
  }
  const direction=heroSlideDirection;
  const commit=()=>{
-  heroCoverGroup=next;heroShown.add(next);paintHeroCovers();
+  heroCoverGroup=next;heroCoverOrder=null;heroShown.add(next);paintHeroCovers();
   heroSlideDirection*=-1;heroNextGroup=null;heroNextImages=[];
   prepareHeroCoverGroup();
  };
@@ -1227,14 +1227,15 @@ function swapHeroCoverGroup(manual=false){
 }
 function syncHeroCoverTimer(){
  clearInterval(heroCoverTimer);heroCoverTimer=null;
- if(heroCoversActive&&!document.hidden&&!heroCoverPeek){
+ if(heroCoversActive&&!document.hidden&&!heroCoverPeek&&pickedHeroCard===null&&!heroPairAnimating){
   prepareHeroCoverGroup();
   heroCoverTimer=setInterval(swapHeroCoverGroup,10000);
  }else if(!heroCoverSlide?.manual||!heroCoversActive||document.hidden)stopHeroCoverSlide();
 }
 
 function switchHeroGroupByMouse(){
- if(!heroCoversActive||document.hidden)return;
+ if(!heroCoversActive||document.hidden||heroPairAnimating)return;
+ if(pickedHeroCard!==null)clearPickedHeroCard();
  prepareHeroCoverGroup();
  if(heroNextImages.every(im=>im.complete)){swapHeroCoverGroup(true);return}
  const group=heroNextGroup;
@@ -1243,6 +1244,7 @@ function switchHeroGroupByMouse(){
  });
 }
 /* @embed cover-gesture.js */
+/* @embed cover-pair-swap.js */
 
 paintHeroCovers();
 document.addEventListener('visibilitychange',syncHeroCoverTimer);
@@ -2522,6 +2524,7 @@ function renderUnwrap() {
       const heroMail = document.querySelector('#screen-hero .mail');
       if (heroMail) {
         installHeroCoverGesture(heroMail);
+        installHeroPairSelection(heroMail);
         for(const card of heroMail.querySelectorAll('.mini-slot')){
           card.addEventListener('pointerenter',e=>{
             if(e.pointerType==='mouse'||e.pointerType==='pen')setHeroCoverPeek(card);

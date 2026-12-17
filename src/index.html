@@ -1898,16 +1898,19 @@ body:has(#screen-hero:not(.hidden)){
 .mail .pocket-back,.mail .pocket-paper{inset:46% 0 0;overflow:hidden;border-radius:.25em}
 .mail .pocket-back{background:linear-gradient(160deg,#9b201f,#691816 70%);box-shadow:0 .15em 0 #9d2b1a,inset 0 .07em #ff9484}
 .mail .prints{inset:0;z-index:1;pointer-events:none}
-.mail .mini-slot{position:absolute;display:block;width:57%;left:21.5%;top:0;transform-origin:center 85%;transform:translate(var(--x),var(--y)) rotate(var(--angle))}
+.mail .mini-slot{position:absolute;display:block;pointer-events:auto;appearance:none;padding:0;border:0;background:none;width:57%;left:21.5%;top:0;transform-origin:center 85%;transform:translate(var(--x),var(--y)) rotate(var(--angle))}
 .mail .mini{display:block;width:100%;border-radius:.16em;background:#f7eccf;border:.15em solid #faefda;box-shadow:.04em .06em 0 #cebca5,0 .35em .85em #1007006b;transition:transform .36s cubic-bezier(.22,.75,.25,1)}
 .mail .mini-slot:first-child{--x:-16%;--y:11%;--angle:-22deg}
 .mail .mini-slot:nth-child(2){--x:17%;--y:7%;--angle:19deg}
 .mail .mini-slot:nth-child(3){--x:-3%;--y:-1%;--angle:-6deg}
+.mail:not([data-pair-motion]) .mini-slot[aria-pressed="true"]{z-index:2}
+.mail:not([data-pair-motion]) .mini-slot[aria-pressed="true"] .mini{transform:translateY(-19%) scale(1.025);outline:2px solid #ffe098;outline-offset:2px}
+.mail[data-pair-motion] .mini-slot .mini{transition:none;transform:none}
 @media(hover:hover) and (pointer:fine){
  .mail .mini-slot{pointer-events:auto;cursor:grab}
  .mail[data-cover-drag] .mini-slot{cursor:grabbing;user-select:none}
  .mail .mini-slot:hover{z-index:1}
- .mail .mini-slot:hover .mini{transform:rotate(calc(-1 * var(--angle))) translateY(-23%) rotate(var(--angle))}
+ .mail:not([data-pair-motion]) .mini-slot:not([aria-pressed="true"]):hover .mini{transform:rotate(calc(-1 * var(--angle))) translateY(-23%) rotate(var(--angle))}
 }
 .mail .pocket-paper{z-index:2}
 .mail .waxTree{z-index:3}
@@ -2131,7 +2134,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
 </div>
 <div class="mail">
  <div class="pocket-back"></div>
- <div class="prints" aria-hidden="true"><span class="mini-slot"><img class="mini" alt="" draggable="false"></span><span class="mini-slot"><img class="mini" alt="" draggable="false"></span><span class="mini-slot"><img class="mini" alt="" draggable="false"></span></div>
+ <div class="prints" role="group" aria-label="Select two cards to swap their places"><button class="mini-slot" type="button" aria-pressed="false" aria-label="Left card"><img class="mini" alt="" draggable="false"></button><button class="mini-slot" type="button" aria-pressed="false" aria-label="Right card"><img class="mini" alt="" draggable="false"></button><button class="mini-slot" type="button" aria-pressed="false" aria-label="Center card"><img class="mini" alt="" draggable="false"></button></div>
  <div class="pocket-paper"><div class="env-fold"></div><div class="env-edge"></div></div>
  <button class="waxTree" id="hero-wax-shuffle" type="button" aria-label="Envelope seal" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#f7ce82" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="39" stroke-width="1.2"/><path id="flakeBranch" d="M50 50V21M42 27l8 8 8-8M45 24l5-5 5 5"/><use href="#flakeBranch" transform="rotate(60 50 50)"/><use href="#flakeBranch" transform="rotate(120 50 50)"/><use href="#flakeBranch" transform="rotate(180 50 50)"/><use href="#flakeBranch" transform="rotate(240 50 50)"/><use href="#flakeBranch" transform="rotate(300 50 50)"/><path d="m50 40 9 5v10l-9 5-9-5V45z"/></g></svg></button>
  <div hidden id="hero-emoji-display"></div>

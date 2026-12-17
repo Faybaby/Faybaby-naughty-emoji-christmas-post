@@ -46,5 +46,5 @@ function installHeroCoverGesture(mail){
   if(!swallowClick||!e.detail)return;
   swallowClick=false;e.preventDefault();e.stopImmediatePropagation();
  },true);
- for(const card of mail.querySelectorAll('.mini-slot'))card.title='Drag right, then left to see the next set';
+ for(const card of mail.querySelectorAll('.mini-slot'))card.title='Select two cards to swap them. Drag right, then left for the next set.';
 }
