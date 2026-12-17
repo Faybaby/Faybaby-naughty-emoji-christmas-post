@@ -33,3 +33,5 @@ Site info|站点信息|サイト情報|Información
 Funny messages|搞笑祝福|面白いメッセージ|Mensajes divertidos
 Funny cards|搞笑贺卡|面白いカード|Tarjetas divertidas
 Top|回到顶部|ページ上部|Arriba
+Starting Christmas music|正在播放前加载音乐|クリスマス音楽を読み込み中|Cargando música navideña
+Music could not start. Tap the music icon to try again.|音乐没能播放。再点一次音符试试。|再生できませんでした。音符をもう一度タップしてください。|No se pudo reproducir la música. Toca la nota para intentarlo de nuevo.

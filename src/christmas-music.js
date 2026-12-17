@@ -104,3 +104,91 @@ function createChristmasMusic(buttons,Audio=window.AudioContext||window.webkitAu
   }
  };
 }
+
+/* An actual media element lets Safari start the track directly inside the tap.
+   No source is assigned before the visitor taps or opens a card. */
+function createHostedChristmasMusic(buttons,url,Media=window.Audio){
+ let audio=null,wanted=false,playing=false,pending=false,autoOpening=false,voiceActive=false,muted=false,attempt=0,openingId=0;
+ try{muted=localStorage.getItem('christmas-music')==='off'}catch{}
+ function refresh(){
+  const label=uiPhrase(playing?'Stop Christmas music':pending?'Starting Christmas music':'Play Christmas music');
+  for(const button of buttons){
+   button.setAttribute('aria-pressed',String(playing));
+   button.setAttribute('aria-label',label);button.title=label;
+  }
+ }
+ function reset(hold=false){
+  attempt++;pending=false;playing=false;
+  if(audio){
+   audio.pause();
+   if(!hold){try{audio.currentTime=0}catch{}}
+  }
+  refresh();
+ }
+ function fail(run){
+  if(run!==attempt)return;
+  const wasManual=!autoOpening;
+  wanted=false;autoOpening=false;
+  reset();
+  if(wasManual)showToast(uiPhrase('Music could not start. Tap the music icon to try again.'));
+ }
+ function sync(){
+  if(!wanted||voiceActive||document.hidden){reset(wanted);return}
+  if(pending||playing)return;
+  const run=++attempt;
+  try{
+   if(!audio){
+    audio=new Media();
+    audio.preload='none';
+    audio.id='christmas-music-track';audio.hidden=true;document.body?.append(audio);
+    audio.src=url;
+    audio.addEventListener('pause',()=>{
+     if(!audio.paused||pending||!playing)return;
+     playing=false;refresh();
+    });
+    audio.addEventListener('ended',()=>{
+     if(!audio.ended)return;
+     wanted=false;autoOpening=false;reset();
+    });
+   }
+   audio.loop=autoOpening;
+   pending=true;refresh();
+   // Must be called synchronously here, not after a fetch, timer or await.
+   Promise.resolve(audio.play()).then(()=>{
+    if(run!==attempt)return;
+    pending=false;playing=!audio.paused;refresh();
+   },()=>fail(run));
+  }catch{fail(run)}
+ }
+ function finishOpening(){
+  if(!autoOpening)return;
+  openingId++;autoOpening=false;wanted=false;reset();
+ }
+ for(const button of buttons)button.addEventListener('click',event=>{
+  if(!event.isTrusted)return;
+  wanted=!(playing||pending);
+  autoOpening=false;muted=!wanted;
+  try{localStorage.setItem('christmas-music',muted?'off':'on')}catch{}
+  sync();
+ });
+ document.addEventListener('visibilitychange',sync);
+ document.addEventListener('xmas-language-change',refresh);
+ window.addEventListener('pagehide',()=>{wanted=false;autoOpening=false;reset()});
+ refresh();
+ return {
+  voice(active){voiceActive=active;sync()},
+  open(event,newSequence=false){
+   if(!event?.isTrusted||muted)return;
+   if(wanted){if(newSequence&&autoOpening)openingId++;sync();return}
+   wanted=true;autoOpening=true;openingId++;sync();
+  },
+  opened:finishOpening,
+  openedAfter(animation){
+   if(!autoOpening)return;
+   if(!animation){finishOpening();return}
+   const sequence=openingId;
+   const settle=()=>{if(sequence===openingId)finishOpening()};
+   Promise.resolve(animation).then(settle,settle);
+  }
+ };
+}

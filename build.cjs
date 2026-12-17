@@ -404,6 +404,11 @@ fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n>
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest"><style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
 site=rewriteHomeTheme(site);
+const hostedMusic=writeHash('christmas-box','mp3',fs.readFileSync('src/christmas-box.mp3'));
+const offlineMusicStart='const christmasMusic=createChristmasMusic([musicButton]);';
+assert(site.includes(offlineMusicStart));
+site=site.replace(offlineMusicStart,'const christmasMusic=createHostedChristmasMusic([musicButton],'+JSON.stringify(hostedMusic)+');');
+
 const cssFont=new Map();
 site=site.replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>{
  const hosted=css.replace(/url\((["']?)(data:font\/woff2;base64,([A-Za-z0-9+/=]+))\1\)/g,(_,q,url,b64)=>{

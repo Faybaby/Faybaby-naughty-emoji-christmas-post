@@ -138,7 +138,7 @@ for(const page of [html,offline]){
  a(/#sheet\.vertical-fold #outside:not\(\.plain\)\{\s*background-size:cover/.test(page));
  a(/#sheet\.vertical-fold #outside:not\(\.plain\)::before\{[\s\S]*?var\(--fold-cover-art\)[\s\S]*?filter:blur\(14px\)/.test(page));
  a(/#sheet\.vertical-fold #outside:not\(\.plain\)::after\{[\s\S]*?background-size:contain/.test(page));
- a(page.includes('const christmasMusic=createChristmasMusic([musicButton])'));
+ a(page.includes('const christmasMusic=createChristmasMusic([musicButton])')||page.includes('const christmasMusic=createHostedChristmasMusic([musicButton]'));
  a(page.includes("byId('globalLanguage').prepend(musicButton)"));
  const picture=page.match(/<dialog id="picture"[\s\S]+?<\/dialog>/)?.[0]||'';
  a(/class="picture-actions"><a[^>]+>Save PNG<\/a><button id="sendPNG"[^>]*>Share image<\/button><button id="savePictureCard"[^>]*>Save card file<\/button>/.test(picture));

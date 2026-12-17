@@ -153,3 +153,39 @@ for(const [ink,stock] of [['ink','canvas'],['muted','canvas'],['muted','paper'],
 }
 a(daylight.includes('.ax-showcase .ax-sample{\n background:var(--day-lines),var(--day-paper)'));
 a(/html\[data-xmas-theme=day\] \.ax-below-fold \.ax-tour-action\{\s*background:var\(--day-pine\);color:var\(--day-paper\)/.test(daylight));
+
+async function testHostedMobileMusic(){
+ const cardApp=[...web.matchAll(/src="(\/assets\/card-[^"]+\.js)"/g)]
+   .map(x=>fs.readFileSync('dist'+x[1],'utf8')).join('\n');
+ const track=cardApp.match(/createHostedChristmasMusic\(\[musicButton\],"(\/assets\/christmas-box\.[a-f0-9]+\.mp3)"\)/)?.[1];
+ a(track&&fs.statSync('dist'+track).size<85000);
+ const handlers={}, win={}, button={attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this[k]=f}};
+ const doc={hidden:false,addEventListener(k,f){handlers[k]=f}};
+ let audio,attempts=0,blocked=false,warned=0;
+ class Media{
+  constructor(){audio=this;this.paused=true;this.currentTime=0;this.events={}}
+  addEventListener(k,f){this.events[k]=f}
+  play(){attempts++;if(blocked)return Promise.reject(Error('blocked'));this.paused=false;return Promise.resolve()}
+  pause(){this.paused=true;this.events.pause?.()}
+ }
+ const mobile=vm.runInNewContext(code+';createHostedChristmasMusic([button],track,Media)',{
+  button,track,Media,uiPhrase:s=>s,showToast(){warned++},window:{addEventListener(k,f){win[k]=f}},document:doc
+ });
+ a(!audio&&attempts===0,'The audio file is not requested on page load');
+ button.click({isTrusted:false});a.equal(attempts,0);
+ button.click({isTrusted:true});a.equal(attempts,1,'Media play is called inside the trusted tap');
+ a.equal(button.attrs['aria-pressed'],'false','Do not show playing before play resolves');
+ await new Promise(setImmediate);a.equal(button.attrs['aria-pressed'],'true');
+ mobile.voice(true);a(audio.paused);a.equal(button.attrs['aria-pressed'],'false');
+ mobile.voice(false);await new Promise(setImmediate);a(!audio.paused);
+ mobile.opened();a(!audio.paused,'Opening end leaves manually enabled music alone');
+ doc.hidden=true;handlers.visibilitychange();a(audio.paused);
+ doc.hidden=false;handlers.visibilitychange();await new Promise(setImmediate);a(!audio.paused);
+ button.click({isTrusted:true});a(audio.paused);
+ blocked=true;button.click({isTrusted:true});await new Promise(setImmediate);
+ a.equal(warned,1);a.equal(button.attrs['aria-pressed'],'false');
+ blocked=false;button.click({isTrusted:true});await new Promise(setImmediate);
+ a.equal(button.attrs['aria-pressed'],'true','A rejected attempt can be retried with a tap');
+ win.pagehide();a(audio.paused);
+}
+testHostedMobileMusic().catch(error=>{console.error(error);process.exitCode=1});
