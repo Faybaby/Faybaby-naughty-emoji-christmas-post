@@ -1995,13 +1995,13 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
 #jacket.classic .bound img{display:none}
 #jacket .classicType{display:none}
 #jacket.classic .classicType{display:block;font:normal calc(var(--reveal-width)*.19) Pen,serif}
-/* The front cover and the inside panel share the bottom hinge, not their
-   aspect ratios. The entire illustration rotates away as one piece. */
-#desk:has(#sheet.vertical-fold #outside:not(.plain)){perspective-origin:50% 50%}
+/* The folded lid occupies exactly one half of the portrait sheet.
+   Crop a single copy of the illustration around its chosen focal point. */
+#desk:has(#sheet.vertical-fold){perspective-origin:50% 50%}
 #sheet.vertical-fold #outside:not(.plain){
- top:auto;bottom:0;height:auto;aspect-ratio:var(--fold-ratio,3/4);padding:0;
- background-size:cover;background-position:center;
- /* An outer shadow crosses the hinge plane and can put the inside over the title. */
+ height:100%;padding:0;background-size:cover;
+ background-position:50% var(--fold-focus,50%);
+ /* An outer shadow can cross the hinge and obscure the top of the art. */
  box-shadow:none
 }
 

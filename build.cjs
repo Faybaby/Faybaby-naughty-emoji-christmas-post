@@ -46,6 +46,7 @@ heroCoverGroups.slice(3,-1).forEach(group=>{
 });
 // Deck IDs can repeat. Keep each paper colour alongside its own illustration.
 for(const p of pairs)assert(/^#[0-9a-f]{6}$/i.test(p.backColor),'Missing or invalid backColor on cover '+p.image);
+for(const p of pairs)assert(p.foldFocus==null||Number.isFinite(p.foldFocus)&&p.foldFocus>=0&&p.foldFocus<=100,'Invalid foldFocus on cover '+p.image);
 const roleKeys=new Set(['crush','bestie','lover','mom','dad','sibling','coworker','family']);
 // Backs are independent of the numbered cover catalog. Embed only configured
 // artwork so the hosted and downloaded shuffles use the same local images.
@@ -63,7 +64,7 @@ for(const [role,back] of Object.entries(shuffleBacks)){
   back.image='data:image/'+type+';base64,'+asBase64(back.image);
  }
 }
-const embed={shuffleBacks,coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const embed={shuffleBacks,foldFocus:pairs.map(p=>p.foldFocus??50),coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(scenes[id].image??id+44)+'.webp)}').join('\n');
 const template=read('index.html')

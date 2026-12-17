@@ -42,6 +42,9 @@ for(const src of [main,raw]){
    const foldURL=src===main?'/'+ctx.urls[i]:ctx.urls[i];
    assert.equal(foldStyle.backgroundImage,'url("'+foldURL+'")');
    assert.equal(foldStyle['--fold-cover-art'],undefined,'only one copy of the cover is painted');
+   const print=require('../src/covers.json')[i];
+   assert.equal(foldStyle['--fold-focus'],(print.foldFocus??50)+'%');
+   if(print.image===48)assert.equal(foldStyle['--fold-focus'],'54%','frame the Snow Day kitten and scarf in the folded crop');
    assert.equal(new URL(foldURL,'https://example.org/assets/card.css').href,new URL(ctx.urls[i],'https://example.org/').href);
    if(src===main)assert(fs.existsSync(dist+ctx.urls[i]));
    for(let f=0;f<34;f++)step();

@@ -179,11 +179,11 @@ for(const page of [html,offline]){
  runFolioVoice(true)({pointerType:'mouse'});runFolioVoice(false);read.click();
  a.deepEqual(callOrder,['stop sound','recipient','stop sound','sender']);
 
- const printShape=page.match(/#sheet\.vertical-fold #outside:not\(\.plain\)\{([^}]+)\}/)?.[1];
- a(printShape?.includes('aspect-ratio:var(--fold-ratio,3/4)')&&printShape.includes('bottom:0')&&printShape.includes('background-size:cover'));
- a(printShape.includes('box-shadow:none'),'no outer shadow intersecting the hinge');
+ const printShape=page.match(/#sheet\.vertical-fold #outside:not\(\.plain\)\s*\{([^}]+)\}/)?.[1]||'';
+ a(/\bheight\s*:\s*100%/.test(printShape)&&/background-size\s*:\s*cover\b/.test(printShape),'illustration fills the entire folded half-page');
+ a(/background-position\s*:\s*50%\s+var\(--fold-focus,\s*50%\)/.test(printShape),'horizontal crop uses the illustration focus');
+ a(/box-shadow\s*:\s*none\b/.test(printShape),'no outer shadow intersecting the hinge');
  a(!page.includes('#outside:not(.plain)::'),'no blurred duplicate beside the portrait print');
- a(page.includes('printRatio=artwork.naturalWidth/artwork.naturalHeight'));
  a(page.includes('const christmasMusic=createChristmasMusic([musicButton])')||page.includes('const christmasMusic=createHostedChristmasMusic([musicButton]'));
  a(page.includes("byId('globalLanguage').prepend(musicButton)"));
  const picture=page.match(/<dialog id="picture"[\s\S]+?<\/dialog>/)?.[0]||'';
@@ -417,24 +417,25 @@ for(const [deck,inside] of [[64,143],[65,144],[66,146]]){
 a.equal(resolver(67),7);
 console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 140 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
-const portrait=part('  function portraitTransform(open){','  // Reserve the actual controls height.');
+const portrait=part('  function portraitTransform(open){','  function size(){');
 let geometries=0;
-for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){
+for(const [width,height] of [[320,568],[375,667],[390,670],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){
  for(const foldWide of [true,false]){
- const dw=width-24,dh=height-102;
- const x={printRatio:540/721,perspective:1250,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},run:1,foldRun:1,foldWide};
+ const dw=width-24,dh=height-(width===390&&height===670?148:102);
+ const x={halfHeight:0,perspective:1250,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},run:1,foldRun:1,foldWide};
  const project=vm.runInNewContext(portrait+resizer+';size();portraitTransform',x);
  const style=x.sheet.style;
  a(Math.abs(parseFloat(style.left)*2+parseFloat(style.width)-dw)<.001);
  a(Math.abs(parseFloat(style.top)*2+parseFloat(style.height)-dh)<.001);
  a(parseFloat(style.top)>=0&&parseFloat(style.left)>=0);
  if(!foldWide){
-  // Project both corners of the turning sheet through the desk perspective.
+  a.equal(x.halfHeight,parseFloat(style.height)/2,'front and inside share a fixed half-page height');
+  a(x.halfHeight<parseFloat(style.width),'the folded portrait page is a horizontal rectangle');
+  // Both faces use exactly the same hinge and reach throughout the X-axis turn.
   for(let i=0;i<=100;i++){
    const open=i/100,angle=179.8*Math.PI/180*open;
    const [,shift,scale]=project(open).match(/translateY\(([^p]+)px\) scale3d\(([^,]+)/).map(Number);
-   const edge=open>.5?x.printHeight:x.halfHeight;
-   for(const reach of [0,edge]){
+   for(const reach of [0,x.halfHeight]){
     const depth=(2+Math.sin(angle)*reach)*scale;
     const zoom=x.perspective/(x.perspective-depth);
     a(parseFloat(style.width)*scale*zoom<dw,'portrait cover stays within the available width');
