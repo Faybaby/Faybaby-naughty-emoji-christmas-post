@@ -41,4 +41,4 @@ const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+
  section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
  '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+
  renderFooter(true)+'</div>';
-module.exports={faq,payload,body};
+module.exports={faq,payload,body,presetCovers:Object.fromEntries(roles.map(([key],i)=>[key,roleCovers[i]]))};

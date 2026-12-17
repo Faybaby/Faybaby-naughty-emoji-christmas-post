@@ -1,4 +1,6 @@
 const seo=require('./seo-pages.cjs');
+const icon=require('./guide-icons.cjs');
+const {arrow}=require('./inner-pages.cjs');
 const {gallery,screenshots,shotPath,video,toggle}=require('./guide-postcards.cjs');
 const {e,origin}=seo;
 const pages=[
@@ -55,7 +57,7 @@ function render(page,style,js,motionJs){
  const k=page.key,sectionFAQ=faqs[k]||[];
  const playerLink=tryCard(k==='voice'?{voice:true,v:0}:k==='emoji'?{scratch:true}:k==='sharing'?trainSample:{});
  const cta=k==='hub'?'Open a sample card':k==='voice'?'Try a talking card':k==='emoji'?'Try the quiz on a real card':k==='sharing'?'Open the train card':'Open the sample card';
- const links='<div class="field-actions"><a class="field-primary" href="'+playerLink+'">'+cta+'</a><a href="/#card-maker">Back to the card maker</a></div>';
+ const links='<div class="field-actions"><a class="field-primary" href="'+playerLink+'">'+cta+' '+arrow+'</a><a class="field-secondary" href="/#card-maker">Back to the card maker</a></div>';
  const intro={
  hub:'Animated Xmas Cards is a browser greeting-card game. Draw a card, guess the emoji clue, then reveal the sender’s wish. Start with a playable sample or use a guide for the step you need.',
  box:'The Christmas blind box draws a surprise cover. Opening it starts the unfolding animation, then the clue and the greeting. Start by choosing a recipient or leaving the draw random.',
@@ -70,10 +72,12 @@ function render(page,style,js,motionJs){
  const shot=screenshots[k];
  const evidence=shot?'<figure class="field-capture field-capture--'+k+'" data-demo-group><a class="field-demo-stage" href="'+shotPath(k)+'" aria-label="View full-size gameplay screenshot"><img src="'+shotPath(k)+'" width="'+shot.width+'" height="'+shot.height+'" alt="'+e(shot.alt)+'" decoding="async">'+video(k)+'</a><figcaption>'+e(shot.caption)+'</figcaption>'+toggle+'</figure>':'';
  const hubArt=k==='hub'?'<figure><img class="field-cover" src="/art/'+page.art+'.webp" width="540" height="720" alt="Original Christmas card cover used by the game" decoding="async"><figcaption>Original card art from Animated Xmas Cards.</figcaption></figure>':'';
- const body='<article class="field-guide"><div class="field-hero'+(shot?' field-hero--with-capture':'')+'"><div><p class="field-kicker">North Pole field guide</p><h1>'+e(page.title)+'</h1><p id="quick-answer">'+e(intro)+'</p>'+links+'</div>'+hubArt+'</div>'+evidence+steps+questions+(k==='hub'?'':'<section><h2>Keep exploring</h2><nav class="post-guide-links" aria-label="Other gameplay guides"><a href="/guides/">All guides <span aria-hidden="true">↗</span></a>'+related(k)+'</nav></section>')+'</article>';
+ const headline={hub:'The Christmas Playbook',box:'Open the Christmas Blind Box',emoji:'Guess the emoji clue',voice:'Play a Talking Letter',sharing:'Send a Christmas card'}[k];
+ const mark={hub:'book',box:'gift',emoji:'wink',voice:'voice',sharing:'send'}[k];
+ const body='<article class="field-guide"><header class="field-hero'+(shot?' field-hero--with-capture':'')+'"><div><p class="field-kicker">'+icon(mark)+' North Pole field guide</p><h1>'+e(headline)+'</h1><p id="quick-answer">'+e(intro)+'</p>'+links+'</div>'+hubArt+evidence+'</header>'+steps+questions+(k==='hub'?'':'<section><h2>Keep exploring</h2><nav class="post-guide-links" aria-label="Other gameplay guides"><a href="/guides/">All guides <span aria-hidden="true">↗</span></a>'+related(k)+'</nav></section>')+'</article>';
  const trail=[['Home','/']].concat(k==='hub'?[]:[['Gameplay guides','/guides/']],[[page.title,page.path]]);
  const graph=[{'@type':'BreadcrumbList',itemListElement:trail.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))}];
  if(sectionFAQ.length)graph.push({'@type':'FAQPage',mainEntity:sectionFAQ.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
- return seo.layout(page.path,page.title,page.description,body+('<script defer src="'+motionJs+'"></script>'),graph,style);
+ return seo.layout(page.path,page.title,page.description,body+('<script defer src="'+motionJs+'"></script>'),graph,style,{crumb:headline});
 }
 module.exports={pages,practice,render};

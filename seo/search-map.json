@@ -79,9 +79,9 @@
           "source": "prior_research",
           "component": "messages-from-the-library",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
-            "answer": "Choose a ready-to-send line from the 50 examples below."
+            "start": "class=\"inner-heading\"",
+            "end": "class=\"inner-postcard\"",
+            "answer": "50 notes, from gamer jokes to family greetings."
           }
         }
       ]
@@ -96,8 +96,8 @@
           "source": "prior_research",
           "component": "card-reveal-tip",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
+            "start": "id=\"writing-tip\"",
+            "end": "</p>",
             "answer": "Put the punch line inside the envelope."
           }
         }
@@ -130,8 +130,8 @@
           "source": "proposed",
           "component": "recipient-tip",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
+            "start": "id=\"writing-tip\"",
+            "end": "</p>",
             "answer": "A shared story beats a joke that could be for anyone."
           }
         }
@@ -147,8 +147,8 @@
           "source": "proposed",
           "component": "recipient-tip",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
+            "start": "id=\"writing-tip\"",
+            "end": "</p>",
             "answer": "Write one real detail from your year together."
           }
         }
@@ -164,8 +164,8 @@
           "source": "proposed",
           "component": "recipient-tip",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
+            "start": "id=\"writing-tip\"",
+            "end": "</p>",
             "answer": "Keep the office joke on a shared nuisance, not a specific person."
           }
         }
@@ -181,8 +181,8 @@
           "source": "proposed",
           "component": "recipient-tip",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
+            "start": "id=\"writing-tip\"",
+            "end": "</p>",
             "answer": "Name a tiny thing your mom does that makes Christmas feel like home."
           }
         }
@@ -198,8 +198,8 @@
           "source": "proposed",
           "component": "recipient-tip",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
+            "start": "id=\"writing-tip\"",
+            "end": "</p>",
             "answer": "A tiny observation about Dad will land better than a generic dad joke."
           }
         }
@@ -215,8 +215,8 @@
           "source": "proposed",
           "component": "recipient-tip",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
+            "start": "id=\"writing-tip\"",
+            "end": "</p>",
             "answer": "Roast a familiar habit instead of bringing up a sore point."
           }
         }
@@ -232,8 +232,8 @@
           "source": "proposed",
           "component": "recipient-tip",
           "within": {
-            "start": "<article>",
-            "end": "id=\"examples\"",
+            "start": "id=\"writing-tip\"",
+            "end": "</p>",
             "answer": "Use a message that includes everyone in the chat."
           }
         }
@@ -266,7 +266,7 @@
           "source": "proposed",
           "component": "privacy-main",
           "within": {
-            "start": "<main>",
+            "start": "<main id=\"main-content\">",
             "end": "</main>",
             "answer": "It is encoded, not encrypted. Anyone who has the full link can open the card."
           }
@@ -283,7 +283,7 @@
           "source": "proposed",
           "component": "terms-main",
           "within": {
-            "start": "<main>",
+            "start": "<main id=\"main-content\">",
             "end": "</main>",
             "answer": "personal holiday greetings"
           }
@@ -300,7 +300,7 @@
           "source": "proposed",
           "component": "contact-main",
           "within": {
-            "start": "<main>",
+            "start": "<main id=\"main-content\">",
             "end": "</main>",
             "answer": "For questions, bug reports, or feedback about Christmas Post"
           }

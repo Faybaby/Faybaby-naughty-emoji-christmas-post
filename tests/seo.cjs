@@ -13,11 +13,20 @@ a(!/Naughty Emoji/.test(web));
 for(const url of ['privacy','contact','terms','about']){
  const ss=fs.readFileSync('dist/'+url+'/index.html','utf8');
  a(ss.includes('Animated Xmas Cards')&&!ss.includes('Naughty Emoji'));
+ a(ss.includes('class="inner-document"')&&ss.includes('id="site-footer"'));
+ a(ss.includes('<link rel="canonical" href="'+origin+'/'+url+'/">'));
+ if(url==='contact')a(ss.includes('mailto:charminghermione@gmail.com'));
+ if(url==='privacy')a(ss.includes('encoded, not encrypted'));
+ if(url==='terms')a(ss.includes('Use photos and messages you have permission to share.'));
+
 }
 a.equal(JSON.parse(fs.readFileSync('dist/site.webmanifest','utf8')).name,'Animated Xmas Cards');
 a.equal((web.match(/<h1\b/g)||[]).length,1);
 a(!web.includes('name="gift"'));
 for(const asset of web.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g))a(fs.existsSync('dist'+asset[1]),asset[1]);
+const missing=fs.readFileSync('dist/404.html','utf8');
+a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
+a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 a.equal((sitemap.match(/<loc>/g)||[]).length,20);
 const home=fs.readFileSync('dist/index.html','utf8');
@@ -33,7 +42,13 @@ for(const page of pages){
  if(page.key==='crush'){
   a.equal((html.match(/>Use this line</g)||[]).length,7);
   a.equal((html.match(/edition=pearl#card-maker/g)||[]).length,8);
- }else a.equal((html.match(/>Use in card /g)||[]).length,page.key==='messages'?50:8);
+ }else {
+  a(html.includes('class="inner-postcard"'));
+  a(html.indexOf('class="inner-primary"')<html.indexOf('id="examples"'));
+  a.equal((html.match(/>Use in card /g)||[]).length,page.key==='messages'?49:7);
+ }
+ const noteUrls=[...html.matchAll(/href="(\/\?preset=[^"]+)"/g)].map(m=>m[1]);
+ a.equal(new Set(noteUrls).size,page.key==='messages'?50:8);
  for(const m of html.matchAll(/href="(\/\?preset=[^"]+)"/g)){
   const query=new URL(m[1].replaceAll('&amp;','&'),origin).searchParams;
   a(Object.hasOwn(p,query.get('preset')));
