@@ -67,6 +67,8 @@ for(const page of [html,offline]){
  a(page.includes('installHeroPairSelection(heroMail)'));
  a.equal((page.match(/<button class="mini-slot" type="button" aria-pressed="false"/g)||[]).length,3);
  a(page.includes("border-radius:clamp(6px,3.7%,10px);background:#f7eccf;border:.15em solid #e7ba66"));
+ const selectedRim=page.match(/aria-pressed="true"\] \.mini\{([^}]+)\}/)?.[1]||"";
+ a(selectedRim.includes("border-color:#f5ca73")&&!selectedRim.includes("outline"),"selected gold band touches the card");
  const pairCode=page.slice(page.indexOf('function exchangeCoverSlots('),page.indexOf('function clearPickedHeroCard('));
  const pair=vm.runInNewContext(pairCode+';({exchangeCoverSlots,coverPairPulseFrames})');
  a.deepEqual(Array.from(pair.exchangeCoverSlots([10,20,30],0,2)),[30,20,10]);
