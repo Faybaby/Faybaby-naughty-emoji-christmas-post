@@ -1323,6 +1323,7 @@ replay.onclick=()=>{if(isUnboxing||snapshot||folio.open)return;stopChoice?.();sh
 function openBlindBox(avoidCurrentRole){
  if(isUnboxing)return;
  stopPencilPreview?.();
+ scratchMode=false;
  drawStationery();
  hideToast();clearInterval(heroInterval);
  applied=null;state.recipient='';recipient.value='';
@@ -2432,16 +2433,12 @@ function renderUnwrap() {
           card.addEventListener('pointerleave',endPeek);
           card.addEventListener('pointercancel',endPeek);
         }
-        heroMail.setAttribute('role', 'button');
-        heroMail.setAttribute('tabindex', '0');
-        heroMail.setAttribute('aria-label', 'Open Blind Box');
         const triggerHeroDraw = () => {
           heroMail.classList.add('drawing');
           setTimeout(() => { heroMail.classList.remove('drawing'); openBlindBox(false); }, 130);
         };
-        heroMail.addEventListener('click', triggerHeroDraw);
-        heroMail.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerHeroDraw(); }
+        heroMail.addEventListener('click',e=>{
+          if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw();
         });
       }
       btnDrawBlindbox.addEventListener('click', () => openBlindBox(true));
@@ -2454,7 +2451,7 @@ function renderUnwrap() {
       btnResultPeek.addEventListener('click', () => {
         const role = ROLES[state.role] || ROLES.bestie;
         if (resultScratch.isRevealed()) {
-          screenResult.classList.add('locked');scratchMode=true;modeLabel();resultScratch.paintFoil(role.foilColors);
+          screenResult.classList.add('locked');scratchMode=true;resultScratch.paintFoil(role.foilColors);
           resultScratchStatus.textContent = '✨ Scratch the foil with your finger';
           btnResultPeek.textContent = 'Reveal';
         } else {
@@ -2784,20 +2781,23 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
 
       updateShareLabels();
       const folio=byId('folio'),sheet=byId('sheet'),leaf=byId('leaf'),skipFold=byId('skipFold'),folioFoil=byId('folioFoil'),folioQuiz=byId('folioQuiz'),folioHint=byId('folioHint'),folioRevealBtn=byId('folioRevealBtn');
-const modeButton=byId('chooseMode'),shuffleButton=byId('chooseShuffle');
+const shuffleButton=byId('hero-wax-shuffle');
+let waxTurn;
 const shufflePreferenceKey='north-pole-draw-shuffle';
 let shuffleDraws=false;
 try{shuffleDraws=localStorage.getItem(shufflePreferenceKey)==='on'}catch{}
-function renderShuffleChoice(){shuffleButton.setAttribute('aria-checked',String(shuffleDraws))}
+function renderShuffleChoice(){shuffleButton.setAttribute('aria-pressed',String(shuffleDraws))}
 renderShuffleChoice();
-shuffleButton.onclick=()=>{
+shuffleButton.onclick=e=>{
+ e.stopPropagation();
  shuffleDraws=!shuffleDraws;renderShuffleChoice();
+ waxTurn?.cancel();
+ if(!reduced.matches)waxTurn=shuffleButton.animate(
+  [{transform:'rotate(-10deg)'},{transform:'rotate('+(shuffleDraws?350:-370)+'deg)'}],
+  {duration:540,easing:'cubic-bezier(.22,.73,.26,1)'});
  try{localStorage.setItem(shufflePreferenceKey,shuffleDraws?'on':'off')}catch{}
 };
 let scratchMode=false,foldRun=0,folioContext=null;
-modeButton.setAttribute('role','switch');modeButton.textContent='Scratch-off mode';
-function modeLabel(){modeButton.setAttribute('aria-checked',String(scratchMode))}
-modeLabel();modeButton.onclick=()=>{scratchMode=!scratchMode;modeLabel()};
 const folioDesk=byId('desk');
 // Keep the question centered in the stage, independent of the hinge or note position.
 folioDesk.append(folioQuiz);
@@ -3371,7 +3371,7 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
           state.unwrapData=decoded;
           setPostmark(decoded.postmark);setCoverIndex(decoded.coverIndex);state.classic=decoded.classic===true;
           manualLayout=decoded.auto===true||typeof decoded.wide!=='boolean'?null:decoded.wide;
-          fitDevice();scratchMode=decoded.scratch===true;modeLabel();
+          fitDevice();scratchMode=decoded.scratch===true;
           restorePair(decoded);
           state.cameFromBuilder=false;
           const k=decoded.k;

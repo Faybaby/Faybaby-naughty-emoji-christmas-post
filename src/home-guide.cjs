@@ -10,7 +10,7 @@ const roles=[
 ];
 const steps=[
  ['Pick a recipient','Draw a Christmas blind box or choose a relationship preset below.'],
- ['Make it yours','Edit the wish and emoji clue. Turn on Scratch-off mode if you want your friend to scratch away the foil.'],
+ ['Make it yours','Edit the wish and emoji clue. Choose Add foil from the card’s More actions menu to make a scratch-off card.'],
  ['Copy the link and send it','Paste the card link into iMessage, SMS, WhatsApp, or another chat. Your friend opens it in a browser.']
 ];
 const features=[

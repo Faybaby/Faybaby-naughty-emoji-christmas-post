@@ -580,7 +580,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.*/@font-face{font-family:Pen;src:url(fonts/g
 #upper .crease{background:linear-gradient(0deg,#55331142,transparent 12%),linear-gradient(#30160944,#43240a05)}
 #lower .crease{background:linear-gradient(#71401433,transparent 9%),linear-gradient(#25190cd9,#27160a00);background-repeat:no-repeat}
 #skipFold{position:absolute;bottom:2vh;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px}
-#chooseMode{display:block;margin:12px auto 0;color:#ffdfa7;font-size:13px}
 #screen-result.writing #styles{display:none}
 
 
@@ -1877,9 +1876,6 @@ body:has(#screen-hero:not(.hidden)){
 #screen-hero #btn-start{background:linear-gradient(176deg,#df493c,#c8362a);color:#fff7e8;padding:14px 24px;font:600 17px/1.2 system-ui;gap:11px;box-shadow:0 6px 14px #04121336,0 2px 0 #8e2019,inset 0 1px #ffb99b88}
 #screen-hero #btn-start:hover{background:#e94a3b}
 #screen-hero #btn-start:active{transform:translateY(1px)}
-#screen-hero #chooseMode{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-basis:100%;margin:2px 0 0;font-size:14px;color:#e4e8d8;padding:8px 0;text-align:left}
-#chooseMode:before{content:"";display:inline-block;width:32px;height:18px;border-radius:20px;border:1px solid #fff3d966;background:radial-gradient(circle 6px at 8px 50%,#fff1d6 96%,transparent) #07201b55}
-#chooseMode[aria-checked=true]:before{background:radial-gradient(circle 6px at calc(100% - 8px) 50%,#fff7ed 96%,transparent) #c63d32}
 #screen-hero .mail{
  grid-area:1/2/3/3;justify-self:end;align-self:center;position:relative;isolation:isolate;transform:rotate(4deg);width:22em;height:23em;
  font-size:min(1.74vw,24px);margin:.3em 1.1em 0 0;animation:none;filter:drop-shadow(.1em 1em 1em #03151060)!important;
@@ -1944,7 +1940,6 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
  #screen-hero #btn-start,#screen-hero #chooseRole{font-size:15px;min-height:50px}
  #screen-hero #btn-start{padding:14px 15px;gap:8px;flex:1}
  #screen-hero #chooseRole{padding-left:13px;padding-right:34px;background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%!important}
- #screen-hero #chooseMode{justify-content:center;margin:0}
 }
 @media(max-width:370px){#btn-hero-create svg,#screen-hero #btn-start svg{display:none}#screen-hero #btn-start{padding-inline:7px}#screen-hero #chooseRole{padding-left:10px;font-size:14px}#screen-hero header strong{font-size:16px}}
 @media(max-height:710px) and (max-width:800px){#screen-hero .intro small{display:none}#screen-hero:not(.hidden){padding-top:63px}#screen-hero .mail{margin-top:1.45em;font-size:min(3.15vw,1.48svh)}#screen-hero .actions{margin-top:24px}}
@@ -2121,15 +2116,14 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
  <h1>Christmas<br><span>Blind Box</span></h1>
  <p>Pick a recipient and unwrap a surprise card.<br>Guess the emoji clue to reveal your message.</p>
 </div>
-<div class="mail" aria-label="Open blind box">
+<div class="mail">
  <div class="pocket-back"></div>
  <div class="prints" aria-hidden="true"><span class="mini-slot"><img class="mini" alt="" draggable="false"></span><span class="mini-slot"><img class="mini" alt="" draggable="false"></span><span class="mini-slot"><img class="mini" alt="" draggable="false"></span></div>
  <div class="pocket-paper"><div class="env-fold"></div><div class="env-edge"></div></div>
- <div class="waxTree" aria-hidden="true"><svg viewBox="0 0 100 100"><g fill="none" stroke="#f7ce82" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="39" stroke-width="1.2"/><path id="flakeBranch" d="M50 50V21M42 27l8 8 8-8M45 24l5-5 5 5"/><use href="#flakeBranch" transform="rotate(60 50 50)"/><use href="#flakeBranch" transform="rotate(120 50 50)"/><use href="#flakeBranch" transform="rotate(180 50 50)"/><use href="#flakeBranch" transform="rotate(240 50 50)"/><use href="#flakeBranch" transform="rotate(300 50 50)"/><path d="m50 40 9 5v10l-9 5-9-5V45z"/></g></svg></div>
+ <button class="waxTree" id="hero-wax-shuffle" type="button" aria-label="Envelope seal" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#f7ce82" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="39" stroke-width="1.2"/><path id="flakeBranch" d="M50 50V21M42 27l8 8 8-8M45 24l5-5 5 5"/><use href="#flakeBranch" transform="rotate(60 50 50)"/><use href="#flakeBranch" transform="rotate(120 50 50)"/><use href="#flakeBranch" transform="rotate(180 50 50)"/><use href="#flakeBranch" transform="rotate(240 50 50)"/><use href="#flakeBranch" transform="rotate(300 50 50)"/><path d="m50 40 9 5v10l-9 5-9-5V45z"/></g></svg></button>
  <div hidden id="hero-emoji-display"></div>
 </div>
 <div class="actions"><button id="btn-start" class="btn-primary" type="button"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="4" rx="1"/><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8M12 8v13m0-13C5 9 3 5 5 3c2-2 6 1 7 5 1-4 5-7 7-5 2 2 0 6-7 5z"/></svg>Open blind box</button>
-<div class="hero-draw-options"><button id="chooseMode" type="button" role="switch" aria-checked="false">Scratch-off mode</button><button id="chooseShuffle" type="button" role="switch" aria-checked="false">Shuffle animation</button></div>
 <div hidden><span id="hero-box-icon"></span> <span id="hero-hint-display"></span></div></div>
 </section>
 <section id="screen-result" class="hidden w-full max-w-md mx-auto screen-enter py-2 pb-20 sm:pb-6">

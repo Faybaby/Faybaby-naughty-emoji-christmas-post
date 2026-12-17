@@ -137,7 +137,11 @@ for(const page of [html,offline]){
  a(page.includes('const shuffling=shuffle&&!reduced.matches'));
 
  a(/unfold\(false,prePic\);\s*\},shuffleDraws\)/.test(page));
- a(page.includes('id="chooseShuffle" type="button" role="switch" aria-checked="false"'));
+ a(page.includes('id="hero-wax-shuffle" type="button" aria-label="Envelope seal" aria-pressed="false"'));
+ a(!page.includes('id="chooseShuffle"'));
+ a(!page.includes('id="chooseMode"'));
+ a(page.includes("if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw()"));
+ a(page.includes("waxTurn=shuffleButton.animate("));
  a(page.includes('let shuffleDraws=false;'));
  a(page.includes('if(!modern){playClassicFoil(j,bright);return}'));
  const classicPath=page.slice(page.indexOf('function familyFoilArc'),page.indexOf('function playClassicFoil'));

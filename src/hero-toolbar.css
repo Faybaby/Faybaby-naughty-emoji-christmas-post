@@ -26,18 +26,8 @@
  #screen-hero:not(.hidden):not(:has(.ax-topnav)){padding-top:116px}
 }
 
-#screen-hero .actions>.hero-draw-options{
- display:flex;flex-basis:100%;align-items:center;flex-wrap:wrap;gap:0 18px;margin:0;
-}
-#screen-hero .hero-draw-options :is(#chooseMode,#chooseShuffle){
- display:inline-flex;align-items:center;flex:0 0 auto;min-height:44px;font-size:14px;gap:9px;
- margin:0;padding:4px 0;color:#e4e8d8;cursor:pointer;
-}
-#chooseShuffle::before{
- content:"";display:inline-block;flex:none;width:32px;height:18px;border-radius:20px;border:1px solid #fff3d966;
- background:radial-gradient(circle 6px at 8px 50%,#fff1d6 96%,transparent) #07201b55;
-}
-#chooseShuffle[aria-checked=true]::before{
- background:radial-gradient(circle 6px at calc(100% - 8px) 50%,#fff7ed 96%,transparent) #c63d32;
-}
-@media(max-width:800px){#screen-hero .actions>.hero-draw-options{justify-content:center}}
+/* The seal stays in its old position. It is the quiet animation preference. */
+#hero-wax-shuffle{position:absolute;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation}
+#hero-wax-shuffle svg{width:100%;height:100%;pointer-events:none}
+#hero-wax-shuffle:focus-visible{outline:2px solid #f3d99a;outline-offset:3px}
+#hero-wax-shuffle[aria-pressed="true"] svg{filter:drop-shadow(0 0 .14em #ffd189aa)}
