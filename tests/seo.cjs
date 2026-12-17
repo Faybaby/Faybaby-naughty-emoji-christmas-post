@@ -152,3 +152,4 @@ for(const [ink,stock] of [['ink','canvas'],['muted','canvas'],['muted','paper'],
  a((max+.05)/(min+.05)>=4.5,ink+' on '+stock+' retains readable contrast');
 }
 a(daylight.includes('.ax-showcase .ax-sample{\n background:var(--day-lines),var(--day-paper)'));
+a(/html\[data-xmas-theme=day\] \.ax-below-fold \.ax-tour-action\{\s*background:var\(--day-pine\);color:var\(--day-paper\)/.test(daylight));

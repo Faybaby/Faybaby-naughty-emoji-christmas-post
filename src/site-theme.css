@@ -133,3 +133,11 @@ html[data-xmas-theme=day] #hero-preferences #globalLanguage #languageOptions :is
  background:var(--day-pine-soft);color:var(--day-ink)
 }
 html[data-xmas-theme=day] #hero-preferences #globalLanguage #languageOptions [aria-current=true]::after{color:var(--day-pine)}
+
+/* Filled tour actions need a light label, not the default dark link ink. */
+html[data-xmas-theme=day] .ax-below-fold .ax-tour-action{
+ background:var(--day-pine);color:var(--day-paper)
+}
+html[data-xmas-theme=day] .ax-below-fold .ax-tour-action:is(:hover,:focus-visible){
+ background:var(--day-ink);color:var(--day-paper)
+}
