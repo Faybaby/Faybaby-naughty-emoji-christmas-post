@@ -793,38 +793,28 @@ const MOTE_SVGS=[
  '<svg viewBox="0 0 24 24"><path d="M13.5 2L4 14h6.5l-1 8L20 10h-6.5l1-8z"/></svg>',
  '<svg viewBox="0 0 24 24"><path d="M11 2h2v4.6l2.3-2.3 1.4 1.4L13 9.4V11h1.6l3.7-3.7 1.4 1.4L17.4 11H22v2h-4.6l2.3 2.3-1.4 1.4L14.6 13H13v1.6l3.7 3.7-1.4 1.4L13 17.4V22h-2v-4.6l-2.3 2.3-1.4-1.4L11 14.6V13H9.4l-3.7 3.7-1.4-1.4L6.6 13H2v-2h4.6L4.3 8.7l1.4-1.4L9.4 11H11V9.4L7.3 5.7l1.4-1.4L11 6.6V2z"/></svg>'
 ];
+const unboxInsert=mailbox.querySelector('.insert');
+const unboxPrint=document.createElement('img');unboxPrint.alt='';unboxPrint.className='unbox-print';
+const unboxMark=document.createElement('span');unboxMark.className='unbox-mark';unboxMark.setAttribute('aria-hidden','true');
+unboxInsert.prepend(unboxPrint,unboxMark);
 function showMagic(k){
- const j=Math.max(0,ROLE_KEYS.indexOf(k)),[name,seal,bright,dark,id,tag,...moves]=cast[j];
+ const j=Math.max(0,ROLE_KEYS.indexOf(k)),[,,bright,dark,,tag]=cast[j];
  unboxOverlay.style.setProperty('--hi',bright);unboxOverlay.style.setProperty('--lo',dark);
  mailbox.querySelector('.wax').innerHTML=MOTE_SVGS[j];
  unboxOverlay.querySelector('small').textContent='✦  '+tag.toUpperCase()+'  ✦';
- flight.getAnimations().forEach(a=>a.cancel());motes.replaceChildren();
+ unboxPrint.hidden=state.classic;
+ unboxMark.hidden=!state.classic;
+ if(state.classic){unboxPrint.removeAttribute('src');unboxMark.innerHTML=MOTE_SVGS[j]}
+ else unboxPrint.src=covers[state.coverIndex];
+ motes.replaceChildren();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- flight.animate([...moves,'none'].map((transform,i)=>({transform,offset:i/4})),{duration:1500,easing:'ease-out'});
- const scale=Math.min(innerWidth*.9,innerHeight*.65,520);
- for(let n=0;n<48;n++){
- const bit=document.createElement('i'),phase=n/48,ang=phase*2*Math.PI,h=phase*17%1,h2=(phase*29+0.37)%1;
- bit.innerHTML=MOTE_SVGS[j];
- bit.style.color=[bright,'#ffdf90','#fff6df','#ffb7ac'][n%4];
- bit.style.fontSize=12+14*h+'px';
- motes.append(bit);
- const frames=[];
- for(let z=0;z<=24;z++){
- const q=z/24,b=ang+q*3,r=(.18+.52*q),wave=Math.sin(q*Math.PI);
- let x=0,y=0;
- switch(j){
- case 0:x=.49*Math.sin(ang)**3;y=-(13*Math.cos(ang)-5*Math.cos(2*ang)-2*Math.cos(3*ang)-Math.cos(4*ang))/32; x*=.42+q;y*=.42+q;break;
- case 1:x=Math.cos(ang)*q*1.15;y=-q*(1+h)+q*q*1.62;break;
- case 2:x=r*Math.sin(b*2);y=(n%2?1:-1)*(.23*Math.cos(2*b)+.59*q);break;
- case 3:x=1.8*q-.9;y=(h-.5)*1.44-.26*q+.06*Math.sin(7*q+ang);break;
- case 4:x=Math.cos(b)*r*(1+.34*Math.sin(5*ang));y=Math.sin(b)*r*(1+.34*Math.sin(5*ang))-.32*q;break;
- case 5:x=(h-.5)*1.5+.2*Math.sin(b);y=.66-1.5*q+.1*Math.sin(b*2);break;
- case 6:x=(q-.5)*1.5+.18*Math.sin(18*q+ang);y=(h-.5)*1.6+.12*Math.cos(14*q);break;
- case 7:x=(phase-.5)*1.65+.12*Math.sin(b*2);y=-1+q*2.1;break
- }
- frames.push({transform:'translate('+x*scale+'px,'+y*scale+'px) rotate('+(j===0?0:360*q*(.4+h))+'deg) scale('+(.4+wave)+')',opacity:Math.min(1,wave*4)*(Math.abs(x)+Math.abs(y)<.42?.15:.95)})
- }
- bit.animate(frames,{duration:j===1?1850:2880,delay:j===1?1260+h*310:j===0?350:j===3?60+h2*560:60+h*520,fill:'both'})
+ // A small halo, not a burst: scatter the warm points, then let them drift.
+ for(let n=0;n<14;n++){
+  const bit=document.createElement('i');
+  const a=n*2.399963,h=(n*7%17)/17;
+  const x=50+Math.cos(a)*(13+h*18),y=46+Math.sin(a)*(9+h*19);
+  bit.style.cssText='--x:'+x+'%;--y:'+y+'%;--dot:'+(2+h*3)+'px;--delay:'+Math.round(h*520)+'ms;--wind:'+Math.round(Math.cos(a)*14)+'px';
+  motes.append(bit);
  }
 }
 const specials=[["I said I\u2019d get into the Christmas spirit. Now I need help getting out.", "\ud83d\udc27 \ud83c\udf84 \ud83d\udedf"], ["I wrapped your present all by myself. Could you untie my ears?", "\ud83d\udc30 \ud83c\udf80 \ud83c\udf81"], ["I picked out the prettiest ornament for you. I can\u2019t put it down.", "\ud83e\udebf \u2728 \ud83c\udf84"], ["I saved you half a gingerbread man. Which half was yours again?", "\ud83c\udf6a \ud83d\udc39 \ud83e\udd5b"], ["You said the tree needed more lights. I was standing too close.", "\ud83d\udc11 \ud83d\udca1 \ud83c\udf84"], ["I\u2019ll be there soon. First I have to let go.", "\ud83e\udda5 \ud83c\udf6c \u23f3"], ["A little bird told me you wanted a quiet Christmas. He\u2019s still here.", "\ud83d\udc3b \u2744\ufe0f \ud83d\udc26"], ["The sweater fits perfectly. I just have two sleeves left over.", "\ud83e\udd8a \ud83e\uddf6 \ud83c\udf81"]];
@@ -1076,7 +1066,7 @@ function openScene(key,label,done){
  const overlay=unboxOverlay,main=document.querySelector('main'),skip=document.getElementById('skipOpen');
  overlay.classList.remove('hidden');main.inert=true;
  showMagic(key);unboxSlotLabel.textContent=label;
- overlay.style.setProperty('--time','1.75s');
+ overlay.style.setProperty('--time','1.55s');
  if(!state.classic){const warm=new Image();warm.src=covers[state.coverIndex]}
  let timer=null;
  skip.focus({preventScroll:true});
@@ -1090,7 +1080,7 @@ function openScene(key,label,done){
   skip.onclick=null;
   showCover(finish);
  };
- timer=setTimeout(open,reduced.matches?60:1740);skip.onclick=finish;
+ timer=setTimeout(open,reduced.matches?60:1550);skip.onclick=finish;
 }
 replay.textContent='Unfold card';
 replay.onclick=()=>{if(isUnboxing||snapshot||folio.open)return;stopChoice?.();showCover(()=>unfold(false))};

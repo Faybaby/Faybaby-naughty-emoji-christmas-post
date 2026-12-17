@@ -100,6 +100,11 @@ for(const page of [html,offline]){
  a(heavy.size>2*light.size&&heavy.coverage>light.coverage&&heavy.drift>light.drift);
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
  a(page.includes('if(spell.open)drawSpellSnow(ms);'));
+ a(page.includes("timer=setTimeout(open,reduced.matches?60:1550)"));
+ a(page.includes('for(let n=0;n<14;n++)'));
+ a(!page.includes('for(let n=0;n<48;n++)'));
+ a(page.includes('unboxPrint.src=covers[state.coverIndex]'));
+ a(page.includes('@keyframes unboxLetterRise'));
  a(page.includes("data.voice===true?'Play voice card':'Voice card'"));
  const voiceCode=page.slice(page.indexOf('function voiceSharePayload('),page.indexOf('async function copyVoiceUrl('));
  const helpers=vm.runInNewContext(voiceCode+';({voiceSharePayload,voiceShareUrl})',{URL,encodePayload:JSON.stringify});
