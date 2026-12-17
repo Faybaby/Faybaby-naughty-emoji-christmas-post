@@ -1891,16 +1891,16 @@ body:has(#screen-hero:not(.hidden)){
 .mail .pocket-back,.mail .pocket-paper{inset:46% 0 0;overflow:hidden;border-radius:.25em}
 .mail .pocket-back{background:linear-gradient(160deg,#9b201f,#691816 70%);box-shadow:0 .15em 0 #9d2b1a,inset 0 .07em #ff9484}
 .mail .prints{inset:0;z-index:1;pointer-events:none}
-.mail .mini-slot{position:absolute;display:block;width:57%;left:21.5%;top:0;transform-origin:center 85%}
+.mail .mini-slot{position:absolute;display:block;width:51%;left:24.5%;top:0;transform-origin:center 85%;transform:translate(var(--fan-x),var(--fan-y)) rotate(var(--fan-angle))}
 .mail .mini{display:block;width:100%;border-radius:.16em;background:#f7eccf;border:.15em solid #faefda;
  box-shadow:.04em .06em 0 #cebca5,0 .35em .85em #1007006b;transition:transform .36s cubic-bezier(.22,.75,.25,1)}
-.mail .mini-slot:first-child{transform:translate(-26%,9%) rotate(-23deg)}
-.mail .mini-slot:nth-child(2){transform:translate(27%,7%) rotate(20deg)}
-.mail .mini-slot:nth-child(3){transform:translate(-3%,-1%) rotate(-6deg)}
+.mail .mini-slot:first-child{--fan-x:-16%;--fan-y:9%;--fan-angle:-12deg}
+.mail .mini-slot:nth-child(2){--fan-x:16%;--fan-y:8%;--fan-angle:12deg}
+.mail .mini-slot:nth-child(3){--fan-x:0%;--fan-y:-1%;--fan-angle:-4deg}
 @media(any-hover:hover) and (any-pointer:fine){
  .mail .mini-slot{pointer-events:auto;cursor:pointer}
  .mail .mini-slot[data-peek]{z-index:1}
- .mail .mini-slot[data-peek] .mini{transform:translateY(-23%)}
+ .mail .mini-slot[data-peek] .mini{transform:rotate(calc(-1 * var(--fan-angle))) translateY(-23%) rotate(var(--fan-angle))}
 }
 .mail .pocket-paper{z-index:2}
 .mail .waxTree{z-index:3}

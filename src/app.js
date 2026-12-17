@@ -911,6 +911,28 @@ const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
 let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false,heroCoverPeek=null;
+let heroCoverBag=[],heroNextGroup=null,heroNextImages=[];
+const heroShown=new Set([0]);
+function prepareHeroCoverGroup(){
+ if(heroNextGroup!==null||!heroCoversActive||document.hidden)return;
+ if(!heroCoverBag.length){
+  const available=heroCoverGroups.map((_,i)=>i).filter(i=>!heroShown.has(i));
+  if(!available.length){
+   heroShown.clear();
+   available.push(...heroCoverGroups.map((_,i)=>i));
+  }
+  for(let i=available.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [available[i],available[j]]=[available[j],available[i]];
+  }
+  if(available[0]===heroCoverGroup)[available[0],available[1]]=[available[1],available[0]];
+  heroCoverBag=available;
+ }
+ heroNextGroup=heroCoverBag.shift();
+ heroNextImages=heroCoverGroups[heroNextGroup].map(i=>{
+  const img=new Image();img.src=covers[i];return img;
+ });
+}
 function setHeroCoverPeek(slot){
  if(heroCoverPeek===slot)return;
  heroCoverPeek?.removeAttribute('data-peek');
@@ -926,9 +948,16 @@ function paintHeroCovers(){
 function syncHeroCoverTimer(){
  clearInterval(heroCoverTimer);heroCoverTimer=null;
  if(heroCoversActive&&!document.hidden&&!heroCoverPeek){
+  prepareHeroCoverGroup();
   heroCoverTimer=setInterval(()=>{
-   heroCoverGroup=(heroCoverGroup+1)%heroCoverGroups.length;
-   paintHeroCovers();
+   if(heroNextImages.some(img=>!img.complete))return;
+   if(heroNextImages.every(img=>img.naturalWidth>0)){
+    heroCoverGroup=heroNextGroup;
+    heroShown.add(heroCoverGroup);
+    paintHeroCovers();
+   }
+   heroNextGroup=null;heroNextImages=[];
+   prepareHeroCoverGroup();
   },5000);
  }
 }

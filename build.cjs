@@ -13,8 +13,14 @@ for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
 // Left, right, front: the homepage is a showcase, not part of the blind-box draw.
-const heroCoverGroups=[[120,113,47],[119,110,47],[117,111,47],[68,112,47],[123,115,47],[122,108,47]]
- .map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
+const heroCoverGroups=[
+ [120,111,125], // Navy + cranberry + ivory tree: the first impression.
+ [119,113,136], // Burgundy + cobalt + snowy midnight.
+ [118,112,62],  // Icy turquoise + berry red + warm parchment.
+ [122,108,61],  // Tomato red + royal blue + moonlit slate.
+ [69,114,56],   // Cherry red + blush/cream + blue-gray.
+ [117,115,124]  // Indigo + vintage red/green + warm burgundy.
+].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.flat().every(i=>i>=0),'Missing featured homepage cover');
 const embed={heroCoverGroups,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
