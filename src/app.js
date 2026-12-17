@@ -1948,6 +1948,14 @@ if(!localFile){
  offline.className='photoAction offlineGift';
  exportRow.append(offline);
 }
+/* @embed christmas-music.js */
+const musicButtons=[byId('result-preferences'),byId('unwrap-music-tools')].filter(Boolean).map(slot=>{
+ const button=document.createElement('button');
+ button.type='button';button.className='christmas-music';
+ button.innerHTML='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round"><path d="M9 18V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/></svg>';
+ slot.append(button);return button;
+});
+const christmasMusic=createChristmasMusic(musicButtons);
 const spell=document.getElementById('spell'), pick=q=>spell.querySelector(q), play=pick('#perform'), info=pick('output'), modes=[...spell.querySelectorAll('.modes button')];
 let tone=0,voiceText='',voiceRun=0,source,frame,utter,selection=0;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -2089,6 +2097,7 @@ function home(){
  turning=true;clearTimeout(waitSpeak);halt();fly(0)
 }
 function startFoldVoice(el){
+ christmasMusic.voice(true);
  originCard=el;fallback.textContent=voiceText;voiceShareStatus.textContent='';
  paper.replaceChildren();
  for(let i=0;i<2;i++){
@@ -2337,7 +2346,7 @@ function speakLetterNow(){
 }
 modes.forEach((b,i)=>b.onclick=()=>{if(turning)return;clearTimeout(waitSpeak);selection=i;styleVoice(i);speakLetter()});
 play.onclick=()=>{if(progress<1)return;if(spell.classList.contains('live'))halt();else speakLetter()};
-spell.onclose=()=>{halt();clearVoicePortrait();voiceCardData=null;syncSnow();spell._opener?.focus?.();};pick('.dismiss').onclick=home;
+spell.onclose=()=>{halt();clearVoicePortrait();voiceCardData=null;christmasMusic.voice(false);syncSnow();spell._opener?.focus?.();};pick('.dismiss').onclick=home;
 spell.oncancel=e=>{e.preventDefault();home()};
 for(const section of [screenResult,screenBuilder,screenUnwrap]){
  const b=document.createElement('button');b.className='voiceBtn voice-wand';b.type='button';

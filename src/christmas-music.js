@@ -1,0 +1,87 @@
+/* Traditional carol melody. The music-box sound is synthesized, not a sampled recording. */
+function renderChristmasMusic(rate=24000){
+ const beat=.51;
+ const line=[[67,1],[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[69,1],
+  [74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],
+  [76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],
+  [69,1],[74,1],[71,1],[72,2]];
+ const beats=line.reduce((sum,[,duration])=>sum+duration,0);
+ const data=new Float32Array(Math.ceil((beats*beat+.66)*rate));
+ function bell(note,start,span,gain){
+  const at=Math.round(start*rate),length=Math.min(data.length-at,Math.ceil(span*rate));
+  const hz=440*Math.pow(2,(note-69)/12),radians=2*Math.PI*hz/rate;
+  for(let i=0;i<length;i++){
+   const t=i/rate,fade=Math.min(1,t*150,(length-i)/rate*27);
+   data[at+i]+=gain*fade*(Math.sin(i*radians)*Math.exp(-4.7*t)
+    +.29*Math.sin(i*radians*2.006)*Math.exp(-9.6*t)
+    +.10*Math.sin(i*radians*3.99)*Math.exp(-17*t));
+  }
+ }
+ let pos=0;
+ for(const [note,len] of line){bell(note,pos*beat,.36+len*beat,.105);pos+=len}
+ const chords=[[48,55,64],[53,57,60],[50,57,65],[55,59,62],[48,55,64],[53,60,65],[55,59,62],[48,55,64]];
+ chords.forEach((notes,i)=>notes.forEach((note,k)=>bell(note,(1+i*3+k*.56)*beat,.8,.022)));
+ return data;
+}
+
+function createChristmasMusic(buttons,Audio=window.AudioContext||window.webkitAudioContext){
+ let context,buffer,source,bus,at=0,offset=0,wanted=false,blocked=false,epoch=0;
+ function refresh(){
+  for(const button of buttons){
+   const label=uiPhrase(wanted?'Stop Christmas music':'Play Christmas music');
+   button.setAttribute('aria-pressed',String(wanted));
+   button.setAttribute('aria-label',label);button.title=label;
+  }
+ }
+ function stop(remember){
+  epoch++;
+  if(source){
+   if(remember)offset=Math.min(buffer.duration,offset+Math.max(0,context.currentTime-at));
+   source.onended=null;
+   try{source.stop();source.disconnect()}catch{}
+   source=null;
+  }
+  if(!remember)offset=0;
+ }
+ async function sync(){
+  if(!wanted||blocked||document.hidden){stop(wanted);return}
+  if(source)return;
+  const run=++epoch;
+  try{
+   if(!Audio)throw Error('Audio unavailable');
+   if(!context){
+    context=new Audio();
+    bus=context.createGain();bus.gain.value=.83;bus.connect(context.destination);
+   }
+   if(context.state!=='running')await context.resume();
+   if(run!==epoch||!wanted||blocked||document.hidden)return;
+   if(!buffer){
+    const audio=renderChristmasMusic();
+    buffer=context.createBuffer(1,audio.length,24000);
+    buffer.getChannelData(0).set(audio);
+   }
+   if(offset>=buffer.duration-.02){wanted=false;offset=0;refresh();return}
+   const node=context.createBufferSource();node.buffer=buffer;node.connect(bus);
+   source=node;at=context.currentTime;
+   node.onended=()=>{
+    if(source!==node)return;
+    source=null;node.disconnect();wanted=false;offset=0;refresh();
+   };
+   node.start(0,offset);
+  }catch{
+   if(run!==epoch)return;
+   wanted=false;stop(false);refresh();
+  }
+ }
+ for(const button of buttons){
+  button.addEventListener('click',event=>{
+   if(!event.isTrusted)return;
+   wanted=!wanted;refresh();sync();
+  });
+ }
+ document.addEventListener('visibilitychange',sync);
+ document.addEventListener('xmas-language-change',refresh);
+ window.addEventListener('pagehide',()=>{wanted=false;stop(false);refresh()});
+ refresh();
+ return {voice(active){blocked=active;sync()}};
+}

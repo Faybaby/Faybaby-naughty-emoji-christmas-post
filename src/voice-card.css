@@ -39,3 +39,11 @@
  #screen-result .editRow .voice-wand{font-size:12px}
  #screen-result .editRow .voice-wand svg{width:15px;height:15px}
 }
+
+.christmas-music{
+ flex:none;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;
+ border:1px solid #e9ce9688;border-radius:50%;background:#132e2a;color:#efd5a5;cursor:pointer;
+}
+.christmas-music:hover,.christmas-music[aria-pressed=true]{background:#264d40;color:#fff0c2;border-color:#e7c67e}
+.christmas-music:focus-visible{outline:2px solid #f3ce87;outline-offset:2px}
+#unwrap-music-tools{display:flex;align-items:center;justify-content:center;gap:8px}

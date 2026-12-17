@@ -25,6 +25,8 @@ FAQ|常见问题|よくある質問|Preguntas frecuentes
 Create a card|制作贺卡|カードを作る|Crear una tarjeta
 Open Blind Box|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Open blind box|打开盲盒|福袋を開く|Abrir la caja sorpresa
+Play Christmas music|播放圣诞音乐|クリスマス音楽を再生|Reproducir música navideña
+Stop Christmas music|停止圣诞音乐|クリスマス音楽を停止|Detener música navideña
 Envelope seal|信封火漆章|封ろう|Sello del sobre
 Choose a recipient|选择收件人|相手を選ぶ|Elige a quién va dirigida
 Surprise me|随机选择|おまかせ|Sorpréndeme

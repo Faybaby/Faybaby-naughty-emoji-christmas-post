@@ -120,6 +120,9 @@ for(const page of [html,offline]){
  a(drawn[1]>0&&drawn[2]>0);
  a.equal(paintPortrait(context,{complete:false},1024,1280),false);
  a(page.includes('id="share-voice-card"'));
+ a(page.includes('const christmasMusic=createChristmasMusic(musicButtons)'));
+ a(page.includes('christmasMusic.voice(true)'));
+ a(page.includes('christmasMusic.voice(false)'));
  a(page.includes('source=null;halt()}'));
  const snowCode=page.slice(page.indexOf('function snowfallWeather('),page.indexOf('const spellFlakes='));
  const snow=vm.runInNewContext(snowCode+';({snowfallWeather,snowFade})');
