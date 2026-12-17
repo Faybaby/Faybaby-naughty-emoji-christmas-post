@@ -386,7 +386,7 @@ fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<
 fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest"><style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
-site=rewriteHomeTheme(site).replace('<div hidden id="hero-emoji-display"></div>','<div hidden id="hero-emoji-display"></div><span data-hero-touch-status role="status">Swipe back and forth · 0/3</span>');
+site=rewriteHomeTheme(site);
 const cssFont=new Map();
 site=site.replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>{
  const hosted=css.replace(/url\((["']?)(data:font\/woff2;base64,([A-Za-z0-9+/=]+))\1\)/g,(_,q,url,b64)=>{

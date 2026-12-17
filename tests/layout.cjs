@@ -485,11 +485,10 @@ for(const page of [html,offline]){
 }
 console.log('PASS countdown, manual cancel, background pause and restarts on wrong answer or language change.');
 
-const touchEvents={},docEvents={},windowEvents={},status={textContent:''};
+const touchEvents={},docEvents={},windowEvents={};
 const mailFixture={clientWidth:390,
  addEventListener(key,fn,options){touchEvents[key]={fn,options}},
  contains(){return true},
- querySelector(){return status},
  querySelectorAll(){return []},
  setAttribute(){}
 };
@@ -497,7 +496,7 @@ let touchNow=0,groupAdvances=0,prevented=0;
 const touchTarget={closest(){return null}};
 const touchDoc={hidden:false,documentElement:{lang:'en'},addEventListener(key,fn,options){docEvents[key]={fn,options}}};
 const touchCtx={heroCoversActive:true,document:touchDoc,window:{addEventListener(key,fn){windowEvents[key]=fn}},
- performance:{now:()=>touchNow},switchHeroGroupByMouse(done){groupAdvances++;done?.()},mailFixture,setTimeout:()=>1,clearTimeout(){}};
+ performance:{now:()=>touchNow},switchHeroGroupByMouse(){groupAdvances++},mailFixture,setTimeout:()=>1,clearTimeout(){}};
 vm.runInNewContext(fs.readFileSync('src/cover-gesture.js','utf8')+';installHeroCoverGesture(mailFixture);',touchCtx);
 a.equal(docEvents.touchmove.options.passive,false);
 const event=(x,y=80,props={})=>({pointerId:7,pointerType:'mouse',clientX:x,clientY:y,target:touchTarget,button:0,buttons:0,
@@ -507,8 +506,8 @@ const move=(x,y)=>{touchNow+=120;docEvents.touchmove.fn(event(x,y))};
 down(45);
 touchEvents.contextmenu.fn(event(45));
 a.equal(prevented,1,'Suppress the envelope long-press context menu');
-for(let i=0;i<2;i++){move(255);move(45);a.equal(groupAdvances,0);a(status.textContent.endsWith((i+1)+'/3'));}
-move(255);move(45);a.equal(groupAdvances,1);a.equal(status.textContent,'Set changed');
+for(let i=0;i<2;i++){move(255);move(45);a.equal(groupAdvances,0);}
+move(255);move(45);a.equal(groupAdvances,1);
 move(255);move(45);a.equal(groupAdvances,1);
 up(45);
 let clicked=false;
@@ -534,4 +533,5 @@ touchNow+=120;docEvents.pointermove.fn(event(255));
 touchNow+=120;docEvents.pointermove.fn(event(45));
 a.equal(groupAdvances,3,'One mouse round trip still advances');
 a(fs.readFileSync('src/hero-toolbar.css','utf8').includes('-webkit-touch-callout:none'));
-console.log('PASS native touch: opposite-direction strokes, visible progress, no long-press menu, natural vertical scroll and unchanged mouse gesture.');
+a(!fs.readFileSync('dist/index.html','utf8').includes('data-hero-touch-status'));
+console.log('PASS native touch: hidden three-round-trip gesture, no long-press menu, natural vertical scroll and unchanged mouse gesture.');

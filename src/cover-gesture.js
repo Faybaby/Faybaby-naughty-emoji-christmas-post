@@ -23,17 +23,8 @@ function heroTouchStep(state,x,y,now,threshold){
 }
 function installHeroCoverGesture(mail){
  let sweep=null,drag=null,swallowClick=false,quietUntil=0;
- const status=mail.querySelector('[data-hero-touch-status]');
- let touch=null,progress=null,resetTimer=null,lastTouch=-Infinity;
- const phrases={en:['Swipe back and forth','Set changed'],zh:['左右来回滑','已换一组'],ja:['左右にスワイプ','カードを入れ替えました'],es:['Desliza a ambos lados','Grupo cambiado']};
- function showTouch(rounds,changed=false){
-  if(!status)return;
-  const lang=document.documentElement?.lang?.split('-')[0]||'en';
-  const [swipe,done]=phrases[lang]||phrases.en;
-  const label=changed?done:swipe+' · '+rounds+'/3';
-  if(status.textContent!==label)status.textContent=label;
- }
- function resetTouch(){touch=null;progress=null;clearTimeout(resetTimer);showTouch(0)}
+ let touch=null,progress=null,lastTouch=-Infinity;
+ const resetTouch=()=>{touch=null;progress=null};
  const size=()=>Math.max(23,Math.min(51,mail.clientWidth*.092));
  const threshold=()=>Math.max(18,Math.min(31,Math.round(mail.clientWidth*.061)));
  const sample=(items,id)=>Array.from(items||[]).find(t=>t.identifier===id);
@@ -42,12 +33,9 @@ function installHeroCoverGesture(mail){
   if(!heroCoversActive||document.hidden||e.touches.length!==1||e.target.closest('#hero-wax-shuffle')){resetTouch();return}
   const point=e.touches[0],now=performance.now();
   lastTouch=now;swallowClick=false;
-  mail.setAttribute('data-touch-seen','');
-  clearTimeout(resetTimer);
   const keep=progress&&now-progress.at<=4200&&now-progress.started<=15000;
   touch={id:point.identifier,x:point.clientX,y:point.clientY,horizontal:false,fired:false};
   progress={x:touch.x,y:touch.y,at:now,started:keep?progress.started:now,legs:keep?progress.legs:0,direction:keep?progress.direction:0};
-  showTouch(Math.floor(progress.legs/2));
  },{passive:true});
  document.addEventListener('touchmove',e=>{
   if(!touch)return;
@@ -64,10 +52,9 @@ function installHeroCoverGesture(mail){
   if(e.cancelable)e.preventDefault();
   if(touch.fired||!progress)return;
   progress=heroTouchStep(progress,x,y,lastTouch,threshold());
-  showTouch(Math.floor(progress.legs/2));
   if(progress.next){
    touch.fired=true;progress=null;
-   switchHeroGroupByMouse(()=>showTouch(3,true));
+   switchHeroGroupByMouse();
   }
  },{passive:false});
  document.addEventListener('touchend',e=>{
@@ -75,8 +62,7 @@ function installHeroCoverGesture(mail){
   lastTouch=performance.now();
   if(touch.horizontal&&e.cancelable)e.preventDefault();
   if(!touch.horizontal)progress=null;
-  touch=null;clearTimeout(resetTimer);
-  resetTimer=setTimeout(()=>{progress=null;showTouch(0)},4200);
+  touch=null;
  },{passive:false});
  document.addEventListener('touchcancel',resetTouch);
  mail.addEventListener('pointerdown',e=>{

@@ -1192,7 +1192,7 @@ function paintHeroCovers(){
   fan[i].setAttribute('alt',coverNames[n]+' Christmas card cover');
  });
 }
-function switchHeroGroupByMouse(onChange){
+function switchHeroGroupByMouse(){
  if(!heroCoversActive||document.hidden||heroPairAnimating)return;
  if(pickedHeroCard!==null)clearPickedHeroCard();
  prepareHeroCoverGroup();
@@ -1203,7 +1203,6 @@ function switchHeroGroupByMouse(onChange){
   if(images.some(image=>!image.complete||!image.naturalWidth))return;
   heroCoverGroup=next;heroCoverOrder=null;paintHeroCovers();
   heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();
-  onChange?.();
  };
  const ready=()=>images.every(image=>image.complete&&image.naturalWidth);
  if(ready()){commit();return}
