@@ -337,7 +337,7 @@ for(const [route,description] of Object.entries(legal)){
 const tourScript=read('post-office-motion.js')+'\n'+read('recipient-rack.js');
 new vm.Script(tourScript);
 site=site.replace('</head>','<script defer src="'+writeHash('post-office-motion','js',tourScript)+'"></script></head>');
-const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css')+read('delivery-polish.css'));
+const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css')+read('delivery-polish.css')+read('crush-folio.css'));
 for(const page of seo.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',seo.render(page,seasonalMessages,contentCss));
 }

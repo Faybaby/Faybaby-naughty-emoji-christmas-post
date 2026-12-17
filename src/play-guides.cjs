@@ -14,6 +14,10 @@ const tryCard=data=>'/#card='+Buffer.from(JSON.stringify({
  k:'coworker',m:'Wishing you a Merry Christmas and an inbox that magically stays at zero until January.',
  f:'A friend',to:'My Work Bestie',e:['💻','☕','🎄','🗓️','🎉'],postmark:0,deck:32,coverIndex:28,wide:false,auto:true,scratch:false,...data
 })).toString('base64url');
+const trainScene=57;
+const trainCover=require('./covers.json').findIndex(cover=>cover.id===trainScene&&cover.image===62);
+const [trainWish,trainIcons]=require('./scenes.json')[trainScene].notes[0];
+const trainSample={k:'family',deck:trainScene,coverIndex:trainCover,m:trainWish,e:trainIcons.split(' '),to:'My family'};
 const practice=[
  {emoji:'🎮 📡 🔴 🎄 💀',answers:['A lag spike ate your gift','A wish for a quiet afternoon','Santa brought a new tree'],correct:0,reason:'The game and the antenna hint at an online game. The red warning and skull signal that something went wrong.'},
  {emoji:'🛋️ 🧦 📺 🎄 😴',answers:['A snowy drive home','An uninterrupted couch nap','A loud Christmas party'],correct:1,reason:'The sofa, TV, and sleepy face are the main clues. The tree sets the Christmas scene.'},
@@ -49,8 +53,8 @@ function practiceMarkup(js){
 }
 function render(page,style,js,motionJs){
  const k=page.key,sectionFAQ=faqs[k]||[];
- const playerLink=tryCard(k==='voice'?{voice:true,v:0}:k==='emoji'?{scratch:true}:{});
- const cta=k==='hub'?'Open a sample card':k==='voice'?'Try a talking card':k==='emoji'?'Try the quiz on a real card':'Open the sample card';
+ const playerLink=tryCard(k==='voice'?{voice:true,v:0}:k==='emoji'?{scratch:true}:k==='sharing'?trainSample:{});
+ const cta=k==='hub'?'Open a sample card':k==='voice'?'Try a talking card':k==='emoji'?'Try the quiz on a real card':k==='sharing'?'Open the train card':'Open the sample card';
  const links='<div class="field-actions"><a class="field-primary" href="'+playerLink+'">'+cta+'</a><a href="/#card-maker">Back to the card maker</a></div>';
  const intro={
  hub:'Animated Xmas Cards is a browser greeting-card game. Draw a card, guess the emoji clue, then reveal the sender’s wish. Start with a playable sample or use a guide for the step you need.',

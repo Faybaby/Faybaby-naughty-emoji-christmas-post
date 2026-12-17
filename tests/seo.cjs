@@ -30,7 +30,10 @@ for(const page of pages){
  a(html.includes('"@type":"FAQPage"'));
  a.equal((html.match(/<h1\b/g)||[]).length,1);
  a.equal((html.match(/<details>/g)||[]).length,3);
- a.equal((html.match(/>Use in card /g)||[]).length,page.key==='messages'?50:8);
+ if(page.key==='crush'){
+  a.equal((html.match(/>Use this line</g)||[]).length,7);
+  a.equal((html.match(/edition=pearl#card-maker/g)||[]).length,8);
+ }else a.equal((html.match(/>Use in card /g)||[]).length,page.key==='messages'?50:8);
  for(const m of html.matchAll(/href="(\/\?preset=[^"]+)"/g)){
   const query=new URL(m[1].replaceAll('&amp;','&'),origin).searchParams;
   a(Object.hasOwn(p,query.get('preset')));

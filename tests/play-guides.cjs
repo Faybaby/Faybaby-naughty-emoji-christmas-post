@@ -38,6 +38,7 @@ for(const p of guides.pages){
  const card=JSON.parse(Buffer.from(link[1],'base64url').toString());
  a.equal(typeof card.m,'string');
  a.equal(card.voice===true,p.key==='voice');
+ if(p.key==='sharing'){a.equal(card.deck,57);a.equal(require('../src/covers.json')[card.coverIndex].image,62);a(guideSection(home).includes('/art/62.webp'));}
 }
 const html=htmlFor('/guides/emoji-clues/');
 const src=html.match(/src="(\/assets\/emoji-practice[^"]+)"/)[1];
