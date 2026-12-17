@@ -31,3 +31,6 @@
 #hero-wax-shuffle svg{width:100%;height:100%;pointer-events:none}
 #hero-wax-shuffle:focus-visible{outline:2px solid #f3d99a;outline-offset:3px}
 #hero-wax-shuffle[aria-pressed="true"] svg{filter:drop-shadow(0 0 .14em #ffd189aa)}
+
+/* Keep the full site name beside sound, music and language on narrow screens. */
+@media(max-width:420px){.hero-header>strong{font-size:clamp(12px,4vw,17px);gap:4px}}

@@ -2,6 +2,14 @@ const a=require('node:assert/strict'),fs=require('node:fs'),url=require('node:ur
 const {pages,p,origin}=require('../src/seo-pages.cjs');
 const web=fs.readFileSync('dist/index.html','utf8');
 a(Buffer.byteLength(web)<100000);
+a(web.includes('content="Animated Xmas Cards"'));
+a(web.includes('Animated Xmas Cards</a></strong>'));
+a(!/Naughty Emoji/.test(web));
+for(const url of ['privacy','contact','terms','about']){
+ const ss=fs.readFileSync('dist/'+url+'/index.html','utf8');
+ a(ss.includes('Animated Xmas Cards')&&!ss.includes('Naughty Emoji'));
+}
+a.equal(JSON.parse(fs.readFileSync('dist/site.webmanifest','utf8')).name,'Animated Xmas Cards');
 a.equal((web.match(/<h1\b/g)||[]).length,1);
 a(!web.includes('name="gift"'));
 for(const asset of web.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g))a(fs.existsSync('dist'+asset[1]),asset[1]);

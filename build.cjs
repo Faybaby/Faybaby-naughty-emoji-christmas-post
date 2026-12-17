@@ -101,23 +101,23 @@ return site;
 }
 site=withSeasonalPool(site);
 const homepage='https://animatedxmascards.com/';
-const seoTitle='Free Animated Christmas Cards to Send by Text | Naughty Emoji';
+const seoTitle='Free Animated Christmas Cards to Send by Text | Animated Xmas Cards';
 const seoDescription='Make a free animated Christmas card. Choose a surprise envelope, write a message and copy a link to share. No sign-up needed.';
-const ogTitle='Naughty Emoji Christmas Post | Open a Surprise Card';
+const ogTitle='Animated Xmas Cards | Open a Surprise Card';
 const ogImage=homepage+'og-cover.jpg';
 const schema={
   '@context':'https://schema.org',
   '@type':'WebApplication',
-  name:'Naughty Emoji', url:homepage, image:ogImage, operatingSystem:'Any',
+  name:'Animated Xmas Cards', url:homepage, image:ogImage, operatingSystem:'Any',
   applicationCategory:'DesignApplication', browserRequirements:'Requires JavaScript',
   description:seoDescription, offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}
 };
-site=site.replace('<title>Naughty Emoji · Christmas Post</title>', '<title>'+seoTitle+'</title>');
+site=site.replace('<title>Animated Xmas Cards · Christmas Post</title>', '<title>'+seoTitle+'</title>');
 site=site.replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+seoDescription+'">');
 site=site.replace('</head>',[
  '<link rel="canonical" href="'+homepage+'">',
  '<meta property="og:type" content="website">',
- '<meta property="og:site_name" content="Naughty Emoji">',
+ '<meta property="og:site_name" content="Animated Xmas Cards">',
  '<meta property="og:url" content="'+homepage+'">',
  '<meta property="og:title" content="'+ogTitle+'">',
  '<meta property="og:description" content="'+seoDescription+'">',
@@ -130,7 +130,7 @@ site=site.replace('</head>',[
  '<meta name="twitter:description" content="'+seoDescription+'">',
  '<meta name="twitter:image" content="'+ogImage+'">',
  '<meta name="twitter:image:alt" content="An open Christmas envelope revealing a gold scratch-off card">',
- '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Naughty Emoji',alternateName:'Naughty Emoji Christmas Post',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Naughty Emoji',url:homepage,logo:homepage+'favicon.svg',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
+ '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Animated Xmas Cards',alternateName:'AnimatedXmasCards.com',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Animated Xmas Cards',url:homepage,logo:homepage+'favicon.svg',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
  '<script>if(/^#card=[A-Za-z0-9_-]+$/.test(location.hash))document.documentElement.setAttribute("data-ax-unwrapping","");</script>',
@@ -317,28 +317,28 @@ const writeHash=(name,ext,data)=>{
 };
 const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#18423b"/><path fill="#bc3835" d="M6 15h36v23H6z"/><path fill="#efbd79" d="m7 16 17 12 17-12-1-2-16 10L8 14z"/><circle cx="24" cy="28" r="4" fill="#e8b869"/></svg>';
 fs.writeFileSync(output+'favicon.svg',icon);
-fs.writeFileSync(output+'site.webmanifest',JSON.stringify({name:'Naughty Emoji',short_name:'Naughty Emoji',start_url:'/',display:'standalone',theme_color:'#102d27',background_color:'#102d27',icons:[{src:'/favicon.svg',sizes:'any',type:'image/svg+xml'}]}));
+fs.writeFileSync(output+'site.webmanifest',JSON.stringify({name:'Animated Xmas Cards',short_name:'Animated Xmas Cards',start_url:'/',display:'standalone',theme_color:'#102d27',background_color:'#102d27',icons:[{src:'/favicon.svg',sizes:'any',type:'image/svg+xml'}]}));
 const legal={
- privacy:'Learn how Naughty Emoji card links work, why photos stay out of links, and how to share a PNG instead when you want to include a photo.',
- terms:'Read the terms for making and sharing Naughty Emoji Christmas Post cards, including personal use, respectful sharing, and external services.',
- contact:'Get in touch with Naughty Emoji about Christmas Post. Send feedback, report a browser issue, or ask how to create and share a holiday card.'
+ privacy:'Learn how Animated Xmas Cards card links work, why photos stay out of links, and how to share a PNG instead when you want to include a photo.',
+ terms:'Read the terms for making and sharing Animated Xmas Cards Christmas Post cards, including personal use, respectful sharing, and external services.',
+ contact:'Get in touch with Animated Xmas Cards about Christmas Post. Send feedback, report a browser issue, or ask how to create and share a holiday card.'
 };
 for(const [route,description] of Object.entries(legal)){
  const path=output+route+'/index.html';
  let html=fs.readFileSync(path,'utf8');
- html=html.replace(/<meta name="description"[^>]*>/g,'').replace('<title>','<meta name="description" content="'+seo.e(description)+'"><title>').replace(' | Naughty Emoji Christmas Post</title>',' | Naughty Emoji</title>');
- fs.writeFileSync(path,html.replace('</main>',' <a href="/about/">About Naughty Emoji</a></main>'));
+ html=html.replace(/<meta name="description"[^>]*>/g,'').replace('<title>','<meta name="description" content="'+seo.e(description)+'"><title>').replace(' | Animated Xmas Cards Christmas Post</title>',' | Animated Xmas Cards</title>');
+ fs.writeFileSync(path,html.replace('</main>',' <a href="/about/">About Animated Xmas Cards</a></main>'));
 }
 const contentCss=writeHash('guides','css',read('seo-pages.css'));
 for(const page of seo.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',seo.render(page,seasonalMessages,contentCss));
 }
 fs.mkdirSync(output+'about',{recursive:true});
-const aboutBread={'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:'About Naughty Emoji',item:homepage+'about/'}]};
-fs.writeFileSync(output+'about/index.html',seo.layout('/about/','About Naughty Emoji','Naughty Emoji is a free browser-based card maker. See how Christmas Post works, how card links handle photos, and where to get help.','<h1>About Naughty Emoji</h1><p>Christmas Post is our animated Christmas card maker. A greeting arrives in an illustrated surprise envelope. Add a hidden message, an emoji hint, or a voice reading.</p><p>Making a card is free. You do not need to sign up. Anyone holding the complete link can open it. Local cover photos are not included in interactive links. Export a PNG if you want to send your picture.</p><p><a href="/privacy/">Read how card links work</a> · <a href="/contact/">Contact Naughty Emoji</a></p>',[aboutBread],contentCss));
+const aboutBread={'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:'About Animated Xmas Cards',item:homepage+'about/'}]};
+fs.writeFileSync(output+'about/index.html',seo.layout('/about/','About Animated Xmas Cards','Animated Xmas Cards is a free browser-based card maker. See how Christmas Post works, how card links handle photos, and where to get help.','<h1>About Animated Xmas Cards</h1><p>Christmas Post is our animated Christmas card maker. A greeting arrives in an illustrated surprise envelope. Add a hidden message, an emoji hint, or a voice reading.</p><p>Making a card is free. You do not need to sign up. Anyone holding the complete link can open it. Local cover photos are not included in interactive links. Export a PNG if you want to send your picture.</p><p><a href="/privacy/">Read how card links work</a> · <a href="/contact/">Contact Animated Xmas Cards</a></p>',[aboutBread],contentCss));
 const indexed=[{path:'/',images:[115,108,114] },...seo.pages.map(p=>({path:p.path,images:[p.art]})),...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+indexed.map(({path,images})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+'art/'+n+'.webp</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+'</url>').join('\n')+'\n</urlset>');
-fs.writeFileSync(output+'llms.txt','# Naughty Emoji · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+seo.pages.map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
+fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+seo.pages.map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,fs.readFileSync(errorFile,'utf8').replace('</main>',' <a href="/funny-christmas-card-messages/" style="color:#f5cd87">Browse funny Christmas messages</a></main>'));
 site=site.replace('</head>','<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest"><style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
 const cssFont=new Map();
