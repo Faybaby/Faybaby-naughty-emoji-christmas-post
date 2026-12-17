@@ -19,7 +19,7 @@ const p=Object.fromEntries(rows.map(([key,slug,title,tip,examples])=>[key,{key,p
 const funny={key:'funny',path:'/funny-animated-christmas-cards/',title:'Funny Animated Christmas Cards',art:home.presetCovers.bestie,tip:'Put the punch line inside the envelope. Use two or three emojis to hint at the setup without giving the joke away.',examples:p.bestie.examples};
 const messages={key:'messages',path:'/funny-christmas-card-messages/',title:'Funny Christmas Card Messages',art:home.presetCovers.bestie,tip:'Pick an audience before you pick a joke. The line you send to your game night chat is not always the one to send to your manager.'};
 const pages=[messages,funny,...Object.values(p)];
-const names={'crush':'a crush','bestie':'your best friend','lover':'your partner','coworker':'a coworker','mom':'your mom','dad':'your dad','sibling':'your sibling','family':'your family'};
+const names={'crush':'a crush','bestie':'my best friend','lover':'my partner','coworker':'a coworker','mom':'my mom','dad':'my dad','sibling':'my sibling','family':'my family'};
 const e=x=>String(x).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const faqSchema=list=>({'@type':'FAQPage',mainEntity:list.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
 const itemList={'@type':'ItemList',itemListElement:pages.map(({path,title},i)=>({'@type':'ListItem',position:i+1,url:origin+path,name:title}))};
