@@ -41,7 +41,7 @@ for(const page of [html,offline]){
  function animate(frames,opts){const a={frames,opts,cancelled:false,cancel(){this.cancelled=true}};animated.push(a);return a}
  const strip={animate(frames,opts){const a=animate(frames,opts);if(opts.fill==='forwards')outgoing.push(a);return a}};
  class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this);}}
- const fake={Image,fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path,closest:()=>strip,parentElement:{animate}})),
+ const fake={Image,fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path,closest:()=>strip,animate,parentElement:{animate}})),
   document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},
   covers:coverPairs.map(p=>p.image),clearInterval:()=>{timer=null},setInterval:(fn,ms)=>{a.equal(ms,10000);timer=fn;return 1}};
  const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;this.manual=switchHeroGroupByMouse;';
@@ -56,16 +56,20 @@ for(const page of [html,offline]){
   }
   timer();
   a.deepEqual(imagePaths,before);
+  const wave=animated.slice(-3);
+  for(let slot=0;slot<3;slot++){
+   const frames=wave[slot].frames;
+   a.equal(frames.length,28);
+   const peaks=Array.from(frames,(f,n)=>f.transform.includes('-22%')?n:0).filter(Boolean);
+   const first=[1,7,4][slot];
+   a.deepEqual(peaks,[first,first+9,first+18]);
+  }
+  wave.at(-1).onfinish();a.deepEqual(imagePaths,before);
   const slide=outgoing.at(-1);
   a.equal(slide.frames.at(-1).transform,i%2?'translateX(-13%)':'translateX(13%)');
   slide.onfinish();
-  const [incoming,leftCross,rightCross]=animated.slice(-3);
+  const incoming=animated.at(-1);
   a.equal(incoming.frames[0].transform,i%2?'translateX(13%)':'translateX(-13%)');
-  a.equal(leftCross.frames.length,7);a.equal(rightCross.frames.length,7);
-  for(const lane of [leftCross,rightCross]){
-   const stops=[0,2,4,6].map(n=>lane.frames[n].transform);
-   a.equal(stops[0],stops[2]);a.equal(stops[1],stops[3]);a.notEqual(stops[0],stops[3]);
-  }
   incoming.onfinish();
   a(imagePaths.every((art,j)=>art!==before[j]));
   const pick=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
@@ -98,9 +102,10 @@ for(const page of [html,offline]){
   a.deepEqual(Array.from(track,(f,n)=>f.transform.includes('-19%')?n:0).filter(Boolean),i===0?[1,5,9]:[3,7,11]);
  }
  const hold={setAttribute(){},removeAttribute(){}};
- fake.peek(hold);const prior=[...imagePaths];fake.manual();
- const manualSlide=outgoing.at(-1);manualSlide.onfinish();
- a.notDeepEqual(imagePaths,prior);animated.at(-3).onfinish();fake.peek(null);
+ const beforePause=[...imagePaths];timer();const canceledWave=animated.at(-1);fake.peek(hold);
+ a.equal(canceledWave.cancelled,true);canceledWave.onfinish();a.deepEqual(imagePaths,beforePause);const prior=[...imagePaths];fake.manual();
+ animated.at(-1).onfinish();const manualSlide=outgoing.at(-1);manualSlide.onfinish();
+ a.notDeepEqual(imagePaths,prior);animated.at(-1).onfinish();fake.peek(null);
  fake.document.hidden=true;fake.visible(true);a.equal(timer,null);
  fake.document.hidden=false;fake.visible(true);a.equal(typeof timer,'function');
  const hit=()=>({setAttribute(){this.lifted=true},removeAttribute(){this.lifted=false}});
