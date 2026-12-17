@@ -941,6 +941,14 @@ const unboxPrint=document.createElement('img');unboxPrint.alt='';unboxPrint.clas
 const unboxMark=document.createElement('span');unboxMark.className='unbox-mark';unboxMark.setAttribute('aria-hidden','true');
 unboxInsert.prepend(unboxPrint,unboxMark);
 // The original role-specific routes. Keep the path geometry separate from the opening motion.
+// Family's blue envelope: silver-blue streams rise from the mouth, then fall outward.
+function familyFoilArc(phase,q){
+ const n=Math.round(phase*56),mirror=n%2?1:-1,lane=n>>1;
+ const feather=((lane%7)-3)/3,travel=q*(.81+(lane*5%11)*.017);
+ const cross=mirror*(.035+1.02*travel+.055*feather*Math.sin(Math.PI*travel));
+ const lift=-(.53+.14*feather)*Math.sin(Math.PI*travel)+.45*travel*travel;
+ return [cross,lift];
+}
 function classicFoilPoint(j,phase,q){
  const ang=phase*2*Math.PI,h=phase*17%1,b=ang+q*3,r=.18+.52*q;
  switch(j){
@@ -951,7 +959,7 @@ function classicFoilPoint(j,phase,q){
  case 4:return [Math.cos(b)*r*(1+.34*Math.sin(5*ang)),Math.sin(b)*r*(1+.34*Math.sin(5*ang))-.32*q];
  case 5:return [(h-.5)*1.5+.2*Math.sin(b),.66-1.5*q+.1*Math.sin(b*2)];
  case 6:return [(q-.5)*1.5+.18*Math.sin(18*q+ang),(h-.5)*1.6+.12*Math.cos(14*q)];
- default:return [(phase-.5)*1.65+.12*Math.sin(b*2),-1+q*2.1];
+ default:return familyFoilArc(phase,q);
  }
 }
 function playClassicFoil(j,bright){
@@ -959,7 +967,8 @@ function playClassicFoil(j,bright){
  for(let n=0;n<56;n++){
   const bit=document.createElement('i'),phase=n/56,h=phase*17%1;
   bit.className='legacy-mote';bit.innerHTML=MOTE_SVGS[j];
-  bit.style.color=[bright,'#ffdd9a','#fff2cd','#ff9d98'][n%4];
+  const colors=j===7?['#8cbcf3','#d9f0ff','#accdfa','#fff3d3']:[bright,'#ffdd9a','#fff2cd','#ff9d98'];
+  bit.style.color=colors[n%4];
   bit.style.fontSize=(7+h*11)+'px';
   pieces.append(bit);
   const frames=Array.from({length:25},(_,i)=>{

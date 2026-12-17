@@ -124,10 +124,14 @@ for(const page of [html,offline]){
  a(page.includes('id="chooseShuffle" type="button" role="switch" aria-checked="false"'));
  a(page.includes('let shuffleDraws=false;'));
  a(page.includes('if(!modern){playClassicFoil(j,bright);return}'));
- const classicPath=page.slice(page.indexOf('function classicFoilPoint'),page.indexOf('function playClassicFoil'));
+ const classicPath=page.slice(page.indexOf('function familyFoilArc'),page.indexOf('function playClassicFoil'));
  const heart=vm.runInNewContext(classicPath+';classicFoilPoint');
  a(heart(0,.25,1)[0]>0&&heart(0,.75,1)[0]<0);
  a(heart(0,.5,1)[1]>heart(0,.25,1)[1]);
+ const blueLeft=heart(7,0,.42),blueRight=heart(7,1/56,.42);
+ a(blueLeft[0]<-.33&&blueRight[0]>.33);
+ a(blueLeft[1]<0&&heart(7,0,1)[1]>blueLeft[1]);
+ a(Math.abs(heart(7,0,0)[0])<.05);
  a(page.includes('const burstCount=innerWidth<600?118:156, coloredCount=innerWidth<600?94:124'));
  a(page.includes('for(let n=0;n<burstCount;n++)'));
  a(page.includes('@keyframes candyFoilTurn'));
