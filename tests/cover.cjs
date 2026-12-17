@@ -63,4 +63,4 @@ for(const src of [main,raw]){
  ctx.state.classic=false;ctx.state.coverIndex=3;ctx.syncFoldFace();
  assert(element('outside').style.backgroundImage.includes(ctx.urls[3]));
 }
-console.log('PASS website + offline script checks, 18 stamp assets, 59 art reveals in each format, manual and timed opening, hidden tab pause, solid covers and offline downloads.');
+console.log('PASS website + offline script checks, 18 stamp assets, 60 art reveals in each format, manual and timed opening, hidden tab pause, solid covers and offline downloads.');

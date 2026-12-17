@@ -17,9 +17,10 @@ const deckNames=[];
 for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
-// Slots are left, right, center. The opening trios retain their exact positions.
+// Slots are left, right, center. Keep the opening trio unchanged.
+const sageTrio=[67,66,145];
 const heroCoverGroups=[
- [115,108,114], [112,110,116],
+ [115,108,114], sageTrio, [112,110,116],
  [120,113,122], [111,123,121], [117,109,119], [66,67,118], [68,69,108], // Niu Lai and Nailong.
  [51,124,125], [45,43,62], // Trees; then a tree, decorations, and the Christmas train.
  [52,53,61], [44,54,56], [46,55,140],
@@ -30,7 +31,7 @@ const heroCoverGroups=[
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.every(group=>group.length===3&&new Set(group).size===3&&group.every(i=>i>=0)));
 assert.equal(new Set(heroCoverGroups.flat()).size,pairs.length,'Every cover must appear in the homepage rotation');
-heroCoverGroups.slice(1).forEach(group=>{
+heroCoverGroups.slice(2).forEach(group=>{
  const names=group.map(i=>pairs[i].name);
  const niu=names.filter(n=>n.startsWith('Niu Lai')).length;
  const nai=names.filter(n=>n.startsWith('Nailong')).length;

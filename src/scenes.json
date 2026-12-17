@@ -238,5 +238,6 @@
     ["I’m sending a trail of golden snowflakes to guide you home.","✨ ❄️ 🦌 🏡","A golden trail"]
   ]},
   "64": {"name": "Christmas Pirate", "image": 143, "notes": [["My parrot nicked Santa’s jingle bells. If your present squawks, open it outside.", "🦜 🎅 🔔 🎁", "A parrot stole the bells"]]},
-  "65": {"name": "Christmas Bunny Zombie", "image": 144, "notes": [["A bunny tried to trim the tree with carrots. I gave it a candy cane and called it a compromise.", "🐰 🥕 🎄 🍬", "A bunny trimmed the tree"]]}
+  "65": {"name": "Christmas Bunny Zombie", "image": 144, "notes": [["A bunny tried to trim the tree with carrots. I gave it a candy cane and called it a compromise.", "🐰 🥕 🎄 🍬", "A bunny trimmed the tree"]]},
+  "66": {"name": "Christmas Zombie", "image": 146, "notes": [["The zombie made it to your door in time for Christmas. The present even survived the trip.", "🧟 🎁 🚪 🎄", "A zombie brought a gift"]]}
 }
