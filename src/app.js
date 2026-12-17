@@ -1562,6 +1562,45 @@ function postOffice(box,stamp,cancel){
  };
 }
 
+// Extend the print's own paper into its gutters, not the illustrated subject.
+function printPaperGutters(g,image,box,x,y,w,h){
+ const right=box.x+box.w,bottom=box.y+box.h,iw=image.naturalWidth,ih=image.naturalHeight;
+ const top=Math.max(0,y-box.y),foot=Math.max(0,bottom-y-h),left=Math.max(0,x-box.x),side=Math.max(0,right-x-w);
+ if(!iw||!ih||Math.max(top,foot,left,side)<.75)return;
+ const sample=document.createElement('canvas');sample.width=24;sample.height=24;
+ const sc=sample.getContext('2d',{willReadFrequently:true});sc.drawImage(image,0,0,24,24);
+ let pixels;
+ try{pixels=sc.getImageData(0,0,24,24).data}catch{return}
+ function paper(coords){
+  const opaque=coords.map(([cx,cy])=>4*(cy*24+cx)).filter(i=>pixels[i+3]>=248);
+  if(opaque.length<coords.length*.86)return null;
+  const values=[0,1,2].map(c=>opaque.map(i=>pixels[i+c]).sort((a,b)=>a-b)[opaque.length>>1]);
+  return {solid:'rgb('+values.join(',')+')',clear:'rgba('+values.join(',')+',0)'};
+ }
+ const indices=Array.from({length:24},(_,i)=>i);
+ function fillGap(gap,horizontal,near,sx,sy,sw,sh,dx,dy,dw,dh,coords){
+  if(gap<.75)return;
+  const tint=paper(coords);if(!tint)return;
+  // Most of the gutter is plain paper. Only the first few pixels borrow the exact
+  // edge of the original image, preventing a hard line where the two meet.
+  g.fillStyle=tint.solid;
+  if(horizontal)g.fillRect(box.x,dy,box.w,dh);else g.fillRect(dx,box.y,dw,box.h);
+  const fade=Math.min(gap,Math.max(3,Math.min(box.w,box.h)*.032));
+  const start=horizontal?(near?dy+dh:dy):(near?dx+dw:dx);
+  const end=start+(near?-fade:fade);
+  if(horizontal)g.drawImage(image,sx,sy,sw,sh,dx,Math.min(start,end),dw,fade);
+  else g.drawImage(image,sx,sy,sw,sh,Math.min(start,end),dy,fade,dh);
+  const ramp=horizontal?g.createLinearGradient(0,start,0,end):g.createLinearGradient(start,0,end,0);
+  ramp.addColorStop(0,tint.clear);ramp.addColorStop(1,tint.solid);g.fillStyle=ramp;
+  if(horizontal)g.fillRect(dx,Math.min(start,end),dw,fade);else g.fillRect(Math.min(start,end),dy,fade,dh);
+ }
+ // Side fills go first so the top and bottom paper can own the outer corners.
+ fillGap(left,false,true,0,0,1,ih,box.x,y,left,h,indices.map(i=>[0,i]));
+ fillGap(side,false,false,iw-1,0,1,ih,x+w,y,side,h,indices.map(i=>[23,i]));
+ fillGap(top,true,true,0,0,iw,1,x,box.y,w,top,indices.map(i=>[i,0]));
+ fillGap(foot,true,false,0,ih-1,iw,1,x,y+h,w,foot,indices.map(i=>[i,23]));
+}
+
 async function makePicture(data,live=false,portrait=false){
  await Promise.all([document.fonts.load('100px Pen'),document.fonts.load('48px Kalam')]);
  const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,foldWide,artFactor,blend,front}=measureCard(data,portrait);
@@ -1606,12 +1645,13 @@ async function makePicture(data,live=false,portrait=false){
  const dw=art.w*artFactor,dh=dw*image.naturalHeight/image.naturalWidth;
  const dx=foldWide&&front==='print'&&!centerImage?art.x+art.w-dw:art.x+(art.w-dw)/2;
  base.imageSmoothingQuality='high';
+ const dy=art.y+(art.h-dh)/2;
+ if(front==='print'&&!applied&&blend!=='multiply')printPaperGutters(base,image,art,dx,dy,dw,dh);
  const animateArt=live&&front==='print'&&!!inkPlans[artId]&&!reduced.matches;
  if(animateArt){
   base.fillStyle=artPaper(artId);
-  base.fillRect(dx,art.y+(art.h-dh)/2,dw,dh);
+  base.fillRect(dx,dy,dw,dh);
  }
- const dy=art.y+(art.h-dh)/2;
  if(!animateArt)base.drawImage(image,dx,dy,dw,dh);
  base.restore();
  const gold='#b48b49';
