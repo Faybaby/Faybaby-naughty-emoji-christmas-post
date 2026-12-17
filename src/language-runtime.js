@@ -28,7 +28,7 @@ function paintLocalizedInterface(){
  });
  const roots=[
    '#screen-hero','#ax-home-guide',
-   '#screen-builder button:not(.emoji-chip)','#screen-builder label','#screen-result button:not(.emoji-chip)',
+   '#screen-builder','#editorDock','#screen-result button:not(.emoji-chip)',
    '#btn-result-home','#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
    '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn','#folio-read-letter',
    '#spell button','#toast','#album','.xmas-sfx','#picture .picture-actions'
@@ -46,7 +46,7 @@ function paintLocalizedInterface(){
    uiOriginals.set(node,{english,rendered});
   }
  });
- document.querySelectorAll('#chooseRole, #screen-builder [placeholder], #friend-guess-input, #folio-sound').forEach(element=>{
+ document.querySelectorAll('#chooseRole, #role-bar, #screen-builder [placeholder], #friend-guess-input, #folio-sound').forEach(element=>{
    let attrs=uiAttrOriginals.get(element);
    if(!attrs){attrs={};uiAttrOriginals.set(element,attrs)}
    for(const name of ['aria-label','placeholder']){
@@ -70,7 +70,7 @@ function paintLocalizedInterface(){
 }
 let languageScreen='hero';
 function sharedControlsHome(){
- return (languageScreen==='hero'||languageScreen==='result')?document.getElementById(languageScreen+'-preferences')||document.body:document.body;
+ return (languageScreen==='hero'||languageScreen==='result'||languageScreen==='builder')?document.getElementById(languageScreen+'-preferences')||document.body:document.body;
 }
 function syncLanguagePlacement(screen){
  languageScreen=screen;

@@ -1,0 +1,45 @@
+// One writing surface for direct creation, presets and edits to an opened card.
+const editorHeader=screenResult.querySelector('.result-toolbar');
+const cancel=document.createElement('button');
+cancel.id='undoCard';cancel.textContent='Cancel';
+editorHeader.prepend(cancel);
+const desk=document.createElement('div');
+desk.id='editorDock';
+resultCard.after(desk);
+desk.innerHTML='<div class="desk-hint">Tap the card to edit</div><div class="desk-tray"></div><div class="desk-tools"></div>';
+const tray=desk.querySelector('.desk-tray'),toolRow=desk.querySelector('.desk-tools');
+const deskItems=[
+ ['Recipient','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',[roleSelect,btnDrawBlindbox]],
+ ['Artwork','M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',wrapBtn],
+ ['Stamp','M4 3h16v3q-3 2 0 4v4q-3 2 0 4v3H4v-3q3-2 0-4v-4q3-2 0-4zM12 7l-3 5h1l-2 4h8l-2-4h1z',stampBtn],
+ ['Text','M3 8V5h12v3M9 5v14M6 19h6M14 13v-2h8v2M18 11v8M16 19h4',[bar,styleBar,btnRandomRoast,btnMovieOnly,builderRefBadge]],
+ ['Emoji','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9v1m6-1v1M8 14q4 6 8 0',[byId('btn-auto-encode').parentElement,emojiSlotsEl,pickerPanel]],
+ ['Photo','M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',[byId('coverTools')]]
+];
+function closeTools(){
+ for(const panel of tray.children)panel.hidden=true;
+ for(const b of toolRow.children)if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false');
+}
+for(const [label,path,items] of deskItems){
+ const b=document.createElement('button');
+ b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg><span>'+label+'</span>';
+ toolRow.append(b);
+ if(!Array.isArray(items)){
+  b.setAttribute('aria-haspopup','dialog');b.onclick=()=>{closeTools();items.click()};continue;
+ }
+ const panel=document.createElement('div');
+ panel.hidden=true;panel.id='desk-'+label;panel.append(...items);tray.append(panel);
+ b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false');
+ b.onclick=()=>{
+  const open=panel.hidden;closeTools();if(!open)return;
+  if(label==='Emoji'){
+   const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
+   if(icons.length>10){showToast('Use up to 10 emoji');return}
+   state.emojis=icons;state.activeSlotIndex=null;renderBuilder();
+  }
+  panel.hidden=false;b.setAttribute('aria-expanded','true');
+ };
+}
+cover.onclick=()=>{if(snapshot)toolRow.children[applied?5:1].click()};
+resultCard.querySelector('.postage-stamp').onclick=e=>{if(snapshot){e.stopPropagation();toolRow.children[2].click()}};
+screenResult.addEventListener('keydown',e=>{if(snapshot&&e.key==='Escape')closeTools()});

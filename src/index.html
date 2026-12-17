@@ -2301,67 +2301,43 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
          SCREEN 2B: CUSTOMIZER (ONLY WHEN USER CLICKS CUSTOMIZE)
          ========================================================= -->
     <section id="screen-builder" class="hidden w-full max-w-xl mx-auto screen-enter py-4 pb-20 sm:pb-6">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <button id="btn-back-hero" type="button" class="card-back"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span data-back-label>Back to card</span></button>
-
-        <button id="btn-draw-blindbox" type="button"
-          class="text-xs sm:text-sm px-3.5 py-1.5 rounded-full bg-[#e8c682]/20 hover:bg-[#e8c682]/30 text-[#f7dda4] border border-[#e8c682]/50 font-semibold transition-colors cursor-pointer">
-          🎁 Draw Blind Box
-        </button>
-
-        <button id="btn-random-roast" type="button"
-          class="text-xs sm:text-sm px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-[#fbf7ef] border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5">
-          <span>🎲 Shuffle Roast</span>
-          <span id="template-counter" class="text-[11px] text-[#e8c682]">1/6</span>
-        </button>
-      </div>
-
-      <!-- 8-Role Switcher Grid -->
-      <div id="role-bar" class="grid grid-cols-4 gap-1.5 sm:gap-2 mb-4">
-        <button type="button" data-role="crush" class="role-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer">💘 Crush</button>
-        <button type="button" data-role="bestie" class="role-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer">🤡 Bestie</button>
-        <button type="button" data-role="lover" class="role-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer">❤️‍🔥 Lover</button>
-        <button type="button" data-role="coworker" class="role-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer">💼 Work</button>
-        <button type="button" data-role="mom" class="role-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer">💐 Mom</button>
-        <button type="button" data-role="dad" class="role-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer">🛋️ Dad</button>
-        <button type="button" data-role="sibling" class="role-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer">😈 Sibling</button>
-        <button type="button" data-role="family" class="role-btn px-2 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer">🏠 Relatives</button>
-      </div>
-
-      <!-- Editable Stationery Card -->
-      
-<div id="coverTools"><img id="miniCover" hidden alt="Cover preview" style="width:100%;border-radius:9px">
-<input type="file" hidden id="coverFile" accept="image/jpeg,image/png,image/webp">
-<button id="uploadCover">+ Upload photo</button><button hidden id="recrop">Adjust</button><button hidden id="defaultArt">Remove</button>
-<small hidden id="localHint">Photos stay on this device. Share the PNG to include your photo. Links omit photos.</small>
-</div>
-<dialog id="cropBox" aria-labelledby="cropTitle">
-<h2 id="cropTitle">Adjust your cover photo</h2>
-<p>Drag the photo to reposition it. Use the slider to zoom.</p>
-<canvas id="cropImage" width="1440" height="580" tabindex="0" aria-label="Crop photo. Use arrow keys to move."></canvas>
-<label>Zoom <input type="range" min="1" max="4" step=".01" value="1"></label>
-<label>Show greeting <input type="checkbox" style="flex:none;width:18px;height:18px"></label>
-<footer><button id="cropCancel">Cancel</button><button id="cropApply">Use photo</button></footer>
-</dialog>
-<div id="builder-card" class="stationery-card card-theme-bestie p-3.5 sm:p-4 mb-5 transition-colors duration-300">
-        <div class="letterpress-frame p-4 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span class="muted-ink text-[11px] uppercase tracking-[0.16em] font-semibold">
-              Tap any emoji to swap
-            </span>
-            <div class="flex items-center gap-3">
-              <button id="btn-movie-only" type="button" class="text-xs font-semibold accent-ink hover:underline cursor-pointer">
-                🎬 Movie Quote
-              </button>
-              <button id="btn-auto-encode" type="button" class="text-xs font-medium accent-ink hover:underline cursor-pointer">
-                Auto-match ✨
-              </button>
-            </div>
+      <div class="edit-top"><button id="btn-back-hero" type="button" class="card-back"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span data-back-label>Back to card</span></button><div id="builder-preferences"></div></div>
+      <div class="edit-heading"><div><p>North Pole Post</p><h2>Write your card</h2></div><svg class="edit-stamp" aria-hidden="true" viewBox="0 0 108 76" width="108" height="76">
+ <g transform="rotate(8 73 37)">
+ <rect x="46" y="6" width="53" height="63" fill="#fff3d2" stroke="#fff3d2" stroke-width="4" stroke-dasharray="3 2"/>
+ <path fill="#a33132" d="M49 9h47v57H49z"/>
+ <path fill="#244d41" d="M51 11h43v53H51z"/>
+ <path fill="#f9d589" d="m73 14 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+ <path fill="#f8eccd" d="M73 23 63 36l5-1-10 11 7-2-11 12 17-3v7h4v-7l17 3-11-12 7 2-10-11 5 1zM51 59q11-3 21 0t22-1v6H51z"/>
+ <path fill="#eecc7a" d="M57 17h2v2h-2zM60 31h2v2h-2zM87 24h2v2h-2zM89 37h2v2h-2z"/>
+ </g>
+ <g fill="none" stroke="currentColor" opacity=".76"><circle cx="40" cy="46" r="18"/><circle cx="40" cy="46" r="14" stroke-dasharray="2 2"/>
+ <path d="M3 40q9-4 18 0t18 0M3 46q9-4 18 0t18 0M3 52q9-4 18 0t18 0"/></g>
+</svg></div>
+      <div id="builder-card" class="stationery-card">
+        <div class="letterpress-frame">
+          <div class="edit-line">
+            <label for="recipient">Recipient</label>
+            <select id="role-bar" aria-label="Choose a recipient">
+             <option value="crush">Crush</option><option value="bestie">Bestie</option><option value="lover">Partner</option><option value="coworker">Coworker</option>
+             <option value="mom">Mom</option><option value="dad">Dad</option><option value="sibling">Sibling</option><option value="family">Family</option>
+            </select>
           </div>
-
-          <div id="emoji-slots" class="rounded-xl border border-dashed border-current/25 p-3.5 min-h-[78px] flex flex-wrap items-center justify-center gap-2 mb-3">
+          <input id="recipient" maxlength="28" class="input-surface">
+          <label for="wish-input">Message under the foil</label>
+          <textarea id="wish-input" rows="3" maxlength="190" placeholder="Write a holiday message…" class="input-surface"></textarea>
+          <div class="edit-line edit-prompts">
+            <button id="btn-random-roast" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>New wish</span><span id="template-counter"></span></button>
+            <button id="btn-movie-only" type="button">Movie quote</button>
           </div>
-
+          <span id="builder-ref-badge" class="hidden"></span>
+          <label for="sender-input">Signature</label>
+          <input id="sender-input" type="text" maxlength="32" value="Your favorite menace" placeholder="Your name or nickname" class="input-surface">
+          <div class="edit-line edit-clues">
+            <span>Tap any emoji to swap</span>
+            <button id="btn-auto-encode" type="button">Auto-match</button>
+          </div>
+          <div id="emoji-slots"></div>
           <!-- Inside-Joke Emoji Swapper -->
           <div id="emoji-picker-panel" class="hidden rounded-xl bg-black/8 border border-current/15 p-3 mb-4">
             <div class="flex items-center justify-between mb-2">
@@ -2374,43 +2350,28 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
             <div id="picker-grid" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <label for="recipient" style="display:block;margin:10px 0 6px;font-size:13px">Recipient</label>
-<input id="recipient" maxlength="28" class="input-surface w-full rounded-xl border px-3 py-2">
-<div class="mt-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <label for="wish-input" class="muted-ink block text-[11px] uppercase tracking-[0.16em] font-semibold">
-                Message under the foil
-              </label>
-              <span id="builder-ref-badge" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#e8c682]/25 border border-[#d4a24c]/45"></span>
-            </div>
-            <textarea id="wish-input" rows="3" maxlength="190"
-              placeholder="Write a holiday message…"
-              class="input-surface w-full rounded-xl border px-3.5 py-2.5 text-sm sm:text-base placeholder-current/40 focus:outline-none focus:ring-2 focus:ring-[#d4a24c]/50 resize-none"></textarea>
-          </div>
 
-          <div class="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
-            <label for="sender-input" class="muted-ink text-[11px] uppercase tracking-[0.16em] font-semibold shrink-0">
-              Signature
-            </label>
-            <input id="sender-input" type="text" maxlength="32" value="Your favorite menace"
-              placeholder="Your name or nickname"
-              class="input-surface w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#d4a24c]/50" />
-          </div>
         </div>
       </div>
+      <div id="coverTools"><img id="miniCover" hidden alt="Cover preview" style="width:100%;border-radius:9px">
+<input type="file" hidden id="coverFile" accept="image/jpeg,image/png,image/webp">
+<button id="uploadCover"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span>Upload photo</span></button><button hidden id="recrop">Adjust</button><button hidden id="defaultArt">Remove</button>
+<small hidden id="localHint">Photos stay on this device. Share the PNG to include your photo. Links omit photos.</small>
+</div>
+<dialog id="cropBox" aria-labelledby="cropTitle">
+<h2 id="cropTitle">Adjust your cover photo</h2>
+<p>Drag the photo to reposition it. Use the slider to zoom.</p>
+<canvas id="cropImage" width="1440" height="580" tabindex="0" aria-label="Crop photo. Use arrow keys to move."></canvas>
+<label>Zoom <input type="range" min="1" max="4" step=".01" value="1"></label>
+<label>Show greeting <input type="checkbox" style="flex:none;width:18px;height:18px"></label>
+<footer><button id="cropCancel">Cancel</button><button id="cropApply">Use photo</button></footer>
+</dialog>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button id="btn-copy-link" type="button"
-          class="btn-primary py-3.5 px-5 rounded-2xl text-sm sm:text-base font-semibold cursor-pointer flex items-center justify-center gap-2">
-          <span>Copy Secret Card Link</span>
-          <span aria-hidden="true">🔗</span>
-        </button>
-        <button id="btn-preview-friend" type="button"
-          class="py-3.5 px-5 rounded-2xl text-sm sm:text-base font-semibold bg-white/10 hover:bg-white/15 text-[#fbf7ef] border border-[#d4a24c]/40 transition-colors cursor-pointer flex items-center justify-center gap-2">
-          <span>Friend preview</span>
-          <span aria-hidden="true">👀</span>
-        </button>
+      <div class="edit-actions">
+        <button id="btn-preview-friend" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Preview</button>
+        <button id="btn-copy-link" type="button"><span>Copy link</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg></button>
       </div>
+      <button id="btn-draw-blindbox" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v11h16V10M2 6h20v4H2zM12 6v15M12 6C4 7 4 1 7 1q3 0 5 5 2-5 5-5c3 0 3 6-5 5"/></svg>Draw Blind Box</button>
     </section>
 
     <!-- =========================================================
