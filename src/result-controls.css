@@ -14,7 +14,14 @@
 #screen-result .editRow button{min-height:46px;margin:0;padding:9px 12px}
 #screen-result:not(.writing) #btn-result-customize{background:#ffffff0d;color:#fff2d8;border:1px solid #f2d39d88}
 #screen-result .editRow .send-primary{background:#fff1d1;color:#392519;border:1px solid #fff1d1;box-shadow:none}
-#screen-result.writing .editRow .send-primary,#screen-result.writing .result-more{display:none}
+#screen-result.writing .editRow .send-primary,#screen-result.writing #screen-result .draw-again{display:flex;align-items:center;justify-content:center;gap:9px;width:fit-content;min-height:46px;
+ margin:12px auto 0;padding:9px 23px;border:1px solid #f08c84;background:linear-gradient(155deg,#b33147,#83243a);
+ border-radius:12px;font:750 15px/1.25 system-ui;color:#fff5e3;box-shadow:0 4px 14px #410e205e;cursor:pointer}
+#screen-result .draw-again:hover{background:linear-gradient(155deg,#c63b52,#972943);border-color:#ffb49e}
+#screen-result .draw-again svg{flex:none}
+#screen-result .draw-again:focus-visible{outline:2px solid #ffdab0;outline-offset:3px}
+#screen-result.writing .draw-again{display:none}
+.result-more{display:none}
 #screen-result.locked .editRow{grid-template-columns:repeat(3,minmax(0,1fr)) 46px}
 .result-more{position:relative;min-width:0}
 .result-more summary{display:grid;place-items:center;box-sizing:border-box;min-height:46px;height:100%;padding:0;border:1px solid #f2d39d58;border-radius:10px;

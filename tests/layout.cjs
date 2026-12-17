@@ -90,8 +90,10 @@ for(const page of [html,offline]){
  a(!page.match(/<div class="intro">[\s\S]*?<\/div>/)[0].includes('xmas-settings'));
  a(page.includes("syncLanguagePlacement(name)"));
  a(page.includes('id="result-preferences"><button'));
- a(page.includes("const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children],[btnResultRedraw]]"));
+ a(page.includes("const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children]]"));
  a(!page.includes("function resultMenu("));
+ a(page.includes("row.after(btnResultRedraw)"));
+ a(page.includes("btnResultRedraw.className='draw-again'"));
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('id="share-voice-card"'));
  a(page.includes('source=null;halt()}'));

@@ -2379,7 +2379,10 @@ moreActions.setAttribute('aria-controls','result-action-panel');
 actionPanel.id='result-action-panel';actionPanel.className='result-menu-panel';
 row.append(btnResultCopy,cardActions);
 btnResultCopy.classList.add('send-primary');
-const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children],[btnResultRedraw]];
+const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children]];
+btnResultRedraw.className='draw-again';
+btnResultRedraw.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffedca" stroke-width="1.55" stroke-linejoin="round"><path fill="#f46670" d="M4 10h16v11H4z"/><path fill="#ff7b79" d="M2.5 7h19v4h-19z"/><path d="M12 7v14m0-14C7.2 7 5.8 5.4 6.7 3.6c1.1-2.2 4-.5 5.3 3.4Zm0 0c4.8 0 6.2-1.6 5.3-3.4-1.1-2.2-4-.5-5.3 3.4Z"/></svg><span>Draw again</span>';
+row.after(btnResultRedraw);
 for(const actions of actionGroups){
  const group=document.createElement('div');group.className='result-action-group';
  group.append(...actions);actionPanel.append(group);
