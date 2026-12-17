@@ -41,7 +41,7 @@ for(const page of [html,offline]){
   window:{addEventListener(){}},performance:{now:()=>now},
   covers:coverPairs.map(p=>p.image),coverNames:coverPairs.map(p=>p.name),setInterval:()=>{throw Error('Cover groups must never auto-advance')}};
  const mail={clientWidth:450,addEventListener(k,fn){hostHandlers[k]=fn},contains:()=>true,querySelector:()=>null,querySelectorAll:()=>cards};
- fake.mail=mail;
+ fake.mail=mail;fake.heroMail={dataset:{}};
  const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;prepareHeroCoverGroup()};this.manual=switchHeroGroupByMouse;installHeroCoverGesture(mail);';
  vm.runInNewContext(code,fake);
  a.deepEqual(imagePaths,featureArt[0]);fake.visible(true);
@@ -542,3 +542,21 @@ a.equal(groupAdvances,3,'One mouse round trip still advances');
 a(fs.readFileSync('src/hero-toolbar.css','utf8').includes('-webkit-touch-callout:none'));
 a(!fs.readFileSync('dist/index.html','utf8').includes('data-hero-touch-status'));
 console.log('PASS native touch: hidden three-round-trip gesture, no long-press menu, natural vertical scroll and unchanged mouse gesture.');
+
+// Exercise real click listeners: the secret gesture changes paint order only.
+for(const file of ['dist/index.html','dist/card-source.txt']){
+ const page=require('./hosted.cjs')(file);
+ const start=page.indexOf('let pickedHeroCard='),end=page.indexOf('paintHeroCovers();\nconst jacket=',start);
+ let ms=0,opened=0;
+ const buttons=Array.from({length:3},()=>({attrs:{},firstElementChild:{},addEventListener(k,f){this.fire=f},setAttribute(k,v){this.attrs[k]=v}}));
+ const mail={dataset:{},querySelectorAll:()=>buttons};
+ const api=vm.createContext({mail,performance:{now:()=>ms},clearTimeout(){},setTimeout(){return 1},matchMedia:()=>({matches:true}),fan:buttons.map(parentElement=>({parentElement})),heroCoverGroup:0,heroCoversActive:true,heroCoverGroups:[[10,20,30]],paintHeroCovers(){opened++}});
+ vm.runInContext(page.slice(start,end)+';installHeroPairSelection(mail);this.reset=()=>resetCenterCardLayer(mail);',api);
+ const tap=(n=2,gap=120)=>{ms+=gap;buttons[n].fire({detail:1,stopPropagation(){}})};
+ tap();tap();a(!Object.hasOwn(mail.dataset,'centerBehind'));tap();a(Object.hasOwn(mail.dataset,'centerBehind'));
+ tap();tap();tap();a(!Object.hasOwn(mail.dataset,'centerBehind'));a.equal(opened,0);
+ tap(2,600);tap(2,600);tap(2,600);a(!Object.hasOwn(mail.dataset,'centerBehind'));
+ api.reset();tap();tap();tap();a(Object.hasOwn(mail.dataset,'centerBehind'));
+ api.reset();a(!Object.hasOwn(mail.dataset,'centerBehind'));
+ tap(0);tap(2);a.equal(opened,1,'existing two-card swap still works');
+}

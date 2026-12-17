@@ -1915,6 +1915,10 @@ body:has(#screen-hero:not(.hidden)){
 .mail:not([data-pair-motion]) .mini-slot[aria-pressed="true"]{z-index:2}
 .mail:not([data-pair-motion]) .mini-slot[aria-pressed="true"] .mini{transform:translateY(-19%) scale(1.025);border-color:#f5ca73;box-shadow:0 0 0 1px #f5ca73,.04em .1em 0 #8b5c2f,0 .35em .85em #1007006b}
 .mail[data-pair-motion] .mini-slot .mini{transition:none;transform:none}
+.mail[data-center-behind] .mini-slot:nth-child(-n+2){z-index:1}
+.mail[data-center-behind] .mini-slot:nth-child(3){z-index:0}
+.mail[data-center-behind]:not([data-pair-motion]) .mini-slot:nth-child(3) .mini{transform:none!important}
+
 @media(hover:hover) and (pointer:fine){
  .mail .mini-slot{pointer-events:auto;cursor:grab}
  .mail .mini-slot:hover{z-index:1}

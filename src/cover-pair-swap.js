@@ -1,4 +1,28 @@
 let pickedHeroCard=null,pickedHeroTimer=null,heroPairAnimating=false,heroCoverOrder=null;
+let centerCardTapTimes=[],centerCardLayerMotion=null;
+function centerTripleTap(now,times){
+ const recent=times.filter(t=>now-t>=0&&now-t<=740);
+ if(recent.length&&now-recent[recent.length-1]>340)recent.length=0;
+ recent.push(now);
+ return {times:recent.length===3?[]:recent,toggle:recent.length===3};
+}
+function resetCenterCardLayer(mail){
+ centerCardTapTimes=[];centerCardLayerMotion?.cancel();centerCardLayerMotion=null;
+ if(mail)delete mail.dataset.centerBehind;
+}
+function toggleCenterCardLayer(mail,btn){
+ clearPickedHeroCard();
+ centerCardLayerMotion?.cancel();
+ const back=!Object.hasOwn(mail.dataset,'centerBehind');
+ if(back)mail.dataset.centerBehind='';
+ else delete mail.dataset.centerBehind;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof btn.firstElementChild?.animate==='function'){
+  centerCardLayerMotion=btn.firstElementChild.animate([
+   {translate:'0 '+(back?'-4px':'5px')},
+   {translate:'0 0'}
+  ],{duration:180,easing:'ease-out'});
+ }
+}
 function exchangeCoverSlots(order,a,b){
  const copy=order.slice();[copy[a],copy[b]]=[copy[b],copy[a]];return copy;
 }
@@ -18,6 +42,11 @@ function installHeroPairSelection(mail){
  for(const [second,btn] of buttons.entries())btn.addEventListener('click',async e=>{
   e.stopPropagation();
   if(heroPairAnimating)return;
+  if(second===2&&(pickedHeroCard===null||pickedHeroCard===2)&&e.detail!==0){
+   const tap=centerTripleTap(performance.now(),centerCardTapTimes);
+   centerCardTapTimes=tap.times;
+   if(tap.toggle){toggleCenterCardLayer(mail,btn);return}
+  }else centerCardTapTimes=[];
   if(pickedHeroCard===second){clearPickedHeroCard();return}
   if(pickedHeroCard===null){
    pickedHeroCard=second;btn.setAttribute('aria-pressed','true');

@@ -1220,7 +1220,7 @@ function switchHeroGroupByMouse(){
  const commit=()=>{
   if(!heroCoversActive||document.hidden||heroPairAnimating||heroNextGroup!==next)return;
   if(images.some(image=>!image.complete||!image.naturalWidth))return;
-  heroCoverGroup=next;heroCoverOrder=null;paintHeroCovers();
+  heroCoverGroup=next;heroCoverOrder=null;resetCenterCardLayer(heroMail);paintHeroCovers();
   heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();
  };
  const ready=()=>images.every(image=>image.complete&&image.naturalWidth);
@@ -1408,7 +1408,7 @@ function renderResult(opening=false) {
  syncLanguagePlacement(name);
  heroCoversActive=name==='hero';
  if(heroCoversActive)prepareHeroCoverGroup();
- else clearPickedHeroCard();
+ else {clearPickedHeroCard();resetCenterCardLayer(document.querySelector("#screen-hero .mail"));}
  stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
  window.scrollTo(0,0);
         screenHero.classList.add('hidden');
