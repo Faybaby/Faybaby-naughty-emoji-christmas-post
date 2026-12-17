@@ -271,10 +271,10 @@ for(const page of [html,offline]){
   a.equal(clip.preservesPitch,false);a.equal(clip.webkitPreservesPitch,false);
   clips.push(clip.playbackRate);voices.push(voice.pitch);
  }
- a(clips[0]<.84&&clips[1]>.89&&clips[2]>1.32);
- a(voices[0]<.6&&voices[1]>.85&&voices[2]>1.6);
+ a(clips[0]>1.24&&clips[0]<1.33&&clips[1]>.89&&clips[2]>1.32);
+ a(voices[0]>1.8&&voices[1]>.85&&voices[2]>1.6);
  a.equal(new Set(styles.narrationStyles.map(p=>p.filters.map(f=>f[0]+f[1]).join())).size,3);
- a(styles.narrationStyles[0].drive>2&&styles.narrationStyles[1].drive===0&&styles.narrationStyles[2].wet>=.18);
+ a(styles.narrationStyles[0].id==='tiny'&&styles.narrationStyles[0].drive===0&&styles.narrationStyles[0].echo===0&&styles.narrationStyles[1].drive===0&&styles.narrationStyles[2].wet>=.18);
 
  a(!page.includes('attachQuizLanguage')&&!page.includes('quiz-language'));
  a(!/PANO_NIGHT|PANO_SNOW|PAW_IMGS| Paws| Hooves|Snowy Cabin|Starry Village|\.pawCard|const side=dw|folioQuiz.style.left|\bqx=|\bqy=/.test(page));

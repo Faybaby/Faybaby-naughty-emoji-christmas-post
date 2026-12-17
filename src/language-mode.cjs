@@ -97,7 +97,7 @@ Voice card link copied|语音贺卡链接已复制|音声カードのリンク�
 Link copied without the photo|链接已复制，不含照片|写真なしのリンクをコピーしました|Se copió el enlace sin la foto
 Voice card file saved|语音贺卡文件已保存|音声カードを保存しました|Tarjeta con voz guardada
 Unable to copy the voice card link|无法复制语音贺卡链接|音声カードのリンクをコピーできません|No se pudo copiar el enlace
-Howler|低沉咆哮|吠え声|Bramido
+Tiny Voice|软萌奶音|あどけない声|Voz tierna
 Secret Whisper|贴耳密语|ひそひそ声|Susurro secreto
 Elf Courier|精灵报信|エルフの配達人|Duende mensajero
 The letter turned to confetti|咆哮信化成了纸屑|手紙が紙吹雪になりました|La carta se convirtió en confeti

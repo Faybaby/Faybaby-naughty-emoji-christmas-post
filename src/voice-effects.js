@@ -1,6 +1,6 @@
-// Retained order: previously shared v=0/1/2 still chooses the same slot.
+// Retained slot IDs: previously shared v=0/1/2 links remain compatible.
 const narrationStyles=[
- {id:'growl',clipRate:.81,rate:.82,pitch:.52,volume:.86,filters:[['lowshelf',245,8],['peaking',970,3],['lowpass',4800,0]],drive:2.45,echo:.085,wet:.13},
+ {id:'tiny',clipRate:1.29,rate:.91,pitch:1.86,volume:.82,filters:[['highpass',192,0],['peaking',2150,4],['lowpass',7100,0]],drive:0,echo:0,wet:0},
  {id:'whisper',clipRate:.92,rate:.72,pitch:.89,volume:.64,filters:[['highpass',590,0],['peaking',1350,-8],['highshelf',3400,10]],drive:0,echo:0,wet:0},
  {id:'sprite',clipRate:1.37,rate:1.22,pitch:1.72,volume:.78,filters:[['highpass',290,0],['peaking',1900,8],['highshelf',4150,4]],drive:1.4,echo:.064,wet:.20}
 ];
@@ -39,7 +39,7 @@ function connectNarration(sound,style){
    const shaper=add(ctx.createWaveShaper());shaper.oversample='2x';
    shaper.curve=Float32Array.from({length:1024},(_,i)=>Math.tanh(style.drive*(2*i/1023-1))/Math.tanh(style.drive));link(shaper);
   }
-  const volume=add(ctx.createGain());volume.gain.value=style.id==='whisper'?.80:.63;link(volume);
+  const volume=add(ctx.createGain());volume.gain.value=style.id==='whisper'?.80:style.id==='tiny'?.74:.63;link(volume);
   tail.connect(limiter);
   if(style.echo){
    const delay=add(ctx.createDelay(.25)),wet=add(ctx.createGain());
@@ -56,7 +56,7 @@ function connectNarration(sound,style){
 }
 function chooseNarrator(voices,language,style){
  const matching=voices.filter(v=>v.lang.slice(0,2).toLowerCase()===language.slice(0,2));
- const taste={growl:/fred|daniel|alex|arthur|david|guy|thomas|lee/i,whisper:/whisper|serena|samantha|ava|aria|moira/i,sprite:/zarvox|bells|junior|jester|sandy|flo|kathy/i};
+ const taste={tiny:/junior|sandy|samantha|kathy|ava|zoe|sakura|ting.ting|mei.jia|mónica|monica|paulina/i,whisper:/whisper|serena|samantha|ava|aria|moira/i,sprite:/zarvox|bells|junior|jester|sandy|flo|kathy/i};
  const rank=v=>Number(v.localService)*8+Number(taste[style.id]?.test(v.name))*8+Number(v.lang===language)*2+Number(v.default);
  return matching.sort((a,b)=>rank(b)-rank(a))[0];
 }
