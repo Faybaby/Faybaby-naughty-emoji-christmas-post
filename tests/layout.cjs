@@ -13,7 +13,7 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
 }
 a.equal(index,131);
 const coverPairs=require('../src/covers.json');
-const featureArt=[[115,108,114],[120,113,122],[118,112,110],[116,111,123],[117,109,119],[51,124,125],[45,125,62]];
+const featureArt=[[115,108,114],[118,112,110],[120,113,122],[116,111,123],[117,109,119],[51,124,125],[45,125,62]];
 for(let slot=0;slot<3;slot++)a.equal(new Set(featureArt.map(group=>group[slot])).size,featureArt.length);
 a.deepEqual(featureArt[0],[115,108,114]);
 const preferred=[false,true,true,true,true,false,false];
@@ -56,6 +56,7 @@ for(const page of [html,offline]){
   a(imagePaths.every((art,j)=>art!==before[j]));
   const pick=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
   a(pick>0);
+  if(i===0){a.equal(pick,1);a.equal(imagePaths[2],110);}
   a.equal(preferred[pick],i%3<2);
   if(seen.size===featureArt.length-1)seen.clear();
   a(!seen.has(imagePaths.join('/')));seen.add(imagePaths.join('/'));

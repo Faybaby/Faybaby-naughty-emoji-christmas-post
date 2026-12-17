@@ -15,7 +15,7 @@ const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">So
 // Each row is a coordinated left, right and center trio.
 const heroCoverGroups=[
  [115,108,114], // The requested opening composition.
- [120,113,122], [118,112,110], [116,111,123], [117,109,119], // Niu Lai and Nailong only.
+ [118,112,110], [120,113,122], [116,111,123], [117,109,119], // Niu Lai and Nailong only.
  [51,124,125], // Three Christmas trees.
  [45,125,62] // Ribbon and bells, evergreen tree, Christmas Express.
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));

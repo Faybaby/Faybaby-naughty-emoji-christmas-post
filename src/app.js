@@ -929,6 +929,11 @@ function prepareHeroCoverGroup(){
   }
   // Bring the two recurring characters back sooner, not in a long clump.
   const featured=available.filter(i=>heroCoverPriority[i]),others=available.filter(i=>!heroCoverPriority[i]);
+  // The first change after loading is the hand-picked turquoise card trio.
+  if(heroCoverGroup===0){
+   const openingRotation=featured.indexOf(heroRotationGroups[0]);
+   if(openingRotation>0)featured.unshift(featured.splice(openingRotation,1)[0]);
+  }
   while(featured.length||others.length)heroCoverBag.push(...featured.splice(0,2),...others.splice(0,1));
   if(heroCoverBag[0]===heroCoverGroup)[heroCoverBag[0],heroCoverBag[1]]=[heroCoverBag[1],heroCoverBag[0]];
  }
