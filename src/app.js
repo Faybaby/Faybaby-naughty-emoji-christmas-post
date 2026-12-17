@@ -783,6 +783,14 @@ select.add(new Option('Surprise me',''));cast.forEach((r,i)=>select.add(new Opti
 const mailbox=unboxOverlay.querySelector('.delivery'),flight=document.createElement('div');
 mailbox.before(flight);flight.className='flight';flight.append(mailbox);
 const motes=document.createElement('div');motes.className='motes';unboxOverlay.append(motes);
+const drawStack=document.createElement('div');drawStack.className='blind-draw-stack';
+drawStack.hidden=true;drawStack.setAttribute('aria-hidden','true');
+for(let n=0;n<3;n++){
+ const back=document.createElement('i');back.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20 4 24 16 36 20 24 24 20 36 16 24 4 20 16 16Z"/><circle cx="20" cy="20" r="5"/></svg>';
+ drawStack.append(back);
+}
+unboxOverlay.append(drawStack);
+const BLIND_SHUFFLE_MS=660;
 const MOTE_SVGS=[
  '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
  '<svg viewBox="0 0 24 24"><polygon points="6,3 21,6 18,21 3,18"/></svg>',
@@ -1070,13 +1078,15 @@ const showCover=(onFinish)=>{
  }
  job=requestAnimationFrame(tick);
 };
-function openScene(key,label,done){
+function openScene(key,label,done,shuffle=false){
  if(isUnboxing)return;
  isUnboxing=true;
  xmasSfx.cue('mail');
  const overlay=unboxOverlay,main=document.querySelector('main'),skip=document.getElementById('skipOpen');
  overlay.classList.remove('hidden');main.inert=true;
- showMagic(key);unboxSlotLabel.textContent=label;
+ const shuffling=shuffle&&!reduced.matches;
+ overlay.classList.toggle('blind-shuffling',shuffling);drawStack.hidden=!shuffling;
+ unboxSlotLabel.textContent=label;
  overlay.style.setProperty('--time','1.55s');
  if(!state.classic){const warm=new Image();warm.src=covers[state.coverIndex]}
  let timer=null;
@@ -1084,14 +1094,21 @@ function openScene(key,label,done){
  function finish(){
   clearTimeout(timer);skip.onclick=null;isUnboxing=false;
   main.inert=false;
-  overlay.classList.add('hidden');motes.replaceChildren();
+  overlay.classList.add('hidden');overlay.classList.remove('blind-shuffling');drawStack.hidden=true;motes.replaceChildren();
   done();
  }
  const open=()=>{
   skip.onclick=null;
   showCover(finish);
  };
- timer=setTimeout(open,reduced.matches?60:1550);skip.onclick=finish;
+ const startEnvelope=()=>{
+  drawStack.hidden=true;overlay.classList.remove('blind-shuffling');
+  showMagic(key);
+  timer=setTimeout(open,reduced.matches?60:1550);
+ };
+ skip.onclick=finish;
+ if(shuffling)timer=setTimeout(startEnvelope,BLIND_SHUFFLE_MS);
+ else startEnvelope();
 }
 replay.textContent='Unfold card';
 replay.onclick=()=>{if(isUnboxing||snapshot||folio.open)return;stopChoice?.();showCover(()=>unfold(false))};
@@ -1111,7 +1128,7 @@ function openBlindBox(avoidCurrentRole){
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
   if(scratchMode)quiz(false);
   else unfold(false,prePic);
- });
+ },true);
  showScreen('result',true);
  if(!scratchMode&&!reduced.matches)prePic=makePicture(cardData(),true).catch(()=>null);
 }

@@ -5,6 +5,28 @@
  backdrop-filter:none;
 }
 #unbox-overlay .flight{position:relative;z-index:2;perspective:900px}
+/* The creator draws from three out-of-order backs before the real envelope arrives. */
+#unbox-overlay.blind-shuffling :is(.flight,.glory,small){visibility:hidden;animation:none}
+#unbox-overlay.blind-shuffling .delivery{animation:none}
+#unbox-overlay.blind-shuffling .delivery::before,#unbox-overlay.blind-shuffling :is(.wax,.insert){animation:none}
+.blind-draw-stack[hidden]{display:none}
+.blind-draw-stack{position:absolute;z-index:3;inset:0;display:grid;place-items:center;pointer-events:none;perspective:750px}
+.blind-draw-stack i{grid-area:1/1;display:grid;place-items:center;position:relative;
+ width:clamp(85px,21vw,165px);aspect-ratio:5/7;border:1px solid #efcd8d;border-radius:10px;color:#f6d796;
+ background:radial-gradient(circle,#ffffff16,transparent 60%),repeating-linear-gradient(45deg,#ffe2ac14 0 1px,transparent 1px 10px),var(--back);
+ box-shadow:0 8px 22px #020c0bd9;animation:blindDrawShuffle .66s cubic-bezier(.27,.73,.26,1) both}
+.blind-draw-stack i::before{content:'';position:absolute;inset:6px;border:1px solid #ffe3ad86;border-radius:6px}
+.blind-draw-stack svg{width:33%;height:auto}
+.blind-draw-stack i:nth-child(1){--back:#842b3f;--a:-35%;--b:41%;--c:-10%;--tilt:-15deg;--turn:17deg;--end:-12deg;--height:17px}
+.blind-draw-stack i:nth-child(2){--back:#246854;--a:35%;--b:-41%;--c:11%;--tilt:15deg;--turn:-16deg;--end:10deg;--height:21px}
+.blind-draw-stack i:nth-child(3){--back:#243e64;--a:0%;--b:17%;--c:0%;--tilt:0deg;--turn:6deg;--end:0deg;--height:-17px}
+@keyframes blindDrawShuffle{
+ 0%{opacity:0;transform:translate3d(0,18px,0) rotate(-5deg) scale(.74)}
+ 20%{opacity:1;transform:translate3d(var(--a),-4px,0) rotate(var(--tilt)) scale(.94)}
+ 51%{opacity:1;transform:translate3d(var(--b),var(--height),0) rotate(var(--turn)) scale(.98)}
+ 76%{opacity:1;transform:translate3d(var(--c),-5px,0) rotate(var(--end)) scale(1)}
+ 100%{opacity:0;transform:translate3d(0,2px,0) rotate(0deg) scale(.89)}
+}
 #unbox-overlay .delivery{
  width:min(76vw,380px,58svh);border-radius:10px;
  background:#4b171d;background:linear-gradient(145deg,var(--hi),var(--lo));

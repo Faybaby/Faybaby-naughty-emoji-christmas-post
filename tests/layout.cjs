@@ -102,6 +102,10 @@ for(const page of [html,offline]){
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
  a(page.includes('if(spell.open)drawSpellSnow(ms);'));
  a(page.includes("timer=setTimeout(open,reduced.matches?60:1550)"));
+ a(page.includes('const BLIND_SHUFFLE_MS=660'));
+ a(page.includes('const shuffling=shuffle&&!reduced.matches'));
+ a(page.includes('@keyframes blindDrawShuffle'));
+ a(/unfold\(false,prePic\);\s*\},true\)/.test(page));
  a(page.includes('for(let n=0;n<76;n++)'));
  a(page.includes('@keyframes candyFoilTurn'));
  a(page.includes('@keyframes candyFoilDrift'));
