@@ -19,6 +19,12 @@ assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must 
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
 // Slots are left, right, center. The rabbit is framed in the center of the opening trio.
 const sageTrio=[66,67,145];
+// Display-only art. Do not add indices to the share or blind-box catalog.
+const heroOnlyCovers=[
+ {src:'art/147.webp',name:'Niu Lai with Christmas lights'},
+ {src:'art/149.webp',name:'Nailong holding a Christmas tree'},
+ {src:'art/148.webp',name:'Christmas Zombie with a gift'}
+];
 const heroCoverGroups=[
  [127,134,131], [115,108,114], sageTrio, [112,110,116],
  [120,113,122], [111,123,121], [117,109,119], [68,108,118], [68,69,108], // Niu Lai and Nailong.
@@ -29,9 +35,10 @@ const heroCoverGroups=[
  [133,137,138], [139,62,124], // Two matching repeats complete the last animal trio.
  [141,142,140] // Christmas Pirate and Bunny, with the gingerbread jacket.
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
+heroCoverGroups.push(heroOnlyCovers.map((_,i)=>pairs.length+i));
 assert(heroCoverGroups.every(group=>group.length===3&&new Set(group).size===3&&group.every(i=>i>=0)));
-assert.equal(new Set(heroCoverGroups.flat()).size,pairs.length,'Every cover must appear in the homepage rotation');
-heroCoverGroups.slice(3).forEach(group=>{
+assert.equal(new Set(heroCoverGroups.flat()).size,pairs.length+heroOnlyCovers.length,'Every cover must appear in the homepage rotation');
+heroCoverGroups.slice(3,-1).forEach(group=>{
  const names=group.map(i=>pairs[i].name);
  const niu=names.filter(n=>n.startsWith('Niu Lai')).length;
  const nai=names.filter(n=>n.startsWith('Nailong')).length;
@@ -44,7 +51,7 @@ const blueCoverImages=new Set([48,53,56,57,58,61,108,110,113,117,118,120,123,126
 const warmCoverPool=pairs.flatMap((p,i)=>warmCoverImages.has(p.image)?[i]:[]);
 const blueCoverPool=pairs.flatMap((p,i)=>blueCoverImages.has(p.image)?[i]:[]);
 assert(warmCoverPool.length>=10&&warmCoverPool.every(i=>!blueCoverPool.includes(i)));
-const embed={warmCoverPool,blueCoverPool,sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const embed={warmCoverPool,blueCoverPool,sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(scenes[id].image??id+44)+'.webp)}').join('\n');
 const template=read('index.html')
@@ -68,7 +75,7 @@ const raw=template.replace(/art\/\d+\.webp/g,file=>{
  fs.copyFileSync('src/'+file,output+file);
  return 'data:image/webp;base64,'+asBase64(file);
 });
-assert.equal(assets.size,sceneIds.length+19+pairs.length);
+assert.equal(assets.size,sceneIds.length+19+pairs.length+heroOnlyCovers.length);
 assert(!raw.includes('/* @embed'));
 
 // The online build fetches its portable card file only when requested.

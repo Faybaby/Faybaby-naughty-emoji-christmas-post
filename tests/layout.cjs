@@ -4,25 +4,29 @@ const html=require('./hosted.cjs')(root+'index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
 const ids=Array.from(html.replace(/<img (?:class="(?:mini|post-folio-image|ax-tour-img|ax-rack-img|delivery-mini-img)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
-a.equal(ids.length,137);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:146},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
-a.equal(fs.readdirSync(root+'art').length,137);
+a.equal(ids.length,140);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:149},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
+a.equal(fs.readdirSync(root+'art').length,140);
 let index=0;
 for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  const file=root+'art/'+String(ids[index++]).padStart(2,'0')+'.webp';
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
-a.equal(index,137);
+a.equal(index,140);
 const coverPairs=require('../src/covers.json');
+const bonusArt=[147,149,148];
 const character=name=>/^(Niu Lai|Nailong)/.test(name);
 for(const page of [html,offline]){
  const featureArt=JSON.parse(page.match(/const heroCoverGroups=(\[.*?\]);/)[1])
-  .map(group=>group.map(i=>coverPairs[i].image));
+  .map(group=>group.map(i=>coverPairs[i]?.image??bonusArt[i-coverPairs.length]));
+ const bonusPaths=JSON.parse(page.match(/const heroOnlyCovers=(\[.*?\]);/)[1]).map(x=>x.src);
+ const rotated=[...featureArt];rotated.splice(3,0,rotated.pop());
+ a.deepEqual(rotated[3],bonusArt);
  a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[66,67,145]]);
  a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
  a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
- a.deepEqual(new Set(featureArt.flat()),new Set(coverPairs.map(p=>p.image)));
+ a.deepEqual(new Set(featureArt.flat()),new Set([...coverPairs.map(p=>p.image),...bonusArt]));
  let ordinary=false;
- for(const group of featureArt.slice(3)){
+ for(const group of featureArt.slice(3,-1)){
   a.equal(new Set(group).size,3);
   const names=group.map(id=>coverPairs.find(p=>p.image===id).name);
   if(names.some(character)){
@@ -36,7 +40,7 @@ for(const page of [html,offline]){
  a(start>=0&&end>start);
  const imagePaths=[],preloaded=[],handlers={},hostHandlers={};let now=100;
  class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this)}}
- const cards=featureArt[0].map((_,i)=>({parentElement:{setAttribute(){}},getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>{if(k==='src')imagePaths[i]=path}}));
+ const cards=featureArt[0].map((_,i)=>({parentElement:{setAttribute(){}},getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>{if(k==='src')imagePaths[i]=bonusArt[bonusPaths.indexOf(path)]??path}}));
  const timers=new Map(),motion={matches:false,addEventListener(k,fn){this.change=fn}};let nextTimer=0,focused=false;
  const fake={Image,queueMicrotask:fn=>fn(),matchMedia:()=>motion,setTimeout(fn,ms){timers.set(++nextTimer,{fn,ms});return nextTimer},clearTimeout(id){timers.delete(id)},fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
   window:{addEventListener(){}},performance:{now:()=>now},
@@ -57,10 +61,10 @@ for(const page of [html,offline]){
  const shown=new Set(featureArt[0].concat(featureArt[1]));
  for(let i=0;i<featureArt.length-2;i++){
   const prior=[...imagePaths];fake.manual();
-  const j=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
+  const j=rotated.findIndex(group=>group.join('/')===imagePaths.join('/'));
   a.equal(j,i+2);a.notDeepEqual(prior,imagePaths);for(const id of imagePaths)shown.add(id);
  }
- a.deepEqual(shown,new Set(coverPairs.map(p=>p.image)));
+ a.deepEqual(shown,new Set([...coverPairs.map(p=>p.image),...bonusArt]));
  const still=[...imagePaths];fake.document.hidden=true;fake.manual();a.deepEqual(imagePaths,still);
  fake.document.hidden=false;
  now+=500;hostHandlers.pointerdown(point(160,55,1));handlers.pointermove(point(160,55,1));
@@ -73,6 +77,8 @@ for(const page of [html,offline]){
  const dayOrder=[...featureArt.slice(1),featureArt[0]];
  const trainIndex=dayOrder.findIndex(group=>group[2]===62);
  dayOrder.splice(1,0,dayOrder.splice(trainIndex,1)[0]);
+ dayOrder.splice(3,0,dayOrder.splice(dayOrder.indexOf(featureArt.at(-1)),1)[0]);
+ a.deepEqual(dayOrder[3],bonusArt);
  a.deepEqual(dayOrder[1],[45,43,62],'Christmas Express is centered in the second day trio');
  a.deepEqual(dayOrder[2],[66,67,145],'the exact Zombie trio is third in day mode');
  a.equal(featureArt.filter(group=>group.includes(66)&&group.includes(67)).length,1,'only the zombie trio uses the Gold and Lemon pair');
@@ -343,7 +349,7 @@ for(const [deck,inside] of [[64,143],[65,144],[66,146]]){
  a(html.includes('body[data-deck="'+deck+'"]:not(.customPhoto) .village{background-image:url(art/'+inside+'.webp)'));
 }
 a.equal(resolver(67),7);
-console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 137 inline and hosted images.');
+console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 140 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
 let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){
@@ -582,7 +588,7 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  let ms=0,opened=0;
  const buttons=Array.from({length:3},()=>({attrs:{},firstElementChild:{},addEventListener(k,f){this.fire=f},setAttribute(k,v){this.attrs[k]=v}}));
  const mail={dataset:{},querySelectorAll:()=>buttons};
- const api=vm.createContext({mail,performance:{now:()=>ms},clearTimeout(){},setTimeout(){return 1},matchMedia:()=>({matches:true}),fan:buttons.map(parentElement=>({parentElement})),heroCoverGroup:0,heroCoversActive:true,heroCoverGroups:[[10,20,30]],coverNames:{},paintHeroCovers(){opened++}});
+ const api=vm.createContext({mail,performance:{now:()=>ms},clearTimeout(){},setTimeout(){return 1},matchMedia:()=>({matches:true}),fan:buttons.map(parentElement=>({parentElement})),heroCoverGroup:0,heroCoversActive:true,heroCoverGroups:[[10,20,30]],coverNames:{30:'Regular cover'},paintHeroCovers(){opened++}});
  vm.runInContext(page.slice(start,end)+';installHeroPairSelection(mail);this.reset=()=>resetCenterCardLayer(mail);',api);
  const tap=(n=2,gap=120)=>{ms+=gap;buttons[n].fire({detail:1,stopPropagation(){}})};
  tap();tap();a(!Object.hasOwn(mail.dataset,'centerBehind'));tap();a(Object.hasOwn(mail.dataset,'centerBehind'));

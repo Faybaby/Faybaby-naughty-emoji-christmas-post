@@ -1193,6 +1193,8 @@ const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
+const heroOnlyCovers=/* @embed heroOnlyCovers */[];
+function heroCoverSource(i){return covers[i]??heroOnlyCovers[i-covers.length]?.src}
 function heroOpeningGroup(){return document.documentElement?.dataset.xmasTheme==='day'?1:0}
 function heroRotation(start){
  const order=heroCoverGroups.map((_,i)=>(i+start)%heroCoverGroups.length);
@@ -1200,6 +1202,8 @@ function heroRotation(start){
   const train=order.findIndex(i=>coverNames[heroCoverGroups[i][2]]==='Christmas Express');
   if(train>1)order.splice(1,0,order.splice(train,1)[0]); // Day: train second, zombie third.
  }
+ const showcase=order.indexOf(heroCoverGroups.length-1);
+ if(showcase>3)order.splice(3,0,order.splice(showcase,1)[0]);
  return order;
 }
 let heroFirstGroup=heroOpeningGroup(),heroCoverGroup=heroFirstGroup,heroCoversActive=false;
@@ -1242,13 +1246,14 @@ function prepareHeroCoverGroup(){
  if(!heroCoverBag.length)heroCoverBag=heroRotation(heroFirstGroup);
  heroNextGroup=heroCoverBag.shift();
  heroNextImages=heroCoverGroups[heroNextGroup].map(i=>{
-  const img=new Image();img.src=covers[i];return img;
+  const img=new Image();img.src=heroCoverSource(i);return img;
  });
 }
 function paintHeroCovers(){
  (heroCoverOrder||heroCoverGroups[heroCoverGroup]).forEach((n,i)=>{
-  if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
-  fan[i].setAttribute('alt',coverNames[n]+' Christmas card cover');
+  const src=heroCoverSource(n);
+  if(fan[i].getAttribute('src')!==src)fan[i].setAttribute('src',src);
+  fan[i].setAttribute('alt',heroCoverTitle(n)+' Christmas card cover');
  });
 }
 function switchHeroGroupByMouse(automatic=false){

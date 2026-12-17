@@ -38,6 +38,7 @@ function clearPickedHeroCard(){
  pickedHeroCard=null;
  for(const img of fan)img.parentElement.setAttribute('aria-pressed','false');
 }
+function heroCoverTitle(i){return coverNames[i]??heroOnlyCovers[i-covers.length]?.name}
 function installHeroPairSelection(mail){
  const buttons=[...mail.querySelectorAll('.mini-slot')];
  for(const [second,btn] of buttons.entries())btn.addEventListener('click',async e=>{
@@ -48,7 +49,7 @@ function installHeroPairSelection(mail){
    centerCardTapTimes=tap.times;
    if(tap.toggle){toggleCenterCardLayer(mail,btn);return}
   }else centerCardTapTimes=[];
-  if(second===2&&coverNames[heroCoverGroups[heroCoverGroup][2]]==='Christmas Zombie')return;
+  if(second===2&&heroCoverTitle(heroCoverGroups[heroCoverGroup][2])?.startsWith('Christmas Zombie'))return;
   if(pickedHeroCard===second){clearPickedHeroCard();return}
   if(pickedHeroCard===null){
    pickedHeroCard=second;btn.setAttribute('aria-pressed','true');
