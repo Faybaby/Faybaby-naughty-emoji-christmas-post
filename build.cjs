@@ -1,5 +1,5 @@
 // Run from the repository root with Node.js 18 or later. No network or package install needed.
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const homeGuide=require('./src/home-guide.cjs');
 const playGuides=require('./src/play-guides.cjs');
 const {utility}=require('./src/inner-pages.cjs');
@@ -51,7 +51,23 @@ const blueCoverImages=new Set([48,53,56,57,58,61,108,110,113,117,118,120,123,126
 const warmCoverPool=pairs.flatMap((p,i)=>warmCoverImages.has(p.image)?[i]:[]);
 const blueCoverPool=pairs.flatMap((p,i)=>blueCoverImages.has(p.image)?[i]:[]);
 assert(warmCoverPool.length>=10&&warmCoverPool.every(i=>!blueCoverPool.includes(i)));
-const embed={warmCoverPool,blueCoverPool,sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const roleKeys=new Set(['crush','bestie','lover','mom','dad','sibling','coworker','family']);
+// Backs are independent of the numbered cover catalog. Embed only configured
+// artwork so the hosted and downloaded shuffles use the same local images.
+const shuffleBacks=JSON.parse(read('shuffle-backs.json'));
+const imageTypes={webp:'webp',png:'png',jpg:'jpeg',jpeg:'jpeg',svg:'svg+xml'};
+assert(shuffleBacks.default?.color,'Missing default color in shuffle-backs.json');
+for(const [role,back] of Object.entries(shuffleBacks)){
+ assert(role==='default'||roleKeys.has(role),'Unknown shuffle back role: '+role);
+ if(back.color!==undefined)assert(/^#[a-f0-9]{6}$/i.test(back.color),'Expected #RRGGBB for shuffle back: '+role);
+ if(back.image!=null){
+  const type=imageTypes[path.extname(back.image).slice(1).toLowerCase()];
+  assert(typeof type==='string'&&fs.realpathSync('src/'+back.image).startsWith(fs.realpathSync('src')+path.sep),
+   'Expected a local image under src/ for shuffle back: '+role);
+  back.image='data:image/'+type+';base64,'+asBase64(back.image);
+ }
+}
+const embed={shuffleBacks,warmCoverPool,blueCoverPool,sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(scenes[id].image??id+44)+'.webp)}').join('\n');
 const template=read('index.html')
@@ -75,13 +91,12 @@ const raw=template.replace(/art\/\d+\.webp/g,file=>{
  fs.copyFileSync('src/'+file,output+file);
  return 'data:image/webp;base64,'+asBase64(file);
 });
-assert.equal(assets.size,sceneIds.length+20+pairs.length+heroOnlyCovers.length);
+assert.equal(assets.size,sceneIds.length+19+pairs.length+heroOnlyCovers.length);
 assert(!raw.includes('/* @embed'));
 
 // The online build fetches its portable card file only when requested.
 let site=template;
 const groupCounts={Friends:15,Bestie:10,'Crush & Lover':8,Work:7,Family:10};
-const roleKeys=new Set(['crush','bestie','lover','mom','dad','sibling','coworker','family']);
 let group='';
 const seasonalMessages=read('random-messages.txt').trim().split(/\r?\n/).flatMap(line=>{
  const heading=line.match(/^\[([^\]]+)\]$/);

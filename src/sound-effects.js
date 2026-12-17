@@ -1,7 +1,7 @@
 // Tiny synthesized Foley cues. The page never starts audio without a gesture.
 const xmasSfx=(()=>{
  const key='xmas-sound-effects';
- let enabled=true,ctx=null,bus=null,grain=null,resuming=null,lastScratch=-Infinity;
+ let enabled=true,ctx=null,bus=null,grain=null,resuming=null,lastScratch=-Infinity,lastDomino=-Infinity;
  let nextStroke=0,previousMs=-1,strokeIndex=0,lastPencil=-Infinity,session=0;
  const active=new Set();
  try{enabled=localStorage.getItem(key)!=='off'}catch{}
@@ -18,7 +18,7 @@ const xmasSfx=(()=>{
   }
   active.clear();
   previousMs=-1;nextStroke=strokeIndex=0;
-  lastScratch=lastPencil=-Infinity;
+  lastScratch=lastPencil=lastDomino=-Infinity;
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  window.addEventListener('pagehide',stop);
@@ -110,6 +110,23 @@ const xmasSfx=(()=>{
      texture(t,.16,.186,2100,980,.44);
      tone(783.99,t+.035,.34,.14);
      tone(1174.66,t+.138,.42,.10);
+    }else if(kind==='pleat'){
+     texture(t,.14,.16,2200,570,.45);
+     texture(t+.076,.063,.18,1250,420,.23);
+    }else if(kind==='fan'){
+     texture(t,.24,.13,680,2900,.58);
+     texture(t+.09,.18,.11,2300,970,.42);
+    }else if(kind==='domino'){
+     // Keep a single dry contact if several impacts land on one audio frame.
+     if(t-lastDomino<.04)return;
+     lastDomino=t;
+     const pitch=.92+.16*Math.random();
+     texture(t,.032,.16,1900*pitch,820,.21);
+     tone(340*pitch,t+.002,.046,.074,'sine',152*pitch);
+    }else if(kind==='lift'){
+     texture(t,.15,.11,780,2300,.42);
+     tone(783.99,t+.028,.23,.082);
+     tone(1174.66,t+.094,.35,.064);
     }else if(kind==='turn'){
      // A leaf lifts, flutters twice and settles on the other side.
      texture(t,.16,.219,750,4000,.54);

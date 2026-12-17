@@ -4,14 +4,19 @@ const html=require('./hosted.cjs')(root+'index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
 const ids=Array.from(html.replace(/<img (?:class="(?:mini|post-folio-image|ax-tour-img|ax-rack-img|delivery-mini-img)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
-a.equal(ids.length,141);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:150},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
-a.equal(fs.readdirSync(root+'art').length,141);
+a.equal(ids.length,140);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:149},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
+a.equal(fs.readdirSync(root+'art').filter(f=>f!=='150.webp').length,140);
+// The old cover atlas (150.webp) may remain after an incremental build.
+// Custom backs are independent from the fixed collection of numbered images.
+const backDeclaration=/const shuffleBacks=(.*?);\n/;
+const backs=offline.match(backDeclaration)[1];
+a.deepEqual(JSON.parse(backs),JSON.parse(html.match(backDeclaration)[1]));
 let index=0;
-for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
+for(const m of offline.replace(backDeclaration,'').matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  const file=root+'art/'+String(ids[index++]).padStart(2,'0')+'.webp';
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
-a.equal(index,141);
+a.equal(index,140);
 const coverPairs=require('../src/covers.json');
 const bonusArt=[147,149,148];
 const character=name=>/^(Niu Lai|Nailong)/.test(name);
@@ -262,7 +267,7 @@ for(const page of [html,offline]){
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
  a(page.includes("const shuffling=(shuffle===true||shuffle==='on')&&!reduced.matches"));
 
- a(/unfold\(false,prePic\);\s*\},shuffleDraws\)/.test(page));
+ a(/unfold\(false,prePic\);\s*\},shuffleDraws,draw\)/.test(page));
  a(page.includes('id="hero-wax-shuffle" type="button" aria-label="Envelope seal" aria-pressed="false"'));
  a(!page.includes('id="chooseShuffle"'));
  a(!page.includes('id="chooseMode"'));
@@ -382,7 +387,7 @@ for(const [deck,inside] of [[64,143],[65,144],[66,146]]){
  a(html.includes('body[data-deck="'+deck+'"]:not(.customPhoto) .village{background-image:url(art/'+inside+'.webp)'));
 }
 a.equal(resolver(67),7);
-console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 141 inline and hosted images.');
+console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 140 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
 let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){

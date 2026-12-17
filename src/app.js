@@ -1378,7 +1378,7 @@ const showCover=(onFinish,musical=false)=>{
  }
  job=requestAnimationFrame(tick);
 };
-function openScene(key,label,done,shuffle=false){
+function openScene(key,label,done,shuffle=false,draw=null){
  if(isUnboxing)return;
  isUnboxing=true;
  xmasSfx.cue('mail');
@@ -1391,10 +1391,10 @@ function openScene(key,label,done,shuffle=false){
  unboxSlotLabel.textContent=label;
  overlay.style.setProperty('--time','1.55s');
  if(!state.classic){const warm=new Image();warm.src=covers[state.coverIndex]}
- let timer=null,stopAccordion=null,accordionPending=accordion;
+ let timer=null,stopAccordion=null;
  skip.focus({preventScroll:true});
  function finish(){
-  clearTimeout(timer);accordionPending=false;stopAccordion?.();skip.onclick=null;isUnboxing=false;
+  clearTimeout(timer);stopAccordion?.();skip.onclick=null;isUnboxing=false;
   main.inert=false;
   overlay.classList.add('hidden');overlay.classList.remove('blind-shuffling');drawStack.hidden=true;motes.replaceChildren();
   done();
@@ -1404,23 +1404,16 @@ function openScene(key,label,done,shuffle=false){
   showCover(finish,true);
  };
  const startEnvelope=()=>{
-  accordionPending=false;stopAccordion?.();stopAccordion=null;
+  stopAccordion?.();stopAccordion=null;
   drawStack.hidden=true;overlay.classList.remove('blind-shuffling');
   showMagic(key,shuffling||accordion);
   timer=setTimeout(open,reduced.matches?60:1800);
  };
  skip.onclick=event=>{if(event?.isTrusted)christmasMusic.open(event);finish()};
  if(accordion){
-  timer=setTimeout(startEnvelope,1250);
-  prepareAccordion().then(ready=>{
-   if(!accordionPending)return;
-   clearTimeout(timer);
-   if(!ready){startEnvelope();return}
-   accordionPending=false;
-   stopAccordion=playAccordionDeck(overlay,state.classic?-1:state.coverIndex,coverHue(state.role,design));
-   if(stopAccordion)timer=setTimeout(startEnvelope,ACCORDION_DURATION);
-   else startEnvelope();
-  });
+  stopAccordion=playAccordionDeck(overlay,draw,shuffleBackFor(key));
+  if(stopAccordion)timer=setTimeout(startEnvelope,ACCORDION_DURATION);
+  else startEnvelope();
  }else if(shuffling)timer=setTimeout(startEnvelope,BLIND_SHUFFLE_MS);
  else startEnvelope();
 }
@@ -1438,13 +1431,15 @@ function openBlindBox(avoidCurrentRole,event){
  refreshPhoto();
  const pool=avoidCurrentRole?ROLE_KEYS.filter(k=>k!==state.role):ROLE_KEYS;
  const key=(!avoidCurrentRole&&select.value)||pool[Math.floor(Math.random()*pool.length)],role=ROLES[key];
- drawStationery(undefined,key);
+ const draw=shuffleDraws==='accordion'?accordionDraw():null;
+ if(draw)drawStationery(draw.roll,key);
+ else drawStationery(undefined,key);
  newDelivery(key);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
   if(scratchMode)quiz(false);
   else unfold(false,prePic);
- },shuffleDraws);
+ },shuffleDraws,draw);
  showScreen('result',true);
  if(!scratchMode&&!reduced.matches)prePic=makePicture(cardData(),true).catch(()=>null);
 }
@@ -2933,7 +2928,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
             const loop = ms => {
               if (!canRunSnow()) { snowRaf = 0; lastSnowFrame=0; return; }
               if(spell.open)drawSpellSnow(ms);
-              else drawSnowFrame(true,ms);
+              else if(!unboxOverlay.classList.contains('blind-shuffling'))drawSnowFrame(true,ms);
               snowRaf = requestAnimationFrame(loop);
             };
             snowRaf = requestAnimationFrame(loop);

@@ -26,7 +26,7 @@ async function check(){
   s.send(event,false);fx.cue('turn');fx.stroke(0);fx.play('scratch',{isTrusted:false});
   assert.equal(s.ctx,undefined);
   s.send(event);
-  for(const key of ['turn','stamp','mail']){const p=s.starts;fx.cue(key);assert(s.starts>p)}
+  for(const key of ['turn','stamp','mail','pleat','fan','lift']){const p=s.starts;fx.cue(key);assert(s.starts>p)}
   for(const key of ['envelope','correct','scratch']){const p=s.starts;fx.play(key,{isTrusted:true});assert(s.starts>p)}
   const p=s.starts;fx.play('scratch',{isTrusted:true});assert.equal(s.starts,p);
   let count=0;
@@ -38,13 +38,22 @@ async function check(){
   assert(count>=26&&count<=46,'stroke rate');
   s.toggle();assert.equal(s.sources.size,0);assert.equal(s.settings,'off');
   assert.equal(s.button['aria-pressed'],'false');const muted=s.starts;
-  fx.stroke(0);fx.cue('mail');fx.play('envelope',{isTrusted:true});assert.equal(s.starts,muted);
+  fx.stroke(0);fx.cue('mail');fx.cue('domino');fx.play('envelope',{isTrusted:true});assert.equal(s.starts,muted);
   s.toggle();assert.equal(s.settings,'on');fx.cue('turn');assert(s.starts>muted);
   s.document.hidden=true;s.send('visibilitychange');assert.equal(s.sources.size,0);
   fx.cue('turn');fx.stroke(0);assert.equal(s.sources.size,0);
   s.document.hidden=false;fx.stroke(0);assert(s.sources.size>0);
   fx.stop();assert.equal(s.sources.size,0);
  }
+ const deck=testSystem();
+ deck.send('click');
+ for(let i=0;i<21;i++){
+  deck.ctx.currentTime=i*.081;
+  deck.api.cue('domino');deck.api.cue('domino');
+  assert.equal(deck.starts,2*(i+1),'one contact per domino beat');
+ }
+ deck.api.stop();assert.equal(deck.sources.size,0);
+ deck.api.cue('domino');assert.equal(deck.sources.size,2,'stop resets the impact clock');
  for(const opt of [{fail:true},{unsupported:true},{muted:true}]){
   const s=testSystem(opt);
   s.send('touchend');s.api.cue('stamp');s.api.stroke(10);s.api.play('envelope',{isTrusted:true});assert.equal(s.starts,0);
