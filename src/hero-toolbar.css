@@ -32,5 +32,12 @@
 #hero-wax-shuffle:focus-visible{outline:2px solid #f3d99a;outline-offset:3px}
 #hero-wax-shuffle[aria-pressed="true"] svg{filter:drop-shadow(0 0 .14em #ffd189aa)}
 
-/* Keep the full site name beside sound, music and language on narrow screens. */
-@media(max-width:420px){.hero-header>strong{font-size:clamp(12px,4vw,17px);gap:4px}}
+/* The logo owns its grid cell. It may wrap, but never extends into preferences. */
+#screen-hero .hero-header > strong{min-width:0;max-width:100%}
+#screen-hero .hero-header .hero-wordmark{font:inherit;letter-spacing:inherit;min-width:0}
+#screen-hero .hero-header > strong svg{flex-shrink:0}
+@media(max-width:480px){
+ #screen-hero .hero-header > strong{white-space:normal;font-size:clamp(14px,3.8vw,17px);letter-spacing:-.32px;gap:4px;line-height:1.16}
+ #screen-hero .hero-header > strong svg{width:26px}
+ #screen-hero .hero-header .hero-wordmark{text-wrap:balance}
+}

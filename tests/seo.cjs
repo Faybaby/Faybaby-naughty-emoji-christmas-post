@@ -3,7 +3,7 @@ const {pages,p,origin}=require('../src/seo-pages.cjs');
 const web=fs.readFileSync('dist/index.html','utf8');
 a(Buffer.byteLength(web)<100000);
 a(web.includes('content="Animated Xmas Cards"'));
-a(web.includes('Animated Xmas Cards</a></strong>'));
+a(web.includes('Animated Xmas Cards</span></a></strong>'));
 a(!/Naughty Emoji/.test(web));
 for(const url of ['privacy','contact','terms','about']){
  const ss=fs.readFileSync('dist/'+url+'/index.html','utf8');
