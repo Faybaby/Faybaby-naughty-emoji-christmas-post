@@ -865,10 +865,13 @@ function showMagic(k){
  unboxOverlay.style.setProperty('--hi',bright);unboxOverlay.style.setProperty('--lo',dark);
  mailbox.querySelector('.wax').innerHTML=MOTE_SVGS[j];
  unboxOverlay.querySelector('small').textContent='✦  '+tag.toUpperCase()+'  ✦';
- unboxPrint.hidden=state.classic;
- unboxMark.hidden=!state.classic;
- if(state.classic){unboxPrint.removeAttribute('src');unboxMark.innerHTML=MOTE_SVGS[j]}
- else unboxPrint.src=covers[state.coverIndex];
+ // Print the actual inside illustration on the note, not the glossy jacket cover.
+ const illustration=!state.classic&&!applied
+  ?getComputedStyle(resultCard.querySelector('.village')).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1]:null;
+ unboxPrint.hidden=!illustration;
+ unboxMark.hidden=!!illustration;
+ if(illustration)unboxPrint.src=illustration;
+ else{unboxPrint.removeAttribute('src');unboxMark.innerHTML=MOTE_SVGS[j]}
  motes.replaceChildren();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  // The front layer reads as foil ejected from the opening; fine sugar flecks follow.

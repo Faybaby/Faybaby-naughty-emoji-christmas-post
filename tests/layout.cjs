@@ -125,7 +125,9 @@ for(const page of [html,offline]){
  a.equal((page.match(/'Reading aloud';showVoiceHowler\(\)/g)||[]).length,2);
  a(page.includes("spell.classList.remove('live');showVoiceRest()"));
  a(!page.includes('for(let n=0;n<48;n++)'));
- a(page.includes('unboxPrint.src=covers[state.coverIndex]'));
+ a(page.includes('if(illustration)unboxPrint.src=illustration'));
+ a(!page.includes('unboxPrint.src=covers[state.coverIndex]'));
+ a(page.includes('mask-composite:intersect'));
  a(page.includes('@keyframes unboxLetterRise'));
  a(page.includes("data.voice===true?'Play voice card':'Voice card'"));
  const voiceCode=page.slice(page.indexOf('function voiceSharePayload('),page.indexOf('async function copyVoiceUrl('));
