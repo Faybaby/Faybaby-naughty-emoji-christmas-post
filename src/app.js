@@ -2012,7 +2012,7 @@ function drawVoicePortrait(data){
   voicePortrait.onload=()=>{
    if(run!==voicePortraitRun||!spell.open){resolve(false);return}
    voicePortraitRevision++;
-   if(!spell.classList.contains('live'))showVoiceRest();
+   if(!spell.classList.contains('live')&&!voiceEntrance)showVoiceRest();
    else if(letterUnavailable)showPaperCard();
    resolve(true);
   };
@@ -2056,6 +2056,10 @@ function snowfallWeather(ms){
  const swell=(1-Math.cos(2*Math.PI*ms/20000))/2;
  return {size:.68+.74*swell,coverage:.54+.46*swell,drift:.74+.45*swell};
 }
+function homeSnowSpeed(ms){
+ const gust=(1-Math.cos(2*Math.PI*ms/15600))/2;
+ return .48+1.56*gust;
+}
 function snowFade(coverage,gate){
  return Math.max(0,Math.min(1,(coverage-gate)/.18));
 }
@@ -2096,56 +2100,86 @@ function drawSpellSnow(ms){
 }
 addEventListener('resize',()=>{if(spell.open)resizeSpellSnow()});
 spell.append(spellSnow,paper,rig);rig.append(stage,fallback,voicePortrait);fallback.hidden=true;
-let originCard,paperFlight,turning=false,progress=0,waitSpeak;
+let originCard,flightRect,paperFlight,turning=false,progress=0,waitSpeak;
+let voiceEntrance=false,pendingFolioVoice=null;
+function voiceSwallowPose(t){
+ const smooth=(lo,hi)=>{const z=Math.max(0,Math.min(1,(t-lo)/(hi-lo)));return z*z*(3-2*z)};
+ const lift=smooth(0,.30),curl=smooth(.11,.72),bite=smooth(.51,.89),gulp=smooth(.78,1);
+ return {
+  approach:smooth(0,.85), lift:lift*(1-bite), curl, bite, gulp,
+  roll:-13*lift+21*curl-8*bite,
+  sx:(1+.12*lift)*(1-.93*bite),sy:(1+.08*lift)*(1-.97*bite),
+  paper:1-smooth(.77,.93), howler:smooth(.16,.58),
+  jaw:.88*smooth(.26,.65)*(1-smooth(.74,.91))+.38*smooth(.88,.97),
+  follow:1+.12*gulp-.12*smooth(.88,1), controls:smooth(.87,1)
+ };
+}
 function pose(x){
  progress=x;
- const ease=z=>{z=Math.max(0,Math.min(1,z));return z*z*(3-2*z)};
- const r=originCard.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
- const dx=innerWidth/2-cx,dy=(innerHeight-124)/2-cy;
- const move=ease(x/.76),bend=ease((x-.08)/.56),rise=ease((x-.55)/.45);
- const scale=1+move*(Math.min(1,innerWidth*.88/r.width,(innerHeight-125)/r.height)-1);
- paper.style.cssText='top:'+cy+'px;left:'+cx+'px;width:'+r.width+'px;height:'+r.height+'px;transform:translate(-50%,-50%) translate('+dx*move+'px,'+dy*move+'px) scale('+scale+') rotate('+(-5*move)+'deg);opacity:'+(1-ease((x-.59)/.07));
+ const v=voiceSwallowPose(x),r=flightRect,cx=r.x+r.width/2,cy=r.y+r.height/2;
+ const dx=innerWidth/2-cx,dy=(innerHeight-120)/2-cy;
+ const bump=Math.min(innerHeight*.115,82)*v.lift;
+ const fit=Math.min(1,innerWidth*.79/r.width,(innerHeight-100)/r.height);
+ const depth=1-(1-fit)*v.approach;
+ paper.style.cssText='top:'+cy+'px;left:'+cx+'px;width:'+r.width+'px;height:'+r.height+'px;transform:translate(-50%,-50%) translate('+dx*v.approach+'px,'+(dy*v.approach-bump)+'px) rotate('+v.roll+'deg) scale('+(depth*v.sx)+','+(depth*v.sy)+');opacity:'+v.paper;
  [...paper.children].forEach((half,j)=>{
- half.style.transform='rotateX('+((j?-1:1)*bend*89.95)+'deg)';
- half.style.setProperty('--shade',bend*.65)
+  half.style.transform='rotateX('+((j?-1:1)*v.curl*61)+'deg)';
+  half.style.setProperty('--shade',v.curl*.28);
  });
- rig.style.transform='translate(-50%,-50%) rotate('+(-5*(1-rise))+'deg) scale('+(.94+.06*rise)+','+(.035+.965*rise)+')';
- rig.style.opacity=ease((x-.51)/.1);
- spell.style.setProperty('--dim',ease(x/.75));spell.style.setProperty('--ctrl',rise);
+ if(x>.16&&(!rig.classList.contains('howling')||restingVoice)){showVoiceHowler()}
+ rig.style.transform='translate(-50%,-50%) rotate('+(-5*(1-v.approach))+'deg) scale('+(.83+.17*v.approach)*v.follow+')';
+ rig.style.opacity=v.howler;
+ mouth(v.jaw);
+ spell.style.setProperty('--dim',String(.25+.75*v.approach));spell.style.setProperty('--ctrl',String(v.controls));
 }
 function fly(to){
  cancelAnimationFrame(paperFlight);
- const start=performance.now(),from=progress,dur=reduced.matches?0:Math.abs(to-from)*(to?1220:880);
+ const start=performance.now(),from=progress,dur=reduced.matches?0:Math.abs(to-from)*(to?1440:760);
  function step(now){
- const f=dur?Math.min(1,(now-start)/dur):1;
- pose(from+(to-from)*f);
- if(f<1)paperFlight=requestAnimationFrame(step);
- else if(!to){originCard.style.visibility='';paper.replaceChildren();spell.close();turning=false}
+  const f=dur?Math.min(1,(now-start)/dur):1;
+  pose(from+(to-from)*f);
+  if(f<1){paperFlight=requestAnimationFrame(step);return}
+  voiceEntrance=false;
+  if(to){
+   paper.style.visibility='hidden';
+   if(spell.open&&!turning)speakLetter();
+  }else{
+   originCard.style.visibility='';paper.replaceChildren();spell.close();turning=false;
+  }
  }
- step(start)
+ step(start);
 }
 function home(){
  if(turning||!spell.open)return;
- turning=true;clearTimeout(waitSpeak);halt();fly(0)
+ turning=true;voiceEntrance=true;clearTimeout(waitSpeak);halt(true);
+ const landing=originCard.getBoundingClientRect();if(landing.width>0&&landing.height>0)flightRect=landing;
+ paper.style.visibility='';fly(0);
 }
 function startFoldVoice(el){
  christmasMusic.voice(true);
- originCard=el;fallback.textContent=voiceText;voiceShareStatus.textContent='';
+ const snapshot=pendingFolioVoice;pendingFolioVoice=null;
+ originCard=el;flightRect=snapshot?.rect||el.getBoundingClientRect();fallback.textContent=voiceText;voiceShareStatus.textContent='';
  paper.replaceChildren();
+ paper.style.visibility='';
  for(let i=0;i<2;i++){
- const panel=document.createElement('div'),copy=el.cloneNode(true);
- copy.querySelectorAll('canvas').forEach(n=>n.remove());
- copy.style.cssText+=';width:100%;position:absolute;left:0;top:'+(i?'-100%':'0')+';margin:0;transition:none;animation:none;visibility:visible';
- panel.append(copy);paper.append(panel)
+  const panel=document.createElement('div');
+  const copy=snapshot?document.createElement('canvas'):el.cloneNode(true);
+  if(snapshot){
+   copy.width=snapshot.image.width;copy.height=snapshot.image.height;
+   copy.getContext('2d').drawImage(snapshot.image,0,0);
+  }else copy.querySelectorAll('canvas').forEach(n=>n.remove());
+  copy.style.cssText+=';width:100%;position:absolute;left:0;top:'+(i?'-100%':'0')+';margin:0;transition:none;animation:none;visibility:visible';
+  panel.append(copy);paper.append(panel);
  }
+ progress=0;voiceEntrance=true;restingVoice=true;
  paper.inert=true;spell._opener=document.activeElement;spell.showModal();drawVoicePortrait(voiceCardData);resizeSpellSnow();syncSnow();el.style.visibility='hidden';mouth(0);fly(1);
- play.textContent='Stop';waitSpeak=setTimeout(()=>{if(spell.open&&!turning)speakLetter()},reduced.matches?0:1090)
+ play.textContent='Stop';
 }
 
-let renderLetter,level=0,letterFrame=0,letterRendering=false,letterUnavailable=false;
+let renderLetter,level=0,letterFrame=0,letterRendering=false,letterUnavailable=false,restingVoice=true;
 function showVoiceRest(){
  cancelAnimationFrame(letterFrame);letterRendering=false;
- rig.classList.remove('howling');stage.hidden=true;
+ restingVoice=true;rig.classList.remove('howling');stage.hidden=true;
  showPaperCard();
 }
 function showPaperCard(){
@@ -2153,7 +2187,7 @@ function showPaperCard(){
  voicePortrait.hidden=!ready;fallback.hidden=ready;
 }
 function showVoiceHowler(){
- rig.classList.add('howling');voicePortrait.hidden=true;
+ restingVoice=false;rig.classList.add('howling');voicePortrait.hidden=true;
  stage.hidden=letterUnavailable;fallback.hidden=true;
  if(letterUnavailable)showPaperCard();
  mouth(0);
@@ -2294,10 +2328,10 @@ function buildLetter(){
  shapes.forEach(f=>f());R.render(scene,cam)
  }
 }
-function halt(){
+function halt(keepHowler=false){
  voiceRun++;cancelAnimationFrame(frame);if(source){source.onended=null;source.pause();source.removeAttribute("src");source=null}
  if(utter){utter=null;speechSynthesis.cancel()}
- spell.classList.remove('live');showVoiceRest();mouth(0);play.textContent='Play again';info.textContent='Choose a reading style';
+ spell.classList.remove('live');if(!keepHowler){showVoiceRest();mouth(0)}play.textContent='Play again';info.textContent='Choose a reading style';
 }
 function styleVoice(i){
  tone=i;spell.dataset.tone=i;modes.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -2346,7 +2380,7 @@ function speakLetter(){
 }
 function speakLetterNow(){
  const language=/\p{Script=Han}/u.test(voiceText)?'zh-CN':'en-US';
- halt();delete info.dataset.error;const id=voiceRun;
+ halt(!restingVoice);delete info.dataset.error;const id=voiceRun;
  const fail=()=>{if(id===voiceRun){halt();info.dataset.error='1';info.textContent='No voice available for this text. Check your device speech settings.'}};
  spell.classList.add('live');play.textContent='Stop';info.textContent='Preparing voice…';
  const style=narrationStyles[tone]||narrationStyles[0];
@@ -2376,9 +2410,9 @@ function speakLetterNow(){
  function tick(){if(id!==voiceRun)return;mouth((levels[Math.floor(sound.currentTime*25)]||0)/100);frame=requestAnimationFrame(tick)}tick()
  }).catch(device)
 }
-modes.forEach((b,i)=>b.onclick=()=>{if(turning)return;clearTimeout(waitSpeak);selection=i;styleVoice(i);speakLetter()});
-play.onclick=()=>{if(progress<1)return;if(spell.classList.contains('live'))halt();else speakLetter()};
-spell.onclose=()=>{halt();clearVoicePortrait();voiceCardData=null;christmasMusic.voice(false);syncSnow();spell._opener?.focus?.();};pick('.dismiss').onclick=home;
+modes.forEach((b,i)=>b.onclick=()=>{if(turning||voiceEntrance)return;clearTimeout(waitSpeak);selection=i;styleVoice(i);speakLetter()});
+play.onclick=()=>{if(progress<1||turning||voiceEntrance)return;if(spell.classList.contains('live'))halt();else speakLetter()};
+spell.onclose=()=>{cancelAnimationFrame(paperFlight);voiceEntrance=false;halt();clearVoicePortrait();voiceCardData=null;christmasMusic.voice(false);syncSnow();spell._opener?.focus?.();};pick('.dismiss').onclick=home;
 spell.oncancel=e=>{e.preventDefault();home()};
 for(const section of [screenResult,screenBuilder,screenUnwrap]){
  const b=document.createElement('button');b.className='voiceBtn voice-wand';b.type='button';
@@ -2755,7 +2789,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
       // =========================================================
       const snowCanvas = document.getElementById('snow-canvas');
       const ctx = snowCanvas.getContext('2d');
-      let flakes = [], snowW = 0, snowH = 0, snowRaf = 0, snowResizeTimer = null;
+      let flakes = [], snowW = 0, snowH = 0, snowRaf = 0, snowResizeTimer = null, lastSnowFrame = 0;
 
       function resizeSnow() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2779,11 +2813,14 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
 
       function drawSnowFrame(advance, ms=performance.now()) {
         const weather=snowfallWeather(ms);
+        const dt=lastSnowFrame?Math.max(0,Math.min(32,ms-lastSnowFrame))/16.667:1;
+        if(advance)lastSnowFrame=ms;
+        const speed=screenHero.classList.contains('hidden')?weather.drift:homeSnowSpeed(ms);
         ctx.clearRect(0, 0, snowW, snowH);
         for (const f of flakes) {
           if (advance) {
-            f.y += f.vy * weather.drift;
-            f.x += f.vx;
+            f.y += f.vy * speed * dt;
+            f.x += f.vx * (.65+.35*speed) * dt;
             if (f.y > snowH + 5) { f.y = -5; f.x = Math.random() * snowW; }
             if (f.x > snowW + 5) f.x = -5;
             if (f.x < -5) f.x = snowW + 5;
@@ -2807,7 +2844,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
         if (canRunSnow()) {
           if (!snowRaf) {
             const loop = ms => {
-              if (!canRunSnow()) { snowRaf = 0; return; }
+              if (!canRunSnow()) { snowRaf = 0; lastSnowFrame=0; return; }
               if(spell.open)drawSpellSnow(ms);
               else drawSnowFrame(true,ms);
               snowRaf = requestAnimationFrame(loop);
@@ -2816,7 +2853,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
           }
         } else if (snowRaf) {
           cancelAnimationFrame(snowRaf);
-          snowRaf = 0;
+          snowRaf = 0;lastSnowFrame=0;
         }
       }
 
@@ -2873,7 +2910,7 @@ function celebrateLandedCard(card,sec){
   }
  });
 }
-function finishFold(){
+function finishFold({forVoice=false}={}){
  xmasSfx.stop();
  const ctx=folioContext;
  if(!ctx)return;
@@ -2898,7 +2935,7 @@ function finishFold(){
  if(wide!==(manualLayout??desktopLayout.matches))fitDevice();
  syncSnow();
  ctx.opener?.focus?.({preventScroll:true});
- celebrateLandedCard(card,sec);
+ if(!forVoice)celebrateLandedCard(card,sec);
 }
 folio.oncancel=e=>{e.preventDefault();finishFold()};
 folio.onclose=()=>{if(!folio.open)finishFold()};
@@ -2907,9 +2944,25 @@ folioRead.onclick=()=>{
  const ctx=folioContext;
  if(!ctx||folioRead.hidden)return;
  const section=ctx.friend?screenUnwrap:screenResult;
- finishFold();
- section.querySelector('.voice-wand')?.click();
+ pendingFolioVoice=captureFolioVoice();
+ finishFold({forVoice:true});
+ try{section.querySelector('.voice-wand')?.click()}finally{pendingFolioVoice=null}
 };
+function captureFolioVoice(){
+ if(reduced.matches)return null;
+ const rect=sheet.getBoundingClientRect(),parts=sheet.querySelectorAll('#upper canvas,#lower canvas');
+ if(rect.width<1||rect.height<1||parts.length!==2)return null;
+ const image=document.createElement('canvas'),dpr=Math.min(devicePixelRatio||1,1.5);
+ image.width=Math.ceil(rect.width*dpr);image.height=Math.ceil(rect.height*dpr);
+ const g=image.getContext('2d');
+ if(!g)return null;
+ g.scale(dpr,dpr);
+ for(const part of parts){
+  const pos=part.getBoundingClientRect();
+  g.drawImage(part,Math.round(pos.x-rect.x),Math.round(pos.y-rect.y),Math.ceil(pos.width),Math.ceil(pos.height));
+ }
+ return {rect,image};
+}
 // The revealed paper is a mouse shortcut; the Read letter button remains
 // the keyboard and touch entry, and the paper never steals scratch gestures.
 sheet.addEventListener('click',e=>{

@@ -140,8 +140,8 @@ for(const page of [html,offline]){
  const read={},callOrder=[],mockSection=name=>({querySelector(selector){a.equal(selector,'.voice-wand');return {click(){callOrder.push(name)}}}});
  const sheetEvents={};
  read.click=()=>read.onclick();
- const runFolioVoice=vm.runInNewContext('friend=>{let folioContext={friend};'+folioVoice+';return sheetEvents.click}',{
-   sheetEvents,sheet:{addEventListener(name,handler){sheetEvents[name]=handler}},folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(){callOrder.push('close folio')}
+ const runFolioVoice=vm.runInNewContext('friend=>{let folioContext={friend},pendingFolioVoice;'+folioVoice+';return sheetEvents.click}',{
+   sheetEvents,reduced:{matches:true},sheet:{addEventListener(name,handler){sheetEvents[name]=handler}},folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(opts){a.equal(opts.forVoice,true);callOrder.push('close folio')}
  });
  read.hidden=true;runFolioVoice(true)({pointerType:'mouse'});a.deepEqual(callOrder,[]);
  read.hidden=false;runFolioVoice(true)({pointerType:'touch'});a.deepEqual(callOrder,[]);
@@ -153,11 +153,28 @@ for(const page of [html,offline]){
  a(page.includes('christmasMusic.voice(false)'));
  a(page.includes('source=null;halt()}'));
  const snowCode=page.slice(page.indexOf('function snowfallWeather('),page.indexOf('const spellFlakes='));
- const snow=vm.runInNewContext(snowCode+';({snowfallWeather,snowFade})');
+ const snow=vm.runInNewContext(snowCode+';({snowfallWeather,homeSnowSpeed,snowFade})');
  const light=snow.snowfallWeather(0),heavy=snow.snowfallWeather(10000),again=snow.snowfallWeather(20000);
  a(heavy.size>2*light.size&&heavy.coverage>light.coverage&&heavy.drift>light.drift);
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
  a(page.includes('if(spell.open)drawSpellSnow(ms);'));
+ a(snow.homeSnowSpeed(7800)>4*snow.homeSnowSpeed(0));
+ a.equal(snow.homeSnowSpeed(15600),snow.homeSnowSpeed(0));
+ for(let ms=0;ms<15600;ms+=100)a(Math.abs(snow.homeSnowSpeed(ms+16)-snow.homeSnowSpeed(ms))<.007);
+ a(page.includes("screenHero.classList.contains('hidden')?weather.drift:homeSnowSpeed(ms)"));
+ const poseText=page.slice(page.indexOf('function voiceSwallowPose('),page.indexOf('function pose(x)'));
+ const swallow=vm.runInNewContext(poseText+';voiceSwallowPose');
+ a.equal(swallow(0).paper,1);a.equal(swallow(0).howler,0);
+ a(swallow(.55).howler>.9&&swallow(.55).paper===1&&swallow(.66).jaw>.8);
+ a(swallow(.86).sy<.07&&swallow(.86).howler===1);
+ a.equal(swallow(1).paper,0);a.equal(swallow(1).controls,1);
+ for(let i=0;i<143;i++){
+  const earlier=swallow(i/144),next=swallow((i+1)/144);
+  a(Math.abs(earlier.sx-next.sx)<.06&&Math.abs(earlier.roll-next.roll)<.7);
+ }
+ a(page.includes('if(!forVoice)celebrateLandedCard(card,sec)'));
+ a(page.includes("copy.getContext('2d').drawImage(snapshot.image,0,0)"));
+
  a(page.includes("timer=setTimeout(open,reduced.matches?60:1800)"));
  a(page.includes('const BLIND_DRAW_COUNT=10,BLIND_BASE_MS=690,DRAW_SLOW_EXTRA_MS=420'));
  a(page.includes('2*Math.PI*slot/count+2.55*spin'));
@@ -210,7 +227,7 @@ for(const page of [html,offline]){
  a(page.includes('@keyframes candyFoilTurn'));
  a(page.includes('@keyframes candyFoilDrift'));
  a.equal((page.match(/'Reading aloud';showVoiceHowler\(\)/g)||[]).length,2);
- a(page.includes("spell.classList.remove('live');showVoiceRest()"));
+ a(page.includes("spell.classList.remove('live');if(!keepHowler){showVoiceRest();mouth(0)}"));
  a(!page.includes('for(let n=0;n<48;n++)'));
  a(page.includes('if(illustration)unboxPrint.src=illustration'));
  a(!page.includes('unboxPrint.src=covers[state.coverIndex]'));

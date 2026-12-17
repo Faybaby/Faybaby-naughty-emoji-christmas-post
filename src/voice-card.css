@@ -4,6 +4,8 @@
 .voice-wand-icon{flex:none;color:#edcb85}
 #spell .voiceRig{width:min(74vw,calc((100dvh - 154px)*.66),435px);height:auto;aspect-ratio:2/3;top:calc((100dvh - 120px)/2);display:grid;place-items:center}
 /* The original talking paper takes over only while the voice is audible. */
+#spell .foldingPage{z-index:3;will-change:transform,opacity}
+#spell .foldingPage canvas{display:block;height:auto;max-height:none}
 #spell .voiceRig.howling{width:min(100vw,calc((100dvh - 154px)*1.11),780px);aspect-ratio:10/9}
 #spell .voiceRig.howling .paperJaw{
  inset:12% 20%;overflow:hidden;transform:perspective(700px) rotateY(12deg) scaleY(var(--jaw,1));
