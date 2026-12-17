@@ -2012,8 +2012,8 @@ function drawVoicePortrait(data){
   voicePortrait.onload=()=>{
    if(run!==voicePortraitRun||!spell.open){resolve(false);return}
    voicePortraitRevision++;
-   if(!spell.classList.contains('live')&&!voiceEntrance)showVoiceRest();
-   else if(letterUnavailable)showPaperCard();
+   if(!spell.classList.contains('live')&&!voiceEntrance&&!voiceSpent)showVoiceRest();
+   else if(letterUnavailable&&!voiceSpent)showPaperCard();
    resolve(true);
   };
   voicePortrait.onerror=()=>resolve(false);
@@ -2102,6 +2102,7 @@ addEventListener('resize',()=>{if(spell.open)resizeSpellSnow()});
 spell.append(spellSnow,paper,rig);rig.append(stage,fallback,voicePortrait);fallback.hidden=true;
 let originCard,flightRect,paperFlight,turning=false,progress=0,waitSpeak;
 let voiceEntrance=false,pendingFolioVoice=null;
+/* @embed voice-interaction.js */
 function voiceSwallowPose(t){
  const smooth=(lo,hi)=>{const z=Math.max(0,Math.min(1,(t-lo)/(hi-lo)));return z*z*(3-2*z)};
  const lift=smooth(0,.30),curl=smooth(.11,.72),bite=smooth(.51,.89),gulp=smooth(.78,1);
@@ -2151,20 +2152,23 @@ function fly(to){
 }
 function home(){
  if(turning||!spell.open)return;
+ if(voiceSpent){originCard.style.visibility='';spell.close();return}
+ clearHowlerShards();releaseLook();
  turning=true;voiceEntrance=true;clearTimeout(waitSpeak);halt(true);
- const landing=originCard.getBoundingClientRect();if(landing.width>0&&landing.height>0)flightRect=landing;
+ const landing=originCard.getBoundingClientRect();if(!voiceReturnFolio&&landing.width>0&&landing.height>0)flightRect=landing;
  paper.style.visibility='';fly(0);
 }
 function startFoldVoice(el){
  christmasMusic.voice(true);
  const snapshot=pendingFolioVoice;pendingFolioVoice=null;
+ voiceReturnFolio=!!snapshot?.restoreFolio;clearHowlerShards();lookYaw=lookPitch=0;
  originCard=el;flightRect=snapshot?.rect||el.getBoundingClientRect();fallback.textContent=voiceText;voiceShareStatus.textContent='';
  paper.replaceChildren();
  paper.style.visibility='';
  for(let i=0;i<2;i++){
   const panel=document.createElement('div');
-  const copy=snapshot?document.createElement('canvas'):el.cloneNode(true);
-  if(snapshot){
+  const copy=snapshot?.image?document.createElement('canvas'):el.cloneNode(true);
+  if(snapshot?.image){
    copy.width=snapshot.image.width;copy.height=snapshot.image.height;
    copy.getContext('2d').drawImage(snapshot.image,0,0);
   }else copy.querySelectorAll('canvas').forEach(n=>n.remove());
@@ -2322,14 +2326,14 @@ function buildLetter(){
  return (time,amp)=>{
  if(last!==voiceText||voicePostmark!==state.postmark||lastPortrait!==voicePortraitRevision)write();
  t=time;A+=.67*(amp-A);sw=.5*sin(7*t)+.5*A;
- h=1.16+[.86,.48,.73][tone]*A+.08*sin(t*3);
- book.rotation.set(.265+.06*cos(t*2.6)-A*.06,.44+.16*sin(t*1.85)+A*.09,.06*sin(t*3.4)-.04+A*.042*sin(21*t));
+ h=1.07+[2.05,1.39,1.81][tone]*A+.10*sin(t*3);
+ book.rotation.set(.265+.06*cos(t*2.6)-A*.06+lookPitch,.44+.16*sin(t*1.85)+A*.09+lookYaw,.06*sin(t*3.4)-.04+A*.042*sin(21*t));
  book.position.y=.08*sin(3*t)+.15*A+.14;
  shapes.forEach(f=>f());R.render(scene,cam)
  }
 }
 function halt(keepHowler=false){
- voiceRun++;cancelAnimationFrame(frame);if(source){source.onended=null;source.pause();source.removeAttribute("src");source=null}
+ voiceRun++;cancelAnimationFrame(frame);disconnectNarration?.();disconnectNarration=null;if(source){source.onended=null;source.pause();source.removeAttribute("src");source=null}
  if(utter){utter=null;speechSynthesis.cancel()}
  spell.classList.remove('live');if(!keepHowler){showVoiceRest();mouth(0)}play.textContent='Play again';info.textContent='Choose a reading style';
 }
@@ -2350,21 +2354,8 @@ function getAudioUrl(key,b64){
  return url;
 }
 window.addEventListener('pagehide',()=>{_audioUrls.forEach(u=>URL.revokeObjectURL(u));_audioUrls.clear();});
-// Built-in clips use pitch-linked playback; device voices get their own rate and pitch.
-const narrationStyles=[
- {clipRate:1, rate:.96,pitch:1,volume:.88},
- {clipRate:.83,rate:.79,pitch:.76,volume:.72},
- {clipRate:1.21,rate:1.13,pitch:1.29,volume:.9}
-];
-function styleRecording(audio,style){
- for(const key of ['preservesPitch','webkitPreservesPitch','mozPreservesPitch']){
-  if(key in audio)audio[key]=false;
- }
- audio.playbackRate=style.clipRate;audio.volume=style.volume;
-}
-function styleDeviceReading(utterance,style){
- utterance.pitch=style.pitch;utterance.rate=style.rate;utterance.volume=style.volume;
-}
+/* @embed voice-effects.js */
+let disconnectNarration;
 const synth=window.speechSynthesis;
 synth?.getVoices();
 function speakLetter(){
@@ -2379,7 +2370,7 @@ function speakLetter(){
  });
 }
 function speakLetterNow(){
- const language=/\p{Script=Han}/u.test(voiceText)?'zh-CN':'en-US';
+ const language=/\p{Script=Hiragana}|\p{Script=Katakana}/u.test(voiceText)?'ja-JP':/\p{Script=Han}/u.test(voiceText)?'zh-CN':activeLanguage==='es'?'es-ES':'en-US';
  halt(!restingVoice);delete info.dataset.error;const id=voiceRun;
  const fail=()=>{if(id===voiceRun){halt();info.dataset.error='1';info.textContent='No voice available for this text. Check your device speech settings.'}};
  spell.classList.add('live');play.textContent='Stop';info.textContent='Preparing voice…';
@@ -2389,30 +2380,34 @@ function speakLetterNow(){
  if(!synth)return fail();
  try{
  const u=utter=new SpeechSynthesisUtterance(voiceText);
- const voices=synth.getVoices().filter(v=>v.lang.slice(0,2).toLowerCase()===language.slice(0,2));
- const rank=v=>Number(v.localService)*10+Number(/natural|premium|enhanced|samantha|ava|serena/i.test(v.name))*4+Number(v.lang===language)*2+Number(v.default);
- const best=voices.sort((a,b)=>rank(b)-rank(a))[0];
+ const best=chooseNarrator(synth.getVoices(),language,style);
  if(best)u.voice=best;
  u.lang=best?.lang||language;styleDeviceReading(u,style);
- u.onstart=()=>{if(id!==voiceRun)return;info.textContent='Reading aloud';showVoiceHowler();const tick=()=>{mouth(.35+.26*Math.sin(performance.now()/65));frame=requestAnimationFrame(tick)};tick()};
- u.onerror=fail;u.onend=()=>{if(id===voiceRun){utter=null;halt()}};
+ u.onstart=()=>{if(id!==voiceRun)return;info.textContent='Reading aloud';showVoiceHowler();const tick=()=>{mouth(.51+.34*Math.sin(performance.now()/65));frame=requestAnimationFrame(tick)};tick()};
+ u.onerror=fail;u.onend=()=>{if(id===voiceRun){utter=null;endHowler(id)}};
  synth.speak(u)
  }catch{fail()}
  }
  if(!Object.hasOwn(readings,voiceText))return device();
  const [clip,levels]=readings[voiceText];
  const sound=source=new Audio(getAudioUrl(voiceText,clip));
- styleRecording(sound,style);
- sound.onended=()=>{if(id===voiceRun){source=null;halt()}};
+ styleRecording(sound,style);disconnectNarration=connectNarration(sound,style);
+ sound.onended=()=>{if(id===voiceRun){source=null;endHowler(id)}};
  sound.play().then(()=>{
  if(id!==voiceRun)return;
  info.textContent='Reading aloud';showVoiceHowler();
- function tick(){if(id!==voiceRun)return;mouth((levels[Math.floor(sound.currentTime*25)]||0)/100);frame=requestAnimationFrame(tick)}tick()
+ function tick(){if(id!==voiceRun)return;mouth(Math.min(1,1.26*(levels[Math.floor(sound.currentTime*25)]||0)/100));frame=requestAnimationFrame(tick)}tick()
  }).catch(device)
 }
-modes.forEach((b,i)=>b.onclick=()=>{if(turning||voiceEntrance)return;clearTimeout(waitSpeak);selection=i;styleVoice(i);speakLetter()});
-play.onclick=()=>{if(progress<1||turning||voiceEntrance)return;if(spell.classList.contains('live'))halt();else speakLetter()};
-spell.onclose=()=>{cancelAnimationFrame(paperFlight);voiceEntrance=false;halt();clearVoicePortrait();voiceCardData=null;christmasMusic.voice(false);syncSnow();spell._opener?.focus?.();};pick('.dismiss').onclick=home;
+modes.forEach((b,i)=>b.onclick=()=>{if(turning||voiceEntrance)return;prepareNarrator();clearHowlerShards();clearTimeout(waitSpeak);selection=i;styleVoice(i);speakLetter()});
+play.onclick=()=>{if(progress<1||turning||voiceEntrance)return;if(spell.classList.contains('live'))halt();else{prepareNarrator();clearHowlerShards();speakLetter()}};
+spell.onclose=()=>{
+ cancelAnimationFrame(paperFlight);voiceEntrance=false;clearHowlerShards();releaseLook();halt();clearVoicePortrait();voiceCardData=null;
+ christmasMusic.voice(false);syncSnow();
+ if(voiceReturnFolio&&folio.open)folioRead.focus({preventScroll:true});else spell._opener?.focus?.({preventScroll:true});
+ voiceReturnFolio=false;
+};
+pick('.dismiss').onclick=home;
 spell.oncancel=e=>{e.preventDefault();home()};
 for(const section of [screenResult,screenBuilder,screenUnwrap]){
  const b=document.createElement('button');b.className='voiceBtn voice-wand';b.type='button';
@@ -2424,6 +2419,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  voiceText=voiceCardData.m.slice(0,380);
  pick('blockquote').textContent=voiceText;
  styleVoice([0,1,2].includes(d?.v)?d.v:selection);
+ prepareNarrator();setVoiceBackLabel(spell,pendingFolioVoice?'Back to card':section===screenBuilder?'Back to editor':'Back to card');
  startFoldVoice(section===screenUnwrap?unwrapCard:section===screenBuilder?builderCard:resultCard)
  }
 }
@@ -2459,7 +2455,7 @@ function renderUnwrap() {
         unwrapScratchHelper.classList.remove('hidden');
         unwrapRevealedArea.classList.add('hidden');
         unwrapBackEditWrap.classList.toggle('hidden', !state.cameFromBuilder);
-        btnBackToBuilder.textContent=state.previewFrom==='builder'?'← Back to editor':'← Back to card';
+        btnBackToBuilder.querySelector('[data-back-label]').textContent=uiPhrase(state.previewFrom==='builder'?'Back to editor':'Back to card');
 
         unwrapCard.classList.remove('asking','solved');
         unwrapCard.querySelector('.riddle')?.remove();
@@ -2944,8 +2940,8 @@ folioRead.onclick=()=>{
  const ctx=folioContext;
  if(!ctx||folioRead.hidden)return;
  const section=ctx.friend?screenUnwrap:screenResult;
- pendingFolioVoice=captureFolioVoice();
- finishFold({forVoice:true});
+  pendingFolioVoice={...captureFolioVoice(),restoreFolio:true};
+ xmasSfx.stop();
  try{section.querySelector('.voice-wand')?.click()}finally{pendingFolioVoice=null}
 };
 function captureFolioVoice(){

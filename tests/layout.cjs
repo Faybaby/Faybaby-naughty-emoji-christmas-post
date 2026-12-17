@@ -141,17 +141,31 @@ for(const page of [html,offline]){
  const sheetEvents={};
  read.click=()=>read.onclick();
  const runFolioVoice=vm.runInNewContext('friend=>{let folioContext={friend},pendingFolioVoice;'+folioVoice+';return sheetEvents.click}',{
-   sheetEvents,reduced:{matches:true},sheet:{addEventListener(name,handler){sheetEvents[name]=handler}},folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(opts){a.equal(opts.forVoice,true);callOrder.push('close folio')}
+   sheetEvents,reduced:{matches:true},xmasSfx:{stop(){callOrder.push('stop sound')}},sheet:{addEventListener(name,handler){sheetEvents[name]=handler}},folioRead:read,screenUnwrap:mockSection('recipient'),screenResult:mockSection('sender'),finishFold(opts){a.equal(opts.forVoice,true);callOrder.push('close folio')}
  });
  read.hidden=true;runFolioVoice(true)({pointerType:'mouse'});a.deepEqual(callOrder,[]);
  read.hidden=false;runFolioVoice(true)({pointerType:'touch'});a.deepEqual(callOrder,[]);
  runFolioVoice(true)({pointerType:'mouse'});runFolioVoice(false);read.click();
- a.deepEqual(callOrder,['close folio','recipient','close folio','sender']);
+ a.deepEqual(callOrder,['stop sound','recipient','stop sound','sender']);
 
  a(page.includes('const christmasMusic=createChristmasMusic(musicButtons)'));
  a(page.includes('christmasMusic.voice(true)'));
  a(page.includes('christmasMusic.voice(false)'));
- a(page.includes('source=null;halt()}'));
+ a(page.includes('source=null;endHowler(id)'));
+ a(page.includes('if(voiceReturnFolio&&folio.open)folioRead.focus'));
+ a(page.includes("if(voiceSpent){originCard.style.visibility='';spell.close();return}"));
+ for(const id of ['voice-back','btn-result-home','btn-back-hero','btn-back-to-builder']){
+  a(/\bcard-back\b/.test(page.match(new RegExp('<button(?=[^>]*\\bid="'+id+'")[^>]*>'))?.[0]||''),id);
+ }
+ const rotSnippet=page.slice(page.indexOf('function voiceLookStep('),page.indexOf('function updateLook('));
+ const look=vm.runInNewContext(rotSnippet+';voiceLookStep');
+ const full=look(.1,0,2*Math.PI/.017,400);
+ a(Math.abs(full[0]-.1)<1e-8);a.equal(full[1],1.35);
+ a(look(0,0,-95,0)[0]>4&&look(0,0,95,0)[0]>1);
+ const shatterCode=page.slice(page.indexOf('function endHowler('),page.indexOf('function voiceSwallowPose('));
+ a(shatterCode.includes('stage.hidden=true;voicePortrait.hidden=true;fallback.hidden=true'));
+ a(!shatterCode.includes('showVoiceRest('));
+
  const snowCode=page.slice(page.indexOf('function snowfallWeather('),page.indexOf('const spellFlakes='));
  const snow=vm.runInNewContext(snowCode+';({snowfallWeather,homeSnowSpeed,snowFade})');
  const light=snow.snowfallWeather(0),heavy=snow.snowfallWeather(10000),again=snow.snowfallWeather(20000);
@@ -252,8 +266,10 @@ for(const page of [html,offline]){
   a.equal(clip.preservesPitch,false);a.equal(clip.webkitPreservesPitch,false);
   clips.push(clip.playbackRate);voices.push(voice.pitch);
  }
- a(clips[1]<.88&&clips[0]===1&&clips[2]>1.15);
- a(voices[1]<.85&&voices[0]===1&&voices[2]>1.2);
+ a(clips[0]<.84&&clips[1]>.89&&clips[2]>1.32);
+ a(voices[0]<.6&&voices[1]>.85&&voices[2]>1.6);
+ a.equal(new Set(styles.narrationStyles.map(p=>p.filters.map(f=>f[0]+f[1]).join())).size,3);
+ a(styles.narrationStyles[0].drive>2&&styles.narrationStyles[1].drive===0&&styles.narrationStyles[2].wet>=.18);
 
  a(!page.includes('attachQuizLanguage')&&!page.includes('quiz-language'));
  a(!/PANO_NIGHT|PANO_SNOW|PAW_IMGS| Paws| Hooves|Snowy Cabin|Starry Village|\.pawCard|const side=dw|folioQuiz.style.left|\bqx=|\bqy=/.test(page));

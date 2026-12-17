@@ -16,7 +16,7 @@ const steps=[
 const features=[
  ['🎁','Free, no sign-up','Make or open a card without an account, subscription trial, or payment details.'],
  ['✨','Scratch-off surprise','Choose gold-foil scratch mode or open the card as a letter.'],
- ['🔊','Talking Letter','Try Natural, Gentle, or Bright playback. Custom messages depend on the receiving device’s speech support.'],
+ ['🔊','Talking Letter','Try Howler, Secret Whisper, or Elf Courier playback. Custom messages depend on the receiving device’s speech support.'],
  ['💘','Emoji clue & Chemistry Match','Give your friend a clue. A Chemistry Match score appears if they enter a guess.'],
  ['🔗','Interactive link or PNG','Send the link for the reveal. Save a PNG for an image-only greeting.'],
  ['🖼️','Photos stay out of links','Add and crop a photo for PNG export. Your shared link does not include the selected photo.']
@@ -27,7 +27,7 @@ const faq=[
  ['Why doesn’t the link include my selected photo?','The card link does not carry your photo. Use Save PNG or Share image to include it in an image you send separately.'],
  ['Does the recipient need an app?','No separate app is required. Open the link in a browser with JavaScript enabled. If a chat preview does not open properly, try opening the link in your browser.'],
  ['How do emoji clues and Chemistry Match work?','Choose emojis to hint at your wish. In scratch mode, a friend can enter a guess before revealing the message. The score appears only if they entered a guess.'],
- ['Can the card read my wish aloud?','Open Talking Letter to try Natural, Gentle, or Bright playback. Custom messages use the device’s available speech engine, so voices vary.'],
+ ['Can the card read my wish aloud?','Open Talking Letter to try Howler, Secret Whisper, or Elf Courier playback. Custom messages use the device’s available speech engine, so voices vary.'],
  ['Can my friend send a card back?','Yes. Open a Blind Box Back starts a new card. Your friend can customize it and send its link back in your chat.']
 ];
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);

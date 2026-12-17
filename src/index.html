@@ -2090,10 +2090,10 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
 
 
 <dialog id="spell" aria-label="Voice card">
-<button class="dismiss" aria-label="Close">×</button><h3>✦ SPELLBOUND POST ✦</h3>
+<button class="dismiss card-back" id="voice-back" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span data-back-label>Back to card</span></button><h3>✦ SPELLBOUND POST ✦</h3>
 <canvas width="1280" height="820" aria-hidden="true"></canvas>
 <blockquote></blockquote>
-<div class="modes"><button>Natural</button><button>Gentle</button><button>Bright</button></div>
+<div class="modes"><button type="button">Howler</button><button type="button">Secret Whisper</button><button type="button">Elf Courier</button></div>
 <output></output><div class="voice-actions">
 <button id="perform" type="button" class="btn-primary">Play voice</button>
 <button id="share-voice-card" type="button">Share voice card</button>
@@ -2140,11 +2140,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
 </section>
 <section id="screen-result" class="hidden w-full max-w-md mx-auto screen-enter py-2 pb-20 sm:pb-6">
       <div class="result-toolbar">
-        <button id="btn-result-home" type="button"
-          class="text-xs sm:text-sm text-[#a6bbb1] hover:text-[#fbf7ef] transition-colors flex items-center gap-1.5 cursor-pointer">
-          <span aria-hidden="true">←</span>
-          <span>Home</span>
-        </button>
+        <button id="btn-result-home" type="button" class="card-back"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span data-back-label>Home</span></button>
         <span id="result-rarity-pill" class="text-[11px] font-medium text-[#e8c682] tracking-wide">
           ✦ Merry Christmas 2026
         </span>
@@ -2240,11 +2236,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
          ========================================================= -->
     <section id="screen-builder" class="hidden w-full max-w-xl mx-auto screen-enter py-4 pb-20 sm:pb-6">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <button id="btn-back-hero" type="button"
-          class="text-xs sm:text-sm text-[#a6bbb1] hover:text-[#fbf7ef] transition-colors flex items-center gap-1.5 cursor-pointer">
-          <span aria-hidden="true">←</span>
-          <span>Done</span>
-        </button>
+        <button id="btn-back-hero" type="button" class="card-back"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span data-back-label>Back to card</span></button>
 
         <button id="btn-draw-blindbox" type="button"
           class="text-xs sm:text-sm px-3.5 py-1.5 rounded-full bg-[#e8c682]/20 hover:bg-[#e8c682]/30 text-[#f7dda4] border border-[#e8c682]/50 font-semibold transition-colors cursor-pointer">
@@ -2450,10 +2442,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
       </div>
 
       <div id="unwrap-back-edit-wrap" class="mt-3 text-center hidden">
-        <button id="btn-back-to-builder" type="button"
-          class="text-xs text-[#a6bbb1] hover:text-[#fbf7ef] underline cursor-pointer">
-          ← Back to card
-        </button>
+        <button id="btn-back-to-builder" type="button" class="card-back"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span data-back-label>Back to card</span></button>
       </div>
     </section>
   </main>

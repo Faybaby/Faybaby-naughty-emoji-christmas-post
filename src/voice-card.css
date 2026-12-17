@@ -49,3 +49,17 @@
 .christmas-music:hover,.christmas-music[aria-pressed=true]{background:#264d40;color:#fff0c2;border-color:#e7c67e}
 .christmas-music:focus-visible{outline:2px solid #f3ce87;outline-offset:2px}
 #unwrap-music-tools{display:flex;align-items:center;justify-content:center;gap:8px}
+
+.card-back,#spell #voice-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:44px;width:max-content;max-width:100%;padding:6px 12px;border:1px solid #e9ce9670;border-radius:999px;
+ background:#19382e;color:#fff1d0;font:650 13px/1.15 system-ui;text-decoration:none;cursor:pointer}
+.card-back:hover,#spell #voice-back:hover{background:#2f5446;color:#fff7e3}
+.card-back:focus-visible,#spell #voice-back:focus-visible{outline:2px solid #f5d686;outline-offset:3px}
+#spell #voice-back{top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:auto;opacity:1}
+#spell .voiceRig.howling canvas:not([hidden]){pointer-events:auto;cursor:grab;touch-action:none;outline-offset:-6px}
+#spell .voiceRig.howling canvas.dragging-letter{cursor:grabbing}
+#spell .voiceRig.howling canvas:focus-visible{outline:2px solid #e9ce96}
+#spell .howler-shatter{position:absolute;inset:0;pointer-events:none;z-index:3}
+#spell .howler-shatter[hidden]{display:none}
+#spell .howler-shatter i{position:absolute;inset:0;background-image:var(--shard-texture,none);background-position:center;background-size:100% 100%;background-repeat:no-repeat;transform-origin:center}
+@media(max-width:420px){#spell .modes{max-width:96vw;gap:5px}#spell .modes button{padding-inline:8px;font-size:12px;white-space:nowrap}}

@@ -47,6 +47,8 @@ For Family|送给家人|家族へ|Para la familia
 😈 Sibling|😈 兄弟姐妹|😈 きょうだい|😈 Hermanos
 🏠 Relatives|🏠 家人|🏠 家族|🏠 Familia
 Home|首页|ホーム|Inicio
+Back to card|返回贺卡|カードに戻る|Volver a la tarjeta
+Back to editor|返回编辑|編集に戻る|Volver al editor
 Done|完成|完了|Listo
 Done · View card|完成 · 查看贺卡|完了・カードを見る|Listo · Ver tarjeta
 Copy link|复制链接|リンクをコピー|Copiar enlace
@@ -95,9 +97,10 @@ Voice card link copied|语音贺卡链接已复制|音声カードのリンク�
 Link copied without the photo|链接已复制，不含照片|写真なしのリンクをコピーしました|Se copió el enlace sin la foto
 Voice card file saved|语音贺卡文件已保存|音声カードを保存しました|Tarjeta con voz guardada
 Unable to copy the voice card link|无法复制语音贺卡链接|音声カードのリンクをコピーできません|No se pudo copiar el enlace
-Natural|自然|ナチュラル|Natural
-Gentle|轻柔|おだやか|Suave
-Bright|明快|明るく|Alegre
+Howler|低沉咆哮|吠え声|Bramido
+Secret Whisper|贴耳密语|ひそひそ声|Susurro secreto
+Elf Courier|精灵报信|エルフの配達人|Duende mensajero
+The letter turned to confetti|咆哮信化成了纸屑|手紙が紙吹雪になりました|La carta se convirtió en confeti
 Write a holiday message…|写一句节日祝福…|お祝いの言葉を書く…|Escribe un saludo navideño…
 Your name or nickname|你的名字或昵称|名前またはニックネーム|Tu nombre o apodo
 Guess their message before scratching (optional)...|刮开前先猜一句（可选）…|削る前にメッセージを予想する（任意）…|Adivina el mensaje antes de rascar (opcional)…
