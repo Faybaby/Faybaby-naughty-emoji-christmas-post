@@ -18,8 +18,8 @@ const screenshots={
  sharing:{name:'sharing',width:600,height:338,alt:'Export menu showing Save PNG, Share image, and Save card file',caption:'Open More actions, then Save or share. Choose Save PNG for a still or Save card file for offline interaction.'}
 };
 const shotPath=(key,preview=false)=>screenshots[key]?'/gameplay/'+((preview&&screenshots[key].preview)||screenshots[key]).name+'.jpg':null;
-const clipSizes={box:[354,360],emoji:[360,326],voice:[246,484],sharing:[360,308]};
-const clipPath=key=>clipSizes[key]?'/gameplay/'+key+'-demo.mp4':null;
+const clipSizes={box:[640,650],emoji:[540,490],voice:[390,768],sharing:[640,550]};
+const clipPath=key=>clipSizes[key]?'/gameplay/'+key+'-demo-clear.mp4':null;
 const video=(key)=>{const d=clipSizes[key];return d?'<video class="post-demo-video" data-demo-src="'+clipPath(key)+'" width="'+d[0]+'" height="'+d[1]+'" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture disableremoteplayback></video>':'';};
 const toggle='<button class="post-demo-toggle" type="button" data-demo-toggle hidden>Pause previews</button>';
 const vector=(d,cls='')=>'<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';

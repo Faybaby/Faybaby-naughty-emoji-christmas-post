@@ -18,6 +18,9 @@ for(const p of guides.pages.slice(1)){
  a.equal(mp4.toString('ascii',4,8),'ftyp');
  a(mp4.length<200000,'Keep each inline clip small');
  a(cards.includes('data-demo-src="'+clipPath(p.key)+'"'));
+ const clearSizes={box:[640,650],emoji:[540,490],voice:[390,768],sharing:[640,550]};
+ const [w,h]=clearSizes[p.key];
+ a(cards.includes('data-demo-src="'+clipPath(p.key)+'" width="'+w+'" height="'+h+'"'));
  a(htmlFor(p.path).includes('data-demo-src="'+clipPath(p.key)+'"'));
 
 }
