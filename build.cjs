@@ -390,7 +390,9 @@ const themedPage=html=>html.replace('</head>',themeTag+'</head>');
 const rewriteHomeTheme=html=>themedPage(html.replace('</head>','<style>'+read('site-theme.css')+'</style></head>')
  .replace(/(<meta charset="[^"]+"[^>]*>)/i,'$1'+theme.init)
  .replace(/(<div id="hero-preferences"><button\b[\s\S]*?<\/button>)/,'$1'+theme.button));
-const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css')+read('delivery-polish.css')+read('site-footer.css')+read('crush-folio.css')+read('inner-pages.css')+read('site-theme.css'));
+const penFont=writeHash('type','woff2',fs.readFileSync('src/fonts/great-vibes.ttf'));
+const guideFont='@font-face{font-family:Pen;font-display:swap;src:url('+penFont+')}';
+const contentCss=writeHash('guides','css',read('seo-pages.css')+guideFont+read('guide-postcards.css')+read('delivery-polish.css')+read('site-footer.css')+read('crush-folio.css')+read('inner-pages.css')+read('site-theme.css'));
 for(const page of seo.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',themedPage(seo.render(page,seasonalMessages,contentCss)));
 }

@@ -9,24 +9,26 @@ const guideSection=h=>h.match(/<ul class="post-folios"[\s\S]*?<\/ul>/)[0];
 a(home.indexOf('id="features"')>home.indexOf('id="screen-hero"'));
 a(home.indexOf('id="features"')<home.indexOf('id="how-it-works"'));
 a.equal(guideSection(home),guideSection(hub),'Home and hub should share the visual entry points');
+const cards=guideSection(home);
+const previewKeys=['box','emoji','voice','sharing'];
+a.deepEqual(Array.from(cards.matchAll(/data-demo-motion="([^"]+)"/g),m=>m[1]),previewKeys);
+a(!/<video\b|data-demo-src=|\.mp4\b/.test(cards),'The four Playbook thumbnails use inline art and CSS');
+for(const page of [home,hub]){
+ const section=page.match(/<section [^>]*data-demo-group[^>]*>[\s\S]*?<\/section>/)?.[0];
+ a(section?.includes('data-demo-toggle')&&section.includes(cards),'Playbook controls must share the gallery group');
+}
 for(const p of guides.pages.slice(1)){
- const cards=guideSection(home);
  const card=cards.match(new RegExp('<a class="post-folio[^"]*" href="'+p.path+'"[^>]+>([\\s\\S]*?)</a>'))?.[1];
  a(card?.includes('<h3'),'Heading must remain inside each functional link');
  a.equal(fs.readFileSync('dist'+shotPath(p.key)).readUInt16BE(0),0xffd8);
  const mp4=fs.readFileSync('dist'+clipPath(p.key));
  a.equal(mp4.toString('ascii',4,8),'ftyp');
  a(mp4.length<200000,'Keep each inline clip small');
- if(['emoji','sharing'].includes(p.key)){
-  a(card.includes('data-demo-motion="'+p.key+'"'));
-  a(!card.includes('<video'));
- }else{
-  const [w,h]=p.key==='box'?[640,650]:[390,768];
-  a(card.includes('data-demo-src="'+clipPath(p.key)+'" width="'+w+'" height="'+h+'"'));
-  a(card.includes(shotPath(p.key,true)));
- }
- a(htmlFor(p.path).includes('data-demo-src="'+clipPath(p.key)+'"'));
-
+ a(card.includes('data-demo-motion="'+p.key+'"'));
+ a(!card.includes('/gameplay/'),'Thumbnail should not use a static video poster');
+ const films=htmlFor(p.path).match(/<video\b[^>]*>/g)||[];
+ a.equal(films.length,1,p.key+' detail page should keep its video');
+ a(films[0].includes('data-demo-src="'+clipPath(p.key)+'"')&&films[0].includes('preload="none"'));
 }
 a(!home.includes('<h3>Photos stay out of links</h3>'),'Old static feature panels should be removed');
 for(const p of guides.pages){
@@ -81,26 +83,61 @@ console.log('Verified 5 gameplay guides, real sample payloads, three-choice prac
 
 
 const loader=home.match(/src="(\/assets\/guide-motion[^"]+)"/)[1];
+a(hub.includes('src="'+loader+'"'),'Home and hub should load the same preview controls');
 const loadPreview=fs.readFileSync('dist'+loader,'utf8');
-function previewFixture(reduced){
- const states={counters:[],observer:null};
+function previewFixture({reduced=false,saveData=false,gallery=false}={}){
+ const observed=new Set();
+ let observe;
  const click={hidden:true,textContent:'',addEventListener(k,f){this[k]=f}};
  const group={querySelector:()=>click};
  const make=()=>({dataset:{demoSrc:'/gameplay/a.mp4'},attributes:{},src:'',muted:false,playing:false,events:{},classList:{add(){},remove(){}},closest:()=>group,addEventListener(k,f){this.events[k]=f},play(){this.playing=true;return Promise.resolve()},pause(){this.playing=false;}});
- const films=[make(),make()];
- const scene={active:false,closest:()=>group,classList:{toggle(_c,next){scene.active=next}}};
- const doc={hidden:false,events:{},querySelectorAll:s=>s==='[data-demo-motion]'?[scene]:films,addEventListener(k,f){this.events[k]=f}};
- class Observer{constructor(f){states.observer=f}observe(){}}
- vm.runInNewContext(loadPreview,{document:doc,navigator:{connection:{}},matchMedia:()=>({matches:reduced}),window:{IntersectionObserver:true},IntersectionObserver:Observer});
- return {click,films,scene,doc,show:(n,visible)=>states.observer([{target:films[n]||scene,isIntersecting:visible}])};
+ const films=gallery?[]:[make(),make()];
+ const scenes=gallery?previewKeys.map(demoMotion=>{
+  const scene={dataset:{demoMotion},closest:()=>group,classList:{toggle(name,on){a.equal(name,'demo-running');scene.active=on}}};
+  return scene;
+ }):[];
+ const doc={hidden:false,events:{},querySelectorAll:s=>({'[data-demo-motion]':scenes,'video[data-demo-src]':films})[s],addEventListener(k,f){this.events[k]=f}};
+ const media={matches:reduced,addEventListener(k,f){this[k]=f}};
+ class Observer{constructor(f){observe=f}observe(target){observed.add(target)}}
+ vm.runInNewContext(loadPreview,{document:doc,navigator:{connection:{saveData}},matchMedia:()=>media,window:{IntersectionObserver:true},IntersectionObserver:Observer});
+ const targets=gallery?scenes:films;
+ a.deepEqual(observed,new Set(targets));
+ return {click,films,show:(n,visible)=>observe([{target:targets[n],isIntersecting:visible}]),
+  active:()=>scenes.filter(s=>s.active).map(s=>s.dataset.demoMotion),
+  hide(value){doc.hidden=value;doc.events.visibilitychange()},
+  reduce(value){media.matches=value;media.change()}};
 }
-const v=previewFixture(false);
+// The home and hub galleries must work even without a single video element.
+const thumbnails=previewFixture({gallery:true});
+a.equal(thumbnails.click.hidden,false);
+a.deepEqual(thumbnails.active(),[]);
+thumbnails.show(0,true);thumbnails.show(2,true);
+a.deepEqual(thumbnails.active(),['box','voice']);
+thumbnails.reduce(true);a.deepEqual(thumbnails.active(),[]);
+thumbnails.reduce(false);a.deepEqual(thumbnails.active(),['box','voice']);
+thumbnails.click.click();a.equal(thumbnails.click.textContent,'Play previews');
+thumbnails.show(0,false);thumbnails.show(1,true);thumbnails.show(3,true);
+a.deepEqual(thumbnails.active(),[],'A manual pause survives changes in visibility');
+thumbnails.click.click();a.equal(thumbnails.click.textContent,'Pause previews');
+a.deepEqual(thumbnails.active(),['emoji','voice','sharing']);
+thumbnails.hide(true);a.deepEqual(thumbnails.active(),[]);
+thumbnails.show(2,false);thumbnails.show(0,true);
+a.deepEqual(thumbnails.active(),[]);
+thumbnails.hide(false);a.deepEqual(thumbnails.active(),['box','emoji','sharing']);
+for(const preference of [{reduced:true},{saveData:true}]){
+ const quiet=previewFixture({gallery:true,...preference});
+ previewKeys.forEach((_,i)=>quiet.show(i,true));
+ a.deepEqual(quiet.active(),[]);a.equal(quiet.click.textContent,'Play previews');
+ quiet.click.click();a.deepEqual(quiet.active(),previewKeys);
+ quiet.click.click();a.deepEqual(quiet.active(),[]);
+}
+const v=previewFixture();
 a.equal(v.click.hidden,false);a.equal(v.films[0].src,'');
 v.show(0,true);a(v.films[0].playing&&v.films[0].muted);a(!v.films[1].src);
 v.show(1,true);a(v.films[1].playing);v.show(0,false);a(!v.films[0].playing);
-v.show(2,true);a(v.scene.active);v.click.click();a(!v.films[1].playing&&!v.scene.active);v.click.click();a(v.films[1].playing&&v.scene.active);
-v.doc.hidden=true;v.doc.events.visibilitychange();a(!v.films[1].playing&&!v.scene.active);
-const rm=previewFixture(true);
+v.click.click();a(!v.films[1].playing);v.click.click();a(v.films[1].playing);
+v.hide(true);a(!v.films[1].playing);
+const rm=previewFixture({reduced:true});
 rm.show(0,true);a.equal(rm.films[0].src,'');rm.click.click();a(rm.films[0].playing);
 const covers=require('../src/covers.json');
 const paired=vm.runInNewContext('('+fs.readFileSync('src/pairing.js','utf8').match(/const presetArt=(\{[^}]+\})/)[1]+')');

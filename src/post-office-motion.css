@@ -98,4 +98,5 @@
 @keyframes ax-tour-write{0%{transform:rotate(42deg) translate(-29px,26px)}34%{transform:rotate(53deg) translate(-17px,-16px)}69%{transform:rotate(40deg) translate(-9px,5px)}100%{transform:rotate(43deg) translate(-20px,-10px)}}
 @keyframes ax-tour-send{from{opacity:.25;transform:translate(-69%,53%) rotate(9deg) scale(.67)}to{opacity:1;transform:rotate(-9deg)}}
 @keyframes ax-tour-ink{from{transform:scaleX(.2);opacity:.35}to{transform:scaleX(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){#ax-home-guide :is(.ax-section,.ax-section *,.ax-footer,.ax-footer *){animation:none!important;transition:none!important}}
+/* The preview controls keep .post-mini paused unless the visitor chooses Play. */
+@media(prefers-reduced-motion:reduce){#ax-home-guide :is(.ax-section,.ax-section *,.ax-footer,.ax-footer *):not(.post-mini *){animation:none!important;transition:none!important}}
