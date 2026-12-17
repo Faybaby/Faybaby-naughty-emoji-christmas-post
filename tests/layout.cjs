@@ -111,6 +111,8 @@ for(const page of [html,offline]){
  a(page.includes('const BLIND_DRAW_COUNT=10,BLIND_SHUFFLE_MS=690'));
  a(page.includes('2*Math.PI*slot/count+2.55*spin'));
  a(page.includes('card.animate(drawOrbitFrames('));
+ a(page.includes('animation:blindDrawLens .69s both'));
+ a(page.includes('@keyframes blindDrawLens'));
  a(page.includes('picked?coverHue(state.role,design)'));
  a(page.includes('drawCoverSlots(state.coverIndex,cards.length)'));
  a(page.includes(':is(#jacket.classic,.blind-draw-stack) .bound'));
