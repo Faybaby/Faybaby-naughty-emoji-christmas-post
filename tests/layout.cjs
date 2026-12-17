@@ -266,18 +266,30 @@ for(const page of [html,offline]){
  a(page.includes("waxTurn=shuffleButton.animate("));
  a(page.includes("let shuffleDraws='off';"));
  a(page.includes('setTimeout(startEnvelope,ACCORDION_DURATION)'));
- const model=vm.runInNewContext(fs.readFileSync('src/accordion-shuffle.js','utf8')+';({accordionFrame,nextShuffleChoice,duration:ACCORDION_DURATION})');
+ const model=vm.runInNewContext(fs.readFileSync('src/accordion-shuffle.js','utf8')+';({accordionFrame,accordionLayout,dominoAmount,nextShuffleChoice,duration:ACCORDION_DURATION})');
  a.equal(model.duration,8000);
  let choice='off';
  a.deepEqual(Array.from({length:4},()=>choice=model.nextShuffleChoice(choice)),['on','classic-return','accordion','off']);
- const shown=new Set();
- for(let t=0;t<7100;t+=50){
-  const f=model.accordionFrame(t,63);
-  a(!f.final);
-  for(let i=f.start;i<f.end;i++)shown.add(i);
+ const first=model.accordionFrame(0);
+ a.equal(first.spread,1,'frame zero starts fully open');
+ for(const [w,h] of [[390,844],[320,568],[1440,900],[844,390]]){
+  const firstTiles=Array.from(model.accordionLayout(w,h,63,first.spread));
+  a.deepEqual(firstTiles.map(c=>c.id),Array.from({length:63},(_,i)=>i),'all cards appear at frame zero');
+  a(firstTiles.every(c=>c.x-c.w/2>0&&c.x+c.w/2<w&&c.y-c.h/2>0&&c.y+c.h/2<h&&c.fold===1));
+  for(const c of firstTiles)for(const d of firstTiles){
+   if(c!==d)a(Math.abs(c.x-d.x)>=(c.w+d.w)/2||Math.abs(c.y-d.y)>=(c.h+d.h)/2,'first-frame cards do not overlap');
+  }
  }
- a.deepEqual([...shown],Array.from({length:63},(_,i)=>i));
- a(model.accordionFrame(7100,63).final);
+ a(model.accordionFrame(1210).spread<.25);
+ a.equal(model.accordionFrame(2150).spread,1,'whole deck opens again after folding');
+ a(!model.accordionFrame(3999).domino);
+ a(model.accordionFrame(4000).domino,'domino starts on second four');
+ a.equal(model.accordionFrame(4000).spread,1);
+ a.equal(model.dominoAmount(4000,0,63),0);
+ a(model.dominoAmount(4350,0,63)>0);
+ a.equal(model.dominoAmount(4350,62,63),0);
+ a.equal(model.dominoAmount(6790,62,63),1);
+ a(model.accordionFrame(7100).final);
  a(page.includes('if(!modern){playClassicFoil(j,bright);return}'));
  const classicPath=page.slice(page.indexOf('function familyFoilArc'),page.indexOf('function playClassicFoil'));
  const heart=vm.runInNewContext(classicPath+';classicFoilPoint');
