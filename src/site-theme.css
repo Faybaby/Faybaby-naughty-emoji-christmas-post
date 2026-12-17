@@ -1,10 +1,13 @@
-/* Night rules are unchanged. Day mode is a warm paper-and-pine stationery system.
+/* Night uses pine and gold. Day mode is a warm paper-and-pine stationery system.
    The printed artwork and opening animation retain their authored colors. */
-.xmas-theme-toggle{appearance:none;display:inline-grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid #78929c;background:#132e3a;color:#ecdfc4;cursor:pointer;touch-action:manipulation}
+.xmas-theme-toggle{appearance:none;display:inline-grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border-radius:50%;border:1px solid #e9ce9688;background:#132e2a;color:#efd5a5;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .xmas-theme-toggle[hidden]{display:none}
 .xmas-theme-toggle .xmas-theme-sun,.xmas-theme-toggle[aria-pressed=true] .xmas-theme-moon{display:none}
 .xmas-theme-toggle[aria-pressed=true] .xmas-theme-sun{display:block}
-.xmas-theme-toggle:hover{background:#254958;color:#fff8ea}
+@media (hover:hover){
+ .xmas-theme-toggle:hover{background:#22473f;border-color:#e9ce96}
+ html[data-xmas-theme=day] .xmas-theme-toggle:hover{background:var(--day-pine-soft)!important}
+}
 .xmas-theme-toggle:focus-visible{outline:2px solid #f4dfad;outline-offset:3px}
 .seo-top .inner-top-actions{display:flex;align-items:center;gap:6px}
 
@@ -47,7 +50,7 @@ html[data-xmas-theme=day] :is(.xmas-theme-toggle,#screen-hero .hero-header #btn-
 html[data-xmas-theme=day] #hero-preferences #globalLanguage :is(.xmas-language svg,.xmas-language span),
 html[data-xmas-theme=day] #hero-preferences #global-christmas-music :is(svg,span){color:inherit}
 html[data-xmas-theme=day] #hero-preferences #globalLanguage .xmas-language::before{content:none}
-html[data-xmas-theme=day] :is(.xmas-theme-toggle:hover,#screen-hero .hero-header #btn-hero-create:hover,#hero-preferences .hero-sound:hover,
+html[data-xmas-theme=day] :is(#screen-hero .hero-header #btn-hero-create:hover,#hero-preferences .hero-sound:hover,
  #hero-preferences #globalLanguage .xmas-language:hover){background:var(--day-pine-soft)!important}
 html[data-xmas-theme=day] #hero-preferences #global-christmas-music[aria-pressed=true]{
  background:var(--day-pine)!important;color:var(--day-paper)!important;border-color:var(--day-pine)!important

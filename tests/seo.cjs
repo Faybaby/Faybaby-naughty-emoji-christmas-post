@@ -55,6 +55,8 @@ for(const path of ['/','/guides/','/privacy/','/christmas-card-for-sibling/']){
  const html=fs.readFileSync('dist'+path+'index.html','utf8');
  a.equal((html.match(/data-theme-switch/g)||[]).length,1,path);
  a(html.includes(init)&&html.includes(themeAsset),path);
+ a(/class="xmas-theme-moon"[^>]*fill="currentColor"/.test(html),path);
+ a(!html.includes('M20 16.1A8.5 8.5'),path);
 }
 a(!fs.readFileSync('dist/card-source.txt','utf8').includes('data-theme-switch'));
 const home=fs.readFileSync('dist/index.html','utf8');
