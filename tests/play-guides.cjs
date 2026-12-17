@@ -116,7 +116,7 @@ a(home.includes('data-rack-prev')&&home.includes('data-rack-next')&&home.include
 const coverIndex=covers.findIndex(x=>x.image===115&&x.id===35);
 a(coverIndex>=0);
 const appFiles=[...home.matchAll(/src="(\/assets\/card-[^"]+\.js)"/g)].map(m=>fs.readFileSync('dist'+m[1],'utf8')).join('\n');
-a(appFiles.includes("edition==='rack'&&key==='crush')pairArtwork(35,"+coverIndex+");"));
+a(appFiles.includes("edition==='rack'&&key==='crush'){state.classic=false;pairArtwork(35,"+coverIndex+");"));
 a(appFiles.includes("preset.closest('[data-rack-card]')?'rack':null"));
 a(home.includes('/?preset=crush&amp;note=0&amp;edition=pearl#card-maker'));
 a(covers.some(x=>x.image===108&&x.id===28));

@@ -165,7 +165,7 @@ site=site.replace(initCTA,()=>initCTA+`
         drawStationery();
         loadRoleTemplate(key,0,true);
         if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});
-        else if(edition==='rack'&&key==='crush')pairArtwork(${pairs[rackCrushSample].id},${rackCrushSample});
+        else if(edition==='rack'&&key==='crush'){state.classic=false;pairArtwork(${pairs[rackCrushSample].id},${rackCrushSample});}
         else pairArtwork(presetArt[key]);
         matchedMessages.set(choice.message,design);
         state.message=choice.message; state.emojis=[...choice.emojis]; state.ref='';
