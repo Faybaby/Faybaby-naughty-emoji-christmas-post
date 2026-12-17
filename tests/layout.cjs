@@ -24,13 +24,20 @@ for(const page of [html,offline]){
  const fake={fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path})),
   document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},
   covers:coverPairs.map(p=>p.image),clearInterval:()=>{timer=null},setInterval:(fn,ms)=>{a.equal(ms,5000);timer=fn;return 1}};
- const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};';
+ const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;';
  vm.runInNewContext(code,fake);
  a.deepEqual(imagePaths,featureArt[0]);a.equal(timer,undefined);fake.visible(true);
  for(const art of [...featureArt.slice(1),featureArt[0]]){timer();a.deepEqual(imagePaths,art);}
  fake.document.hidden=true;fake.visible(true);a.equal(timer,null);
  fake.document.hidden=false;fake.visible(true);a.equal(typeof timer,'function');
+ const hit=()=>({setAttribute(){this.lifted=true},removeAttribute(){this.lifted=false}});
+ const left=hit(),right=hit();
+ fake.peek(left);a.equal(left.lifted,true);a.equal(timer,null);
+ fake.peek(right);a.equal(left.lifted,false);a.equal(right.lifted,true);a.equal(timer,null);
+ fake.peek(null);a.equal(right.lifted,false);a.equal(typeof timer,'function');
  fake.visible(false);a.equal(timer,null);
+ a.equal((page.match(/class="mini-slot"/g)||[]).length,3);
+ a(page.includes('.mini-slot[data-peek] .mini{transform:translateY(-23%)}'));
 }
 for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);

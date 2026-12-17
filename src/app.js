@@ -910,7 +910,14 @@ const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
-let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false;
+let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false,heroCoverPeek=null;
+function setHeroCoverPeek(slot){
+ if(heroCoverPeek===slot)return;
+ heroCoverPeek?.removeAttribute('data-peek');
+ heroCoverPeek=slot;
+ heroCoverPeek?.setAttribute('data-peek','');
+ syncHeroCoverTimer();
+}
 function paintHeroCovers(){
  heroCoverGroups[heroCoverGroup].forEach((n,i)=>{
   if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
@@ -918,7 +925,7 @@ function paintHeroCovers(){
 }
 function syncHeroCoverTimer(){
  clearInterval(heroCoverTimer);heroCoverTimer=null;
- if(heroCoversActive&&!document.hidden){
+ if(heroCoversActive&&!document.hidden&&!heroCoverPeek){
   heroCoverTimer=setInterval(()=>{
    heroCoverGroup=(heroCoverGroup+1)%heroCoverGroups.length;
    paintHeroCovers();
@@ -1084,7 +1091,9 @@ function renderResult(opening=false) {
 
       function showScreen(name,opening=false) {
  syncLanguagePlacement(name);
- heroCoversActive=name==='hero';syncHeroCoverTimer();
+ heroCoversActive=name==='hero';
+ if(!heroCoversActive)setHeroCoverPeek(null);
+ syncHeroCoverTimer();
  stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
  window.scrollTo(0,0);
         screenHero.classList.add('hidden');
@@ -1980,6 +1989,14 @@ function renderUnwrap() {
       btnStart.addEventListener('click', () => openBlindBox(false));
       const heroMail = document.querySelector('#screen-hero .mail');
       if (heroMail) {
+        for(const card of heroMail.querySelectorAll('.mini-slot')){
+          card.addEventListener('pointerenter',e=>{
+            if(e.pointerType==='mouse'||e.pointerType==='pen')setHeroCoverPeek(card);
+          });
+          const endPeek=()=>{if(heroCoverPeek===card)setHeroCoverPeek(null)};
+          card.addEventListener('pointerleave',endPeek);
+          card.addEventListener('pointercancel',endPeek);
+        }
         heroMail.setAttribute('role', 'button');
         heroMail.setAttribute('tabindex', '0');
         heroMail.setAttribute('aria-label', 'Open Blind Box');
