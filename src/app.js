@@ -816,21 +816,22 @@ function showMagic(k){
  else unboxPrint.src=covers[state.coverIndex];
  motes.replaceChildren();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- // Fan candy foil out from the envelope rim. The far layer reads like sugar snow.
- const foil=['#ff7487','#ffd070','#81e2bc','#91c9fa','#e6a5e6','#ffe9b4'];
+ // The front layer reads as foil ejected from the opening; fine sugar flecks follow.
+ const foil=['#fc536b','#ffce58','#70e9b0','#75ccff','#e791eb','#fff0a8'];
  const pieces=document.createDocumentFragment();
- for(let n=0;n<76;n++){
+ const reach=Math.min(innerWidth*.46,600),height=Math.min(innerHeight*.42,380);
+ for(let n=0;n<88;n++){
   const bit=document.createElement('i'),face=document.createElement('b');
-  const sugar=n>=52,side=n%2?1:-1, lane=n>>1;
-  const u=(lane*11%37)/36,v=(lane*7%41)/40;
-  const start=side*(19+v*63), spread=side*(54+u*115)*(sugar?1.12:1);
-  const rise=54+v*114+(sugar?24:0), fall=31+u*157;
-  const size=sugar?2+u*2.6:5+u*7;
+  const sugar=n>=64,side=n%2?1:-1,lane=n>>1;
+  const u=(lane*17%47)/46,v=((lane*29+13)%53)/52;
+  const start=side*(6+v*27),spread=side*reach*(.34+u*.64);
+  const upward=height*(.40+v*.54),fall=Math.min(innerHeight*.35,290)*(.32+u*.62);
+  const size=sugar?2.6+u*2.8:5.5+u*8.5;
   bit.dataset.foil=sugar?'sugar':['petal','ribbon','pane'][lane%3];
-  const props={'--start':start+'px','--crest':spread+'px','--drift':spread*1.45+'px',
-   '--rise':-rise+'px','--fall':fall+'px','--chip':size+'px','--tone':sugar?'#fff1cc':foil[(lane+3*(n%2))%foil.length],
-   '--launch':Math.round(400+v*174+(sugar?75:0))+'ms','--float':Math.round(810+u*154)+'ms',
-   '--angle':(u*170-85)+'deg','--roll':side*(150+v*180)+'deg'};
+  const props={'--start':start+'px','--crest':spread*.79+'px','--drift':spread+'px',
+   '--rise':-upward+'px','--fall':fall+'px','--chip':size+'px','--tone':sugar?'#fff1cc':foil[(lane+3*(n%2))%foil.length],
+   '--launch':Math.round(610+v*121+(sugar?110:(lane%4===0?155:0)))+'ms','--float':Math.round(890+u*190)+'ms',
+   '--angle':(u*170-85)+'deg','--roll':side*(200+v*360)+'deg'};
   for(const [prop,val] of Object.entries(props))bit.style.setProperty(prop,val);
   bit.append(face);pieces.append(bit);
  }
@@ -1104,7 +1105,7 @@ function openScene(key,label,done,shuffle=false){
  const startEnvelope=()=>{
   drawStack.hidden=true;overlay.classList.remove('blind-shuffling');
   showMagic(key);
-  timer=setTimeout(open,reduced.matches?60:1550);
+  timer=setTimeout(open,reduced.matches?60:1800);
  };
  skip.onclick=finish;
  if(shuffling)timer=setTimeout(startEnvelope,BLIND_SHUFFLE_MS);

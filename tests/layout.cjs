@@ -94,6 +94,9 @@ for(const page of [html,offline]){
  a(!page.includes("function resultMenu("));
  a(page.includes("cardActions.before(btnResultRedraw)"));
  a(page.includes("result-action-circle"));
+ a(page.includes("grid-template-columns:repeat(5,minmax(0,72px))"));
+ a(!page.includes(".result-more{display:none}"));
+ a(!page.includes("#screen-result:not(.writing) #btn-result-customize{background:"));
  a(page.includes("btnResultRedraw.className='draw-again'"));
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('id="share-voice-card"'));
@@ -104,12 +107,12 @@ for(const page of [html,offline]){
  a(heavy.size>2*light.size&&heavy.coverage>light.coverage&&heavy.drift>light.drift);
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
  a(page.includes('if(spell.open)drawSpellSnow(ms);'));
- a(page.includes("timer=setTimeout(open,reduced.matches?60:1550)"));
+ a(page.includes("timer=setTimeout(open,reduced.matches?60:1800)"));
  a(page.includes('const BLIND_SHUFFLE_MS=660'));
  a(page.includes('const shuffling=shuffle&&!reduced.matches'));
  a(page.includes('@keyframes blindDrawShuffle'));
  a(/unfold\(false,prePic\);\s*\},true\)/.test(page));
- a(page.includes('for(let n=0;n<76;n++)'));
+ a(page.includes('for(let n=0;n<88;n++)'));
  a(page.includes('@keyframes candyFoilTurn'));
  a(page.includes('@keyframes candyFoilDrift'));
  a.equal((page.match(/'Reading aloud';showVoiceHowler\(\)/g)||[]).length,2);
