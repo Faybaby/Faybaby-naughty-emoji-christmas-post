@@ -4,14 +4,14 @@ const html=require('./hosted.cjs')(root+'index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
 const ids=Array.from(html.replace(/<img (?:class="(?:mini|post-folio-image|ax-tour-img|ax-rack-img|delivery-mini-img)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
-a.equal(ids.length,140);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:149},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
-a.equal(fs.readdirSync(root+'art').length,140);
+a.equal(ids.length,141);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:150},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
+a.equal(fs.readdirSync(root+'art').length,141);
 let index=0;
 for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  const file=root+'art/'+String(ids[index++]).padStart(2,'0')+'.webp';
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
-a.equal(index,140);
+a.equal(index,141);
 const coverPairs=require('../src/covers.json');
 const bonusArt=[147,149,148];
 const character=name=>/^(Niu Lai|Nailong)/.test(name);
@@ -258,7 +258,7 @@ for(const page of [html,offline]){
  a(page.includes(':is(#jacket.classic,.blind-draw-stack) .bound'));
  a(page.includes('openedAfter(celebrateLandedCard(card,sec))'));
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
- a(page.includes('const shuffling=shuffle&&!reduced.matches'));
+ a(page.includes("const shuffling=(shuffle===true||shuffle==='on')&&!reduced.matches"));
 
  a(/unfold\(false,prePic\);\s*\},shuffleDraws\)/.test(page));
  a(page.includes('id="hero-wax-shuffle" type="button" aria-label="Envelope seal" aria-pressed="false"'));
@@ -266,7 +266,20 @@ for(const page of [html,offline]){
  a(!page.includes('id="chooseMode"'));
  a(page.includes("if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw(e)"));
  a(page.includes("waxTurn=shuffleButton.animate("));
- a(page.includes('let shuffleDraws=false;'));
+ a(page.includes("let shuffleDraws='off';"));
+ a(page.includes('setTimeout(startEnvelope,ACCORDION_DURATION)'));
+ const model=vm.runInNewContext(fs.readFileSync('src/accordion-shuffle.js','utf8')+';({accordionFrame,nextShuffleChoice,duration:ACCORDION_DURATION})');
+ a.equal(model.duration,8000);
+ let choice='off';
+ a.deepEqual(Array.from({length:4},()=>choice=model.nextShuffleChoice(choice)),['on','classic-return','accordion','off']);
+ const shown=new Set();
+ for(let t=0;t<7100;t+=50){
+  const f=model.accordionFrame(t,63);
+  a(!f.final);
+  for(let i=f.start;i<f.end;i++)shown.add(i);
+ }
+ a.deepEqual([...shown],Array.from({length:63},(_,i)=>i));
+ a(model.accordionFrame(7100,63).final);
  a(page.includes('if(!modern){playClassicFoil(j,bright);return}'));
  const classicPath=page.slice(page.indexOf('function familyFoilArc'),page.indexOf('function playClassicFoil'));
  const heart=vm.runInNewContext(classicPath+';classicFoilPoint');
@@ -349,7 +362,7 @@ for(const [deck,inside] of [[64,143],[65,144],[66,146]]){
  a(html.includes('body[data-deck="'+deck+'"]:not(.customPhoto) .village{background-image:url(art/'+inside+'.webp)'));
 }
 a.equal(resolver(67),7);
-console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 140 inline and hosted images.');
+console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 141 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
 let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){

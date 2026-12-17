@@ -75,7 +75,7 @@ const raw=template.replace(/art\/\d+\.webp/g,file=>{
  fs.copyFileSync('src/'+file,output+file);
  return 'data:image/webp;base64,'+asBase64(file);
 });
-assert.equal(assets.size,sceneIds.length+19+pairs.length+heroOnlyCovers.length);
+assert.equal(assets.size,sceneIds.length+20+pairs.length+heroOnlyCovers.length);
 assert(!raw.includes('/* @embed'));
 
 // The online build fetches its portable card file only when requested.

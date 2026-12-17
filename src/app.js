@@ -903,6 +903,7 @@ for(let n=0;n<BLIND_DRAW_COUNT;n++){
  drawStack.append(cover);
 }
 unboxOverlay.append(drawStack);
+/* @embed accordion-shuffle.js */
 function drawCoverSlots(index,count,openingRole=null){
  const near=heroCoverGroups.find(group=>group.includes(index))||[];
  const sameDisplay=heroCoverGroups[heroCoverGroup]||[];
@@ -1380,16 +1381,17 @@ function openScene(key,label,done,shuffle=false){
  xmasSfx.cue('mail');
  const overlay=unboxOverlay,main=document.querySelector('main'),skip=document.getElementById('skipOpen');
  overlay.classList.remove('hidden');main.inert=true;
- const shuffling=shuffle&&!reduced.matches;
- overlay.classList.toggle('blind-shuffling',shuffling);drawStack.hidden=!shuffling;
+ const accordion=shuffle==='accordion'&&!reduced.matches;
+ const shuffling=(shuffle===true||shuffle==='on')&&!reduced.matches;
+ overlay.classList.toggle('blind-shuffling',shuffling||accordion);drawStack.hidden=!shuffling;
  if(shuffling)setBlindDrawRing(key);
  unboxSlotLabel.textContent=label;
  overlay.style.setProperty('--time','1.55s');
  if(!state.classic){const warm=new Image();warm.src=covers[state.coverIndex]}
- let timer=null;
+ let timer=null,stopAccordion=null,accordionPending=accordion;
  skip.focus({preventScroll:true});
  function finish(){
-  clearTimeout(timer);skip.onclick=null;isUnboxing=false;
+  clearTimeout(timer);accordionPending=false;stopAccordion?.();skip.onclick=null;isUnboxing=false;
   main.inert=false;
   overlay.classList.add('hidden');overlay.classList.remove('blind-shuffling');drawStack.hidden=true;motes.replaceChildren();
   done();
@@ -1399,12 +1401,24 @@ function openScene(key,label,done,shuffle=false){
   showCover(finish,true);
  };
  const startEnvelope=()=>{
+  accordionPending=false;stopAccordion?.();stopAccordion=null;
   drawStack.hidden=true;overlay.classList.remove('blind-shuffling');
-  showMagic(key,shuffling);
+  showMagic(key,shuffling||accordion);
   timer=setTimeout(open,reduced.matches?60:1800);
  };
  skip.onclick=event=>{if(event?.isTrusted)christmasMusic.open(event);finish()};
- if(shuffling)timer=setTimeout(startEnvelope,BLIND_SHUFFLE_MS);
+ if(accordion){
+  timer=setTimeout(startEnvelope,1250);
+  prepareAccordion().then(ready=>{
+   if(!accordionPending)return;
+   clearTimeout(timer);
+   if(!ready){startEnvelope();return}
+   accordionPending=false;
+   stopAccordion=playAccordionDeck(overlay,state.classic?-1:state.coverIndex,coverHue(state.role,design));
+   if(stopAccordion)timer=setTimeout(startEnvelope,ACCORDION_DURATION);
+   else startEnvelope();
+  });
+ }else if(shuffling)timer=setTimeout(startEnvelope,BLIND_SHUFFLE_MS);
  else startEnvelope();
 }
 replay.textContent='Unfold card';
@@ -2946,18 +2960,29 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
 const shuffleButton=byId('hero-wax-shuffle');
 let waxTurn;
 const shufflePreferenceKey='north-pole-draw-shuffle';
-let shuffleDraws=false;
-try{shuffleDraws=localStorage.getItem(shufflePreferenceKey)==='on'}catch{}
-function renderShuffleChoice(){shuffleButton.setAttribute('aria-pressed',String(shuffleDraws))}
+let shuffleDraws='off';
+try{
+ const saved=localStorage.getItem(shufflePreferenceKey);
+ if(['on','classic-return','accordion'].includes(saved))shuffleDraws=saved;
+}catch{}
+function renderShuffleChoice(){
+ const accordion=shuffleDraws==='accordion';
+ shuffleButton.setAttribute('aria-pressed',String(accordion||shuffleDraws==='on'));
+ shuffleButton.dataset.shuffleMode=shuffleDraws;
+ if(accordion){
+  shuffleButton.setAttribute('aria-label','Envelope seal · Accordion shuffle');
+  prepareAccordion();
+ }else shuffleButton.setAttribute('aria-label','Envelope seal');
+}
 renderShuffleChoice();
 shuffleButton.onclick=e=>{
  e.stopPropagation();
- shuffleDraws=!shuffleDraws;renderShuffleChoice();
+ shuffleDraws=nextShuffleChoice(shuffleDraws);renderShuffleChoice();
  waxTurn?.cancel();
  if(!reduced.matches)waxTurn=shuffleButton.animate(
-  [{transform:'rotate(-10deg)'},{transform:'rotate('+(shuffleDraws?350:-370)+'deg)'}],
+  [{transform:'rotate(-10deg)'},{transform:'rotate('+(shuffleDraws==='on'||shuffleDraws==='accordion'?350:-370)+'deg)'}],
   {duration:540,easing:'cubic-bezier(.22,.73,.26,1)'});
- try{localStorage.setItem(shufflePreferenceKey,shuffleDraws?'on':'off')}catch{}
+ try{localStorage.setItem(shufflePreferenceKey,shuffleDraws)}catch{}
 };
 let scratchMode=false,foldRun=0,folioContext=null;
 const folioDesk=byId('desk');
