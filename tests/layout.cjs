@@ -93,6 +93,13 @@ for(const page of [html,offline]){
  a(page.includes("resultMenu('Preview options',btnResultPreview,replay,btnResultPeek)"));
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('id="share-voice-card"'));
+ a(page.includes('source=null;halt()}'));
+ const snowCode=page.slice(page.indexOf('function snowfallWeather('),page.indexOf('const spellFlakes='));
+ const snow=vm.runInNewContext(snowCode+';({snowfallWeather,snowFade})');
+ const light=snow.snowfallWeather(0),heavy=snow.snowfallWeather(10000),again=snow.snowfallWeather(20000);
+ a(heavy.size>2*light.size&&heavy.coverage>light.coverage&&heavy.drift>light.drift);
+ a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
+ a(page.includes('if(spell.open)drawSpellSnow(ms);'));
  a(page.includes("data.voice===true?'Play voice card':'Voice card'"));
  const voiceCode=page.slice(page.indexOf('function voiceSharePayload('),page.indexOf('async function copyVoiceUrl('));
  const helpers=vm.runInNewContext(voiceCode+';({voiceSharePayload,voiceShareUrl})',{URL,encodePayload:JSON.stringify});

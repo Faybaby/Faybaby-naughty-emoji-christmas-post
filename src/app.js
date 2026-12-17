@@ -1724,7 +1724,7 @@ async function copyVoiceUrl(url){
  input.value=url;input.className='voice-clipboard-helper';spell.append(input);input.select();
  try{return document.execCommand('copy')}catch{return false}finally{input.remove();shareVoice.focus()}
 }
-shareVoice.textContent=uiPhrase(localFile?'Save voice card':'Share voice card');
+shareVoice.textContent=localFile?'Save voice card':'Share voice card';
 shareVoice.onclick=async()=>{
  if(!voiceCardData)return;
  const data=voiceSharePayload(voiceCardData,tone);
@@ -1741,7 +1741,15 @@ const rig=document.createElement('div'),paper=document.createElement('div'),fall
 rig.className='voiceRig';paper.className='foldingPage';fallback.className='paperJaw';
 const spellSnow=document.createElement('canvas');spellSnow.className='spellSnow';spellSnow.setAttribute('aria-hidden','true');
 const spellSnowCtx=spellSnow.getContext('2d');
+function snowfallWeather(ms){
+ const swell=(1-Math.cos(2*Math.PI*ms/20000))/2;
+ return {size:.68+.74*swell,coverage:.54+.46*swell,drift:.74+.45*swell};
+}
+function snowFade(coverage,gate){
+ return Math.max(0,Math.min(1,(coverage-gate)/.18));
+}
 const spellFlakes=Array.from({length:62},(_,i)=>({
+ gate:Math.random(),
  x:Math.random(),y:Math.random(),
  r:0.9+Math.random()*2.3,
  vy:0.00018+Math.random()*0.00048,
@@ -1761,15 +1769,17 @@ function drawSpellSnow(ms){
  const w=spellSnow.width,h=spellSnow.height;
  if(!w||!h)return;
  spellSnowCtx.clearRect(0,0,w,h);
- const t=ms*0.001,dpr=Math.min(devicePixelRatio||1,2);
+ const t=ms*0.001,dpr=Math.min(devicePixelRatio||1,2),weather=snowfallWeather(ms);
  for(const f of spellFlakes){
-  f.y+=f.vy*16;
+  f.y+=f.vy*16*weather.drift;
   f.x+=f.vx*16+Math.sin(t*0.9+f.phase)*f.amp*16;
   if(f.y>1.04){f.y=-0.04;f.x=Math.random();}
   if(f.x<-0.04)f.x=1.04; else if(f.x>1.04)f.x=-0.04;
+  const fade=snowFade(weather.coverage,f.gate);
+  if(!fade)continue;
   spellSnowCtx.beginPath();
-  spellSnowCtx.arc(f.x*w,f.y*h,f.r*dpr,0,6.283);
-  spellSnowCtx.fillStyle=f.gold?`rgba(248,220,152,${(f.alpha*0.75).toFixed(2)})`:`rgba(240,248,246,${f.alpha.toFixed(2)})`;
+  spellSnowCtx.arc(f.x*w,f.y*h,f.r*dpr*weather.size,0,6.283);
+  spellSnowCtx.fillStyle=f.gold?`rgba(248,220,152,${(f.alpha*.75*fade).toFixed(2)})`:`rgba(240,248,246,${(f.alpha*fade).toFixed(2)})`;
   spellSnowCtx.fill();
  }
 }
@@ -1830,7 +1840,7 @@ function mouth(a){
  try{renderLetter??=buildLetter()}catch(e){console.warn(e);stage.hidden=true;fallback.hidden=false;fallback.textContent=voiceText;return}
  function update(ms){
  if(!spell.open){looping=false;return}
- drawSpellSnow(ms);renderLetter(reduced.matches?0:ms*.001,level);requestAnimationFrame(update)
+ renderLetter(reduced.matches?0:ms*.001,level);requestAnimationFrame(update)
  }
  requestAnimationFrame(update)
 }
@@ -1994,7 +2004,7 @@ function speakLetter(){
  if(best)u.voice=best;
  u.lang=best?.lang||language;styleDeviceReading(u,style);
  u.onstart=()=>{if(id!==voiceRun)return;info.textContent='Reading aloud';const tick=()=>{mouth(.35+.26*Math.sin(performance.now()/65));frame=requestAnimationFrame(tick)};tick()};
- u.onerror=fail;u.onend=()=>{if(id===voiceRun){utter=null;home()}};
+ u.onerror=fail;u.onend=()=>{if(id===voiceRun){utter=null;halt()}};
  synth.speak(u)
  }catch{fail()}
  }
@@ -2002,7 +2012,7 @@ function speakLetter(){
  const [clip,levels]=readings[voiceText];
  const sound=source=new Audio(getAudioUrl(voiceText,clip));
  styleRecording(sound,style);
- sound.onended=()=>{if(id===voiceRun){source=null;home()}};
+ sound.onended=()=>{if(id===voiceRun){source=null;halt()}};
  sound.play().then(()=>{
  if(id!==voiceRun)return;
  info.textContent='Reading aloud';
@@ -2400,6 +2410,7 @@ for(const detail of [previewOptions,downloadOptions])detail.addEventListener('to
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const count = Math.min(60, Math.max(24, Math.floor(snowW / 26)));
         flakes = Array.from({ length: count }, () => ({
+          gate: Math.random(),
           x: Math.random() * snowW,
           y: Math.random() * snowH,
           r: Math.random() * 2.1 + 0.8,
@@ -2410,33 +2421,39 @@ for(const detail of [previewOptions,downloadOptions])detail.addEventListener('to
         drawSnowFrame(false);
       }
 
-      function drawSnowFrame(advance) {
+      function drawSnowFrame(advance, ms=performance.now()) {
+        const weather=snowfallWeather(ms);
         ctx.clearRect(0, 0, snowW, snowH);
         for (const f of flakes) {
           if (advance) {
-            f.y += f.vy;
+            f.y += f.vy * weather.drift;
             f.x += f.vx;
             if (f.y > snowH + 5) { f.y = -5; f.x = Math.random() * snowW; }
             if (f.x > snowW + 5) f.x = -5;
             if (f.x < -5) f.x = snowW + 5;
           }
+          const fade=snowFade(weather.coverage,f.gate);
+          if(!fade)continue;
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, f.r*weather.size, 0, Math.PI * 2);
+          ctx.globalAlpha=fade;
           ctx.fillStyle = f.fill;
           ctx.fill();
         }
+        ctx.globalAlpha=1;
       }
 
       function canRunSnow() {
-        return !document.hidden && !reduced.matches && !byId('folio')?.open && !spell.open;
+        return !document.hidden && !reduced.matches && (spell.open || !byId('folio')?.open);
       }
 
       function syncSnow() {
         if (canRunSnow()) {
           if (!snowRaf) {
-            const loop = () => {
+            const loop = ms => {
               if (!canRunSnow()) { snowRaf = 0; return; }
-              drawSnowFrame(true);
+              if(spell.open)drawSpellSnow(ms);
+              else drawSnowFrame(true,ms);
               snowRaf = requestAnimationFrame(loop);
             };
             snowRaf = requestAnimationFrame(loop);
