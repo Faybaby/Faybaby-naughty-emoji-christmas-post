@@ -1,0 +1,27 @@
+/* Home: brand, navigation, creation, then preferences. No floating home controls. */
+#screen-hero .hero-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;
+ grid-template-areas:"brand links create prefs";align-items:center;gap:8px 12px}
+.hero-header>strong{grid-area:brand;justify-self:start;white-space:nowrap}
+.hero-header>.ax-topnav{grid-area:links}
+.hero-header>#btn-hero-create{grid-area:create;min-height:44px;justify-self:end;white-space:nowrap}
+#hero-preferences{grid-area:prefs;display:flex;align-items:center;gap:5px;justify-self:end}
+#hero-preferences #globalLanguage{position:relative;inset:auto;z-index:2}
+#hero-preferences #globalLanguage .xmas-language,#hero-preferences .hero-sound{min-height:44px}
+#hero-preferences .hero-sound{display:grid;place-items:center;width:44px;padding:0;border-radius:50%;border:1px solid #e9ce9688;background:#132e2a;color:#efd5a5}
+#hero-preferences .hero-sound:hover{background:#22473f;border-color:#e9ce96}
+#hero-preferences .hero-sound::before{content:none}
+.hero-sound svg{width:21px;height:21px}
+.hero-sound .sound-off,.hero-sound[data-enabled=false] .sound-on{display:none}
+.hero-sound[data-enabled=false] .sound-off{display:inline}
+.hero-sound span{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#hero-preferences #globalLanguage .xmas-language::before{inset:0}
+#screen-hero .hero-header:not(:has(.ax-topnav)){grid-template-columns:1fr auto auto;grid-template-areas:"brand create prefs"}
+@media(max-width:800px){
+ #screen-hero:not(.hidden):has(.ax-topnav){padding-top:124px}
+ #screen-hero .hero-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand prefs" "links create"}
+ #screen-hero .hero-header .ax-topnav{justify-content:flex-start;gap:clamp(6px,2vw,15px);flex-wrap:wrap;
+  white-space:normal;font-size:clamp(11px,3vw,13px);line-height:1.3}
+ #screen-hero .hero-header #btn-hero-create{padding-inline:9px;font-size:clamp(11px,3vw,14px)}
+ #screen-hero .hero-header:not(:has(.ax-topnav)){grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand prefs" ". create"}
+ #screen-hero:not(.hidden):not(:has(.ax-topnav)){padding-top:116px}
+}

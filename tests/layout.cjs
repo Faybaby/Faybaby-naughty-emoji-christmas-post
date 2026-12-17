@@ -14,6 +14,12 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
 a.equal(index,131);
 for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);
+ const header=page.match(/<header class="hero-header">[\s\S]*?<\/header>/)[0];
+ a(header.includes('id="btn-hero-create"'));
+ a(header.includes('id="hero-preferences"><button type="button" class="xmas-sfx hero-sound"'));
+ a(!page.match(/<div class="intro">[\s\S]*?<\/div>/)[0].includes('xmas-settings'));
+ a(page.includes("syncLanguagePlacement(name === 'hero')"));
+
  a(!page.includes('attachQuizLanguage')&&!page.includes('quiz-language'));
  a(!/PANO_NIGHT|PANO_SNOW|PAW_IMGS| Paws| Hooves|Snowy Cabin|Starry Village|\.pawCard|const side=dw|folioQuiz.style.left|\bqx=|\bqy=/.test(page));
  a(page.includes('inset:50% auto auto 50%; margin:0;\n transform:translate(-50%,-50%)'));

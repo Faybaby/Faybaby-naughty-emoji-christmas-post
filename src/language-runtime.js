@@ -68,7 +68,15 @@ function paintLocalizedInterface(){
    toggle.setAttribute('aria-label',uiPhrase('Language')+' · '+item.textContent);
  });
 }
+function syncLanguagePlacement(hero){
+ const control=document.getElementById('globalLanguage');
+ const preferences=document.getElementById('hero-preferences');
+ if(!control||!preferences)return;
+ const target=hero?preferences:document.body;
+ if(control.parentElement!==target)target.append(control);
+}
 function installLanguageControls(){
+ syncLanguagePlacement(!document.getElementById('screen-hero').classList.contains('hidden'));
  const control=document.getElementById('globalLanguage');
  const toggle=control.querySelector('.xmas-language');
  const menu=control.querySelector('#languageOptions');

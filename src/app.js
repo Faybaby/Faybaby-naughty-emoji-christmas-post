@@ -1072,6 +1072,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
+ syncLanguagePlacement(name === 'hero');
  stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
  window.scrollTo(0,0);
         screenHero.classList.add('hidden');
