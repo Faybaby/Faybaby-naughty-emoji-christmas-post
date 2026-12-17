@@ -909,8 +909,26 @@ function quiz(friend){
 const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
-const heroCoverIndexes=/* @embed heroCoverIndexes */[];
-heroCoverIndexes.forEach((n,i)=>fan[i].src=covers[n]);
+const heroCoverGroups=/* @embed heroCoverGroups */[];
+let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false;
+function paintHeroCovers(){
+ heroCoverGroups[heroCoverGroup].forEach((n,i)=>{
+  if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
+ });
+}
+function syncHeroCoverTimer(){
+ clearInterval(heroCoverTimer);heroCoverTimer=null;
+ if(heroCoversActive&&!document.hidden){
+  heroCoverTimer=setInterval(()=>{
+   heroCoverGroup=(heroCoverGroup+1)%heroCoverGroups.length;
+   paintHeroCovers();
+  },5000);
+ }
+}
+paintHeroCovers();
+document.addEventListener('visibilitychange',syncHeroCoverTimer);
+window.addEventListener('pagehide',()=>clearInterval(heroCoverTimer));
+window.addEventListener('pageshow',syncHeroCoverTimer);
 const jacket=document.getElementById('jacket');
 const artwork=jacket.querySelector('img');
 const stampTitles=['Tinsel tree','Santa’s sleigh','Gingerbread','Holiday mailbox','Snowy cottage','Snowman','Wreath','Stockings','Toy soldier','Snow globe','Gifts','Fir tree','Kitten','Christmas car','Bells','Fox','Candy canes','Penguin'];
@@ -1066,6 +1084,7 @@ function renderResult(opening=false) {
 
       function showScreen(name,opening=false) {
  syncLanguagePlacement(name);
+ heroCoversActive=name==='hero';syncHeroCoverTimer();
  stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
  window.scrollTo(0,0);
         screenHero.classList.add('hidden');
