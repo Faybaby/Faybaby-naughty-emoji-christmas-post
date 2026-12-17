@@ -182,10 +182,10 @@ assert(oldQuestion>=0&&questionEnd>oldQuestion&&site.includes('const originalTem
 site=site.slice(0,oldQuestion)+'const seasonalClueMeanings='+JSON.stringify(seasonalClueMeanings)+';\n'+read('meaning-quiz.js')+site.slice(questionEnd);
 const removeAutoStart=site.indexOf('function animateQuestion('),removeAutoEnd=site.indexOf('function quiz(friend){',removeAutoStart);
 assert(removeAutoStart>=0&&removeAutoEnd>removeAutoStart);
-site=site.slice(0,removeAutoStart)+site.slice(removeAutoEnd);
+site=site.slice(0,removeAutoStart)+read('quiz-countdown.js')+'\n'+site.slice(removeAutoEnd);
 site=site.replace(" if(!icons.length)return;\n const box=document.createElement('div');box.className='riddle';box.tabIndex=-1;"," if(!icons.length){card.classList.add('solved');foil.paintFoil((ROLES[friend?state.unwrapData.k:state.role]||ROLES.bestie).foilColors);return}\n const box=document.createElement('div');box.className='riddle';box.tabIndex=-1;");
 site=site.replace(" let right;\n let tries=0;"," let tries=0;");
-site=site.replace("reveal((b.dataset.autoPicked?'Auto-picked':tries?'You got it!':'First try!')+'  ✦  '+a,a);","reveal(uiPhrase(tries?'You got it!':'First try!')+'  ✦  '+a,a);");
+site=site.replace("reveal((b.dataset.autoPicked?'Auto-picked':tries?'You got it!':'First try!')+'  ✦  '+a,a);","reveal(uiPhrase(b.dataset.autoPicked?'Auto-selected':tries?'You got it!':'First try!')+'  ✦  '+a,a);");
 site=site.replace(" if(a===answer)right=b;\n });\n box.append(status);button(scratchMode?'Skip to scratch':'Reveal message'"," });\n box.append(status);button(uiPhrase(scratchMode?'Skip to scratch':'Reveal message')");
 site=site.replace(" animateQuestion(box,right);\n}", "}");
 
@@ -195,7 +195,7 @@ site=site.replace("folioHint.textContent='Choose an answer to unlock the message
 site=site.replace("'Not quite. Try again!':'One left. Give it a tap!'","uiPhrase('Not quite. Try again!'):uiPhrase('One left. Give it a tap!')");
 site=site.replace("title.textContent='✦ Close! Let’s reveal the real message…';","title.textContent=uiPhrase('Close! Opening the card…');");
 site=site.replace('</head>','<style>.meaning-entry{display:grid;gap:10px;margin:12px 0}.meaning-entry input{width:100%;min-width:0;background:#fff9eb;color:#242521;border:1px solid #967b5c;border-radius:10px;padding:11px;font-size:16px}.meaning-entry button{width:100%;padding:10px}.riddle .pick{overflow-wrap:anywhere}.riddle .skipQ{min-height:39px}.quiz-language{margin-block:8px 2px;text-align:center}.quiz-language select{font-size:16px}</style>\n</head>');
-assert(!site.includes('Which emoji comes first?')&&!site.includes('Auto-pick in')&&!site.includes('animateQuestion('));
+assert(!site.includes('Which emoji comes first?')&&!site.includes('animateQuestion('));
 site=site.replaceAll('title.textContent=question;box.append(title);','quizLabel(title,question);box.append(title);');
 site=site.replace("const b=button(a,()=>{","const b=button(uiPhrase(a),()=>{");
 site=site.replace("});b.dataset.letter='ABC'[j];","});quizLabel(b,a);b.dataset.letter='ABC'[j];");
@@ -203,10 +203,14 @@ site=site.replace("b.textContent=a;b.dataset.letter='ABC'[j];","quizLabel(b,a);b
 site=site.replace("+'  ✦  '+a,a);","+'  ✦  '+uiPhrase(a),uiPhrase(a));");
 site=site.replace("button(uiPhrase(scratchMode?'Skip to scratch':'Reveal message'),()=>reveal(''),'skipQ');","quizLabel(button('',()=>reveal(''),'skipQ'),scratchMode?'Skip to scratch':'Reveal message');");
 site=site.replace("skip.textContent=uiPhrase('Skip to the card');","quizLabel(skip,'Skip to the card');");
-site=site.replace(" scratchQuiz.showModal();"," attachQuizLanguage(box);\n scratchQuiz.showModal();");
+site=site.replace(" scratchQuiz.showModal();"," attachQuizLanguage(box);\n scratchQuiz.showModal();\n startQuizCountdown(box,scratchQuiz,box.querySelectorAll('button.pick')[answers.indexOf(answer)]);");
 site=site.replace("   folioQuiz.append(box);","   folioQuiz.append(box);\n   attachQuizLanguage(box);");
 site=site.replace("    const btns=[];\n","").replace("     btns.push({b,a});\n","").replace("      const rightBtn=btns.find(x=>x.a===answer)?.b;\n","");
 site=site.replace("       ctx.timer=setTimeout(()=>proceed(a),620);","       ctx.timer=setTimeout(()=>proceed(uiPhrase(a)),620);");
+site=site.replace("   folioQuiz.focus({preventScroll:true});","   folioQuiz.focus({preventScroll:true});\n   startQuizCountdown(box,folio,box.querySelectorAll('button.pick')[answers.indexOf(answer)]);");
+site=site.replace("    submitted=true;","    stopChoice?.();submitted=true;");
+site=site.replace("       quizLabel(title,'Spot on! Opening your card…');","       stopChoice?.();quizLabel(title,b.dataset.autoPicked?'Auto-selected. Opening your card…':'Spot on! Opening your card…');");
+
 site=site.replace("       if(rightBtn)rightBtn.classList.add('correct');\n       title.textContent=uiPhrase('Close! Opening the card…');","       quizLabel(title,'Not quite. Try again!');");
 site=site.replace("       ctx.timer=setTimeout(()=>proceed(a),860);","       picked=false;");
 site=site.replace("       title.textContent=uiPhrase('Spot on! Opening your card…');","       quizLabel(title,'Spot on! Opening your card…');");
@@ -238,7 +242,7 @@ soundPatch('<div class="folio-btns">','<div class="folio-btns">'+soundToggle);
 soundPatch('box.append(status);quizLabel(button(', 'box.append(status);box.insertAdjacentHTML("beforeend",'+JSON.stringify(soundToggle)+');xmasSfx.refresh();paintLocalizedInterface();quizLabel(button(');
 soundPatch('turn.onclick=finish;', "turn.onclick=e=>{xmasSfx.play('envelope',e);finish()};");
 soundPatch("const b=button(uiPhrase(a),()=>{", "const b=button(uiPhrase(a),e=>{");
-soundPatch(" reveal(uiPhrase(tries?", " xmasSfx.play('correct',e);\n reveal(uiPhrase(tries?");
+soundPatch(" reveal(uiPhrase(b.dataset.autoPicked?", " xmasSfx.play('correct',e);\n reveal(uiPhrase(b.dataset.autoPicked?");
 soundPatch("     b.onclick=()=>{", "     b.onclick=e=>{");
 soundPatch("       b.classList.add('correct');", "       xmasSfx.play('correct',e);\n       b.classList.add('correct');");
 soundPatch('pointer=e.pointerId;drawing=true;lastPt=null;', 'xmasSfx.prepare(e);pointer=e.pointerId;drawing=true;lastPt=null;');

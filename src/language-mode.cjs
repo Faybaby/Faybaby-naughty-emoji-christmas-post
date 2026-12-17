@@ -87,6 +87,11 @@ Write a wish. Give your friend something to open.|写下祝福，送给朋友一
 Privacy & Card Links|隐私及贺卡链接|プライバシーとカードリンク|Privacidad y enlaces
 Terms|使用条款|利用規約|Términos
 Contact|联系|お問い合わせ|Contacto
+Auto-pick in 3s|3 秒后自动选|3秒後に自動で選択|Selección automática en 3 s
+Auto-pick in 2s|2 秒后自动选|2秒後に自動で選択|Selección automática en 2 s
+Auto-pick in 1s|1 秒后自动选|1秒後に自動で選択|Selección automática en 1 s
+Auto-selected|已自动选中正确答案|正解を自動で選びました|Respuesta correcta seleccionada
+Auto-selected. Opening your card…|已自动选中正确答案，正在打开贺卡…|正解を自動で選びました。カードを開いています…|Respuesta correcta seleccionada. Abriendo la tarjeta…
 What do these emojis mean?|这些表情是什么意思？|この絵文字は何を伝えている？|¿Qué significan estos emojis?
 A sweet note for someone special|写给特别的人的甜蜜祝福|大切な人へのやさしいメッセージ|Un saludo cariñoso para alguien especial
 A Christmas surprise|一份圣诞惊喜|クリスマスのサプライズ|Una sorpresa de Navidad
