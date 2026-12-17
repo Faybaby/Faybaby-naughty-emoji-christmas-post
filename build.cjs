@@ -458,4 +458,17 @@ site=site.replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');
 assert(Buffer.byteLength(site)<100*1024,'Hosted HTML size: '+Buffer.byteLength(site));
 fs.writeFileSync(output+'index.html',site);
 snowfall.build(output,{writeHash,hostedMusic,guideFont});
+
+const analyticsSrc=writeHash('site-analytics','js',read('site-analytics.js'));
+const analyticsCss=writeHash('site-analytics','css',read('site-analytics.css'));
+new vm.Script(read('site-analytics.js'));
+for(const item of fs.readdirSync(output,{withFileTypes:true})){
+ const file=item.isDirectory()?output+item.name+'/index.html':item.name==='index.html'?output+item.name:null;
+ if(!file||!fs.existsSync(file))continue;
+ const html=fs.readFileSync(file,'utf8');
+ if(!html.includes('</head>'))continue;
+ const tags='<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+analyticsCss+'"><script defer src="'+analyticsSrc+'"></script>';
+ fs.writeFileSync(file,html.replace('</head>',tags+'</head>'));
+}
+
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');

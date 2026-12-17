@@ -351,20 +351,20 @@
         nearbyNotice.style.top=(r.top>height+14?r.top-height-7:r.bottom+7)+'px';
         clearTimeout(nearbyTimer);nearbyTimer=setTimeout(()=>{nearbyNotice.hidden=true},2300);
       }
-      function copyText(text,successMsg,trigger){
+      function copyText(text,successMsg,trigger,onCopy){
         const notify=msg=>trigger?showNearbyFeedback(trigger,msg):showToast(msg);
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(()=>notify(successMsg)).catch(()=>fallbackCopy(text,successMsg,notify));
+          navigator.clipboard.writeText(text).then(()=>{onCopy?.();notify(successMsg)}).catch(()=>fallbackCopy(text,successMsg,notify,onCopy));
         } else {
-          fallbackCopy(text,successMsg,notify);
+          fallbackCopy(text,successMsg,notify,onCopy);
         }
       }
-      function fallbackCopy(text,successMsg,notify=showToast){
+      function fallbackCopy(text,successMsg,notify=showToast,onCopy){
         const ta=document.createElement('textarea'),focus=document.activeElement;
         ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
         (focus?.closest('dialog[open]')||document.body).appendChild(ta);
         ta.select();
-        try { notify(document.execCommand('copy')?successMsg:'Copy failed. Check clipboard access.'); } catch { notify('Copy failed'); }
+        try { const copied=document.execCommand('copy');if(copied)onCopy?.();notify(copied?successMsg:'Copy failed. Check clipboard access.'); } catch { notify('Copy failed'); }
         ta.remove();focus?.focus?.({preventScroll:true});
       }
       // Stamp and cover have independent shuffle cycles. Draw only for new cards.
@@ -1226,6 +1226,7 @@ replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic
 
 function openBlindBox(avoidCurrentRole,event){
  if(isUnboxing)return;
+ window.xmasMeasure?.('card_start');
  christmasMusic.open(event,true);
  stopPencilPreview?.();
  scratchMode=false;
@@ -1437,7 +1438,7 @@ function shareCard(event){
  if(!localFile&&applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
  chooseOpening(cardData(),localFile?'Save card file':'Copy link',async data=>{
   if(!localFile){
-   copyText(getCurrentCardUrl(data),applied?'Link copied without photo. Save the image to include it.':'Card link copied!',trigger);
+   copyText(getCurrentCardUrl(data),applied?'Link copied without photo. Save the image to include it.':'Card link copied!',trigger,()=>window.xmasMeasure?.('card_link_copied'));
    return;
   }
   // A file URL is private to this device. Package only the intended card.
@@ -1945,6 +1946,7 @@ async function sendVoiceCard(data){
   catch(e){if(e?.name==='AbortError')return}
  }
  const ok=await copyVoiceUrl(url);
+ if(ok)window.xmasMeasure?.('card_link_copied');
  voiceShareStatus.textContent=uiPhrase(ok?(voiceCardOwner&&applied?'Link copied without the photo':'Voice card link copied'):'Unable to copy the voice card link');
 }
 const rig=document.createElement('div'),paper=document.createElement('div'),fallback=document.createElement('div');
@@ -2367,6 +2369,7 @@ function renderUnwrap() {
       }
 
       function finishUnwrapReveal() {
+ if(/^#card=/.test(location.hash)&&state.unwrapData)window.xmasMeasure?.('card_reveal_complete');
  screenUnwrap.classList.remove("locked");
         const data = state.unwrapData || {
           k: state.role,
@@ -2526,6 +2529,7 @@ directEmoji.onpaste=e=>{if(snapshot){e.preventDefault();document.execCommand('in
 directEmoji.ondrop=e=>{if(snapshot)e.preventDefault()};
 directEmoji.onkeydown=e=>{if(snapshot&&e.key==='Enter'){e.preventDefault();directEmoji.blur()}};
 function beginCard(){
+        window.xmasMeasure?.('card_start');
  stopPencilPreview?.();
  if(!screenHero.classList.contains('hidden')){
   drawStationery();

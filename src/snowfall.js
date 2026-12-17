@@ -142,6 +142,7 @@ if(!sampleInView&&!personal){
 document.addEventListener('visibilitychange',opened);
 
 function reveal(){
+ if(personal&&received)window.xmasMeasure?.('card_reveal_complete');
  foil.hidden=true;
  message.removeAttribute('aria-hidden');
  message.focus({preventScroll:true});
@@ -221,6 +222,7 @@ function startEditing(){
  studio.scrollIntoView({block:'start'});
 }
 byId('make').onclick=()=>{
+ window.xmasMeasure?.('card_start');
  measure('snow_make_start');
  // A recipient starts fresh, without automatically forwarding the sender's text.
  fields[0].value=fields[2].value='';
@@ -262,7 +264,7 @@ byId('copy').onclick=async()=>{
   field.focus();field.select();field.setSelectionRange(0,url.length);
   try{copied=document.execCommand('copy')}catch{}
  }
- if(copied)measure('snow_link_copied');
+ if(copied){measure('snow_link_copied');window.xmasMeasure?.('card_link_copied')}
  if(field.value===url)byId('copy-status').textContent=copied?'Link copied. Paste it into your message.':'Select and copy the link above.';
 };
 
