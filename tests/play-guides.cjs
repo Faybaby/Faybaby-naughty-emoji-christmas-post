@@ -114,3 +114,10 @@ a(home.includes('data-rack-prev')&&home.includes('data-rack-next')&&home.include
 
 a(home.includes('/?preset=crush&amp;note=0&amp;edition=pearl#card-maker'));
 a(covers.some(x=>x.image===108&&x.id===28));
+
+const crushPage=htmlFor('/christmas-card-for-crush/');
+a(crushPage.includes('class="crush-letter"')&&crushPage.includes('/art/108.webp'));
+a(crushPage.includes('edition=pearl#card-maker'));
+a(home.includes('id="delivery-live" type="radio" name="delivery-format" checked'));
+a(home.includes('id="delivery-png" type="radio" name="delivery-format"'));
+a(home.includes('See the PNG steps'));

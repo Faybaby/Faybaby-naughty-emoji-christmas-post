@@ -1,6 +1,7 @@
 const icon=require('./guide-icons.cjs');
 const {homeSection}=require('./guide-postcards.cjs');
 const {renderTour}=require('./post-office-tour.cjs');
+const deliveryCompare=require('./delivery-compare.cjs');
 const roles=[
  ['crush','💘 Crush','Flirty & subtle','🎄 👀 ❄️ 💌 ✨','All I want for Christmas is an excuse to text you first. Scratch the foil if you agree.'],
  ['bestie','🤡 Bestie','Bestie roast','🎅 😈 🍷 😂 🎄','Merry Christmas to the only person who knows all my bad decisions and still defends me.'],
@@ -35,8 +36,7 @@ const rack='<div class="ax-recipient-rack" data-recipient-rack><div class="ax-ra
 const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+
  section('how-it-works','How it works','Send an animated Christmas card in 3 steps','No account to make one. No separate app to open it.',renderTour())+
  section('card-ideas','From the postcard rack','Find a Christmas card for your person','Pick a preset to open the editor with the wish and emojis you see here.',rack+samples)+
- section('guide','About Christmas Post','What makes it a blind-box eCard?','',
- '<div class="ax-grid-2"><article class="ax-card"><h3>Give them something to open</h3><p>Animated Xmas Cards is a free browser tool for making animated Christmas eCards. Send a surprise envelope with a message, emoji clue, or optional scratch-off reveal.</p></article><article class="ax-card"><h3>Link or PNG?</h3><p>Pick a link for the interactive reveal. Pick PNG if you want to include your selected photo. Anyone with a complete card link can open it.</p><a class="ax-story-link" href="/guides/sharing-help/">Compare sharing options <span aria-hidden="true">↗</span></a></article></div>')+
+ section('guide','Delivery options','How should your card arrive?','',deliveryCompare())+
  section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
  '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+
  '<footer class="ax-footer"><strong>Animated Xmas Cards · Christmas Post</strong><nav aria-label="Footer"><a href="#how-it-works">How It Works</a><a href="#card-ideas">Card Ideas</a><a href="#faq">FAQ</a><a href="/privacy/">Privacy &amp; Card Links</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav></footer></div>';

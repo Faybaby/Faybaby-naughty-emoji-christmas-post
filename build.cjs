@@ -136,7 +136,7 @@ site=site.replace('</head>',[
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
  '<script>if(/^#card=[A-Za-z0-9_-]+$/.test(location.hash))document.documentElement.setAttribute("data-ax-unwrapping","");</script>',
- '<style>'+read('home-guide.css')+read('guide-postcards.css')+read('post-office-motion.css')+read('recipient-rack.css')+'</style>',
+ '<style>'+read('home-guide.css')+read('guide-postcards.css')+read('post-office-motion.css')+read('recipient-rack.css')+read('delivery-polish.css')+'</style>',
  '<style>#screen-hero .site-note{grid-column:1/-1;justify-self:center;text-align:center;color:#fff4dc;padding:14px 4px;font:14px/1.45 system-ui}#screen-hero .site-note a,#screen-unwrap .own-card{text-decoration:underline;text-underline-offset:3px;color:#f3d99a}#screen-unwrap .own-card{display:block;text-align:center;margin:14px auto 0;font:600 15px/1.45 system-ui}#screen-unwrap.locked .own-card{display:none}</style>',
  '</head>'
 ].join('\n'));
@@ -337,7 +337,7 @@ for(const [route,description] of Object.entries(legal)){
 const tourScript=read('post-office-motion.js')+'\n'+read('recipient-rack.js');
 new vm.Script(tourScript);
 site=site.replace('</head>','<script defer src="'+writeHash('post-office-motion','js',tourScript)+'"></script></head>');
-const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css'));
+const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css')+read('delivery-polish.css'));
 for(const page of seo.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',seo.render(page,seasonalMessages,contentCss));
 }

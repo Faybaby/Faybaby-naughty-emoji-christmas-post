@@ -64,7 +64,7 @@
           "within": {
             "start": "id=\"guide\"",
             "end": "id=\"faq\"",
-            "answer": "Pick PNG if you want to include your selected photo."
+            "answer": "Save a PNG to include your selected photo."
           }
         }
       ]
@@ -113,7 +113,7 @@
           "source": "proposed",
           "component": "recipient-tip",
           "within": {
-            "start": "<article>",
+            "start": "<article class=\"crush-page\">",
             "end": "id=\"examples\"",
             "answer": "Keep the first text easy to answer."
           }

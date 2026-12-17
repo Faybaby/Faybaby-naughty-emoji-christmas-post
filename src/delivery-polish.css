@@ -1,0 +1,52 @@
+
+/* Delivery lessons: one paper panel, two actual format choices. */
+.delivery-compare{max-width:760px;margin-inline:auto;color:#39271d}
+.delivery-compare .delivery-intro{text-align:center;color:#f1dac0;font-size:.9rem;margin:-8px auto 15px;max-width:32ch}
+.delivery-switch{min-width:0;margin:0;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border:1px solid #e2c08d7e;border-radius:16px;background:#163a30}
+.delivery-visually-hidden,.delivery-switch>input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.delivery-switch>label{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-align:center;padding:4px 6px;border:1px solid #e2c08d60;border-radius:9px;color:#f9ecd4;font:740 clamp(.72rem,2.5vw,.93rem)/1.13 system-ui;cursor:pointer;transition:background .2s,color .2s}
+.delivery-switch>label .ax-art-icon{width:23px;height:23px;color:currentColor;background:none;border:0}
+.delivery-switch>label svg{width:17px;height:17px}
+.delivery-switch>input:checked+label{background:#f5d6a1;color:#36251a;border-color:#f5d6a1}
+.delivery-switch>input:focus-visible+label{outline:2px solid #ffd77e;outline-offset:2px}
+.delivery-results{grid-column:1/-1;min-width:0}
+.delivery-result{display:grid;grid-template-columns:minmax(89px,37%) minmax(0,1fr);gap:clamp(10px,3vw,25px);align-items:center;background:#fff0d5;border-radius:11px;padding:clamp(9px,2.7vw,25px);min-height:190px;animation:delivery-in .34s cubic-bezier(.18,.68,.28,1) both}
+#delivery-live:checked~.delivery-results .delivery-result--png,#delivery-png:checked~.delivery-results .delivery-result--link{display:none}
+.delivery-mini{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:135px;height:100%;border-radius:8px;background:radial-gradient(ellipse at 45% 16%,#476c7d,#163a38 80%)}
+.delivery-mini--png{background:radial-gradient(ellipse at 46% 25%,#82688d,#382d4d 88%)}
+.delivery-mini-img{width:min(66%,118px);height:auto;display:block;border:3px solid #f6dcaa;border-radius:5px;box-shadow:0 5px 12px #150e21aa;transform:rotate(-8deg);margin:10px auto}
+.delivery-mini--png>span{position:absolute;right:4px;bottom:9px;border-radius:4px;padding:2px 5px;background:#f6d6a8;color:#462a34;font:770 .59rem/1.2 system-ui}
+.delivery-envelope{position:relative;display:grid;place-items:center;width:77%;aspect-ratio:1.47;isolation:isolate;background:#ae4549;border:1px solid #fbc985b0;border-radius:5px;rotate:-9deg;box-shadow:0 7px 14px #0b191d8f;transition:rotate .28s,translate .28s}
+.delivery-envelope::before,.delivery-envelope::after{position:absolute;inset:0;content:"";background:#d56e63;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+.delivery-envelope::after{background:#e48370;clip-path:polygon(0 100%,50% 39%,100% 100%)}
+.delivery-envelope i{position:relative;z-index:1;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#7f2c34;color:#ffe1a6;font:normal 1rem/1 system-ui}
+.delivery-seal{position:absolute;bottom:7px;right:7px;rotate:10deg}
+.delivery-seal .ax-art-icon{width:27px;height:27px;color:#fbe0a8;background:#203e38;border-radius:50%}
+.delivery-seal svg{width:15px;height:15px}
+.delivery-copy{min-width:0}.delivery-copy h3{font:700 clamp(1.16rem,3.8vw,1.9rem)/1.06 Georgia,serif;margin:0 0 .35em;color:#372415}
+.delivery-copy p{margin:0;color:#553d32;font:500 clamp(.83rem,2.6vw,1rem)/1.4 system-ui}
+.delivery-copy a,.crush-letter a,.crush-page li>a{display:inline-flex;align-items:center;gap:5px;min-height:42px;padding:4px 10px;margin-top:8px;border:1px solid #b79770;border-radius:7px;background:#f4dfb6;color:#35271d;text-decoration:none;font:730 .75rem/1.16 system-ui;transition:background .2s,translate .2s}
+.delivery-copy a:hover,.delivery-copy a:focus-visible,.crush-letter a:hover,.crush-letter a:focus-visible,.crush-page li>a:hover{background:#3a3226;color:#fff0d4}
+.delivery-copy a:focus-visible,.crush-letter a:focus-visible{outline:2px solid #5d3c27;outline-offset:2px}
+@media(hover:hover){.delivery-result:hover .delivery-envelope{rotate:0deg;translate:0 -4px}}
+@keyframes delivery-in{from{transform:translateY(6px);opacity:.65}to{transform:none;opacity:1}}
+
+/* The crush page reads like the first card in a letter, not a cover beside an essay. */
+.crush-page{margin:0 auto 2.5rem}
+.crush-header h1{margin:.27em 0 .42em}
+.crush-header .crush-kicker,.crush-kicker{margin:.25em 0;color:#efcc91;font:800 .68rem/1.4 system-ui;letter-spacing:.12em}
+.crush-header .crush-tip{color:#f2dec3;margin:0 0 1.15rem;max-width:49ch;font-size:.96rem}
+.crush-letter{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(105px,31%) minmax(0,1fr);align-items:center;gap:clamp(9px,3vw,33px);padding:clamp(11px,3vw,30px);margin:0 0 1.25rem;min-width:0;border:1px solid #f0d4a2;border-radius:14px;background:repeating-linear-gradient(0deg,#a773440c 0 1px,transparent 1px 6px),#ffefcf;color:#472f23;box-shadow:0 12px 24px #0a282182}
+.crush-letter img{width:100%;height:auto;max-width:195px;display:block;aspect-ratio:3/4;object-fit:cover;border:3px solid #f7dfad;border-radius:6px;box-shadow:0 5px 14px #482b296b;transform:rotate(-4deg);transition:transform .33s ease-out}
+.crush-letter>div{min-width:0}.crush-letter .crush-kicker{color:#7a3d43}
+.crush-letter h2{margin:.3em 0 .4em;font:700 clamp(1.26rem,4vw,2.15rem)/1.04 Georgia,serif}
+.crush-letter blockquote{margin:0;color:#5b4132;font:italic clamp(.85rem,2.8vw,1.13rem)/1.36 Georgia,serif}
+.crush-letter a{background:#713b4a;border-color:#713b4a;color:#fff1d7;padding-inline:8px}
+.crush-page>p{color:#f2dfc7;line-height:1.56;font-size:.94rem}
+.crush-page>ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.crush-page>ul>li{display:flex;flex-direction:column;align-items:flex-start;border-color:#ba875869;background:#193b33}
+.crush-page>ul>li p{font:italic 1rem/1.43 Georgia,serif;color:#fff1d5;margin-bottom:9px}
+.crush-page>ul>li>a{margin-top:auto}
+@media(hover:hover){.crush-letter:hover img,.crush-letter:focus-within img{transform:rotate(0deg) translateY(-4px)}}
+@media(max-width:540px){.crush-page>ul{grid-template-columns:1fr}.crush-letter a{min-height:39px}.crush-header h1{font-size:clamp(1.85rem,8.35vw,2.5rem)}}
+@media(prefers-reduced-motion:reduce){.delivery-result{animation:none}.delivery-envelope,.crush-letter img{transition:none}.delivery-result:hover .delivery-envelope,.crush-letter:hover img,.crush-letter:focus-within img{transform:none;rotate:0deg;translate:none}}
