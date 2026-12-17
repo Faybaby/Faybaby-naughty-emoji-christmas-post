@@ -14,7 +14,7 @@ assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must 
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
 // Each row is a coordinated left, right and center trio.
 const heroCoverGroups=[
- [111,108,47], [120,113,125], [118,112,62],
+ [115,108,47], [120,113,125], [118,112,62],
  [122,114,61], [117,115,124], [119,109,136]
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.flat().every(i=>i>=0),'Missing featured homepage cover');
