@@ -4,15 +4,17 @@ const html=fs.readFileSync(root+'index.html','utf8');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
 const ids=Array.from(html.matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
-a.equal(ids.length,62);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:71},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
-a.equal(fs.readdirSync(root+'art').length,62);
+a.equal(ids.length,131);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:140},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
+a.equal(fs.readdirSync(root+'art').length,131);
 let index=0;
 for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  const file=root+'art/'+String(ids[index++]).padStart(2,'0')+'.webp';
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
-a.equal(index,62);
+a.equal(index,131);
 for(const page of [html,offline]){
+ a.equal(page.match(/id="globalLanguage"/g).length,1);
+ a(!page.includes('attachQuizLanguage')&&!page.includes('quiz-language'));
  a(!/PANO_NIGHT|PANO_SNOW|PAW_IMGS| Paws| Hooves|Snowy Cabin|Starry Village|\.pawCard|const side=dw|folioQuiz.style.left|\bqx=|\bqy=/.test(page));
  a(page.includes('inset:50% auto auto 50%; margin:0;\n transform:translate(-50%,-50%)'));
  a(page.includes('position:fixed;inset:0;margin:auto;width:min(394px,calc(100% - 30px))'));
@@ -27,12 +29,12 @@ for(const id of [23,24,25]){
  a.equal(resolver(id),id);
  a(html.includes('body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+40)+'.webp)'));
 }
-for(const id of [26,27]){
+for(const id of Array.from({length:38},(_,i)=>i+26)){
  a.equal(resolver(id),id);
  a(html.includes('body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)'));
 }
-a.equal(resolver(28),7);
-console.log('PASS 19 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 62 inline and hosted images.');
+a.equal(resolver(64),7);
+console.log('PASS 55 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 131 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
 let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){
@@ -80,7 +82,7 @@ for(const [format,logic] of [['web',liveQuiz],['download',testLogic]]) for(const
  card.append(new Node('.scratch-wrap'));
  let reveals=0,correctSounds=0;const timers=[];
  const c=vm.createContext({document:{getElementById:()=>dialog,createElement:n=>new Node(n)},resultCard:card,screenResult:screen,window:{},state:{role:'bestie',message:'Test',emojis:['🎅','🎄']},
-   setTimeout:fn=>timers.push(fn),startQuizCountdown:(_,host,target)=>{a(host.open);a(target);a.equal(target.textContent,authored?'ok':'winter')},quizLabel:(n,t)=>{n.textContent=t},attachQuizLanguage(){},xmasSfx:{refresh(){},play(kind){a.equal(kind,'correct');correctSounds++}},paintLocalizedInterface(){},uiPhrase:x=>x,questionFor:()=>({question:'What do these emojis mean?',answer:authored?'ok':'winter',answers:authored?['x','y','ok']:['x','winter','z']}),
+   setTimeout:fn=>timers.push(fn),startQuizCountdown:(_,host,target)=>{a(host.open);a(target);a.equal(target.textContent,authored?'ok':'winter')},quizLabel:(n,t)=>{n.textContent=t},xmasSfx:{refresh(){},play(kind){a.equal(kind,'correct');correctSounds++}},paintLocalizedInterface(){},uiPhrase:x=>x,questionFor:()=>({question:'What do these emojis mean?',answer:authored?'ok':'winter',answers:authored?['x','y','ok']:['x','winter','z']}),
    reduced:{matches:true},scratchMode:true,fitText(){},resultScratch:{paintFoil(){reveals++}},ROLES:{bestie:{foilColors:[]}}});
  vm.runInContext(logic.replace(segment(logic,"function startQuizCountdown(","function quiz(friend){"),""),c);
  c.quiz(false);
@@ -96,12 +98,12 @@ for(const [format,logic] of [['web',liveQuiz],['download',testLogic]]) for(const
  action.click();
  a(!dialog.open);
  a.equal(reveals,1);
- a.equal(correctSounds,format==='web'?1:0);
+ a.equal(correctSounds,1);
 }
 a(!html.includes('Which emoji comes first?')&&!html.includes('animateQuestion('));
 a(html.includes('authoredMeanings.get(meaningKey(msg,icons))'));
 a(html.includes('seasonalMessages.forEach((item,i)=>authoredMeanings.set'));
-const customLogic=part('function questionFor(msg,icons){','const scratchQuiz=');
+const customLogic=part('function questionFor(msg,icons){','// The printed scene');
 const meaningTest=vm.runInNewContext(customLogic+';questionFor',{activeLanguage:'en',authoredMeanings:new Map(),meaningKey:()=>'',uiPhrase:x=>x});
 for(const [icons,expected] of [[['🍕','🥧','🎄'],'Getting together for holiday food'],[['🎮','🏆','🎅'],'A wish for good luck in a game'],[['🎄','✨'],'A festive greeting']]){
  const {answer,answers}=meaningTest('private wish',icons);
@@ -122,7 +124,7 @@ for(const page of [html,offline]){
  const dictionaries=vm.runInNewContext(segment(page,'const uiLocaleIndex=','const localizedWishes=')+';uiDictionary');
  const seasonal=vm.runInNewContext(segment(page,'const seasonalMessages=','for(const {keys,emojis,message} of seasonalMessages)')+';seasonalMessages');
  const clues=vm.runInNewContext(segment(page,'const seasonalClueMeanings=','// Key by the message and emoji run.')+';seasonalClueMeanings');
- const fn=segment(page,'function questionFor(msg,icons){','const scratchQuiz=');
+ const fn=segment(page,'function questionFor(msg,icons){','// The printed scene');
  const key=(m,e)=>JSON.stringify([m,e.join('')]);
  const answers=new Map(seasonal.map((item,i)=>[key(item.message,item.emojis),clues[i]]));
  const result=vm.runInNewContext(fn+';questionFor',{authoredMeanings:answers,meaningKey:key});
@@ -160,9 +162,9 @@ console.log('PASS web and download quizzes: 50 curated cards × four languages, 
   createBufferSource(){return node()}
   createBuffer(_,n){return {getChannelData:()=>new Float32Array(n)}}
  }
- const document={hidden:false,addEventListener:(e,fn)=>listeners[e]=fn,querySelectorAll:()=>[button]};
+ const document={hidden:false,addEventListener:(e,fn,opts)=>{if(!opts?.capture)listeners[e]=fn},querySelectorAll:()=>[button]};
  const localStorage={getItem:k=>prefs.get(k),setItem:(k,v)=>prefs.set(k,v)};
- const run=()=>vm.runInNewContext(soundCode+'\nxmasSfx',{window:{AudioContext:Audio},document,localStorage});
+ const run=()=>vm.runInNewContext(soundCode+'\nxmasSfx',{window:{AudioContext:Audio,addEventListener(){}},document,localStorage});
  let sound=run();
  a.equal(opens,0);
  sound.play('envelope',{isTrusted:false});a.equal(opens,0);
@@ -179,7 +181,7 @@ console.log('PASS web and download quizzes: 50 curated cards × four languages, 
  a.equal(opens,1);
  a.equal((html.match(/xmasSfx\.play\('correct',e\)/g)||[]).length,2);
  a.equal((html.match(/xmasSfx\.play\('scratch',e\)/g)||[]).length,2);
- a(!offline.includes('xmas-sound-effects'));
+ a(offline.includes('xmas-sound-effects'));
  console.log('Trusted gestures, sound switch, noise rate limit, and three sound cues verified.');
 }
 
@@ -190,7 +192,7 @@ for(const page of [html,offline]){
   let pending,clicked=0,shown,stopCalls=0;
   const box={isConnected:true,querySelector:()=>({after(){}}),getClientRects:()=>[{}],addEventListener(k,f){this[k]=f},removeEventListener(){}};
   const target={isConnected:true,dataset:{},click(){clicked++}};
-  const document={hidden:false,createElement:()=>({setAttribute(){},append(){},remove(){stopCalls++},style:{setProperty(){}}}),addEventListener(){},removeEventListener(){}};
+  const document={hidden:false,createElement:()=>({setAttribute(){},append(){},remove(){stopCalls++},style:{setProperty(){}}}),addEventListener(k,f){this[k]=f},removeEventListener(){}};
   const c=vm.createContext({stopChoice:null,document,requestAnimationFrame:f=>(pending=f,1),cancelAnimationFrame(){pending=null},quizLabel:(_,label)=>shown=label});
   vm.runInContext(fn,c);
   c.startQuizCountdown(box,{open:true},target);
@@ -203,7 +205,7 @@ for(const page of [html,offline]){
    document.hidden=false;tick(9100);tick(11099);a.equal(clicked,0);tick(11100);
   }else if(mode==='wrong'||mode==='language'){
    if(mode==='wrong')box.click({target:{closest:()=>({})}});
-   else box.change({target:{matches:()=>true}});
+   else document['xmas-language-change']();
    tick(1200);tick(4199);a.equal(clicked,0);tick(4200);
   }else{
    tick(2999);a.equal(clicked,0);a.equal(shown,'Auto-pick in 1s');tick(3000);

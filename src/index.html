@@ -1983,8 +1983,8 @@ body[data-deck="24"]:not(.customPhoto) .village{background-image:url(art/64.webp
 body[data-deck="25"]:not(.customPhoto) .village{background-image:url(art/65.webp)}
 body[data-deck="26"]:not(.customPhoto) .village{background-image:url(art/70.webp)}
 body[data-deck="27"]:not(.customPhoto) .village{background-image:url(art/71.webp)}
-body:not(.wide)[data-front=print].nailong .post-frame .village{width:61%;margin:0 1% 0 auto;aspect-ratio:915/1000;background-size:100% auto}
-body.wide[data-front=print].nailong .post-frame .village{background-position:center;background-size:var(--trio-fit,100%) auto}
+body:not(.wide)[data-front=print].squarePrint .post-frame .village{width:61%;margin:0 1% 0 auto;aspect-ratio:915/1000;background-size:100% auto}
+body.wide[data-front=print].squarePrint .post-frame .village{background-position:center;background-size:var(--trio-fit,100%) auto}
 body:not(.wide)[data-front=print].newTrio .post-frame .village {
  width:60%;margin:0 1% 0 auto;aspect-ratio:687/763;background-size:100% auto;
 }
@@ -2049,7 +2049,10 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
 }
 @media(prefers-reduced-motion:reduce){#desk #sheet{transition:none}}
 </style>
-</head>
+<style>
+/* @embed album.css */
+/* @embed scenes.css */
+</style></head>
 <body><dialog id="scratchQuiz" aria-label="Emoji quiz"></dialog>
 <dialog id="folio" aria-label="Unfolding greeting card">
  <div class="folio-aura" aria-hidden="true"></div>

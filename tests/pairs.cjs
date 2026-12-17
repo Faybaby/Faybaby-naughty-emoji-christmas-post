@@ -1,0 +1,64 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const pairs=require('../src/covers.json');
+for(const file of ['dist/index.html','dist/card-source.txt']){
+ const html=fs.readFileSync(file,'utf8');
+ function part(from,to){
+  const a=html.indexOf(from),b=html.indexOf(to,a+1);
+  assert(a>=0&&b>a,from);return html.slice(a,b);
+ }
+ const api=vm.createContext({document:{body:{dataset:{}}},TextDecoder,TextEncoder,btoa,atob,
+  state:{},design:7,renderBuilder(){},setDesign(id){api.design=id}});
+ const code=part('const ROLES = {','const uiOriginals=')+
+  part('const postmarkCount=18','function textToEmojis(')+part('const deckNames=','let applied=null')+
+  part('const specials=','const scratchQuiz=');
+ vm.runInContext(code+';this.catalog={sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor};',api);
+ const {sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor}=api.catalog;
+ const seen=new Set(),art=new Set(pairs.map(p=>p.id));
+ assert.equal(art.size,55);assert.equal(pairs.length,57);
+ assert.deepEqual(art,new Set(sceneNotes.keys()));
+ assert.equal(Object.keys(translations).length,176);
+ for(const role of Object.values(ROLES)){
+  for(const t of role.templates)assert(art.has(t.deck),t.message);
+  for(const [message,,,id] of prankRoles[role.key]){
+   assert(id>=26&&id<=43);
+   assert.equal(matchedMessages.get(message),id);
+  }
+ }
+ for(const lang of ['en','zh-CN','ja','es']){
+  vm.runInContext('activeLanguage='+JSON.stringify(lang),api);
+  for(const role of Object.values(ROLES)){
+   for(const t of templatesFor(role))assert.equal(matchedMessages.get(t.message),t.deck);
+  }
+  pairs.forEach(({id},i)=>{
+   api.state.classic=false;api.state.coverIndex=i;
+   api.newDelivery('bestie');
+   assert.equal(api.design,id);
+   assert.equal(api.state.coverIndex,i);
+   const {message,emojis}=api.state;
+   assert.equal(matchedMessages.get(message),id);
+   const card=api.decodePayload(api.encodePayload({deck:id,k:'bestie',coverIndex:i,m:message,e:emojis}));
+   api.restorePair(card);
+   assert.equal(card.deck,id);
+   assert.equal(card.coverIndex,i);
+  });
+ }
+ function check(t){
+  const messages=[t.message,...translations[t.answer]];
+  const answers=api.questionFor(t.message,t.emojis);
+  assert.equal(answers.answer,t.answer);
+  assert.equal(new Set(answers.answers).size,3);
+  for(const label of answers.answers)assert.equal(uiDictionary[label].length,3,label);
+  for(const message of messages){
+   assert.equal(matchedMessages.get(message),t.deck);
+   assert.deepEqual(api.questionFor(message,t.emojis),answers);
+  }
+  seen.add(t.message);
+ }
+ for(const notes of sceneNotes.values())notes.forEach(check);
+ for(const role of Object.values(ROLES))role.templates.filter(t=>t.answer).forEach(check);
+ assert.equal(seen.size,176);
+ const old={deck:7,m:ROLES.family.templates[0].message,coverIndex:0};
+ api.restorePair(old);
+ assert.equal(old.deck,29);assert.equal(api.pairedIllustration(old.coverIndex),29);
+}
+console.log('PASS 57 cover pairs, all 55 scenes, 176 new greetings in four languages, prank links and legacy recovery in both formats.');

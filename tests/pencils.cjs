@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const source = fs.readFileSync('src/pencils.js','utf8');
 const plans = vm.runInNewContext(source+'\ninkPlans');
-assert.equal(Object.keys(plans).length,19);
+assert.equal(Object.keys(plans).length,55);
 const seen = new Set();
-for (const id of [...Array.from({length:14},(_,i)=>i+1),23,24,25,26,27]){
+for (const id of [...Array.from({length:14},(_,i)=>i+1),...Array.from({length:41},(_,i)=>i+23)]){
  const paths=[];
  let drawTime=0,first=Infinity,last=0,patches=0;
  plans[id]((d,ms)=>{
@@ -24,12 +24,12 @@ for (const id of [...Array.from({length:14},(_,i)=>i+1),23,24,25,26,27]){
  assert(drawTime>1200 && drawTime<2700 && first>=1100 && last>=3400 && last<=4240,'timing '+id);
  seen.add(paths.join(' '));
 }
-assert.equal(seen.size,19);
-for (const file of ['index.html','dist/index.html']){
+assert.equal(seen.size,55);
+for (const file of ['dist/card-source.txt','dist/index.html']){
  const html=fs.readFileSync(file,'utf8');
  assert(html.includes(source));
  assert(html.includes('sketch:animateArt?sketchOnCard('));
  assert(html.includes('if(ms>=sketchEnd)pic.seal?.commit'));
  assert(!html.includes('animateBird'));
 }
-console.log('PASS 19 distinct outline and hatch animations in both builds.');
+console.log('PASS 55 distinct outline and hatch animations in both builds.');

@@ -1,13 +1,14 @@
-// Runs only in the hosted build. Do not translate wishes or user input.
+// Shared by the website and standalone cards. Preserve wishes and user input.
 let activeLanguage='en';
 try {
  const remembered=localStorage.getItem('xmas-ui-language');
  if(Object.hasOwn(uiLocaleIndex,remembered)) activeLanguage=remembered;
 } catch {}
+const localePairs={mom:[26,42],dad:[29,40],bestie:[28,39],crush:[40,31],lover:[26,36],coworker:[32,40],sibling:[37,26],family:[54,53]};
 const templatesFor=role=>{
  const wishes=localizedWishes[activeLanguage]?.[role.key];
  if(!wishes) return role.templates;
- return wishes.map((message,i)=>({message,emojis:[...(role.templates[i]?.emojis||['🎄','✨','💌'])],ref:''}));
+ return wishes.map((message,i)=>({message,deck:localePairs[role.key][i],emojis:[...(role.templates[i]?.emojis||['🎄','✨','💌'])],ref:''})).concat(role.templates.filter(t=>t.answer).map(localNote));
 };
 const uiOriginals=new WeakMap();
 const uiAttrOriginals=new WeakMap();
@@ -19,29 +20,23 @@ function quizLabel(node,label){
  node.dataset.quizLabel=label;
  node.textContent=uiPhrase(label);
 }
-function attachQuizLanguage(box){
- const settings=document.createElement('div');
- settings.className='quiz-language';
- settings.innerHTML=document.querySelector('.xmas-lang').outerHTML;
- settings.querySelector('select').value=activeLanguage;
- settings.querySelector('span').textContent=uiPhrase('Language');
- settings.querySelector('select').setAttribute('aria-label',uiPhrase('Language'));
- box.append(settings);
-}
 function paintLocalizedInterface(){
  document.documentElement.lang=activeLanguage;
- document.querySelectorAll('[data-quiz-label]').forEach(node=>{node.textContent=uiPhrase(node.dataset.quizLabel)});
+ document.querySelectorAll('[data-quiz-label]').forEach(node=>{
+   const label=uiPhrase(node.dataset.quizLabel);
+   if(node.textContent!==label)node.textContent=label;
+ });
  const roots=[
    '#screen-hero','#ax-home-guide h2','#ax-home-guide .ax-eyebrow','#ax-home-guide .ax-tpl-btn','#ax-home-guide nav','#ax-home-guide .ax-cta',
    '#screen-builder button:not(.emoji-chip)','#screen-builder label','#screen-result button:not(.emoji-chip)',
    '#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
    '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn',
-   '#spell button','#toast','.xmas-lang','.xmas-sfx'
+   '#spell button','#toast','#album','.xmas-sfx'
  ];
  document.querySelectorAll(roots.join(',')).forEach(element=>{
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
     const p=n.parentElement;
-    return p&&!p.closest('svg, script, style, [contenteditable], select.xmas-language, textarea, .post-message')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+    return p&&!p.closest('svg, script, style, [contenteditable], #globalLanguage, textarea, .post-message')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
   }});
   for(let node=walker.nextNode();node;node=walker.nextNode()){
    const previous=uiOriginals.get(node);
@@ -63,20 +58,73 @@ function paintLocalizedInterface(){
      attrs[name]={english:original,rendered};
    }
  });
- document.querySelectorAll('.xmas-language').forEach(select=>{
-   if(select.value!==activeLanguage)select.value=activeLanguage;
-   select.setAttribute('aria-label',uiPhrase('Language'));
-   select.previousElementSibling.textContent=uiPhrase('Language');
+ const toggle=document.querySelector('#globalLanguage .xmas-language');
+ const indicator=toggle.querySelector('span');
+ document.querySelectorAll('#languageOptions button').forEach(item=>{
+   const selected=item.lang===activeLanguage;
+   item.setAttribute('aria-current',String(selected));
+   if(!selected)return;
+   if(indicator.textContent!==item.dataset.code)indicator.textContent=item.dataset.code;
+   toggle.setAttribute('aria-label',uiPhrase('Language')+' · '+item.textContent);
  });
 }
 function installLanguageControls(){
- document.addEventListener('change',event=>{
-   const picker=event.target;
-   if(!picker.matches?.('.xmas-language')||!Object.hasOwn(uiLocaleIndex,picker.value))return;
-   activeLanguage=picker.value;
+ const control=document.getElementById('globalLanguage');
+ const toggle=control.querySelector('.xmas-language');
+ const menu=control.querySelector('#languageOptions');
+ const options=[...menu.querySelectorAll('button')];
+ function showLanguages(open,restoreFocus=false){
+   if(open===!menu.hidden)return;
+   menu.hidden=!open;
+   toggle.setAttribute('aria-expanded',String(open));
+   document.documentElement.toggleAttribute('data-language-open',open);
+   if(open)options.find(item=>item.lang===activeLanguage).focus({preventScroll:true});
+   else if(restoreFocus)toggle.focus({preventScroll:true});
+ }
+ toggle.onclick=()=>showLanguages(menu.hidden);
+ for(const option of options)option.onclick=()=>{
+   showLanguages(false,true);
+   if(activeLanguage===option.lang)return;
+   activeLanguage=option.lang;
    try{localStorage.setItem('xmas-ui-language',activeLanguage)}catch{}
    paintLocalizedInterface();
+   document.dispatchEvent(new Event('xmas-language-change'));
+ };
+ control.addEventListener('keydown',event=>{
+   if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+     event.preventDefault();
+     if(menu.hidden){showLanguages(true);return}
+     const delta=event.key==='ArrowDown'?1:-1;
+     options[(options.indexOf(document.activeElement)+delta+options.length)%options.length].focus();
+   }
  });
+ document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&!menu.hidden){
+     event.preventDefault();event.stopPropagation();showLanguages(false,true);
+   }
+ },true);
+ function outside(event){if(!menu.hidden&&!control.contains(event.target))showLanguages(false)}
+ document.addEventListener('pointerdown',outside,true);
+ document.addEventListener('focusin',outside,true);
+
+ // Native modal dialogs make everything behind them inert. Reuse the same
+ // viewport control in the top layer as a sibling of the dialog content.
+ const dialogs=[...document.querySelectorAll('dialog')];
+ const stack=dialogs.filter(dialog=>dialog.open);
+ const modalObserver=new MutationObserver(changes=>{
+   for(const {target,type} of changes){
+     if(type!=='attributes')continue;
+     const i=stack.indexOf(target);
+     if(i>=0)stack.splice(i,1);
+     if(target.open)stack.push(target);
+   }
+   const layer=stack.at(-1)||document.body;
+   if(control.parentElement!==layer){
+     showLanguages(false);
+     layer.append(control);
+   }
+ });
+ for(const dialog of dialogs)modalObserver.observe(dialog,{attributeFilter:['open'],childList:true});
  paintLocalizedInterface();
  // Only watch controls whose labels the existing tool changes after user actions.
  let pending=false;
@@ -85,7 +133,7 @@ function installLanguageControls(){
    pending=true;
    requestAnimationFrame(()=>{pending=false;paintLocalizedInterface()});
  });
- for(const root of document.querySelectorAll('#toast, #folioHint, #folioRevealBtn, #skipFold, #btn-result-customize, #replay, #screen-result .exportRow, #spell button')){
+ for(const root of document.querySelectorAll('#toast, #folioHint, #folioRevealBtn, #skipFold, #btn-result-customize, #replay, #screen-result .exportRow, #spell button, #album, #bookTools, #useNote')){
    observer.observe(root,{childList:true,characterData:true,subtree:true});
  }
 }

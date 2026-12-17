@@ -8,7 +8,7 @@ const authoredMeanings=new Map(originalRiddles.map(([message,icons],i)=>[meaning
 seasonalMessages.forEach((item,i)=>authoredMeanings.set(meaningKey(item.message,item.emojis),seasonalClueMeanings[i]));
 function questionFor(msg,icons){
  const answer=authoredMeanings.get(meaningKey(msg,icons));
- const key=meaningKey(msg,icons);
+ const key=meaningKey(answer||msg,icons);
  // Keep the same options and ordering whenever the same card is opened.
  let seed=2166136261;
  for(let i=0;i<key.length;i++)seed=Math.imul(seed^key.charCodeAt(i),16777619);

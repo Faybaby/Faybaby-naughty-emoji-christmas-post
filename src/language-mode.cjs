@@ -1,5 +1,19 @@
 const names={en:'English','zh-CN':'简体中文',ja:'日本語',es:'Español'};
 const rows=`Language|语言|言語|Idioma
+Choose cover|选择封面|表紙を選ぶ|Elegir portada
+Choose stamp|选择邮票|切手を選ぶ|Elegir sello
+Choose a cover|选择封面|表紙を選ぶ|Elegir portada
+Choose a stamp|选择邮票|切手を選ぶ|Elegir sello
+Another wish|换句祝福|別のメッセージ|Otro deseo
+Shuffle prank|换个恶搞祝福|別のジョーク|Otra broma
+Matching sets|配套贺卡|おそろいのセット|Conjuntos
+Classic|纯色|無地|Liso
+All|全部|すべて|Todo
+Animals|小动物|動物|Animales
+Winter|冬日|冬|Invierno
+Niu Lai|牛来|ニウライ|Niu Lai
+Nailong|奶龙|ナイロン|Nailong
+Select a matching set|选择配套贺卡|セットを選ぶ|Elige un conjunto
 Christmas Blind Box · North Pole Post|圣诞盲盒 · 北极邮局|クリスマス福袋 · 北極郵便局|Caja sorpresa · Correo del Polo Norte
 Free Animated|免费的动画|無料の|Tarjetas animadas
 Christmas Cards|圣诞贺卡|クリスマスカード|de Navidad gratis
@@ -129,6 +143,68 @@ const localized={
  ja:{mom:['お母さん、メリークリスマス！今日は私からのサプライズだよ。','いつもありがとう。あったかくして、ゆっくり過ごしてね。'],dad:['お父さん、メリークリスマス！今日はリモコンを独り占めしていいよ。','ごちそうも昼寝も、今日は遠慮なくどうぞ。'],bestie:['メリークリスマス！去年の写真をグループに流さないのが今年のプレゼント。','ケーキは半分取っておいてね。プレゼントはひとまずこのカードで。'],crush:['メリークリスマス。今日は、先に連絡するきっかけがほしかっただけ。','もし君も話したいと思ってたなら、このカードが合図ってことで。'],lover:['メリークリスマス。一緒に過ごせるのが、いちばんのプレゼント。','毛布はあげるから、ホットココアは一杯残しておいてね。'],coworker:['メリークリスマス！休み中は通知も会議もお休みになりますように。','今年もおつかれさま。パソコンを閉じて、ゆっくり休んでね。'],sibling:['メリークリスマス！今日はリモコンは取らないけど、最後のクッキーは別。','サプライズを置いとくね。たまにはお菓子を取る以外のこともするよ。'],family:['メリークリスマス！大好きな人たちと、あたたかい時間を。','みんな元気で、楽しいクリスマスを。次に会ったらゆっくり話そうね。']},
  es:{mom:['¡Feliz Navidad, mamá! Hoy la sorpresa corre por mi cuenta.','Gracias por acordarte siempre de lo que me gusta comer. ¡Te quiero, mamá!'],dad:['¡Feliz Navidad, papá! Hoy el mando es todo tuyo.','Que no te falten una buena cena, una siesta y un partido que sí gane tu equipo.'],bestie:['¡Feliz Navidad! Este año mi regalo es no mandar aquella foto al chat del grupo.','Resérvame un pedazo de tarta. Mientras tanto, esta tarjeta cuenta como regalo.'],crush:['¡Feliz Navidad! Solo necesitaba una excusa para escribirte primero.','Si tú también tenías ganas de hablar, tomemos esta tarjeta como señal.'],lover:['¡Feliz Navidad, amor! El mejor regalo es pasarla contigo.','Puedes quedarte con toda la manta si me guardas un chocolate caliente.'],coworker:['¡Feliz Navidad! Que la bandeja de entrada descanse y que no haya reuniones sorpresa.','Cierra el portátil y disfruta del descanso. ¡Felices fiestas!'],sibling:['¡Feliz Navidad! Hoy no te quito el mando, pero la última galleta no la prometo.','Te guardé una sorpresa. Que no se diga que solo paso por aquí a robarte las patatas.'],family:['¡Feliz Navidad! Que haya buena comida, casa calentita y gente querida a la mesa.','Felices fiestas a toda la familia. Que la próxima vez que nos veamos tengamos mucho que contar.']}
 };
-const menu='<label class="xmas-lang"><span>Language</span><select class="xmas-language" aria-label="Language">'+Object.entries(names).map(([key,label])=>'<option value="'+key+'" lang="'+key+'">'+label+'</option>').join('')+'</select></label>';
-const css=`.xmas-lang{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:6px 10px;border:1px solid #e9ce96a0;border-radius:9px;color:#fff5dc;background:#102f28;font:600 13px/1.2 system-ui;max-width:max-content}.xmas-lang select{color:#fff5dc;background:#102f28;border:none;max-width:100%;padding:2px;font:inherit}.xmas-lang:focus-within{outline:2px solid #e9ce96;outline-offset:2px}#screen-hero .intro>.xmas-lang{margin-bottom:11px}.xmas-lang-row{text-align:center;margin:12px 0}html:not([lang=en]) #screen-hero .intro h1{font-size:clamp(38px,5.6vw,79px)}html:not([lang=en]) #screen-hero .intro h1 span{font-family:Georgia,serif}@media(max-width:700px){html:not([lang=en]) #screen-hero .intro h1{font-size:clamp(34px,9vw,58px)}}`;
+const shortNames={en:'EN','zh-CN':'中',ja:'日',es:'ES'};
+const menu=`<div id="globalLanguage" class="xmas-lang">
+ <button type="button" class="xmas-language" aria-controls="languageOptions" aria-expanded="false" aria-label="Language">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+   <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/>
+  </svg>
+  <span aria-hidden="true">EN</span>
+ </button>
+ <div id="languageOptions" hidden>
+ ${Object.entries(names).map(([key,label])=>'<button type="button" data-code="'+shortNames[key]+'" lang="'+key+'">'+label+'</button>').join('')}
+ </div>
+</div>`;
+const css=`
+:root {--lang-top:max(6px,env(safe-area-inset-top));--lang-clearance:calc(var(--lang-top) + 50px)}
+#globalLanguage{
+ position:fixed;top:var(--lang-top);right:max(10px,env(safe-area-inset-right));
+ z-index:2147483647;text-align:left;display:block;letter-spacing:normal;
+}
+#globalLanguage button{
+ color:#fff5dc;font:600 14px/1.2 system-ui,sans-serif;display:flex;align-items:center;
+ min-height:44px;cursor:pointer;touch-action:manipulation;border:none;border-radius:8px;
+}
+#globalLanguage .xmas-language{
+ background:none;position:relative;isolation:isolate;
+ padding:0 12px;justify-content:center;gap:5px;
+}
+#globalLanguage .xmas-language::before{
+ content:"";position:absolute;z-index:-1;inset:5px 0;
+ background:#132e2a;border:1px solid #e9ce9688;border-radius:20px;
+ box-shadow:0 2px 8px #07161322;
+}
+#globalLanguage .xmas-language[aria-expanded=true]::before,
+#globalLanguage .xmas-language:hover::before{background:#22473f;border-color:#e9ce96}
+#globalLanguage svg{width:18px;height:18px;max-height:none;color:#efd5a5;overflow:visible}
+#globalLanguage button:focus-visible{outline:2px solid #f3ce87;outline-offset:1px}
+#languageOptions[hidden]{display:none}
+#languageOptions{
+ display:block;position:absolute;top:100%;right:0;width:min(172px,90vw);padding:5px;
+ border:1px solid #e9ce9688;border-radius:12px;background:#132e2a;
+ box-shadow:0 8px 28px #030c0b55;overflow:auto;overscroll-behavior:contain;
+ max-height:calc(100dvh - var(--lang-clearance) - env(safe-area-inset-bottom));
+}
+#languageOptions button{width:100%;justify-content:space-between;padding:0 12px;background:none}
+#languageOptions button:hover{background:#254d43}
+#languageOptions [aria-current=true]{background:#254d43;color:#f7d696}
+#languageOptions [aria-current=true]::after{content:"✓";color:#f7d696}
+#spell .dismiss{right:auto;left:max(10px,env(safe-area-inset-left));top:var(--lang-top)}
+@media(max-width:840px){
+ :is(#picture,#cropBox,#album)[open]{
+   max-height:calc(100dvh - 2 * var(--lang-clearance));
+ }
+ #toast{top:var(--lang-clearance)}
+ #screen-hero .intro .xmas-settings,#screen-result>.xmas-settings,#screen-builder>.xmas-settings,#screen-unwrap>.xmas-settings{
+   padding-inline:68px;
+ }
+}
+@media(max-width:560px){
+ #scratchQuiz[open]{max-height:calc(100dvh - 2 * var(--lang-clearance))}
+ #folio[open]{padding-top:var(--lang-clearance)!important}
+}
+html:not([lang=en]) #screen-hero .intro h1{font-size:clamp(38px,5.6vw,79px)}
+html:not([lang=en]) #screen-hero .intro h1 span{font-family:Georgia,serif}
+@media(max-width:700px){html:not([lang=en]) #screen-hero .intro h1{font-size:clamp(34px,9vw,58px)}}
+`;
 module.exports={dict,localized,menu,css};

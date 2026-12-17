@@ -1,10 +1,10 @@
 {
   "name": "naughty-emoji-christmas-post",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs && node tests/draw.cjs && node tests/cover.cjs && node tests/layout.cjs && node tests/pencils.cjs"
+    "test": "node build.cjs && node tests/draw.cjs && node tests/cover.cjs && node tests/layout.cjs && node tests/pencils.cjs && node tests/pairs.cjs && node tests/sound.cjs"
   },
   "engines": {
     "node": ">=18"

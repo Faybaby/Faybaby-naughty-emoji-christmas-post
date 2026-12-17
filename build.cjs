@@ -6,11 +6,27 @@ const output='dist/';
 const read=file=>fs.readFileSync('src/'+file,'utf8');
 const asBase64=file=>fs.readFileSync('src/'+file).toString('base64');
 fs.mkdirSync(output+'art',{recursive:true});
+const pairs=require('./src/covers.json'),scenes=require('./src/scenes.json'),pranks=require('./src/pranks.json');
+const sceneIds=Object.keys(scenes).map(Number);
+const deckNames=[];
+for(const id of sceneIds)deckNames[id]=scenes[id].name;
+assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
+const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
+const embed={soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
+const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)}').join('\n');
 const template=read('index.html')
+ .replace('/* @embed album.css */',()=>read('album.css'))
+ .replace('/* @embed scenes.css */',()=>sheets)
+ .replace(/body\[data-deck="(\d+)"\]:not\(.customPhoto\) \.village\{background-image:url\(art\//g,
+  (s,id)=>'#album [data-scene="'+id+'"],'+s)
  .replace(/<script src="([\w./-]+)"><\/script>/g,(_,file)=>{
   const script=read(file)
+   .replace(/\/\* @embed ([\w-]+\.js) \*\/\n/g,(_,name)=>read(name)+'\n')
    .replace('/* @embed readings.json */{}',()=>read('readings.json').trim())
-   .replace('/* @embed pencils.js */\n',()=>read('pencils.js'));
+   .replace('/* @embed pranks.json */{}',()=>json(pranks))
+   .replace('/* @embed wish-translations.json */{}',()=>json(require('./src/wish-translations.json')))
+   .replace(/\/\* @embed (\w+) \*\/\[\]/g,(_,key)=>json(embed[key]));
   return '<script>'+script+'</script>';
  })
  .replace(/fonts\/[\w-]+\.ttf/g,file=>'data:font/woff2;base64,'+asBase64(file));
@@ -20,9 +36,9 @@ const raw=template.replace(/art\/\d+\.webp/g,file=>{
  fs.copyFileSync('src/'+file,output+file);
  return 'data:image/webp;base64,'+asBase64(file);
 });
-assert.equal(assets.size,62);
+assert.equal(assets.size,sceneIds.length+19+pairs.length);
 assert(!raw.includes('/* @embed'));
-fs.writeFileSync('index.html',raw);
+
 // The online build fetches its portable card file only when requested.
 let site=template;
 const groupCounts={Friends:15,Bestie:10,'Crush & Lover':8,Work:7,Family:10};
@@ -123,6 +139,8 @@ site=site.replace(initCTA,()=>initCTA+`
         state.recipient=''; state.unwrapData=null; state.cameFromBuilder=false;
         drawStationery();
         loadRoleTemplate(key,0,true);
+        pairArtwork(presetArt[key]);
+        matchedMessages.set(choice.message,design);
         state.message=choice.message; state.emojis=[...choice.emojis]; state.ref='';
         showScreen('builder');
         roleBtns.find(button=>button.dataset.role===key)?.focus({preventScroll:true});
@@ -143,7 +161,8 @@ const originalAnswers=read('app.js').match(/const meanings=\[([\s\S]*?)\]\.join/
  .split('\n').flatMap(line=>line.match(/^'(.*)'[,]?$/)?.[1].split('|')??[]);
 const seasonalClueMeanings=read('emoji-meanings.txt').trim().split(/\r?\n/);
 assert.equal(seasonalClueMeanings.length,seasonalMessages.length);
-const allAnswers=[...new Set([...originalAnswers,...seasonalClueMeanings])];
+const sceneAnswers=[...Object.values(pranks).flat(),...Object.values(scenes).flatMap(s=>s.notes)].map(t=>t[2]);
+const allAnswers=[...new Set([...originalAnswers,...seasonalClueMeanings,...sceneAnswers])];
 assert.equal(Object.keys(translatedClues).length,allAnswers.length);
 for(const answer of allAnswers)assert(translatedClues[answer], 'Missing translation for '+answer);
 for(let i=0;i<3;i++)assert.equal(new Set(allAnswers.map(a=>translatedClues[a][i])).size,allAnswers.length);
@@ -155,96 +174,43 @@ const localeData=[
 function withLanguages(site){
 assert(site.includes(poolAnchor));
 site=site.replace(poolAnchor,()=>localeData+'\n'+read('language-runtime.js')+'\n'+poolAnchor);
-assert(site.includes('<div class="intro">'));
-site=site.replace('<div class="intro">','<div class="intro">'+languageMode.menu);
-for(const name of ['result','builder','unwrap']){
- const region=new RegExp('(<section id="screen-'+name+'"[^>]*>[\\s\\S]*?)(</section>)');
- assert(region.test(site));
- site=site.replace(region,(_,start,end)=>start+'<div class="xmas-lang-row">'+languageMode.menu+'</div>'+end);
-}
+site=site.replace('<body>',()=>'<body>'+languageMode.menu);
 site=site.replace('</head>','<style>'+languageMode.css+'</style>\n</head>');
 const addLocaleHook='const hashMatch = window.location.hash.match';
 assert(site.includes(addLocaleHook));
 site=site.replace(addLocaleHook,'installLanguageControls();\n'+addLocaleHook);
 site=site.replace('document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");','document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");\n queueMicrotask(paintLocalizedInterface);');
-site=site.replace('idx=Math.floor(Math.random()*role.templates.length)','idx=Math.floor(Math.random()*templatesFor(role).length)');
-site=site.replace('const safeIdx = idx % role.templates.length;\n        const tpl = role.templates[safeIdx];','const choices=templatesFor(role);\n        const safeIdx = idx % choices.length;\n        const tpl = choices[safeIdx];');
 site=site.replace('const total=ROLES[state.role].templates.length;','const total=templatesFor(ROLES[state.role]).length;');
-site=site.replace('const list = ROLES[state.role].templates;','const list = templatesFor(ROLES[state.role]);');
-site=site.replace('state.templateIdx % role.templates.length) + 1}/${role.templates.length}','state.templateIdx % templatesFor(role).length) + 1}/${templatesFor(role).length}');
+
+
 
 return site;
 }
 site=withLanguages(site);
 function withMeaningQuiz(site){
-const oldQuestion=site.indexOf('const puzzles='),questionEnd=site.indexOf('const scratchQuiz=',oldQuestion);
-assert(oldQuestion>=0&&questionEnd>oldQuestion&&site.includes('const originalTemplateSizes='));
-site=site.slice(0,oldQuestion)+'const seasonalClueMeanings='+JSON.stringify(seasonalClueMeanings)+';\n'+read('meaning-quiz.js')+site.slice(questionEnd);
-const removeAutoStart=site.indexOf('function animateQuestion('),removeAutoEnd=site.indexOf('function quiz(friend){',removeAutoStart);
-assert(removeAutoStart>=0&&removeAutoEnd>removeAutoStart);
-site=site.slice(0,removeAutoStart)+read('quiz-countdown.js')+'\n'+site.slice(removeAutoEnd);
-site=site.replace(" if(!icons.length)return;\n const box=document.createElement('div');box.className='riddle';box.tabIndex=-1;"," if(!icons.length){card.classList.add('solved');foil.paintFoil((ROLES[friend?state.unwrapData.k:state.role]||ROLES.bestie).foilColors);return}\n const box=document.createElement('div');box.className='riddle';box.tabIndex=-1;");
-site=site.replace(" let right;\n let tries=0;"," let tries=0;");
-site=site.replace("reveal((b.dataset.autoPicked?'Auto-picked':tries?'You got it!':'First try!')+'  ✦  '+a,a);","reveal(uiPhrase(b.dataset.autoPicked?'Auto-selected':tries?'You got it!':'First try!')+'  ✦  '+a,a);");
-site=site.replace(" if(a===answer)right=b;\n });\n box.append(status);button(scratchMode?'Skip to scratch':'Reveal message'"," });\n box.append(status);button(uiPhrase(scratchMode?'Skip to scratch':'Reveal message')");
-site=site.replace(" animateQuestion(box,right);\n}", "}");
-
-site=site.replace("title.textContent=b.dataset.autoPicked?'✦ Auto-picked! Unlocking your card…':'✦ Spot on! Unlocking your card…';","title.textContent=uiPhrase('Spot on! Opening your card…');");
-site=site.replace("   animateQuestion(box,btns.find(x=>x.a===answer)?.b,true);","   const skip=document.createElement('button');skip.type='button';skip.className='skipQ';skip.textContent=uiPhrase('Skip to the card');skip.onclick=()=>proceed();box.append(skip);");
-site=site.replace("folioHint.textContent='Choose an answer to unlock the message';","folioHint.textContent=uiPhrase('Guess what the emojis mean, or skip to the card');");
-site=site.replace("'Not quite. Try again!':'One left. Give it a tap!'","uiPhrase('Not quite. Try again!'):uiPhrase('One left. Give it a tap!')");
-site=site.replace("title.textContent='✦ Close! Let’s reveal the real message…';","title.textContent=uiPhrase('Close! Opening the card…');");
-site=site.replace('</head>','<style>.meaning-entry{display:grid;gap:10px;margin:12px 0}.meaning-entry input{width:100%;min-width:0;background:#fff9eb;color:#242521;border:1px solid #967b5c;border-radius:10px;padding:11px;font-size:16px}.meaning-entry button{width:100%;padding:10px}.riddle .pick{overflow-wrap:anywhere}.riddle .skipQ{min-height:39px}.quiz-language{margin-block:8px 2px;text-align:center}.quiz-language select{font-size:16px}</style>\n</head>');
-assert(!site.includes('Which emoji comes first?')&&!site.includes('animateQuestion('));
-site=site.replaceAll('title.textContent=question;box.append(title);','quizLabel(title,question);box.append(title);');
-site=site.replace("const b=button(a,()=>{","const b=button(uiPhrase(a),()=>{");
-site=site.replace("});b.dataset.letter='ABC'[j];","});quizLabel(b,a);b.dataset.letter='ABC'[j];");
-site=site.replace("b.textContent=a;b.dataset.letter='ABC'[j];","quizLabel(b,a);b.dataset.letter='ABC'[j];");
-site=site.replace("+'  ✦  '+a,a);","+'  ✦  '+uiPhrase(a),uiPhrase(a));");
-site=site.replace("button(uiPhrase(scratchMode?'Skip to scratch':'Reveal message'),()=>reveal(''),'skipQ');","quizLabel(button('',()=>reveal(''),'skipQ'),scratchMode?'Skip to scratch':'Reveal message');");
-site=site.replace("skip.textContent=uiPhrase('Skip to the card');","quizLabel(skip,'Skip to the card');");
-site=site.replace(" scratchQuiz.showModal();"," attachQuizLanguage(box);\n scratchQuiz.showModal();\n startQuizCountdown(box,scratchQuiz,box.querySelectorAll('button.pick')[answers.indexOf(answer)]);");
-site=site.replace("   folioQuiz.append(box);","   folioQuiz.append(box);\n   attachQuizLanguage(box);");
-site=site.replace("    const btns=[];\n","").replace("     btns.push({b,a});\n","").replace("      const rightBtn=btns.find(x=>x.a===answer)?.b;\n","");
-site=site.replace("       ctx.timer=setTimeout(()=>proceed(a),620);","       ctx.timer=setTimeout(()=>proceed(uiPhrase(a)),620);");
-site=site.replace("   folioQuiz.focus({preventScroll:true});","   folioQuiz.focus({preventScroll:true});\n   startQuizCountdown(box,folio,box.querySelectorAll('button.pick')[answers.indexOf(answer)]);");
-site=site.replace("    submitted=true;","    stopChoice?.();submitted=true;");
-site=site.replace("       quizLabel(title,'Spot on! Opening your card…');","       stopChoice?.();quizLabel(title,b.dataset.autoPicked?'Auto-selected. Opening your card…':'Spot on! Opening your card…');");
-
-site=site.replace("       if(rightBtn)rightBtn.classList.add('correct');\n       title.textContent=uiPhrase('Close! Opening the card…');","       quizLabel(title,'Not quite. Try again!');");
-site=site.replace("       ctx.timer=setTimeout(()=>proceed(a),860);","       picked=false;");
-site=site.replace("       title.textContent=uiPhrase('Spot on! Opening your card…');","       quizLabel(title,'Spot on! Opening your card…');");
-assert(!site.includes('ctx.timer=setTimeout(()=>proceed(a),860)'));
+site=site.replace('// Key by the message and emoji run.',()=> 'const scenes='+json(scenes)+';\nconst seasonalClueMeanings='+JSON.stringify(seasonalClueMeanings)+';\n// Key by the message and emoji run.');
+site=site.replace('</head>','<style>.meaning-entry{display:grid;gap:10px;margin:12px 0}.meaning-entry input{width:100%;min-width:0;background:#fff9eb;color:#242521;border:1px solid #967b5c;border-radius:10px;padding:11px;font-size:16px}.meaning-entry button{width:100%;padding:10px}.riddle .pick{overflow-wrap:anywhere}.riddle .skipQ{min-height:39px}</style>\n</head>');
 return site;
 }
 site=withMeaningQuiz(site);
-// The repository-root HTML remains the older standalone snapshot. Newly saved cards
-// use the same quiz and language implementation as the hosted page.
-const offline=withMeaningQuiz(withLanguages(withSeasonalPool(raw)));
-for(const m of offline.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g))new vm.Script(m[2]);
-fs.writeFileSync(output+'card-source.txt',offline);
+function withSound(site){
 // Add the same accessible sound switch to the editor, the reveal views and both quiz layouts.
-const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
+
 const soundPatch=(before,after)=>{
  assert.equal(site.split(before).length,2,'Missing or ambiguous sound hook: '+before.slice(0,80));
  site=site.replace(before,()=>after);
 };
 soundPatch(poolAnchor,read('sound-effects.js')+'\n'+poolAnchor);
 soundPatch('installLanguageControls();','installLanguageControls();\nxmasSfx.refresh();');
-soundPatch('<div class="intro">'+languageMode.menu,'<div class="intro"><div class="xmas-settings">'+languageMode.menu+soundToggle+'</div>');
+
+soundPatch('<div class="intro">','<div class="intro"><div class="xmas-settings">'+soundToggle+'</div>');
 for(const name of ['result','builder','unwrap']){
- const region=new RegExp('(<section id="screen-'+name+'"[^>]*>[\\s\\S]*?)(</section>)');
- const tabs='<div class="xmas-lang-row">'+languageMode.menu+'</div>';
+ const region=new RegExp('(<section id="screen-'+name+'"[^>]*>)');
  assert(region.test(site));
- site=site.replace(region,(_,start,end)=>start.replace(tabs,'<div class="xmas-lang-row xmas-settings">'+languageMode.menu+soundToggle+'</div>')+end);
+ site=site.replace(region,(_,start)=>start+'<div class="xmas-settings">'+soundToggle+'</div>');
 }
 soundPatch('<div class="folio-btns">','<div class="folio-btns">'+soundToggle);
-soundPatch('box.append(status);quizLabel(button(', 'box.append(status);box.insertAdjacentHTML("beforeend",'+JSON.stringify(soundToggle)+');xmasSfx.refresh();paintLocalizedInterface();quizLabel(button(');
 soundPatch('turn.onclick=finish;', "turn.onclick=e=>{xmasSfx.play('envelope',e);finish()};");
-soundPatch("const b=button(uiPhrase(a),()=>{", "const b=button(uiPhrase(a),e=>{");
-soundPatch(" reveal(uiPhrase(b.dataset.autoPicked?", " xmasSfx.play('correct',e);\n reveal(uiPhrase(b.dataset.autoPicked?");
-soundPatch("     b.onclick=()=>{", "     b.onclick=e=>{");
-soundPatch("       b.classList.add('correct');", "       xmasSfx.play('correct',e);\n       b.classList.add('correct');");
 soundPatch('pointer=e.pointerId;drawing=true;lastPt=null;', 'xmasSfx.prepare(e);pointer=e.pointerId;drawing=true;lastPt=null;');
 soundPatch('if(drawing && e.pointerId===pointer)scratchAt(getPoint(e));',
  "if(drawing && e.pointerId===pointer){const point=getPoint(e);if(lastPt&&Math.hypot(point.x-lastPt.x,point.y-lastPt.y)>2)xmasSfx.play('scratch',e);scratchAt(point);}");
@@ -252,6 +218,13 @@ soundPatch('activeId=e.pointerId;last=null;', 'if(!useFlame)xmasSfx.prepare(e);a
 soundPatch("if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activeId===null))move(e);",
  "if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activeId===null)){const point=pt(e);if(!useFlame&&last&&Math.hypot(point.x-last.x,point.y-last.y)>2)xmasSfx.play('scratch',e);move(e);}");
 site=site.replace('</head>','<style>.xmas-settings{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px}#screen-hero .xmas-settings{margin-bottom:11px}.xmas-sfx{appearance:none;border:1px solid #c9a667;border-radius:9px;padding:5px 9px;min-height:32px;background:#102f28;color:#fff5dc;font:600 13px/1.2 system-ui;cursor:pointer}.xmas-sfx:before{content:"🔊";margin-right:5px}.xmas-sfx[data-enabled=false]:before{content:"🔇"}.xmas-sfx:focus-visible{outline:2px solid #e9ce96;outline-offset:2px}.folio-btns{flex-wrap:wrap}</style></head>');
+return site;
+}
+site=withSound(site);
+const offline=withSound(withMeaningQuiz(withLanguages(withSeasonalPool(raw))));
+for(const m of offline.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g))new vm.Script(m[2]);
+fs.writeFileSync(output+'card-source.txt',offline);
+// Keep the repository-root HTML as the historical standalone snapshot.
 const unwrapAnchor='<div id="unwrap-back-edit-wrap"';
 assert(site.includes(unwrapAnchor));
 site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);
@@ -278,8 +251,8 @@ assert(site.includes('const payload=encodePayload(cardData());'));
 assert(site.includes(`content="'+payload+'">`));
 const originalCovers=JSON.parse(raw.match(/const covers=(\[.*?\]);/)[1]);
 const hostedCovers=JSON.parse(site.match(/const covers=(\[.*?\]);/)[1]);
-assert.equal(hostedCovers.length,24);
-assert.equal(new Set(originalCovers).size,24);
+assert.equal(hostedCovers.length,pairs.length);
+assert.equal(new Set(originalCovers).size,pairs.length);
 for(const [i,src] of hostedCovers.entries()){
  assert.equal('data:image/webp;base64,'+fs.readFileSync(output+src).toString('base64'),originalCovers[i]);
 }
