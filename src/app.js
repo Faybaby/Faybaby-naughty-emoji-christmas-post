@@ -1128,6 +1128,8 @@ const heroCoverGroups=/* @embed heroCoverGroups */[];
 const heroCoverPriority=/* @embed heroCoverPriority */[];
 let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false,heroCoverPeek=null;
 let heroCoverBag=[],heroNextGroup=null,heroNextImages=[];
+const heroCoverStrip=fan[0]?.closest?.('.prints');
+let heroCoverSlide=null,heroSlideDirection=1;
 const heroShown=new Set();
 const heroRotationGroups=heroCoverGroups.slice(1).map((_,i)=>i+1);
 function prepareHeroCoverGroup(){
@@ -1169,41 +1171,65 @@ function paintHeroCovers(){
   if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
  });
 }
-function shuffleSecondCoverSides(){
- if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
- // The red cover goes right to left, blue goes center to right, green rises from the left.
+function crossHeroSideCards(){
  const left='translate(-16%,11%) rotate(-22deg)',right='translate(17%,7%) rotate(19deg)';
- const center='translate(-3%,-1%) rotate(-6deg)';
- const curves=[
-  [right,'translate(2%,20%) rotate(-3deg)',left],
-  [center,'translate(11%,-9%) rotate(8deg)',right],
-  [left,'translate(-10%,-21%) rotate(-12deg)',center]
+ const frames=[
+  [right,'translate(0%,0%) rotate(-2deg)',left,'translate(0%,0%) rotate(2deg)',right,'translate(0%,0%) rotate(-2deg)',left],
+  [left,'translate(0%,16%) rotate(2deg)',right,'translate(0%,16%) rotate(-2deg)',left,'translate(0%,16%) rotate(2deg)',right]
  ];
- curves.forEach((frames,i)=>fan[i].parentElement?.animate?.(
-  frames.map((transform,n)=>({transform,offset:[0,.52,1][n]})),
-  {duration:720,easing:'cubic-bezier(.23,.72,.28,1)'}
+ return frames.map((track,i)=>fan[i].parentElement.animate(
+  track.map((transform,n)=>({transform,offset:n/6})),
+  {duration:590,easing:'cubic-bezier(.3,.68,.31,1)'}
  ));
+}
+function stopHeroCoverSlide(){
+ if(!heroCoverSlide)return;
+ const slide=heroCoverSlide;heroCoverSlide=null;
+ for(const animation of slide.animations)animation.cancel();
+}
+function swapHeroCoverGroup(){
+ if(heroCoverSlide||heroNextGroup===null||heroNextImages.some(img=>!img.complete))return;
+ const next=heroNextGroup;
+ if(heroNextImages.some(img=>img.naturalWidth===0)){
+  heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();return;
+ }
+ const direction=heroSlideDirection;
+ const commit=()=>{
+  heroCoverGroup=next;heroShown.add(next);paintHeroCovers();
+  heroSlideDirection*=-1;heroNextGroup=null;heroNextImages=[];
+  prepareHeroCoverGroup();
+ };
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!heroCoverStrip?.animate){
+  commit();return;
+ }
+ const out=heroCoverStrip.animate(
+  [{transform:'translateX(0)',opacity:1},{transform:'translateX('+direction*13+'%)',opacity:0}],
+  {duration:175,easing:'cubic-bezier(.33,.04,.52,.97)',fill:'forwards'}
+ );
+ const slide=heroCoverSlide={animations:[out]};
+ out.onfinish=()=>{
+  if(heroCoverSlide!==slide)return;
+  if(!heroCoversActive||heroCoverPeek||document.hidden){stopHeroCoverSlide();return}
+  commit();
+  const incoming=heroCoverStrip.animate(
+   [{transform:'translateX('+(-direction*13)+'%)',opacity:0},{opacity:1,offset:.43},{transform:'translateX(0)',opacity:1}],
+   {duration:590,easing:'cubic-bezier(.24,.74,.25,1)'}
+  );
+  slide.animations.push(incoming,...crossHeroSideCards());out.cancel();
+  incoming.onfinish=()=>{if(heroCoverSlide===slide)heroCoverSlide=null};
+ };
 }
 function syncHeroCoverTimer(){
  clearInterval(heroCoverTimer);heroCoverTimer=null;
  if(heroCoversActive&&!document.hidden&&!heroCoverPeek){
   prepareHeroCoverGroup();
-  heroCoverTimer=setInterval(()=>{
-   if(heroNextImages.some(img=>!img.complete))return;
-   if(heroNextImages.every(img=>img.naturalWidth>0)){
-    heroCoverGroup=heroNextGroup;
-    heroShown.add(heroCoverGroup);
-    paintHeroCovers();
-    if(heroCoverGroup===heroRotationGroups[0])shuffleSecondCoverSides();
-   }
-   heroNextGroup=null;heroNextImages=[];
-   prepareHeroCoverGroup();
-  },10000);
- }
+  heroCoverTimer=setInterval(swapHeroCoverGroup,10000);
+ }else stopHeroCoverSlide();
 }
+
 paintHeroCovers();
 document.addEventListener('visibilitychange',syncHeroCoverTimer);
-window.addEventListener('pagehide',()=>clearInterval(heroCoverTimer));
+window.addEventListener('pagehide',()=>{clearInterval(heroCoverTimer);stopHeroCoverSlide()});
 window.addEventListener('pageshow',syncHeroCoverTimer);
 const jacket=document.getElementById('jacket');
 const artwork=jacket.querySelector('img');
