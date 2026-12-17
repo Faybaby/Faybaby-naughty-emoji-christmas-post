@@ -785,12 +785,26 @@ mailbox.before(flight);flight.className='flight';flight.append(mailbox);
 const motes=document.createElement('div');motes.className='motes';unboxOverlay.append(motes);
 const drawStack=document.createElement('div');drawStack.className='blind-draw-stack';
 drawStack.hidden=true;drawStack.setAttribute('aria-hidden','true');
-for(let n=0;n<3;n++){
+for(let n=0;n<7;n++){
  const back=document.createElement('i');back.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20 4 24 16 36 20 24 24 20 36 16 24 4 20 16 16Z"/><circle cx="20" cy="20" r="5"/></svg>';
  drawStack.append(back);
 }
 unboxOverlay.append(drawStack);
-const BLIND_SHUFFLE_MS=660;
+const BLIND_SHUFFLE_MS=980;
+function setBlindDrawRing(){
+ const rx=Math.min(innerWidth*.31,240),ry=Math.min(innerHeight*.25,185);
+ const winner=state.coverIndex%drawStack.children.length;
+ const backs=['#822c42','#236752','#2a496c','#5c3e64','#922d35','#2d575c','#68512f'];
+ [...drawStack.children].forEach((back,n)=>{
+  const angle=-Math.PI/2+2*Math.PI*n/7;
+  const point=(a,ratio)=>[Math.cos(a)*rx*ratio,Math.sin(a)*ry*ratio];
+  const [x1,y1]=point(angle-.44,.97),[x2,y2]=point(angle+.11,1.08);
+  back.dataset.draw=n===winner?'picked':'pass';
+  const vars={'--ring-x':x1+'px','--ring-y':y1+'px','--spin-x':x2+'px','--spin-y':y2+'px',
+   '--tilt':(n%2?-1:1)*(15+n*2)+'deg','--back':backs[n]};
+  for(const [key,val] of Object.entries(vars))back.style.setProperty(key,val);
+ });
+}
 const MOTE_SVGS=[
  '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
  '<svg viewBox="0 0 24 24"><polygon points="6,3 21,6 18,21 3,18"/></svg>',
@@ -1086,6 +1100,7 @@ function openScene(key,label,done,shuffle=false){
  const overlay=unboxOverlay,main=document.querySelector('main'),skip=document.getElementById('skipOpen');
  overlay.classList.remove('hidden');main.inert=true;
  const shuffling=shuffle&&!reduced.matches;
+ if(shuffling)setBlindDrawRing();
  overlay.classList.toggle('blind-shuffling',shuffling);drawStack.hidden=!shuffling;
  unboxSlotLabel.textContent=label;
  overlay.style.setProperty('--time','1.55s');
@@ -2565,6 +2580,23 @@ modeLabel();modeButton.onclick=()=>{scratchMode=!scratchMode;modeLabel()};
 const folioDesk=byId('desk');
 // Keep the question centered in the stage, independent of the hinge or note position.
 folioDesk.append(folioQuiz);
+// A smaller final flourish belongs to the static card, outside the modal top layer.
+function celebrateLandedCard(card,sec){
+ if(reduced.matches||typeof window.confetti!=='function')return;
+ requestAnimationFrame(()=>{
+  if(reduced.matches||folio.open||isUnboxing||sec.classList.contains('hidden'))return;
+  const bounds=card.getBoundingClientRect();
+  if(!bounds.width||!bounds.height)return;
+  const clamp=(value,low,high)=>Math.min(high,Math.max(low,value));
+  const y=clamp((bounds.top+bounds.height*.67)/innerHeight,.28,.76);
+  for(const side of [-1,1]){
+   const x=clamp((bounds.left+bounds.width*(side<0?.24:.76))/innerWidth,.14,.86);
+   window.confetti({particleCount:27,angle:90+side*-32,spread:48,startVelocity:35,
+    gravity:1.08,decay:.93,ticks:76,scalar:.83,zIndex:1200,disableForReducedMotion:true,
+    origin:{x,y},colors:['#f76f76','#f7c963','#87dabb','#fff0c5','#9acaf2']});
+  }
+ });
+}
 function finishFold(){
  xmasSfx.stop();
  const ctx=folioContext;
@@ -2590,6 +2622,7 @@ function finishFold(){
  if(wide!==(manualLayout??desktopLayout.matches))fitDevice();
  syncSnow();
  ctx.opener?.focus?.({preventScroll:true});
+ celebrateLandedCard(card,sec);
 }
 folio.oncancel=e=>{e.preventDefault();finishFold()};
 folio.onclose=()=>{if(!folio.open)finishFold()};
@@ -2781,9 +2814,6 @@ async function unfold(friend=false,prePicture=null){
      folioHint.textContent='✦ Every word revealed — take a moment to enjoy ✦';
      skipFold.textContent='Continue to card →';
      skipFold.classList.add('done-ready');
-     if(typeof window.confetti==='function'){
-      window.confetti({particleCount:65,spread:72,origin:{y:0.58},colors:role.confettiColors});
-     }
     }
    }
    requestAnimationFrame(renderSecret);

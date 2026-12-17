@@ -108,7 +108,11 @@ for(const page of [html,offline]){
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
  a(page.includes('if(spell.open)drawSpellSnow(ms);'));
  a(page.includes("timer=setTimeout(open,reduced.matches?60:1800)"));
- a(page.includes('const BLIND_SHUFFLE_MS=660'));
+ a(page.includes('const BLIND_SHUFFLE_MS=980'));
+ a(page.includes('2*Math.PI*n/7'));
+ a(page.includes('@keyframes blindDrawPick'));
+ a(page.includes('celebrateLandedCard(card,sec);'));
+ a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
  a(page.includes('const shuffling=shuffle&&!reduced.matches'));
  a(page.includes('@keyframes blindDrawShuffle'));
  a(/unfold\(false,prePic\);\s*\},true\)/.test(page));
