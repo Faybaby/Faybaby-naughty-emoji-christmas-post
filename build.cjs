@@ -17,10 +17,10 @@ const deckNames=[];
 for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
-// Slots are left, right, center. Keep the opening trio unchanged.
+// Slots are left, right, center. The rabbit is framed in the center of the opening trio.
 const sageTrio=[67,66,145];
 const heroCoverGroups=[
- [115,108,114], sageTrio, [131,134,127], [112,110,116],
+ [127,134,131], [115,108,114], sageTrio, [112,110,116],
  [120,113,122], [111,123,121], [117,109,119], [66,67,118], [68,69,108], // Niu Lai and Nailong.
  [51,124,125], [45,43,62], // Trees; then a tree, decorations, and the Christmas train.
  [52,53,61], [44,54,56], [46,55,140],
@@ -31,7 +31,7 @@ const heroCoverGroups=[
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.every(group=>group.length===3&&new Set(group).size===3&&group.every(i=>i>=0)));
 assert.equal(new Set(heroCoverGroups.flat()).size,pairs.length,'Every cover must appear in the homepage rotation');
-heroCoverGroups.slice(2).forEach(group=>{
+heroCoverGroups.slice(3).forEach(group=>{
  const names=group.map(i=>pairs[i].name);
  const niu=names.filter(n=>n.startsWith('Niu Lai')).length;
  const nai=names.filter(n=>n.startsWith('Nailong')).length;
@@ -391,7 +391,7 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
  const graph=[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:title,item:seo.origin+path}]}];
  fs.writeFileSync(file,themedPage(seo.layout(path,title,desc,utility(key,copy),graph,contentCss,{crumb:key[0].toUpperCase()+key.slice(1),titleTag})));
 }
-const indexed=[{path:'/',images:[115,108,114] },...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))];
+const indexed=[{path:'/',images:heroCoverGroups[0].map(i=>pairs[i].image) },...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+indexed.map(({path,images})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+'</url>').join('\n')+'\n</urlset>');
 fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));

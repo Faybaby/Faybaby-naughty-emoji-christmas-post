@@ -1908,7 +1908,7 @@ body:has(#screen-hero:not(.hidden)){
 .mail .pocket-back{background:linear-gradient(160deg,#9b201f,#691816 70%);box-shadow:0 .15em 0 #9d2b1a,inset 0 .07em #ff9484}
 .mail .prints{inset:0;z-index:1;pointer-events:none}
 .mail .mini-slot{position:absolute;display:block;pointer-events:auto;appearance:none;padding:0;border:0;background:none;width:57%;left:21.5%;top:0;transform-origin:center 85%;transform:translate(var(--x),var(--y)) rotate(var(--angle))}
-.mail .mini{display:block;width:100%;border-radius:.16em;background:#f7eccf;border:.15em solid #faefda;box-shadow:.04em .06em 0 #cebca5,0 .35em .85em #1007006b;transition:transform .36s cubic-bezier(.22,.75,.25,1)}
+.mail .mini{display:block;width:100%;border-radius:clamp(6px,3.7%,10px);background:#f7eccf;border:.15em solid #faefda;box-shadow:.04em .06em 0 #cebca5,0 .35em .85em #1007006b;transition:transform .36s cubic-bezier(.22,.75,.25,1)}
 .mail .mini-slot:first-child{--x:-16%;--y:11%;--angle:-22deg}
 .mail .mini-slot:nth-child(2){--x:17%;--y:7%;--angle:19deg}
 .mail .mini-slot:nth-child(3){--x:-3%;--y:-1%;--angle:-6deg}

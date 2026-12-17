@@ -17,7 +17,7 @@ const character=name=>/^(Niu Lai|Nailong)/.test(name);
 for(const page of [html,offline]){
  const featureArt=JSON.parse(page.match(/const heroCoverGroups=(\[.*?\]);/)[1])
   .map(group=>group.map(i=>coverPairs[i].image));
- a.deepEqual(featureArt.slice(0,3),[[115,108,114],[67,66,145],[131,134,127]]);
+ a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[67,66,145]]);
  a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
  a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
  a.deepEqual(new Set(featureArt.flat()),new Set(coverPairs.map(p=>p.image)));
@@ -66,6 +66,7 @@ for(const page of [html,offline]){
  a(page.includes('installHeroCoverGesture(heroMail)'));
  a(page.includes('installHeroPairSelection(heroMail)'));
  a.equal((page.match(/<button class="mini-slot" type="button" aria-pressed="false"/g)||[]).length,3);
+ a(page.includes("border-radius:clamp(6px,3.7%,10px);background:#f7eccf"));
  const pairCode=page.slice(page.indexOf('function exchangeCoverSlots('),page.indexOf('function clearPickedHeroCard('));
  const pair=vm.runInNewContext(pairCode+';({exchangeCoverSlots,coverPairPulseFrames})');
  a.deepEqual(Array.from(pair.exchangeCoverSlots([10,20,30],0,2)),[30,20,10]);
