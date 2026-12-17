@@ -1,23 +1,45 @@
-/* Side by side, a 16:10 film and a 1:2 film share a single horizon.
-   Only the posters are on the page. The original frame plays in a dialog. */
-.ax-films{
- display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,1fr);
- align-items:center;gap:clamp(14px,1.8vw,20px);
-}
-.ax-films-heading,.ax-films-note{grid-row:1;grid-column:1/-1}
-.ax-films-heading{max-width:51%}
+/* Snap the whole pair of recordings and its story together. */
+.ax-films-heading,.ax-films-controls,.ax-films-heading p{display:flex;align-items:center}
+.ax-films-heading{justify-content:space-between;gap:6px;min-height:44px;margin-bottom:4px}
 .ax-films-heading p{
- display:flex;align-items:center;gap:7px;color:var(--ax-gold);
+ margin:0;gap:7px;color:var(--ax-gold);
  font:750 .69rem/1.35 system-ui;letter-spacing:.13em;text-transform:uppercase
 }
-.ax-films-heading svg{width:30px;height:auto}
-.ax-films-heading h2{
- margin:5px 0 0;font:700 clamp(1.85rem,4.5vw,3.15rem)/1.02 Georgia,serif;
+.ax-films-heading p svg{width:30px;height:auto}
+.ax-films-controls[hidden]{display:none}
+.ax-films-controls{
+ gap:clamp(6px,2vw,12px);color:var(--ax-gold);white-space:nowrap;
+ font:650 .78rem/1 system-ui;font-variant-numeric:tabular-nums
+}
+.ax-films-controls button{
+ display:grid;place-items:center;width:44px;height:44px;cursor:pointer;
+ padding:0;background:transparent;color:inherit;border-radius:50%;
+ border:1px solid var(--ax-border);border-color:color-mix(in srgb,currentColor 48%,transparent)
+}
+.ax-films-controls button[aria-disabled=true]{opacity:.38;cursor:default;transform:none}
+.ax-films-controls button:not([aria-disabled=true]):is(:hover,:focus-visible){
+ background:var(--ax-gold);color:var(--ax-card)
+}
+.ax-film-track{
+ display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:24px;
+ overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+ padding:1px 0 24px;margin-bottom:-24px;scrollbar-width:none
+}
+.ax-film-track::-webkit-scrollbar{display:none}
+.ax-film-set{
+ scroll-snap-align:start;scroll-snap-stop:always;min-width:0;align-content:start;
+ display:grid;grid-template-columns:minmax(0,3.2fr) minmax(0,1fr);
+ align-items:center;gap:clamp(14px,1.8vw,20px)
+}
+.ax-film-set h2,.ax-films-note{grid-row:1;grid-column:1/-1}
+.ax-film-set h2{
+ max-width:51%;margin:0;font:700 clamp(1.85rem,4.5vw,3.15rem)/1.02 Georgia,serif;
  letter-spacing:-.033em;text-wrap:balance
 }
 .ax-films-note{justify-self:end;max-width:min(46%,47ch)}
-.ax-film-fan{display:none}
-#film-story{margin:0;color:var(--ax-muted);font:500 clamp(.93rem,1.4vw,1.04rem)/1.54 system-ui;text-wrap:pretty}
+.ax-films-note svg{display:none}
+.ax-films-note p{margin:0;color:var(--ax-muted);font:500 clamp(.93rem,1.4vw,1.04rem)/1.54 system-ui;text-wrap:pretty}
+.ax-film-track .ax-film:focus-visible{outline-offset:-4px}
 .ax-films .ax-film{
  position:relative;isolation:isolate;display:block;min-width:0;overflow:hidden;
  border-radius:15px;background:#0a211e;box-shadow:0 10px 22px #010e0c47;
@@ -49,18 +71,18 @@ html[data-xmas-theme=day] .ax-film{box-shadow:var(--day-shadow)}
  .ax-film:hover .ax-film-play{scale:1.065;background:#fff7e1}
 }
 @media(max-width:640px){
- .ax-films{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .ax-films-heading{max-width:none}
+ .ax-film-set{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .ax-film-set h2{max-width:none}
  .ax-film--illustrated{grid-column:1/-1;grid-row:2}
  .ax-film--classic{grid-column:1;grid-row:3}
  .ax-films-note{grid-column:2;grid-row:3;max-width:100%;text-align:center}
- .ax-film-fan{display:block;margin:0 auto clamp(10px,3vw,20px);width:clamp(60px,21vw,98px);height:auto;color:var(--ax-gold)}
- #film-story{font-size:clamp(.9rem,3vw,1.1rem);text-wrap:balance}
+ .ax-films-note svg{display:block;margin:0 auto clamp(10px,3vw,20px);width:clamp(60px,21vw,98px);height:auto;color:var(--ax-gold)}
+ .ax-films-note p{font-size:clamp(.9rem,3vw,1.1rem);text-wrap:balance}
  .ax-film-label{bottom:1em;left:1em}
  .ax-film-duration{top:.9em;right:.9em;font-size:.69rem}
 }
 @media(min-width:521px) and (max-width:640px){
- .ax-films{grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:6%}
+ .ax-film-set{grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:6%}
  .ax-films .ax-film{font-size:1.05rem}
 }
 @media(max-width:410px),(min-width:641px) and (max-width:810px){

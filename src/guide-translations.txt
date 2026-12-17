@@ -38,6 +38,14 @@ Music could not start. Tap the music icon to try again.|音乐没能播放。再
 Easter egg|隐藏彩蛋|隠し演出|Sorpresa oculta
 The secret shuffle|神秘洗牌|秘密のシャッフル|La baraja secreta
 The cards spring apart, fan out and fall like dominoes. Just one floats up for a tarot-style flip.|彩色卡牌逐张弹出，铺成扇形，再像多米诺骨牌一样依次倒下。只有一张缓缓升起，像塔罗牌一样翻面。|カードが一枚ずつ飛び出し、扇状に広がってドミノのように倒れます。一枚だけが浮かび上がり、タロットカードのように裏返ります。|Las cartas saltan una a una, se abren en abanico y caen como fichas de dominó. Solo una se eleva y se gira como una carta de tarot.
+The 68-card ring|环形洗牌|68枚のカードの輪|El círculo de 68 cartas
+Sixty-eight cards sweep into a circle. Watch the top card slip into the center and turn over.|68 张彩色卡牌沿着弧线排成一圈。最上方那张滑向圆心，慢慢翻开。|68枚のカードが弧を描いて輪になります。一番上の一枚が中心へ滑り込み、ゆっくりと裏返ります。|Las 68 cartas forman un círculo. La de arriba se desliza hasta el centro y se da la vuelta.
+A burst of confetti|彩纸纷飞|紙吹雪のサプライズ|Lluvia de confeti
+The seal pops and confetti flies. A card rises from the envelope and turns in a halo of stars.|火漆印弹开，彩纸漫天飞舞。贺卡从信封中升起，在星光环绕下翻面。|封がはじけて紙吹雪が舞い、封筒から浮かび上がったカードが星の光に包まれて裏返ります。|El sello salta y el confeti vuela. La tarjeta sale del sobre y gira en un halo de estrellas.
+Previous animation|上一组动画|前のアニメーション|Animación anterior
+Next animation|下一组动画|次のアニメーション|Siguiente animación
+7.3 s|7.3 秒|7.3 秒|7,3 s
+4.9 s|4.9 秒|4.9 秒|4,9 s
 Play recording|播放录屏|動画を再生|Reproducir vídeo
 Illustrated cover|插画封面|イラスト表紙|Portada ilustrada
 Classic cover|经典封面|クラシック表紙|Portada clásica

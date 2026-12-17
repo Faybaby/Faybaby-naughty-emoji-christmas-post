@@ -31,7 +31,7 @@ for(const rng of [()=>0,()=>.999999999,random]){
   assert.equal(leaves.find(c=>c.slot===draw.slot)?.ticket,deck[draw.slot]);
  }
 }
-// Integrate across all 63 tickets, including the fractional 30% boundary.
+// Integrate across all 63 tickets, including the fractional 40% boundary.
 const sequence=[];
 model.accordionDraw(()=>{sequence.push(random());return sequence.at(-1)});
 let prints=0;
@@ -39,9 +39,9 @@ for(const slot of ids)for(let tenth=0;tenth<10;tenth++){
  const values=[...sequence.slice(0,-2),(slot+.5)/count,(tenth+.5)/10];
  const draw=model.accordionDraw(()=>values.shift());
  if(!tenth)assert(model.springDeck(draw).some(c=>c.slot===slot&&c.ticket===Math.floor(draw.roll*count)),'every winning ticket is represented');
- prints+=Number(draw.roll<.30);
+ prints+=Number(draw.roll<.40);
 }
-assert.equal(prints,189);
+assert.equal(prints,252);
 const deck=model.springDeck(model.accordionDraw(random));
 const visible=deck.length;
 {
@@ -102,7 +102,7 @@ for(const [w,h] of [[320,568],[390,844],[844,390],[1440,900],[1920,1080]]){
   assert(end.rise<1e-6&&end.edge>0);
  }
 }
-console.log('Accordion OK · 63 tickets, 13 tracked cards, one hand spring, 30% threshold, camera bounds and domino contact');
+console.log('Accordion OK · 63 tickets, 13 tracked cards, one hand spring, 40% threshold, camera bounds and domino contact');
 
 // Printed and classic cards use independent winning inks. Only the winner
 // gets the full-size flip texture, even in the 68-card ring.

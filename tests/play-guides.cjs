@@ -17,14 +17,32 @@ a(!hub.includes('id="card-films"'));
 a(!/data-demo-src|data-ax-start|data-select-recipient|hero-wax-shuffle|openBlindBox|autoplay/.test(featured));
 const player=featured.match(/<video\b[^>]*>/)[0];
 a(player.includes('preload="none"')&&player.includes('controls')&&player.includes('playsinline')&&!player.includes('src='));
-for(const edition of ['illustrated','classic']){
- const path='/gameplay/spring-'+edition;
- a(featured.includes('href="'+path+'.mp4"')&&featured.includes('src="'+path+'.webp"'));
- const film=fs.readFileSync('dist'+path+'.mp4'),poster=fs.readFileSync('dist'+path+'.webp');
- a.equal(poster.toString('ascii',8,12),'WEBP');
- a.equal(film.toString('ascii',4,8),'ftyp');
- a(film.indexOf('moov')>0&&film.indexOf('moov')<film.indexOf('mdat'),'fast-start MP4');
- a(film.includes('avc1')&&film.includes('mp4a'),'retain the original recording and audio');
+a.equal(featured.match(/<video\b/g).length,1,'share one on-demand player');
+const sets=featured.match(/<article class="ax-film-set"[\s\S]*?<\/article>/g);
+a.equal(sets.length,3);
+const ids=[...featured.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+a.equal(new Set(ids).size,ids.length);
+for(const [,refs] of featured.matchAll(/aria-(?:labelledby|describedby|controls)="([^"]+)"/g)){
+ for(const id of refs.split(' '))a(ids.includes(id),'Missing gallery label '+id);
+}
+for(const [i,mode] of ['spring','ring','envelope'].entries()){
+ const slide=sets[i];
+ a(slide.includes('id="film-title-'+mode+'"'));
+ a.equal(slide.match(/data-recording/g).length,2);
+ for(const edition of ['illustrated','classic']){
+  const path='/gameplay/'+mode+'-'+edition;
+  a(slide.includes('href="'+path+'.mp4"')&&slide.includes('src="'+path+'.webp"'));
+  const film=fs.readFileSync('dist'+path+'.mp4'),poster=fs.readFileSync('dist'+path+'.webp');
+  a.equal(poster.toString('ascii',8,12),'WEBP');
+  a.equal(film.toString('ascii',4,8),'ftyp');
+  a(film.indexOf('moov')>0&&film.indexOf('moov')<film.indexOf('mdat'),'fast-start MP4');
+  a(film.includes('avc1')&&film.includes('mp4a'),'retain the original recording and audio');
+  // Version-zero movie headers store duration and timescale as 32-bit integers.
+  const mvhd=film.indexOf('mvhd');
+  a(mvhd>0&&film[mvhd+4]===0);
+  const seconds=film.readUInt32BE(mvhd+20)/film.readUInt32BE(mvhd+16);
+  a(slide.includes('>'+seconds.toFixed(1)+' s</span>'),path+' duration label');
+ }
 }
 const previewKeys=['box','emoji','voice','sharing'];
 a.deepEqual(Array.from(cards.matchAll(/data-demo-motion="([^"]+)"/g),m=>m[1]),previewKeys);
