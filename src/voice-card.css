@@ -1,0 +1,27 @@
+/* A shareable voice card uses the actual vertical postcard, with the original fold as its entrance. */
+#screen-result .editRow,#screen-result.locked .editRow{grid-template-columns:repeat(3,minmax(0,1fr))}
+#screen-result.locked .editRow,#screen-result.writing .editRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.voice-wand,#screen-result .voice-wand{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ border:1px solid #d8b879a6;background:#203f35;color:#fff0cc;font:650 14px/1.2 system-ui;text-align:center}
+.voice-wand-icon{flex:none;color:#edcb85}
+#spell .voiceRig{width:min(74vw,calc((100dvh - 154px)*.66),435px);height:auto;aspect-ratio:2/3;top:calc((100dvh - 120px)/2);display:grid;place-items:center}
+#spell .voice-portrait{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;
+ box-shadow:0 19px 36px #07110f99,0 0 calc(9px + 16px * var(--voice-glow,0)) #e9c27b66}
+#spell .voice-portrait[hidden]{display:none}
+#spell .voiceRig .paperJaw{inset:0;transform:none;background:#fff3d9;color:#49291f;border:4px solid #b73334;
+ border-radius:12px;font:clamp(15px,2.4vw,22px)/1.4 Kalam,serif;display:grid;place-items:center;overflow:auto;padding:14% 10%}
+#spell .voiceRig .paperJaw[hidden]{display:none}
+#spell .voiceRig .paperJaw::before,#spell .voiceRig .paperJaw::after{content:none}
+#spell .voice-actions{position:absolute;z-index:4;bottom:max(15px,env(safe-area-inset-bottom));left:50%;
+ width:min(94vw,380px);transform:translateX(-50%);display:flex;justify-content:center;gap:9px;opacity:var(--ctrl)}
+#spell .voice-actions #perform,#spell .voice-actions #share-voice-card{position:static;transform:none;
+ min-height:44px;flex:1;min-width:0;max-width:none;margin:0;padding:8px 10px;opacity:1;border-radius:12px;font:650 14px/1.2 system-ui}
+#spell #share-voice-card{background:#22483b;color:#ffedc7;border:1px solid #dcc28b}
+#voice-share-status{position:absolute;z-index:4;bottom:112px;left:50%;transform:translateX(-50%);width:min(92vw,360px);
+ text-align:center;color:#fff4d5;font:600 14px/1.35 system-ui;background:#102d28e8;border-radius:8px}
+#voice-share-status:empty{display:none}
+.voice-clipboard-helper{position:absolute;opacity:0;inset:0 auto auto 0;width:1px;height:1px}
+@media(max-width:640px){
+ #screen-result .editRow .voice-wand{font-size:12px}
+ #screen-result .editRow .voice-wand svg{width:15px;height:15px}
+}

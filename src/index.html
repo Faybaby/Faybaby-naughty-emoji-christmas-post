@@ -2080,12 +2080,15 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
 </dialog>
 
 
-<dialog id="spell" aria-label="Talking letter">
+<dialog id="spell" aria-label="Voice card">
 <button class="dismiss" aria-label="Close">×</button><h3>✦ SPELLBOUND POST ✦</h3>
 <canvas width="1280" height="820" aria-hidden="true"></canvas>
 <blockquote></blockquote>
 <div class="modes"><button>Natural</button><button>Gentle</button><button>Bright</button></div>
-<output></output><button id="perform" class="btn-primary">Play voice</button>
+<output></output><div class="voice-actions">
+<button id="perform" type="button" class="btn-primary">Play voice</button>
+<button id="share-voice-card" type="button">Share voice card</button>
+</div><p id="voice-share-status" role="status"></p>
 </dialog>
 
 

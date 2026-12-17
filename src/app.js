@@ -1295,18 +1295,23 @@ function updateShareLabels(){
  btnResultCopy.textContent=applied?(localFile?'File (no photo)':'Link (no photo)'):label;
  btnCopyLink.firstElementChild.textContent=applied?label+' without photo':label;
 }
-function shareCard(offline){
+async function shareCard(offline){
  if(!localFile&&offline!==true){
    copyText(getCurrentCardUrl(),applied?'Link copied without photo. Save the image to include it.':'Card link copied!');
    return;
  }
  // A file URL is private to this device. Package a fresh document with only the intended card.
- const html=originalDocument.replace('<meta name="gift" content="">','<meta name="gift" content="'+encodePayload(cardData())+'">');
- const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
- const a=document.createElement('a');a.href=url;a.download='Holiday-Card.html';
- document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),60000);
+ if(!await downloadInteractiveCard(cardData(),'Holiday-Card.html'))return;
  showToast(applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.');
+}
+function downloadInteractiveCard(data,filename){
+ const html=originalDocument.replace('<meta name="gift" content="">','<meta name="gift" content="'+encodePayload(data)+'">');
+ const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=filename;
+ (document.querySelector('dialog[open]')||document.body).append(a);
+ a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ return true;
 }
 function previewCard(from){
  state.cameFromBuilder=true;
@@ -1391,11 +1396,17 @@ function graphemes(str){
  if(segmenter)return Array.from(segmenter.segment(str),s=>s.segment);
  return str.match(/\p{Regional_Indicator}{2}|.(?:[\p{M}\p{Emoji_Modifier}]|\u200d.)*/gsu)||[];
 }
-function measureCard(data){
+function measureCard(data,portrait=false){
+ const wasWide=wide,bodyWasWide=document.body.classList.contains('wide');
+ if(portrait){wide=false;document.body.classList.remove('wide')}
+ try{return measureCardLayout(data,portrait)}
+ finally{if(portrait){wide=wasWide;document.body.classList.toggle('wide',bodyWasWide)}}
+}
+function measureCardLayout(data,portrait){
  const card=resultCard.cloneNode(true);
  card.classList.remove('asking','solved');
  card.querySelectorAll('canvas,.riddle,#inlinePhoto').forEach(el=>el.remove());
- const activeWidth=resultCard.clientWidth||unwrapCard.clientWidth||Math.min(innerWidth-32,wide?750:448);
+ const activeWidth=portrait?Math.max(240,Math.min(innerWidth-32,448)):(resultCard.clientWidth||unwrapCard.clientWidth||Math.min(innerWidth-32,wide?750:448));
  card.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;transition:none;width:'+activeWidth+'px';
  card.setAttribute('aria-hidden','true');card.inert=true;
  const find=sel=>card.querySelector(sel);
@@ -1533,9 +1544,9 @@ function postOffice(box,stamp,cancel){
  };
 }
 
-async function makePicture(data,live=false){
+async function makePicture(data,live=false,portrait=false){
  await Promise.all([document.fonts.load('100px Pen'),document.fonts.load('48px Kalam')]);
- const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,foldWide,artFactor,blend,front}=measureCard(data);
+ const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,foldWide,artFactor,blend,front}=measureCard(data,portrait);
  const artId=design;
  const image=new Image(),postage=new Image();image.src=src;
  const cancellation=new Image();
@@ -1674,7 +1685,58 @@ if(!localFile){
 const spell=document.getElementById('spell'), pick=q=>spell.querySelector(q), play=pick('#perform'), info=pick('output'), modes=[...spell.querySelectorAll('.modes button')];
 let tone=0,voiceText='',voiceRun=0,source,frame,utter,selection=0;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-const stage=pick('canvas');
+const stage=pick('canvas'),shareVoice=pick('#share-voice-card'),voiceShareStatus=pick('#voice-share-status');
+const wandIcon='<svg class="voice-wand-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 21 12-12 3 3L6 24z" transform="translate(0 -2)"/><path d="M16 2v5m-2.5-2.5h5M21 7v4m-2-2h4M8 4v4M6 6h4"/></svg>';
+const voicePortrait=document.createElement('img');
+voicePortrait.className='voice-portrait';voicePortrait.alt='';voicePortrait.hidden=true;
+let voicePortraitUrl=null,voicePortraitRun=0,voiceCardData=null,voiceCardOwner=false;
+function clearVoicePortrait(){
+ voicePortraitRun++;
+ if(voicePortraitUrl)URL.revokeObjectURL(voicePortraitUrl);
+ voicePortraitUrl=null;voicePortrait.hidden=true;voicePortrait.removeAttribute('src');
+}
+function drawVoicePortrait(data){
+ clearVoicePortrait();
+ const run=voicePortraitRun;
+ stage.hidden=true;fallback.hidden=false;
+ makePicture(data,false,true).then(blob=>{
+  if(run!==voicePortraitRun||!spell.open)return;
+  voicePortraitUrl=URL.createObjectURL(blob);
+  voicePortrait.onload=()=>{
+   if(run!==voicePortraitRun||!spell.open)return;
+   voicePortrait.hidden=false;fallback.hidden=true;
+  };
+  voicePortrait.src=voicePortraitUrl;
+ }).catch(()=>{});
+}
+function voiceSharePayload(data,style){
+ return {...data,voice:true,v:[0,1,2].includes(style)?style:0};
+}
+function voiceShareUrl(data){
+ const url=new URL('https://animatedxmascards.com/');
+ url.hash='card='+encodePayload(data);
+ return url.href;
+}
+async function copyVoiceUrl(url){
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);return true}}
+ catch{}
+ const input=document.createElement('textarea');
+ input.value=url;input.className='voice-clipboard-helper';spell.append(input);input.select();
+ try{return document.execCommand('copy')}catch{return false}finally{input.remove();shareVoice.focus()}
+}
+shareVoice.textContent=uiPhrase(localFile?'Save voice card':'Share voice card');
+shareVoice.onclick=async()=>{
+ if(!voiceCardData)return;
+ const data=voiceSharePayload(voiceCardData,tone);
+ if(localFile){if(await downloadInteractiveCard(data,'Voice-Christmas-Card.html'))voiceShareStatus.textContent=uiPhrase('Voice card file saved');return}
+ const url=voiceShareUrl(data);
+ if(navigator.share){
+  try{await navigator.share({title:'A voice Christmas card',url});return}
+  catch(e){if(e?.name==='AbortError')return}
+ }
+ const ok=await copyVoiceUrl(url);
+ voiceShareStatus.textContent=uiPhrase(ok?(voiceCardOwner&&applied?'Link copied without the photo':'Voice card link copied'):'Unable to copy the voice card link');
+};
 const rig=document.createElement('div'),paper=document.createElement('div'),fallback=document.createElement('div');
 rig.className='voiceRig';paper.className='foldingPage';fallback.className='paperJaw';
 const spellSnow=document.createElement('canvas');spellSnow.className='spellSnow';spellSnow.setAttribute('aria-hidden','true');
@@ -1712,7 +1774,7 @@ function drawSpellSnow(ms){
  }
 }
 addEventListener('resize',()=>{if(spell.open)resizeSpellSnow()});
-spell.append(spellSnow,paper,rig);rig.append(stage,fallback);fallback.hidden=true;
+spell.append(spellSnow,paper,rig);rig.append(stage,fallback,voicePortrait);fallback.hidden=true;
 let originCard,paperFlight,turning=false,progress=0,waitSpeak;
 function pose(x){
  progress=x;
@@ -1746,7 +1808,7 @@ function home(){
  turning=true;clearTimeout(waitSpeak);halt();fly(0)
 }
 function startFoldVoice(el){
- originCard=el;fallback.textContent=voiceText;
+ originCard=el;fallback.textContent=voiceText;voiceShareStatus.textContent='';
  paper.replaceChildren();
  for(let i=0;i<2;i++){
  const panel=document.createElement('div'),copy=el.cloneNode(true);
@@ -1754,13 +1816,14 @@ function startFoldVoice(el){
  copy.style.cssText+=';width:100%;position:absolute;left:0;top:'+(i?'-100%':'0')+';margin:0;transition:none;animation:none;visibility:visible';
  panel.append(copy);paper.append(panel)
  }
- paper.inert=true;spell._opener=document.activeElement;spell.showModal();resizeSpellSnow();syncSnow();el.style.visibility='hidden';mouth(0);fly(1);
+ paper.inert=true;spell._opener=document.activeElement;spell.showModal();drawVoicePortrait(voiceCardData);resizeSpellSnow();syncSnow();el.style.visibility='hidden';mouth(0);fly(1);
  play.textContent='Stop';waitSpeak=setTimeout(()=>{if(spell.open&&!turning)speakLetter()},reduced.matches?0:1090)
 }
 
 let renderLetter,level=0,looping=false;
 function mouth(a){
  level=a;fallback.style.setProperty('--jaw',.5+.5*a);
+ if(stage.hidden){rig.style.setProperty('--voice-glow',String(a));return}
  if(!fallback.hidden)return;
  if(!spell.open||looping)return;
  looping=true;
@@ -1947,15 +2010,17 @@ function speakLetter(){
  }).catch(device)
 }
 modes.forEach((b,i)=>b.onclick=()=>{if(turning)return;clearTimeout(waitSpeak);selection=i;styleVoice(i);speakLetter()});
-play.onclick=()=>spell.classList.contains('live')||progress<1?home():speakLetter();
-spell.onclose=()=>{halt();syncSnow();spell._opener?.focus?.();};pick('.dismiss').onclick=home;
+play.onclick=()=>{if(progress<1)return;if(spell.classList.contains('live'))halt();else speakLetter()};
+spell.onclose=()=>{halt();clearVoicePortrait();voiceCardData=null;syncSnow();spell._opener?.focus?.();};pick('.dismiss').onclick=home;
 spell.oncancel=e=>{e.preventDefault();home()};
 for(const section of [screenResult,screenBuilder,screenUnwrap]){
- const b=document.createElement('button');b.className='voiceBtn';b.textContent='✦  Talking Letter  ♫';
+ const b=document.createElement('button');b.className='voiceBtn voice-wand';b.type='button';
+ b.innerHTML=wandIcon+'<span>Voice card</span>';
  (section===screenResult?exportRow:section.querySelector('.photoAction')).before(b);
  b.onclick=()=>{
  const d=section===screenUnwrap?state.unwrapData:null;
- voiceText=(d?.m||state.message.trim()||'Merry Christmas, you chaotic legend!').slice(0,380);
+ voiceCardOwner=!d;voiceCardData=d||cardData();
+ voiceText=voiceCardData.m.slice(0,380);
  pick('blockquote').textContent=voiceText;
  styleVoice([0,1,2].includes(d?.v)?d.v:selection);
  startFoldVoice(section===screenUnwrap?unwrapCard:section===screenBuilder?builderCard:resultCard)
@@ -1973,6 +2038,7 @@ function renderUnwrap() {
         const role = ROLES[data.k] || ROLES.bestie;
         applyCardTheme(unwrapCard, role.key);
         unwrapRoleTag.textContent = `${role.icon} ${role.name}`;
+        screenUnwrap.querySelector('.voice-wand span').textContent=uiPhrase(data.voice===true?'Play voice card':'Voice card');
         unwrapFromBadge.textContent = `From ${data.f}`;
         unwrapToHeading.textContent = (typeof data.to==='string'&&data.to)||role.toLabel.replace('To:', 'To');
         unwrapStampIcon.textContent = role.icon;
@@ -2093,7 +2159,7 @@ recipient.oninput=()=>state.recipient=recipient.value.trim();
 const row=document.createElement('div');row.className='editRow';
 const talking=screenResult.querySelector('.voiceBtn');
 talking.before(row);row.append(btnResultCustomize,talking);
-btnResultCustomize.textContent='✎  Edit card';talking.textContent='♫  Read aloud';
+btnResultCustomize.textContent='✎  Edit card';
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
 const titles=['Recipient','Message','Signature'], limits=[28,190,32];
 const cover=resultCard.querySelector('.village');
@@ -2233,7 +2299,7 @@ function resultMenu(title,...actions){
  panel.append(...actions);detail.append(summary,panel);
  return detail;
 }
-const previewOptions=resultMenu('Preview options',btnResultPreview,replay,talking,btnResultPeek);
+const previewOptions=resultMenu('Preview options',btnResultPreview,replay,btnResultPeek);
 const downloadOptions=resultMenu('Save options',exportRow);
 utilityRow.append(previewOptions,downloadOptions,btnResultRedraw);
 previousActions.remove();

@@ -83,6 +83,14 @@ Stop|停止|停止|Detener
 Preview options|预览选项|プレビュー設定|Vista previa
 Save options|保存选项|保存オプション|Guardar
 Save or share|保存图片|画像を保存|Guardar imagen
+Voice card|语音贺卡|音声カード|Tarjeta con voz
+Play voice card|播放语音贺卡|音声カードを再生|Reproducir tarjeta
+Share voice card|转发语音贺卡|音声カードを共有|Compartir tarjeta
+Save voice card|保存语音贺卡|音声カードを保存|Guardar tarjeta con voz
+Voice card link copied|语音贺卡链接已复制|音声カードのリンクをコピーしました|Se copió el enlace de voz
+Link copied without the photo|链接已复制，不含照片|写真なしのリンクをコピーしました|Se copió el enlace sin la foto
+Voice card file saved|语音贺卡文件已保存|音声カードを保存しました|Tarjeta con voz guardada
+Unable to copy the voice card link|无法复制语音贺卡链接|音声カードのリンクをコピーできません|No se pudo copiar el enlace
 Natural|自然|ナチュラル|Natural
 Gentle|轻柔|おだやか|Suave
 Bright|明快|明るく|Alegre

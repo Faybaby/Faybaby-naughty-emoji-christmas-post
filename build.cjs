@@ -238,7 +238,7 @@ soundPatch("if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activ
 site=site.replace('</head>','<style>.xmas-settings{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px}#screen-hero .xmas-settings{margin-bottom:11px}.xmas-sfx{appearance:none;border:1px solid #c9a667;border-radius:9px;padding:5px 9px;min-height:32px;background:#102f28;color:#fff5dc;font:600 13px/1.2 system-ui;cursor:pointer}.xmas-sfx:before{content:"🔊";margin-right:5px}.xmas-sfx[data-enabled=false]:before{content:"🔇"}.xmas-sfx:focus-visible{outline:2px solid #e9ce96;outline-offset:2px}.folio-btns{flex-wrap:wrap}</style></head>');
 return site;
 }
-const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css')+read('result-controls.css')+'</style></head>');
+const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css')+read('result-controls.css')+read('voice-card.css')+'</style></head>');
 site=withToolbar(withSound(site));
 const offline=withToolbar(withSound(withMeaningQuiz(withLanguages(withSeasonalPool(raw)))));
 for(const m of offline.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g))new vm.Script(m[2]);
@@ -251,8 +251,8 @@ fs.cpSync('public',output,{recursive:true});
 
 site=site.replace("const originalDocument='<!DOCTYPE html>\\n'+document.documentElement.outerHTML;",'let originalDocument=null;');
 assert(site.includes('let originalDocument=null;'));
-site=site.replace('function shareCard(offline){','async function shareCard(offline){');
-site=site.replace(' const html=originalDocument.replace(',` const payload=encodePayload(cardData());
+site=site.replace('function downloadInteractiveCard(data,filename){','async function downloadInteractiveCard(data,filename){');
+site=site.replace(' const html=originalDocument.replace(',` const payload=encodePayload(data);
  if(!originalDocument){
    try{
     const control=document.querySelector('.offlineGift');
@@ -262,11 +262,11 @@ site=site.replace(' const html=originalDocument.replace(',` const payload=encode
     const source=await response.text();
     if(!source.startsWith('<!DOCTYPE html>')||!source.includes('<meta name="gift" content="">'))throw new Error('Invalid template');
     originalDocument=source;
-   }catch(e){showToast('Could not load the card file. Check your connection and try again.');return}
+   }catch(e){showToast('Could not load the card file. Check your connection and try again.');return false}
    finally{const control=document.querySelector('.offlineGift');if(control){control.disabled=false;control.textContent='Save card file'}}
  }
- const html=originalDocument.replace(`).replace(`content="'+encodePayload(cardData())+'">`,`content="'+payload+'">`);
-assert(site.includes('const payload=encodePayload(cardData());'));
+ const html=originalDocument.replace(`).replace(`content="'+encodePayload(data)+'">`,`content="'+payload+'">`);
+assert(site.includes('const payload=encodePayload(data);'));
 assert(site.includes(`content="'+payload+'">`));
 const originalCovers=JSON.parse(raw.match(/const covers=(\[.*?\]);/)[1]);
 const hostedCovers=JSON.parse(site.match(/const covers=(\[.*?\]);/)[1]);
