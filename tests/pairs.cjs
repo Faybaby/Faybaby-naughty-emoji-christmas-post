@@ -14,9 +14,9 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  vm.runInContext(code+';this.catalog={sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor};',api);
  const {sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor}=api.catalog;
  const seen=new Set(),art=new Set(pairs.map(p=>p.id));
- assert.equal(art.size,55);assert.equal(pairs.length,57);
+ assert.equal(art.size,57);assert.equal(pairs.length,59);
  assert.deepEqual(art,new Set(sceneNotes.keys()));
- assert.equal(Object.keys(translations).length,176);
+ assert.equal(Object.keys(translations).length,178);
  for(const role of Object.values(ROLES)){
   for(const t of role.templates)assert(art.has(t.deck),t.message);
   for(const [message,,,id] of prankRoles[role.key]){
@@ -56,9 +56,9 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  }
  for(const notes of sceneNotes.values())notes.forEach(check);
  for(const role of Object.values(ROLES))role.templates.filter(t=>t.answer).forEach(check);
- assert.equal(seen.size,176);
+ assert.equal(seen.size,178);
  const old={deck:7,m:ROLES.family.templates[0].message,coverIndex:0};
  api.restorePair(old);
  assert.equal(old.deck,29);assert.equal(api.pairedIllustration(old.coverIndex),29);
 }
-console.log('PASS 57 cover pairs, all 55 scenes, 176 new greetings in four languages, prank links and legacy recovery in both formats.');
+console.log('PASS 59 cover pairs, all 57 scenes, 178 new greetings in four languages, prank links and legacy recovery in both formats.');

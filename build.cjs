@@ -25,7 +25,8 @@ const heroCoverGroups=[
  [52,53,61], [44,54,56], [46,55,140],
  [47,57,50], [48,58,49], [59,60,126],
  [127,135,136], [128,129,134], [130,131,132],
- [133,137,138], [139,62,124] // Two matching repeats complete the last trio.
+ [133,137,138], [139,62,124], // Two matching repeats complete the last animal trio.
+ [141,142,140] // Christmas Pirate and Bunny, with the gingerbread jacket.
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.every(group=>group.length===3&&new Set(group).size===3&&group.every(i=>i>=0)));
 assert.equal(new Set(heroCoverGroups.flat()).size,pairs.length,'Every cover must appear in the homepage rotation');
@@ -37,7 +38,7 @@ heroCoverGroups.slice(1).forEach(group=>{
 });
 const embed={sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
-const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)}').join('\n');
+const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(scenes[id].image??id+44)+'.webp)}').join('\n');
 const template=read('index.html')
  .replace('/* @embed album.css */',()=>read('album.css'))
  .replace('/* @embed scenes.css */',()=>sheets)

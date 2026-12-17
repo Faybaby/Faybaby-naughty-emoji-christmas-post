@@ -38,7 +38,7 @@ const rack='<div class="ax-recipient-rack" data-recipient-rack><div class="ax-ra
 const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+
  section('how-it-works','How it works','Send an animated Christmas card in 3 steps','No account to make one. No separate app to open it.',renderTour())+
  section('card-ideas','From the postcard rack','Find a Christmas card for your person','Pick a preset to open the editor with the wish and emojis you see here.',rack+samples)+
- section('guide','Delivery options','How should your card arrive?','',deliveryCompare())+
+ section('guide','Delivery','Send your card','',deliveryCompare())+
  section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
  '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+
  renderFooter(true)+'</div>';

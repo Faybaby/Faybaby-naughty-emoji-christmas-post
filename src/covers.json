@@ -55,5 +55,7 @@
   {"id":14,"name":"Fox","image":137},
   {"id":23,"name":"Santa","image":138},
   {"id":24,"name":"Reindeer","image":139},
-  {"id":25,"name":"Gingerbread","image":140}
+  {"id":25,"name":"Gingerbread","image":140},
+  {"id":64,"name":"Christmas Pirate","image":141},
+  {"id":65,"name":"Christmas Bunny Zombie","image":142}
 ]

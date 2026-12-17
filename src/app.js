@@ -721,7 +721,7 @@ function printableDesign(id,legacyStyle){
  if(legacyStyle==='panoramic-snow'||legacyStyle==='panoramic-night')return 7;
  if(!Number.isInteger(id))return 7;
  if(id>=15&&id<=22)return id-8;
- return id>=1&&id<deckNames.length?id:7;
+ return id>=1&&!!deckNames[id]?id:7;
 }
 let applied=null,draft=null,drag=null;
 // Left edge of each subject, including a little breathing room for the fold.
@@ -817,6 +817,7 @@ async function previewIllustration(v,editing){
  const src=getComputedStyle(v).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
  if(!src)return;
  const id=design;
+ if(!inkPlans[id])return;
  let stopped=false,board,request;
  function cancel(){
   if(stopped)return;

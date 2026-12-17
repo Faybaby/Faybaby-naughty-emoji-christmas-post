@@ -4,14 +4,14 @@ const html=require('./hosted.cjs')(root+'index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
 const ids=Array.from(html.replace(/<img (?:class="(?:mini|post-folio-image|ax-tour-img|ax-rack-img|delivery-mini-img)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
-a.equal(ids.length,131);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:140},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
-a.equal(fs.readdirSync(root+'art').length,131);
+a.equal(ids.length,135);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:144},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
+a.equal(fs.readdirSync(root+'art').length,135);
 let index=0;
 for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  const file=root+'art/'+String(ids[index++]).padStart(2,'0')+'.webp';
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
-a.equal(index,131);
+a.equal(index,135);
 const coverPairs=require('../src/covers.json');
 const character=name=>/^(Niu Lai|Nailong)/.test(name);
 for(const page of [html,offline]){
@@ -303,8 +303,12 @@ for(const id of Array.from({length:38},(_,i)=>i+26)){
  a.equal(resolver(id),id);
  a(html.includes('body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)'));
 }
-a.equal(resolver(64),7);
-console.log('PASS 55 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 131 inline and hosted images.');
+for(const [deck,inside] of [[64,143],[65,144]]){
+ a.equal(resolver(deck),deck);
+ a(html.includes('body[data-deck="'+deck+'"]:not(.customPhoto) .village{background-image:url(art/'+inside+'.webp)'));
+}
+a.equal(resolver(66),7);
+console.log('PASS 57 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 135 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
 let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){

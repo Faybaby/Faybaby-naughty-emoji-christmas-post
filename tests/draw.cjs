@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const pairs=require("../src/covers.json");
 const html=fs.readFileSync(__dirname+'/../dist/card-source.txt','utf8');
 function portion(start,end){
  const a=html.indexOf(start),b=html.indexOf(end,a+1);
@@ -59,7 +60,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    console.log('Same sample URL:',old.length+35,'→',now.length+35,'characters; old links and rich text preserved.');
  }
  const checkStamp=shuffled('stamp',18,state.postmark);
- const checkCover=shuffled('cover',57,state.coverIndex);
+ const checkCover=shuffled('cover',pairs.length,state.coverIndex);
  for(const [index,pair] of require('../src/covers.json').entries()){
   assert.equal(script.pairedIllustration(index),pair.id);
   assert.equal(script.matchingCover(pair.id,index),index);
@@ -110,12 +111,12 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    assert(Math.abs(illustrated/total-.3)<.01,'illustrated share outside 29–31%');
  }
 
- for(const [key,size] of Object.entries({postmark:18,coverIndex:57})){
+ for(const [key,size] of Object.entries({postmark:18,coverIndex:pairs.length})){
    for(const bad of [null,true,'1',-1,1.5,undefined,{},[],size,1e6])assert.equal(saved({...cardData(),[key]:bad})[key],0);
  }
  for(const classic of [false,true]){
    for(let postmark=0;postmark<18;postmark++){
-     for(let coverIndex=0;coverIndex<57;coverIndex++){
+     for(let coverIndex=0;coverIndex<pairs.length;coverIndex++){
        const data=saved({...cardData(),postmark,coverIndex,classic});
        state.classic=!classic;
        restore(data);

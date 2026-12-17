@@ -236,5 +236,7 @@
   "63": {"name": "Golden Flight", "notes": [
     ["May your heart feel as light as a reindeer in flight this Christmas.","🦌 ☁️ 💛 ✨","A weightless heart"],
     ["I’m sending a trail of golden snowflakes to guide you home.","✨ ❄️ 🦌 🏡","A golden trail"]
-  ]}
+  ]},
+  "64": {"name": "Christmas Pirate", "image": 143, "notes": [["My parrot nicked Santa’s jingle bells. If your present squawks, open it outside.", "🦜 🎅 🔔 🎁", "A parrot stole the bells"]]},
+  "65": {"name": "Christmas Bunny Zombie", "image": 144, "notes": [["A bunny tried to trim the tree with carrots. I gave it a candy cane and called it a compromise.", "🐰 🥕 🎄 🍬", "A bunny trimmed the tree"]]}
 }
