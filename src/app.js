@@ -909,8 +909,62 @@ function quiz(friend){
 const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
-// Left: red wreath. Right: oil portrait. Front: the original green cat.
-[27,24,4].forEach((n,i)=>fan[i].src=covers[n]);
+const heroCoverGroups=/* @embed heroCoverGroups */[];
+let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false,heroCoverPeek=null;
+let heroCoverBag=[],heroNextGroup=null,heroNextImages=[];
+const heroShown=new Set([0]);
+function prepareHeroCoverGroup(){
+ if(heroNextGroup!==null||!heroCoversActive||document.hidden)return;
+ if(!heroCoverBag.length){
+  const available=heroCoverGroups.map((_,i)=>i).filter(i=>!heroShown.has(i));
+  if(!available.length){
+   heroShown.clear();
+   available.push(...heroCoverGroups.map((_,i)=>i));
+  }
+  for(let i=available.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [available[i],available[j]]=[available[j],available[i]];
+  }
+  if(available[0]===heroCoverGroup)[available[0],available[1]]=[available[1],available[0]];
+  heroCoverBag=available;
+ }
+ heroNextGroup=heroCoverBag.shift();
+ heroNextImages=heroCoverGroups[heroNextGroup].map(i=>{
+  const img=new Image();img.src=covers[i];return img;
+ });
+}
+function setHeroCoverPeek(slot){
+ if(heroCoverPeek===slot)return;
+ heroCoverPeek?.removeAttribute('data-peek');
+ heroCoverPeek=slot;
+ heroCoverPeek?.setAttribute('data-peek','');
+ syncHeroCoverTimer();
+}
+function paintHeroCovers(){
+ heroCoverGroups[heroCoverGroup].forEach((n,i)=>{
+  if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
+ });
+}
+function syncHeroCoverTimer(){
+ clearInterval(heroCoverTimer);heroCoverTimer=null;
+ if(heroCoversActive&&!document.hidden&&!heroCoverPeek){
+  prepareHeroCoverGroup();
+  heroCoverTimer=setInterval(()=>{
+   if(heroNextImages.some(img=>!img.complete))return;
+   if(heroNextImages.every(img=>img.naturalWidth>0)){
+    heroCoverGroup=heroNextGroup;
+    heroShown.add(heroCoverGroup);
+    paintHeroCovers();
+   }
+   heroNextGroup=null;heroNextImages=[];
+   prepareHeroCoverGroup();
+  },10000);
+ }
+}
+paintHeroCovers();
+document.addEventListener('visibilitychange',syncHeroCoverTimer);
+window.addEventListener('pagehide',()=>clearInterval(heroCoverTimer));
+window.addEventListener('pageshow',syncHeroCoverTimer);
 const jacket=document.getElementById('jacket');
 const artwork=jacket.querySelector('img');
 const stampTitles=['Tinsel tree','Santa’s sleigh','Gingerbread','Holiday mailbox','Snowy cottage','Snowman','Wreath','Stockings','Toy soldier','Snow globe','Gifts','Fir tree','Kitten','Christmas car','Bells','Fox','Candy canes','Penguin'];
@@ -1067,6 +1121,9 @@ function renderResult(opening=false) {
 
       function showScreen(name,opening=false) {
  syncLanguagePlacement(name);
+ heroCoversActive=name==='hero';
+ if(!heroCoversActive)setHeroCoverPeek(null);
+ syncHeroCoverTimer();
  stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
  window.scrollTo(0,0);
         screenHero.classList.add('hidden');
@@ -1965,6 +2022,14 @@ function renderUnwrap() {
       btnStart.addEventListener('click', () => openBlindBox(false));
       const heroMail = document.querySelector('#screen-hero .mail');
       if (heroMail) {
+        for(const card of heroMail.querySelectorAll('.mini-slot')){
+          card.addEventListener('pointerenter',e=>{
+            if(e.pointerType==='mouse'||e.pointerType==='pen')setHeroCoverPeek(card);
+          });
+          const endPeek=()=>{if(heroCoverPeek===card)setHeroCoverPeek(null)};
+          card.addEventListener('pointerleave',endPeek);
+          card.addEventListener('pointercancel',endPeek);
+        }
         heroMail.setAttribute('role', 'button');
         heroMail.setAttribute('tabindex', '0');
         heroMail.setAttribute('aria-label', 'Open Blind Box');

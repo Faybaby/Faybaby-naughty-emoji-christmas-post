@@ -12,7 +12,13 @@ const deckNames=[];
 for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
-const embed={soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+// Each row is a coordinated left, right and center trio.
+const heroCoverGroups=[
+ [111,108,47], [120,113,125], [118,112,62],
+ [122,114,61], [117,115,124], [119,109,136]
+].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
+assert(heroCoverGroups.flat().every(i=>i>=0),'Missing featured homepage cover');
+const embed={heroCoverGroups,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)}').join('\n');
 const template=read('index.html')

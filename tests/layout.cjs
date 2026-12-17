@@ -12,11 +12,45 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
 a.equal(index,131);
-const showcase=require('../src/covers.json');
-a.deepEqual([27,24,4].map(i=>showcase[i].image),[111,108,47]);
+const coverPairs=require('../src/covers.json');
+const featureArt=[[111,108,47],[120,113,125],[118,112,62],[122,114,61],[117,115,124],[119,109,136]];
+a.equal(new Set(featureArt.flat()).size,18);
+a.deepEqual(featureArt[0],[111,108,47]);
+const featured=featureArt.map(row=>row.map(art=>coverPairs.findIndex(p=>p.image===art)));
+a(featured.flat().every(i=>i>=0));
 for(const page of [html,offline]){
- a(page.includes('[27,24,4].forEach((n,i)=>fan[i].src=covers[n]);'));
- a(!page.includes('startHeroCycle'));
+ a(page.includes('const heroCoverGroups='+JSON.stringify(featured)));
+ const start=page.indexOf('const heroCoverGroups='),end=page.indexOf("window.addEventListener('pageshow',syncHeroCoverTimer);",start);
+ a(start>=0&&end>start);
+ let timer;const imagePaths=[],preloaded=[];
+ class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this);}}
+ const fake={Image,fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path})),
+  document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},
+  covers:coverPairs.map(p=>p.image),clearInterval:()=>{timer=null},setInterval:(fn,ms)=>{a.equal(ms,10000);timer=fn;return 1}};
+ const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;';
+ vm.runInNewContext(code,fake);
+ a.deepEqual(imagePaths,featureArt[0]);a.equal(timer,undefined);fake.visible(true);
+ const seen=new Set([imagePaths.join('/')]);
+ for(let i=0;i<18;i++){
+  const before=[...imagePaths];
+  if(i===0){
+   preloaded.at(-1).complete=false;timer();a.deepEqual(imagePaths,before);
+   preloaded.at(-1).complete=true;
+  }
+  timer();
+  a(imagePaths.every((art,j)=>art!==before[j]));
+  a(featureArt.some(group=>group.join('/')===imagePaths.join('/')));
+  if(seen.size===featureArt.length)seen.clear();
+  a(!seen.has(imagePaths.join('/')));seen.add(imagePaths.join('/'));
+ }
+ fake.document.hidden=true;fake.visible(true);a.equal(timer,null);
+ fake.document.hidden=false;fake.visible(true);a.equal(typeof timer,'function');
+ const hit=()=>({setAttribute(){this.lifted=true},removeAttribute(){this.lifted=false}});
+ const left=hit(),right=hit();
+ fake.peek(left);a.equal(left.lifted,true);a.equal(timer,null);
+ fake.peek(right);a.equal(left.lifted,false);a.equal(right.lifted,true);a.equal(timer,null);
+ fake.peek(null);a.equal(right.lifted,false);a.equal(typeof timer,'function');
+ fake.visible(false);a.equal(timer,null);
  a.equal((page.match(/class="mini-slot"/g)||[]).length,3);
  a(page.includes('width:57%;left:21.5%'));
  a(page.includes('--x:-16%;--y:11%;--angle:-22deg'));

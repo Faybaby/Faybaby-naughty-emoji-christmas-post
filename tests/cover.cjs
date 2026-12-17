@@ -27,9 +27,9 @@ for(const src of [main,raw]){
   if(!holders[id])holders[id]={hidden:id==='jacket',isConnected:true,complete:true,style:{setProperty(){}},focus(){},contains(){return false},classList:{toggle(){},add(){},remove(){},contains(){return false}},querySelector:element};
   return holders[id];
  }
- const document={activeElement:element('focus'),querySelector:element,querySelectorAll:()=>Array.from(src.matchAll(/<img class="mini"/g),()=>({})),addEventListener(){},removeEventListener(){},getElementById:element};
+ const document={activeElement:element('focus'),querySelector:element,querySelectorAll:()=>Array.from(src.matchAll(/<img class="mini"/g),()=>({getAttribute(){return null},setAttribute(){}})),addEventListener(){},removeEventListener(){},getElementById:element};
  let openedWithSound=0;
- const ctx=vm.createContext({xmasSfx:{play(kind,event){assert.equal(kind,"envelope");assert(event.isTrusted);openedWithSound++}},document,state:{role:'bestie'},design:10,ROLE_KEYS:['bestie'],isUnboxing:false,unboxOverlay:element('overlay'),Image:class {},performance:{now:()=>clock},
+ const ctx=vm.createContext({xmasSfx:{play(kind,event){assert.equal(kind,"envelope");assert(event.isTrusted);openedWithSound++}},document,window:{addEventListener(){}},state:{role:'bestie'},design:10,ROLE_KEYS:['bestie'],isUnboxing:false,unboxOverlay:element('overlay'),Image:class {},performance:{now:()=>clock},
  requestAnimationFrame:f=>{frames.set(++no,f);return no},cancelAnimationFrame:j=>frames.delete(j)});
  vm.runInContext(src.slice(src.indexOf('const coverNames='),src.indexOf('const stampTitles='))+src.slice(src.indexOf('function coverHue('),src.indexOf('function openScene('))+';this.present=showCover;this.urls=covers;',ctx);
  for(let i=0;i<57;i++){
