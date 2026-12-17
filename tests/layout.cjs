@@ -119,7 +119,8 @@ for(const page of [html,offline]){
  a(page.includes('const shuffling=shuffle&&!reduced.matches'));
  a(page.includes('@keyframes blindDrawShuffle'));
  a(/unfold\(false,prePic\);\s*\},true\)/.test(page));
- a(page.includes('for(let n=0;n<88;n++)'));
+ a(page.includes('const burstCount=innerWidth<600?118:156, coloredCount=innerWidth<600?94:124'));
+ a(page.includes('for(let n=0;n<burstCount;n++)'));
  a(page.includes('@keyframes candyFoilTurn'));
  a(page.includes('@keyframes candyFoilDrift'));
  a.equal((page.match(/'Reading aloud';showVoiceHowler\(\)/g)||[]).length,2);

@@ -877,18 +877,20 @@ function showMagic(k){
  // The front layer reads as foil ejected from the opening; fine sugar flecks follow.
  const foil=['#fc536b','#ffce58','#70e9b0','#75ccff','#e791eb','#fff0a8'];
  const pieces=document.createDocumentFragment();
+ const burstCount=innerWidth<600?118:156, coloredCount=innerWidth<600?94:124;
  const reach=Math.min(innerWidth*.46,600),height=Math.min(innerHeight*.42,380);
- for(let n=0;n<88;n++){
+ for(let n=0;n<burstCount;n++){
   const bit=document.createElement('i'),face=document.createElement('b');
-  const sugar=n>=64,side=n%2?1:-1,lane=n>>1;
-  const u=(lane*17%47)/46,v=((lane*29+13)%53)/52;
+  const sugar=n>=coloredCount,side=n%2?1:-1,lane=n>>1;
+  const phase=lane+(side>0?71:0);
+  const u=(phase*29%89)/88,v=((phase*41+13)%97)/96;
   const start=side*(6+v*27),spread=side*reach*(.34+u*.64);
   const upward=height*(.40+v*.54),fall=Math.min(innerHeight*.35,290)*(.32+u*.62);
   const size=sugar?2.6+u*2.8:5.5+u*8.5;
   bit.dataset.foil=sugar?'sugar':['petal','ribbon','pane'][lane%3];
   const props={'--start':start+'px','--crest':spread*.79+'px','--drift':spread+'px',
    '--rise':-upward+'px','--fall':fall+'px','--chip':size+'px','--tone':sugar?'#fff1cc':foil[(lane+3*(n%2))%foil.length],
-   '--launch':Math.round(610+v*121+(sugar?110:(lane%4===0?155:0)))+'ms','--float':Math.round(890+u*190)+'ms',
+   '--launch':Math.round(590+v*107+(sugar?125:(lane%5===0?150:0)))+'ms','--float':Math.round(890+u*190)+'ms',
    '--angle':(u*170-85)+'deg','--roll':side*(200+v*360)+'deg'};
   for(const [prop,val] of Object.entries(props))bit.style.setProperty(prop,val);
   bit.append(face);pieces.append(bit);
