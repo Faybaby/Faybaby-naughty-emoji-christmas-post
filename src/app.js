@@ -808,14 +808,25 @@ function showMagic(k){
  else unboxPrint.src=covers[state.coverIndex];
  motes.replaceChildren();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- // A small halo, not a burst: scatter the warm points, then let them drift.
- for(let n=0;n<14;n++){
-  const bit=document.createElement('i');
-  const a=n*2.399963,h=(n*7%17)/17;
-  const x=50+Math.cos(a)*(13+h*18),y=46+Math.sin(a)*(9+h*19);
-  bit.style.cssText='--x:'+x+'%;--y:'+y+'%;--dot:'+(2+h*3)+'px;--delay:'+Math.round(h*520)+'ms;--wind:'+Math.round(Math.cos(a)*14)+'px';
-  motes.append(bit);
+ // Fan candy foil out from the envelope rim. The far layer reads like sugar snow.
+ const foil=['#ff7487','#ffd070','#81e2bc','#91c9fa','#e6a5e6','#ffe9b4'];
+ const pieces=document.createDocumentFragment();
+ for(let n=0;n<44;n++){
+  const bit=document.createElement('i'),face=document.createElement('b');
+  const sugar=n>=28,side=n%2?1:-1, lane=n>>1;
+  const u=(lane*11%23)/22,v=(lane*7%19)/18;
+  const start=side*(22+v*54), spread=side*(28+u*68)*(sugar?1.17:1);
+  const rise=28+v*69+(sugar?16:0), fall=19+u*120;
+  const size=sugar?2+u*2.2:5+u*5.8;
+  bit.dataset.foil=sugar?'sugar':['petal','ribbon','pane'][lane%3];
+  const props={'--start':start+'px','--crest':spread+'px','--drift':spread*1.45+'px',
+   '--rise':-rise+'px','--fall':fall+'px','--chip':size+'px','--tone':sugar?'#fff1cc':foil[(lane+3*(n%2))%foil.length],
+   '--launch':Math.round(460+v*158+(sugar?70:0))+'ms','--float':Math.round(810+u*154)+'ms',
+   '--angle':(u*170-85)+'deg','--roll':side*(150+v*180)+'deg'};
+  for(const [prop,val] of Object.entries(props))bit.style.setProperty(prop,val);
+  bit.append(face);pieces.append(bit);
  }
+ motes.append(pieces);
 }
 const specials=[["I said I\u2019d get into the Christmas spirit. Now I need help getting out.", "\ud83d\udc27 \ud83c\udf84 \ud83d\udedf"], ["I wrapped your present all by myself. Could you untie my ears?", "\ud83d\udc30 \ud83c\udf80 \ud83c\udf81"], ["I picked out the prettiest ornament for you. I can\u2019t put it down.", "\ud83e\udebf \u2728 \ud83c\udf84"], ["I saved you half a gingerbread man. Which half was yours again?", "\ud83c\udf6a \ud83d\udc39 \ud83e\udd5b"], ["You said the tree needed more lights. I was standing too close.", "\ud83d\udc11 \ud83d\udca1 \ud83c\udf84"], ["I\u2019ll be there soon. First I have to let go.", "\ud83e\udda5 \ud83c\udf6c \u23f3"], ["A little bird told me you wanted a quiet Christmas. He\u2019s still here.", "\ud83d\udc3b \u2744\ufe0f \ud83d\udc26"], ["The sweater fits perfectly. I just have two sleeves left over.", "\ud83e\udd8a \ud83e\uddf6 \ud83c\udf81"]];
 
@@ -1694,7 +1705,7 @@ function drawVoicePortrait(data){
   voicePortraitUrl=URL.createObjectURL(blob);
   voicePortrait.onload=()=>{
    if(run!==voicePortraitRun||!spell.open)return;
-   voicePortrait.hidden=false;fallback.hidden=true;
+   if(!spell.classList.contains('live'))showVoiceRest();
   };
   voicePortrait.src=voicePortraitUrl;
  }).catch(()=>{});
@@ -1820,23 +1831,38 @@ function startFoldVoice(el){
  play.textContent='Stop';waitSpeak=setTimeout(()=>{if(spell.open&&!turning)speakLetter()},reduced.matches?0:1090)
 }
 
-let renderLetter,level=0,looping=false;
+let renderLetter,level=0,letterFrame=0,letterRendering=false,letterUnavailable=false;
+function showVoiceRest(){
+ cancelAnimationFrame(letterFrame);letterRendering=false;
+ rig.classList.remove('howling');stage.hidden=true;
+ const ready=voicePortrait.complete&&voicePortrait.naturalWidth>0;
+ voicePortrait.hidden=!ready;fallback.hidden=ready;
+}
+function showVoiceHowler(){
+ rig.classList.add('howling');voicePortrait.hidden=true;
+ stage.hidden=letterUnavailable;fallback.hidden=!letterUnavailable;
+ mouth(0);
+}
+function usePaperHowler(){
+ letterUnavailable=true;letterRendering=false;renderLetter=null;
+ cancelAnimationFrame(letterFrame);stage.hidden=true;fallback.hidden=false;
+ fallback.textContent=voiceText;
+}
 function mouth(a){
- level=a;fallback.style.setProperty('--jaw',.5+.5*a);
- if(stage.hidden){rig.style.setProperty('--voice-glow',String(a));return}
- if(!fallback.hidden)return;
- if(!spell.open||looping)return;
- looping=true;
- try{renderLetter??=buildLetter()}catch(e){console.warn(e);stage.hidden=true;fallback.hidden=false;fallback.textContent=voiceText;return}
+ level=a;fallback.style.setProperty('--jaw',String(1+.15*a));
+ if(stage.hidden||!spell.open||letterRendering)return;
+ try{renderLetter??=buildLetter()}catch(e){console.warn(e);usePaperHowler();return}
+ letterRendering=true;
  function update(ms){
- if(!spell.open){looping=false;return}
- renderLetter(reduced.matches?0:ms*.001,level);requestAnimationFrame(update)
+  if(!spell.open||stage.hidden||!renderLetter){letterRendering=false;return}
+  renderLetter(reduced.matches?0:ms*.001,level);
+  letterFrame=requestAnimationFrame(update);
  }
- requestAnimationFrame(update)
+ letterFrame=requestAnimationFrame(update);
 }
 function buildLetter(){
  const T=THREE,R=new T.WebGLRenderer({canvas:stage,alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
- stage.addEventListener('webglcontextlost',e=>{e.preventDefault();stage.hidden=true;fallback.hidden=false;fallback.textContent=voiceText;looping=false;renderLetter=null;},false);
+ stage.addEventListener('webglcontextlost',e=>{e.preventDefault();usePaperHowler();},{once:true});
  R.setSize(innerWidth<550?780:1120,innerWidth<550?702:1008,false);
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(31,10/9,.1,40),book=new T.Group();
  scene.add(book);cam.position.set(0,.25,11.35);cam.lookAt(0,0,0);
@@ -1941,7 +1967,7 @@ function buildLetter(){
 function halt(){
  voiceRun++;cancelAnimationFrame(frame);if(source){source.onended=null;source.pause();source.removeAttribute("src");source=null}
  if(utter){utter=null;speechSynthesis.cancel()}
- spell.classList.remove('live');mouth(0);play.textContent='Play again';info.textContent='Choose a reading style';
+ spell.classList.remove('live');showVoiceRest();mouth(0);play.textContent='Play again';info.textContent='Choose a reading style';
 }
 function styleVoice(i){
  tone=i;spell.dataset.tone=i;modes.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -1993,7 +2019,7 @@ function speakLetter(){
  const best=voices.sort((a,b)=>rank(b)-rank(a))[0];
  if(best)u.voice=best;
  u.lang=best?.lang||language;styleDeviceReading(u,style);
- u.onstart=()=>{if(id!==voiceRun)return;info.textContent='Reading aloud';const tick=()=>{mouth(.35+.26*Math.sin(performance.now()/65));frame=requestAnimationFrame(tick)};tick()};
+ u.onstart=()=>{if(id!==voiceRun)return;info.textContent='Reading aloud';showVoiceHowler();const tick=()=>{mouth(.35+.26*Math.sin(performance.now()/65));frame=requestAnimationFrame(tick)};tick()};
  u.onerror=fail;u.onend=()=>{if(id===voiceRun){utter=null;halt()}};
  synth.speak(u)
  }catch{fail()}
@@ -2005,7 +2031,7 @@ function speakLetter(){
  sound.onended=()=>{if(id===voiceRun){source=null;halt()}};
  sound.play().then(()=>{
  if(id!==voiceRun)return;
- info.textContent='Reading aloud';
+ info.textContent='Reading aloud';showVoiceHowler();
  function tick(){if(id!==voiceRun)return;mouth((levels[Math.floor(sound.currentTime*25)]||0)/100);frame=requestAnimationFrame(tick)}tick()
  }).catch(device)
 }

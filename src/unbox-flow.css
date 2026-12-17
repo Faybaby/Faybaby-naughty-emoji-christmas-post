@@ -47,12 +47,21 @@
  background:radial-gradient(ellipse at 49% 44%,#e5be7848,transparent 39%);
  animation:unboxHalo var(--time) both;
 }
-#unbox-overlay .motes{z-index:1}
-#unbox-overlay .motes i{
- display:block;left:var(--x);top:var(--y);width:var(--dot);height:var(--dot);border-radius:50%;
- background:#ffdfa1;filter:none;box-shadow:0 0 7px #edbe7380;
- animation:unboxSpeck 1.08s var(--unbox-ease) var(--delay) both;
+#unbox-overlay .motes{z-index:1;overflow:hidden;pointer-events:none}
+#unbox-overlay .motes i[data-foil]{
+ display:block;left:50%;top:calc(50% - min(12vw,60px,9svh));
+ width:var(--chip);height:var(--chip);opacity:0;background:none;filter:none;
+ animation:candyFoilDrift var(--float) linear var(--launch) both;
 }
+#unbox-overlay .motes [data-foil] b{
+ display:block;width:100%;height:100%;
+ background:linear-gradient(128deg,#fff5da 1%,var(--tone) 27%,var(--tone) 64%,#ffffff99 90%);
+ border-radius:1px 42% 1px 42%;
+ animation:candyFoilTurn var(--float) linear var(--launch) both;
+}
+#unbox-overlay .motes [data-foil="ribbon"] b{width:55%;height:136%;border-radius:2px 2px 42% 42%}
+#unbox-overlay .motes [data-foil="pane"] b{width:80%;border-radius:1px;clip-path:polygon(29% 0,100% 24%,74% 100%,0 66%)}
+#unbox-overlay .motes [data-foil="sugar"] b{border-radius:50%;background:var(--tone);animation:none}
 #unbox-overlay small{top:auto;bottom:19%;opacity:.83;z-index:3;color:#f6d79e}
 #skipOpen{min-height:44px;color:#fff3d8;border:1px solid #ead8a663;border-radius:999px;padding:7px 16px;background:#18302bc9}
 #jacket:not([hidden]){animation:unboxCrossfade .28s ease-out both}
@@ -82,11 +91,18 @@
  68%{opacity:.65}
  100%{opacity:.35}
 }
-@keyframes unboxSpeck{
- 0%{transform:translate3d(0,9px,0) scale(.8);opacity:0}
- 35%{opacity:.7}
- 100%{transform:translate3d(var(--wind),-24px,0) scale(1);opacity:0}
+/* Strong lift, almost still at the crest, then a slow gravity-led fall. */
+@keyframes candyFoilDrift{
+ 0%{transform:translate3d(calc(var(--start)*var(--spread-scale,1)),14px,0) scale(.55);opacity:0;animation-timing-function:cubic-bezier(.22,.64,.57,1)}
+ 38%{transform:translate3d(calc((var(--start) + var(--crest))*var(--spread-scale,1)),var(--rise),0) scale(1);opacity:.94;animation-timing-function:cubic-bezier(.35,0,.62,.66)}
+ 74%{opacity:.82}
+ 100%{transform:translate3d(calc((var(--start) + var(--drift))*var(--spread-scale,1)),var(--fall),0) scale(.87);opacity:0}
 }
+@keyframes candyFoilTurn{
+ from{transform:rotate(var(--angle)) rotateY(16deg)}
+ to{transform:rotate(calc(var(--angle) + var(--roll))) rotateY(306deg)}
+}
+@media(max-width:540px){#unbox-overlay .motes i[data-foil]{--spread-scale:.78}}
 @keyframes unboxCrossfade{from{opacity:0}to{opacity:1}}
 @keyframes unboxCoverSettle{from{transform:translateY(13px) scale(.98)}to{transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){

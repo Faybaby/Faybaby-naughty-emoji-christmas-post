@@ -5,6 +5,16 @@
  border:1px solid #d8b879a6;background:#203f35;color:#fff0cc;font:650 14px/1.2 system-ui;text-align:center}
 .voice-wand-icon{flex:none;color:#edcb85}
 #spell .voiceRig{width:min(74vw,calc((100dvh - 154px)*.66),435px);height:auto;aspect-ratio:2/3;top:calc((100dvh - 120px)/2);display:grid;place-items:center}
+/* The original talking paper takes over only while the voice is audible. */
+#spell .voiceRig.howling{width:min(100vw,calc((100dvh - 154px)*1.11),780px);aspect-ratio:10/9}
+#spell .voiceRig.howling .paperJaw{
+ inset:12% 20%;overflow:hidden;transform:perspective(700px) rotateY(12deg) scaleY(var(--jaw,1));
+}
+#spell .voiceRig.howling .paperJaw::before,#spell .voiceRig.howling .paperJaw::after{
+ content:'';height:10%;border-width:3px;
+}
+#spell .voiceRig canvas[hidden],#spell .voiceRig .paperJaw[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#spell .voiceRig.howling .paperJaw{transform:none}}
 #spell .voice-portrait{display:block;max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;
  box-shadow:0 19px 36px #07110f99,0 0 calc(9px + 16px * var(--voice-glow,0)) #e9c27b66}
 #spell .voice-portrait[hidden]{display:none}
