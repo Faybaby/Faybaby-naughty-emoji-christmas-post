@@ -44,13 +44,6 @@ heroCoverGroups.slice(3,-1).forEach(group=>{
  const nai=names.filter(n=>n.startsWith('Nailong')).length;
  assert(niu+nai===0||(niu>0&&nai>0&&niu+nai===3),'Do not mix other illustrations into character trios');
 });
-// The warm amber envelope draws from a curated warm-cover bag. Match by asset
-// number so older saved cover indices keep their meaning.
-const warmCoverImages=new Set([44,45,49,50,52,55,59,62,66,67,69,111,112,114,115,119,122,124,125,130,134,138,139,140,142]);
-const blueCoverImages=new Set([48,53,56,57,58,61,108,110,113,117,118,120,123,126,129,133,135,136,137,141]);
-const warmCoverPool=pairs.flatMap((p,i)=>warmCoverImages.has(p.image)?[i]:[]);
-const blueCoverPool=pairs.flatMap((p,i)=>blueCoverImages.has(p.image)?[i]:[]);
-assert(warmCoverPool.length>=10&&warmCoverPool.every(i=>!blueCoverPool.includes(i)));
 // Deck IDs can repeat. Keep each paper colour alongside its own illustration.
 for(const p of pairs)assert(/^#[0-9a-f]{6}$/i.test(p.backColor),'Missing or invalid backColor on cover '+p.image);
 const roleKeys=new Set(['crush','bestie','lover','mom','dad','sibling','coworker','family']);
@@ -70,7 +63,7 @@ for(const [role,back] of Object.entries(shuffleBacks)){
   back.image='data:image/'+type+';base64,'+asBase64(back.image);
  }
 }
-const embed={shuffleBacks,warmCoverPool,coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const embed={shuffleBacks,coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(scenes[id].image??id+44)+'.webp)}').join('\n');
 const template=read('index.html')

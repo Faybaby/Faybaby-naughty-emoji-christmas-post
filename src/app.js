@@ -397,11 +397,8 @@
       }
       const nextPostmark=stationeryBag(postmarkCount);
       const nextCover=stationeryBag(coverCount);
-      const warmCoverPool=/* @embed warmCoverPool */[];
       const coverInks=/* @embed coverInks */[];
-      const hasAmberEnvelope=role=>role==='sibling';
-      const nextWarmCover=stationeryBag(warmCoverPool.length);
-      let lastPrint,lastWarmPrint;
+      let lastPrint;
       function setPostmark(index){
         state.postmark=index;
         document.body.dataset.postmark=String(index);
@@ -411,18 +408,15 @@
         document.body.dataset.coverIndex=String(index);
       }
       // Each new card gets an independent roll. A solid cover saves the next print for later.
-      function drawStationery(roll=Math.random(),openingRole=null){
+      function drawStationery(roll=Math.random()){
         state.classic=roll>=.30;
         state.classicColor=null;
         setPostmark(nextPostmark(state.postmark));
         if(!state.classic){
-          if(hasAmberEnvelope(openingRole)){
-            lastWarmPrint=nextWarmCover(lastWarmPrint??warmCoverPool.indexOf(state.coverIndex));
-            setCoverIndex(warmCoverPool[lastWarmPrint]);
-          }else{
-            lastPrint=nextCover(lastPrint??state.coverIndex);
-            setCoverIndex(lastPrint);
-          }
+          // All recipients share a single bag. The envelope takes the ink
+          // of the selected print, so a yellow envelope needs no colour filter.
+          lastPrint=nextCover(lastPrint??state.coverIndex);
+          setCoverIndex(lastPrint);
         }
       }
       // The opening screen is not a card. Leave both collections full.
@@ -1084,11 +1078,9 @@ function classicHue(key){
 function syncFoldFace(){
  const foldFace=document.getElementById('outside');
  foldFace.classList.toggle('plain',!!state.classic);
- // The fold pseudo-elements resolve CSS variables relative to /assets/.
  // Anchor hosted artwork at the site root and leave offline data URLs intact.
  const image=state.classic?'none':'url("'+covers[state.coverIndex].replace(/^art\//,'/art/')+'")';
  foldFace.style.backgroundImage=image;
- foldFace.style.setProperty('--fold-cover-art',image);
 }
 const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
  const index=state.coverIndex;
@@ -1242,8 +1234,7 @@ function openBlindBox(avoidCurrentRole,event){
  const pool=avoidCurrentRole?ROLE_KEYS.filter(k=>k!==state.role):ROLE_KEYS;
  const key=(!avoidCurrentRole&&select.value)||pool[Math.floor(Math.random()*pool.length)],role=ROLES[key];
  const draw=shuffleDraws==='accordion'?accordionDraw():null;
- if(draw)drawStationery(draw.roll,key);
- else drawStationery(undefined,key);
+ drawStationery(draw?.roll);
  newDelivery(key);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
@@ -2968,6 +2959,29 @@ async function unfold(friend=false,prePicture=null){
   const coverColor=backInk(data.k);
   sheet.style.setProperty('--cover',coverColor);
   folio.style.setProperty('--folio-lo',cast[roleIdx]?cast[roleIdx][3]:'#3b2f45');
+  const portraitPrint=!foldWide&&!state.classic;
+  let printRatio=3/4,printHeight,halfHeight,fit;
+  const perspective=parseFloat(getComputedStyle(folioDesk).perspective)||1250;
+  if(portraitPrint){
+   // Skip may bypass the jacket entirely. Read the actual print dimensions
+   // here too, so a previously opened image cannot supply this one's ratio.
+   const src=covers[state.coverIndex];
+   if(artwork.getAttribute('src')!==src)artwork.src=src;
+   if(!artwork.complete)await artwork.decode().catch(()=>{});
+   if(run!==foldRun)return;
+   if(artwork.naturalHeight)printRatio=artwork.naturalWidth/artwork.naturalHeight;
+   sheet.style.setProperty('--fold-ratio',printRatio);
+  }
+  function portraitTransform(open){
+   // Pull back as the free edge approaches the camera. A depth z appears
+   // magnified by perspective/(perspective-z) in CSS, including at mid-turn.
+   const angle=Math.PI*open;
+   const lift=Math.sin(angle)*Math.max(printHeight,halfHeight);
+   const zoom=fit+(1-fit)*Math.max(0,1-2*open)**2;
+   const scale=zoom/(1+zoom*(lift+4)/perspective);
+   const y=-.5*printHeight*scale*Math.max(0,-Math.cos(angle))**2;
+   return 'translateY('+y+'px) scale3d('+scale+','+scale+','+scale+')';
+  }
   // Reserve the actual controls height. Keep all answers reachable, including
   // when rotation or the virtual keyboard makes the available area shorter.
   function size(){
@@ -2977,6 +2991,9 @@ async function unfold(friend=false,prePicture=null){
    const ratio=W/H;
    const w=Math.min(dw*.98,dh*.96*ratio,foldWide?920:490);
    const h=w/ratio;
+   printHeight=w/printRatio;
+   halfHeight=h/2;
+   fit=Math.min(1,dh*.96/printHeight);
    Object.assign(sheet.style,{width:w+'px',height:h+'px',left:(dw-w)/2+'px',top:(dh-h)/2+'px'});
   }
   const viewport=window.visualViewport;
@@ -3396,7 +3413,7 @@ async function unfold(friend=false,prePicture=null){
   showFace(false);
   // Set initial closed-cover frame immediately before showing sheet so there is zero jump
   leaf.style.transform=foldWide?'translateZ(1px) rotateY(179.8deg)':'translateZ(2px) rotateX(-179.8deg)';
-  sheet.style.transform=foldWide?'translateX(-22%) rotateZ(-2.5deg) scale(0.95)':'translateY(-22%) rotateZ(-4deg) rotateY(12deg) scale(0.95)';
+  sheet.style.transform=portraitPrint?portraitTransform(1):foldWide?'translateX(-22%) rotateZ(-2.5deg) scale(0.95)':'translateY(-22%) rotateZ(-4deg) rotateY(12deg) scale(0.95)';
   sheet.style.visibility='visible';
   function renderIntro(now){
    if(run!==foldRun)return;
@@ -3406,7 +3423,7 @@ async function unfold(friend=false,prePicture=null){
    showFace(open<=.5);
    if(open>0.0005){
     leaf.style.transform=foldWide?'translateZ(1px) rotateY('+(179.8*open)+'deg)':'translateZ(2px) rotateX('+(-179.8*open)+'deg)';
-    sheet.style.transform=foldWide
+    sheet.style.transform=portraitPrint?portraitTransform(open):foldWide
      ?'translateX('+(-22*open)+'%) rotateZ('+(-2.5*open)+'deg) scale('+(1-.12*Math.sin(k*Math.PI))+')'
      :'translateY('+(-22*open)+'%) rotateZ('+(-4*open)+'deg) rotateY('+(open*12)+'deg) scale('+(1-.14*Math.sin(k*Math.PI))+')';
     upperShade.style.opacity=.24+open*.76;

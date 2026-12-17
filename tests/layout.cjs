@@ -179,10 +179,11 @@ for(const page of [html,offline]){
  runFolioVoice(true)({pointerType:'mouse'});runFolioVoice(false);read.click();
  a.deepEqual(callOrder,['stop sound','recipient','stop sound','sender']);
 
- a(page.includes("foldFace.style.setProperty('--fold-cover-art',image)"));
- a(/#sheet\.vertical-fold #outside:not\(\.plain\)\{\s*background-size:cover/.test(page));
- a(/#sheet\.vertical-fold #outside:not\(\.plain\)::before\{[\s\S]*?var\(--fold-cover-art\)[\s\S]*?filter:blur\(14px\)/.test(page));
- a(/#sheet\.vertical-fold #outside:not\(\.plain\)::after\{[\s\S]*?background-size:contain/.test(page));
+ const printShape=page.match(/#sheet\.vertical-fold #outside:not\(\.plain\)\{([^}]+)\}/)?.[1];
+ a(printShape?.includes('aspect-ratio:var(--fold-ratio,3/4)')&&printShape.includes('bottom:0')&&printShape.includes('background-size:cover'));
+ a(printShape.includes('box-shadow:none'),'no outer shadow intersecting the hinge');
+ a(!page.includes('#outside:not(.plain)::'),'no blurred duplicate beside the portrait print');
+ a(page.includes('printRatio=artwork.naturalWidth/artwork.naturalHeight'));
  a(page.includes('const christmasMusic=createChristmasMusic([musicButton])')||page.includes('const christmasMusic=createHostedChristmasMusic([musicButton]'));
  a(page.includes("byId('globalLanguage').prepend(musicButton)"));
  const picture=page.match(/<dialog id="picture"[\s\S]+?<\/dialog>/)?.[0]||'';
@@ -262,7 +263,7 @@ for(const page of [html,offline]){
 
  a(page.includes('timer=setTimeout(reveal,reduced.matches?60:ENVELOPE_MS)'));
  a(page.includes('timer=setTimeout(reveal,BLIND_SHUFFLE_MS)'));
- const orbit=vm.runInNewContext(page.slice(page.indexOf('function accordionEase('),page.indexOf('const DOMINO_RUN='))+
+ const orbit=vm.runInNewContext(page.slice(page.indexOf('function accordionEase('),page.indexOf('function springDeck('))+
   page.slice(page.indexOf('const BLIND_DRAW_COUNT='),page.indexOf('function paintRingLight('))+
   ';({layout:ringLayout,pose:ringPose,count:BLIND_DRAW_COUNT,duration:BLIND_SHUFFLE_MS})');
  a.equal(orbit.count,68);
@@ -306,7 +307,7 @@ for(const page of [html,offline]){
  a(page.includes("let shuffleDraws='off';"));
  a(page.includes('setTimeout(reveal,ACCORDION_DURATION)'));
  const model=vm.runInNewContext(fs.readFileSync('src/accordion-shuffle.js','utf8')+';({accordionDraw,springDeck,springPose,accordionLayout,dominoAmount,nextShuffleChoice,duration:ACCORDION_DURATION,domino:ACCORDION_DOMINO_AT,sweep:ACCORDION_SWEEP})');
- a.equal(model.duration,8000);
+ a.equal(model.duration,6200);
  let choice='off';
  a.deepEqual(Array.from({length:4},()=>choice=model.nextShuffleChoice(choice)),['on','classic-return','accordion','off']);
  const deck=model.springDeck(model.accordionDraw(()=>.37));
@@ -314,19 +315,19 @@ for(const page of [html,offline]){
  for(const [w,h] of [[390,844],[320,568],[1440,900],[844,390]]){
   const rail=model.accordionLayout(w,h,deck.length);
   const at=ms=>deck.map(leaf=>model.springPose(leaf,ms,w,h,rail[leaf.id]));
-  const first=at(0),caught=at(2050),returned=at(3950),fan=at(4510);
+  const first=at(0),caught=at(2200),fan=at(2750);
   a(first.every(c=>Math.abs(c.x-w/2)<w*.05&&c.y-c.h/2>0&&c.y+c.h/2<h),'a centered pack before the first release');
-  a(caught.every(c=>c.x>w/2)&&returned.every(c=>c.x<w/2),'each hand catches the entire pack');
+  a(caught.every(c=>c.x>w/2&&c.flight===1),'the right hand catches the entire pack before the fan');
   a(fan[0].tilt<0&&fan.at(-1).tilt>0&&fan.at(-1).x-fan[0].x>w*.4,'open into a fan before the domino run');
   a(rail.every((c,i)=>c.y===rail[0].y&&(!i||c.x>rail[i-1].x)),'the domino feet form one level row');
-  a(at(4999).every((c,i)=>Math.abs(c.x-rail[i].x)<.01&&Math.abs(c.y-rail[i].y)<.01&&Math.abs(c.tilt)<.001),'each card joins its own place on the rail');
+  a(at(model.domino-1).every((c,i)=>Math.abs(c.x-rail[i].x)<.01&&Math.abs(c.y-rail[i].y)<.01&&Math.abs(c.tilt)<.001),'each card joins its own place on the rail');
  }
- a.equal(model.domino,5000);
- a.equal(model.dominoAmount(5000,0,deck.length),0);
- a(model.dominoAmount(5270,0,deck.length)>0);
- a.equal(model.dominoAmount(5270,deck.length-1,deck.length),0);
- a.equal(model.dominoAmount(7050,deck.length-1,deck.length),1);
- a.equal(model.sweep,7100);
+ a.equal(model.domino,3200);
+ a.equal(model.dominoAmount(model.domino,0,deck.length),0);
+ a(model.dominoAmount(model.domino+270,0,deck.length)>0);
+ a.equal(model.dominoAmount(model.domino+270,deck.length-1,deck.length),0);
+ a.equal(model.dominoAmount(model.domino+2050,deck.length-1,deck.length),1);
+ a.equal(model.sweep,5300);
  a(page.includes('playClassicFoil(j,bright);'));
  const classicPath=page.slice(page.indexOf('function familyFoilArc'),page.indexOf('function playClassicFoil'));
  const heart=vm.runInNewContext(classicPath+';classicFoilPoint');
@@ -416,16 +417,31 @@ for(const [deck,inside] of [[64,143],[65,144],[66,146]]){
 a.equal(resolver(67),7);
 console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 140 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
+const portrait=part('  function portraitTransform(open){','  // Reserve the actual controls height.');
 let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){
  for(const foldWide of [true,false]){
  const dw=width-24,dh=height-102;
- const x={W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},run:1,foldRun:1,foldWide};
- vm.runInNewContext(resizer+';size()',x);
+ const x={printRatio:540/721,perspective:1250,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},run:1,foldRun:1,foldWide};
+ const project=vm.runInNewContext(portrait+resizer+';size();portraitTransform',x);
  const style=x.sheet.style;
  a(Math.abs(parseFloat(style.left)*2+parseFloat(style.width)-dw)<.001);
  a(Math.abs(parseFloat(style.top)*2+parseFloat(style.height)-dh)<.001);
  a(parseFloat(style.top)>=0&&parseFloat(style.left)>=0);
+ if(!foldWide){
+  // Project both corners of the turning sheet through the desk perspective.
+  for(let i=0;i<=100;i++){
+   const open=i/100,angle=179.8*Math.PI/180*open;
+   const [,shift,scale]=project(open).match(/translateY\(([^p]+)px\) scale3d\(([^,]+)/).map(Number);
+   const edge=open>.5?x.printHeight:x.halfHeight;
+   for(const reach of [0,edge]){
+    const depth=(2+Math.sin(angle)*reach)*scale;
+    const zoom=x.perspective/(x.perspective-depth);
+    a(parseFloat(style.width)*scale*zoom<dw,'portrait cover stays within the available width');
+    a(Math.abs(shift-reach*Math.cos(angle)*scale)*zoom<dh/2,'art stays clear of the fold controls');
+   }
+  }
+ }
  geometries++;
  }
 }

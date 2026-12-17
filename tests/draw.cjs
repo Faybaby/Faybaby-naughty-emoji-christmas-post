@@ -157,23 +157,14 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
  console.log(mode,'1800 illustrated + 1800 mixed draws, 2052 shares, invalid and missing values passed');
 }
 
-const warmScript=vm.createContext({state:{},document:{body:{dataset:{}}}});
+const mail=vm.createContext({state:{},document:{body:{dataset:{}}}});
 vm.runInContext(portion('const postmarkCount=18','function textToEmojis(')+
- ';this.pick=drawStationery;this.warm=warmCoverPool;',
- warmScript);
-const warm=Array.from(warmScript.warm), seen=new Set();
-for(let n=0;n<warm.length*10;n++){
- warmScript.pick(.01,'sibling');
- const idx=warmScript.state.coverIndex;
- assert(warm.includes(idx));
- seen.add(idx);
-}
-assert.equal(seen.size,warm.length);
-assert(html.includes('drawStationery(undefined,key);'));
+ ';this.pick=drawStationery;',mail);
+assert(html.includes('drawStationery(draw?.roll);'));
 // Exercise the actual stationery, back and envelope paths, including saved
 // cards. Two jackets can have the same inside scene but different backs.
 const inks={};
-Object.assign(warmScript,{
+Object.assign(mail,{
  ROLE_KEYS:['crush','bestie','lover','coworker','mom','dad','sibling','family'],
  design:7,reduced:{matches:false},accordionBack:style=>style,
  unboxOverlay:{style:{setProperty:(key,value)=>inks[key]=value},querySelector:()=>({})},
@@ -184,32 +175,38 @@ vm.runInContext(portion('const cast=[',"const select=document.createElement('sel
  portion('const shuffleBacks=','// Start decoding configured artwork')+
  portion('function coverHue(','function syncFoldFace(')+
  portion('function backInk(','const MOTE_SVGS=')+
- portion('function showMagic(','const specials='),warmScript);
+ portion('function showMagic(','const specials='),mail);
 function checkMail(expected,key='sibling'){
- const back=warmScript.revealBack(key);
+ const back=mail.revealBack(key);
  assert.equal(back.color,expected);
- warmScript.showMagic(key,warmScript.backInk(key));
+ mail.showMagic(key,mail.backInk(key));
  assert.equal(inks['--lo'],expected,'the envelope must follow the selected card');
  assert.equal(inks['--mail-ink'],expected,'the fallback insert must not flash red');
- if(warmScript.state.classic)assert.equal(warmScript.classicHue(key),expected);
+ if(mail.state.classic)assert.equal(mail.classicHue(key),expected);
 }
 const gold=require('../src/shuffle-backs.json').sibling.color;
-assert.equal(pairs.find(p=>p.image===145).backColor,'#8ba26b');
-warmScript.pick(.8,'sibling');
+assert.equal(pairs.find(p=>p.image===145).backColor,'#fde2b3');
+mail.pick(.8,'sibling');
 for(const {id} of pairs){
- warmScript.design=id;
+ mail.design=id;
  checkMail(gold);
 }
 for(const savedInk of ['#8a143a','#195044','#264d7a','#573665']){
- warmScript.state.classicColor=savedInk;
+ mail.state.classicColor=savedInk;
  checkMail(savedInk);
 }
-warmScript.pick(.8,'sibling');
+mail.pick(.8,'sibling');
 checkMail(gold);
-warmScript.state.classic=false;
-for(const [index,pair] of pairs.entries()){
- warmScript.state.coverIndex=index;
- for(const key of warmScript.ROLE_KEYS)checkMail(pair.backColor,key);
- assert.equal(warmScript.state.coverIndex,index,'the selected illustration is preserved');
+for(const key of mail.ROLE_KEYS){
+ const seen=new Set();
+ mail.state.role=key;
+ for(let n=0;n<pairs.length;n++){
+  mail.pick(.1);
+  const index=mail.state.coverIndex;
+  seen.add(index);
+  checkMail(pairs[index].backColor,key);
+  assert.equal(mail.state.coverIndex,index,'the selected illustration is preserved');
+ }
+ assert.equal(seen.size,pairs.length,key+' must have access to every illustration');
 }
 console.log('All 60 illustrated backs and envelopes match across eight recipients. Saved classic inks and older designs passed.');

@@ -93,15 +93,15 @@ function paintRingLight(ctx,ms,{cx,cy,r}){
 
 function setBlindDrawRing(key){
  const stage=document.createElement('canvas'),ctx=stage.getContext('2d');
- const style=shuffleBackFor(key),colors=springColors(style),pickedBack=revealBack(key);
+ const style=shuffleBackFor(key),ink=backInk(key),pickedBack=revealBack(key,ink);
  if(!ctx||!pickedBack)return null;
  // Any position may supply the winning leaf. This draw only places
  // the saved card and cannot change the gift in a received link.
  const winner=Math.floor(Math.random()*BLIND_DRAW_COUNT);
- const start=Math.floor(Math.random()*colors.length);
- const textures=colors.map(color=>accordionBack({...style,color}));
+ const shades=dealShuffleInks(style,coverInks,BLIND_DRAW_COUNT,winner,ink);
+ const textures=shuffleTextures(style,shades,winner,pickedBack,135);
  const cards=Array.from({length:BLIND_DRAW_COUNT},(_,slot)=>({
-  slot,back:slot===winner?pickedBack:textures[(slot+start)%textures.length]
+  slot,back:slot===winner?pickedBack:textures[slot]
  }));
  if(cards.some(card=>!card.back))return null;
  stage.setAttribute('aria-hidden','true');

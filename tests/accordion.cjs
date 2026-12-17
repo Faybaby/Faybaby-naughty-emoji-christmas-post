@@ -15,16 +15,10 @@ const random=()=>((seed=seed*16807%2147483647)/2147483647);
 for(const rng of [()=>0,()=>.999999999,random]){
  for(let i=0;i<100;i++){
   const draw=model.accordionDraw(rng);
-  assert.equal(draw.passes.length,2);
-  let deck=ids;
-  for(const {cut,dest} of draw.passes){
-   assert.deepEqual(Array.from(dest).sort((a,b)=>a-b),ids);
-   for(const side of [dest.slice(0,cut),dest.slice(cut)]){
-    assert(side.every((to,j)=>!j||side[j-1]<to),'the order inside each packet is preserved');
-   }
-   const next=[];
-   deck.forEach((value,index)=>next[dest[index]]=value);
-   deck=next;
+  const {deck,cut}=draw;
+  assert.deepEqual(Array.from(deck).sort((a,b)=>a-b),ids);
+  for(const side of [deck.filter(i=>i<cut),deck.filter(i=>i>=cut)]){
+   assert(side.every((to,j)=>!j||side[j-1]<to),'the order inside each packet is preserved');
   }
   assert.equal(Math.floor(draw.roll*count),deck[draw.slot],'the selected leaf determines the draw');
   const leaves=model.springDeck(draw);
@@ -32,8 +26,6 @@ for(const rng of [()=>0,()=>.999999999,random]){
   assert.equal(new Set(leaves.map(c=>c.ticket)).size,13);
   for(const [i,leaf] of leaves.entries()){
    assert.equal(leaf.id,i);
-   assert.equal(draw.passes[0].dest[leaf.ticket],leaf.middle);
-   assert.equal(draw.passes[1].dest[leaf.middle],leaf.slot);
    assert.equal(deck[leaf.slot],leaf.ticket);
   }
   assert.equal(leaves.find(c=>c.slot===draw.slot)?.ticket,deck[draw.slot]);
@@ -52,9 +44,9 @@ for(const slot of ids)for(let tenth=0;tenth<10;tenth++){
 assert.equal(prints,189);
 const deck=model.springDeck(model.accordionDraw(random));
 const visible=deck.length;
-assert(deck.every(leaf=>leaf.beats.length===2&&leaf.beats[0].end<leaf.beats[1].start));
-for(const pass of [0,1]){
- const beats=deck.map(leaf=>leaf.beats[pass]).sort((a,b)=>a.start-b.start);
+{
+ const beats=[...deck].sort((a,b)=>a.start-b.start);
+ assert(beats.at(-1).end+96<2200,'the last card settles before the fan opens');
  assert(beats.every((b,i)=>b.rank===i&&b.end>b.start&&(!i||b.start-beats[i-1].start>80)),'individual releases remain legible at 30 fps');
  // Check every interval where the number in flight could change, including
  // sub-frame overlaps. A single leaf is expected at launch and at the end.
@@ -70,34 +62,37 @@ for(const [w,h] of [[320,568],[390,844],[844,390],[1440,900],[1920,1080]]){
  const tiles=model.accordionLayout(w,h,visible);
  const camera=ms=>model.accordionCamera(ms,tiles,w,h);
  assert.equal(camera(0).zoom,1);
- assert(camera(1080).zoom>camera(3140).zoom&&camera(3140).zoom>1);
- assert(camera(5730).zoom>1.5);
- assert.equal(camera(7100).zoom,1);
+ assert(camera(1080).zoom>1);
+ assert.equal(camera(2200).zoom,1);
+ assert(camera(3930).zoom>1.5);
+ assert.equal(camera(5300).zoom,1);
  for(const leaf of deck){
   const pose=ms=>model.springPose(leaf,ms,w,h,tiles[leaf.id]);
-  for(const k of ['x','y','w','h','tilt']){
-   assert(Math.abs(pose(2179.99)[k]-pose(2180)[k])<.01,'continuous handover at the second grip');
+  for(const k of ['x','y','w','h','tilt','order','bow']){
+   assert(Math.abs(pose(2199.99)[k]-pose(2200)[k])<.01,'the catching hand fans the same stack directly');
   }
-  for(const [pass,{start,end}] of leaf.beats.entries()){
-   const begin=pose(start),finish=pose(end);
-   assert.equal(begin.flight,0);
-   assert.equal(finish.flight,1);
-   assert((finish.x-begin.x)*(pass?-1:1)>w*.35,'a complete throw between opposite hands');
-   assert(begin.bow>0&&Math.abs(finish.bow)<.001,'the palm flexes the paper before release');
-   for(let step=0;step<=16;step++){
-    const ms=start+(end-start)*step/16;
-    const card=pose(ms),cam=camera(ms);
-    const x=cam.x+cam.zoom*card.x,y=cam.y+cam.zoom*card.y;
-    const cos=Math.abs(Math.cos(card.tilt)),sin=Math.abs(Math.sin(card.tilt));
-    const dx=(card.w*cos+card.h*sin)*cam.zoom/2,dy=(card.h*cos+card.w*sin)*cam.zoom/2;
-    assert(card.w>0&&card.h>0&&x-dx>0&&x+dx<w&&y-dy>0&&y+dy<h,'the full rotated card stays in frame during flight');
-   }
+  const {start,end}=leaf;
+  const begin=pose(start),finish=pose(end);
+  assert.equal(begin.flight,0);
+  assert.equal(finish.flight,1);
+  assert(finish.x-begin.x>w*.35,'a complete throw from left to right');
+  assert(begin.bow>0&&Math.abs(finish.bow)<.001,'the palm flexes the paper before release');
+  for(let step=0;step<=16;step++){
+   const ms=start+(end-start)*step/16;
+   const card=pose(ms),cam=camera(ms);
+   const x=cam.x+cam.zoom*card.x,y=cam.y+cam.zoom*card.y;
+   const cos=Math.abs(Math.cos(card.tilt)),sin=Math.abs(Math.sin(card.tilt));
+   const dx=(card.w*cos+card.h*sin)*cam.zoom/2,dy=(card.h*cos+card.w*sin)*cam.zoom/2;
+   assert(card.w>0&&card.h>0&&x-dx>0&&x+dx<w&&y-dy>0&&y+dy<h,'the full rotated card stays in frame during flight');
+  }
+  for(let ms=end;ms<3200;ms+=33){
+   assert.equal(pose(ms).flight,1,'no second release on the way to the rail');
   }
  }
  const last=tiles.at(-1);
  assert(last.x+last.w/2+last.reach<w,'space reserved for the last impact');
  for(const tile of tiles){
-  const interval=1680/(visible-1),at=5000+interval*tile.id;
+  const interval=1680/(visible-1),at=3200+interval*tile.id;
   const start=model.dominoPose(tile,at,visible),mid=model.dominoPose(tile,at+185,visible);
   const end=model.dominoPose(tile,at+500,visible);
   const contact=model.dominoPose(tile,at+interval,visible);
@@ -107,4 +102,33 @@ for(const [w,h] of [[320,568],[390,844],[844,390],[1440,900],[1920,1080]]){
   assert(end.rise<1e-6&&end.edge>0);
  }
 }
-console.log('Accordion OK · 63 tickets, 13 tracked cards, two hand springs, 30% threshold, camera bounds and domino contact');
+console.log('Accordion OK · 63 tickets, 13 tracked cards, one hand spring, 30% threshold, camera bounds and domino contact');
+
+// Printed and classic cards use independent winning inks. Only the winner
+// gets the full-size flip texture, even in the 68-card ring.
+const {dealShuffleInks,shuffleTextures}=vm.runInNewContext(source+
+ ';accordionBack=(style,width)=>({color:style.color,width});({dealShuffleInks,shuffleTextures})');
+const inks=require('../src/covers.json').map(pair=>pair.backColor);
+const palette=model.shuffleBackFor('sibling');
+const classics=model.springColors(palette);
+assert.equal(inks.length+classics.length,68);
+for(const count of [13,68]){
+ const width=count===68?135:324;
+ for(const [i,ink] of [...inks,...classics,'#123456'].entries()){
+  const slot=i%count;
+  const shades=dealShuffleInks(palette,inks,count,slot,ink,random);
+  assert.equal(shades[slot],ink);
+  assert.equal(new Set(shades).size,count);
+  if(count===68)assert(inks.every(color=>shades.includes(color)),'full print palette on the ring');
+  const chosen={color:ink,width:540};
+  const textures=shuffleTextures(palette,shades,slot,chosen,width);
+  assert.equal(textures[slot],chosen);
+  assert(textures.every((t,j)=>t.color===shades[j]&&t.width===(j===slot?540:width)));
+ }
+ for(let slot=0;slot<count;slot++){
+  const shades=dealShuffleInks(palette,inks,count,slot,null,random);
+  assert(classics.includes(shades[slot]),'a classic draw must retain classic ink');
+ }
+ const custom=dealShuffleInks({...style,image:'custom.jpg'},inks,count,0,inks[0],random);
+ assert(custom.every(c=>c===style.color),'custom backs must not be recoloured');
+}

@@ -1,6 +1,8 @@
-const ACCORDION_DURATION=8000;
-const ACCORDION_SWEEP=7100;
-const ACCORDION_DOMINO_AT=5000;
+const SPRING_COUNT=13,SPRING_FAN_AT=2200;
+const DOMINO_RUN=1680,DOMINO_FALL=370;
+const ACCORDION_DOMINO_AT=SPRING_FAN_AT+1000;
+const ACCORDION_SWEEP=ACCORDION_DOMINO_AT+DOMINO_RUN+DOMINO_FALL+50;
+const ACCORDION_DURATION=ACCORDION_SWEEP+900;
 const ACCORDION_COUNT=63;
 const shuffleBacks=/* @embed shuffleBacks */[];
 function shuffleBackFor(role){
@@ -19,71 +21,40 @@ function prepareAccordion(){
  }
 }
 
-// Two packet cuts. Take one or two leaves at a time, preserving order within
-// each packet. Each pass records where the physical cards go for the renderer.
+// One hand-to-hand riffle. Take one or two leaves at a time, preserving
+// order within each packet. Each slot records its original ticket.
 function accordionDraw(random=Math.random){
  const count=ACCORDION_COUNT;
- let deck=Array.from({length:count},(_,id)=>id);
- function riffle(){
-  const cut=Math.floor(count*(.45+.1*random()));
-  let a=0,b=cut,left=random()<.5;
-  const next=[],dest=[];
-  while(next.length<count){
-   const takeLeft=b===count||a<cut&&left;
-   const run=random()<.72?1:2;
-   for(let j=0;j<run&&(takeLeft?a<cut:b<count);j++){
-    const i=takeLeft?a++:b++;
-    dest[i]=next.length;
-    next.push(deck[i]);
-   }
-   left=!left;
-  }
-  deck=next;
-  return {cut,dest};
+ const cut=Math.floor(count*(.45+.1*random())),deck=[];
+ let a=0,b=cut,left=random()<.5;
+ while(deck.length<count){
+  const takeLeft=b===count||a<cut&&left;
+  const run=random()<.72?1:2;
+  for(let j=0;j<run&&(takeLeft?a<cut:b<count);j++)deck.push(takeLeft?a++:b++);
+  left=!left;
  }
- const passes=[riffle(),riffle()];
  // A uniform slot in any permutation gives a uniform ticket. Jitter within
  // its interval to preserve the exact 30% boundary even with 63 cards.
  const slot=Math.floor(random()*count);
- return {passes,slot,roll:(deck[slot]+random())/count};
+ return {cut,deck,slot,roll:(deck[slot]+random())/count};
 }
 function accordionEase(t){
  t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);
 }
 const accordionMix=(a,b,t)=>a+(b-a)*t;
 const accordionRamp=(ms,start,end)=>accordionEase((ms-start)/(end-start));
-const DOMINO_RUN=1680,DOMINO_FALL=370;
-const SPRING_COUNT=13,SPRING_CHANGE=2180;
 // The draw still shuffles 63 tickets. Track one real ticket per visible
-// group, including the exact chosen ticket. Walk the two permutations
-// backwards once, so its print follows the same leaf across both hands.
+// group, including the exact chosen ticket. The last card caught is on top
+// of the right stack, ready to lead the fan without a second throw.
 function springDeck(draw){
- const inverse=draw.passes.map(({dest})=>{
-  const from=[];
-  dest.forEach((to,i)=>from[to]=i);
-  return from;
- });
- const deck=Array.from({length:SPRING_COUNT},(_,id)=>{
+ return Array.from({length:SPRING_COUNT},(_,id)=>{
   const low=Math.floor(id*ACCORDION_COUNT/SPRING_COUNT);
   const high=Math.floor((id+1)*ACCORDION_COUNT/SPRING_COUNT);
   const slot=draw.slot>=low&&draw.slot<high?draw.slot:Math.floor((low+high)/2);
-  const middle=inverse[1][slot],ticket=inverse[0][middle];
-  return {id,slot,middle,ticket};
+  const rank=SPRING_COUNT-1-id;
+  const start=430+rank*110+Math.sin(rank*1.41)*14;
+  return {id,slot,ticket:draw.deck[slot],rank,start,end:start+347+Math.cos(rank*1.72)*13};
  });
- // Use the original ordering, never the prize or the revealed face, to
- // assign colours. The second hand receives from the opposite end.
- const rankBy=key=>{
-  [...deck].sort((a,b)=>a[key]-b[key]).forEach((leaf,i)=>leaf[key+'Rank']=i);
- };
- rankBy('ticket');rankBy('middle');
- for(const leaf of deck){
-  leaf.beats=[leaf.middleRank,deck.length-1-leaf.id].map((rank,pass)=>{
-   const wobble=Math.sin(rank*1.41+pass*.91);
-   const start=(pass?2390:430)+rank*(pass?104:110)+wobble*14;
-   return {rank,start,end:start+(pass?319:347)+Math.cos(rank*1.72)*13};
-  });
- }
- return deck;
 }
 function dominoAmount(age,id,count){
  const lead=age-ACCORDION_DOMINO_AT-id*DOMINO_RUN/Math.max(1,count-1);
@@ -102,11 +73,11 @@ function accordionLayout(width,height,count){
 }
 function accordionCamera(age,tiles,width,height){
  const h=tiles[0].h;
- const beat=(start,peak,end)=>accordionRamp(age,start,peak)*(1-accordionRamp(age,peak,end));
- const close=beat(310,1080,2050),second=beat(2230,3140,3950);
- const track=beat(4530,5730,7050);
- const zoom=1+.105*close+.052*second+(Math.min(2.3,height*.67/h)-1)*track;
- const follow=accordionRamp(age,4860,6930);
+ const close=accordionRamp(age,310,1080)*(1-accordionRamp(age,1080,2050));
+ const run=age-ACCORDION_DOMINO_AT;
+ const track=accordionRamp(run,-470,730)*(1-accordionRamp(run,730,DOMINO_RUN+DOMINO_FALL));
+ const zoom=1+.105*close+(Math.min(2.3,height*.67/h)-1)*track;
+ const follow=accordionRamp(run,-140,1930);
  const target=accordionMix(tiles[0].x,tiles.at(-1).x,follow)+h*.14;
  const focus=accordionMix(width/2,target,track);
  return {zoom,x:width/2-focus*zoom,y:height*.47*(1-zoom)-h*.03*track};
@@ -115,52 +86,48 @@ function accordionCamera(age,tiles,width,height){
 // straightens, rolls towards the camera, then bounces against the palm.
 // All motion is a function of elapsed time, including when frames are missed.
 function springPose(leaf,age,width,height,rail){
- const pass=Number(age>=SPRING_CHANGE),dir=pass?-1:1;
- const {start,end,rank}=leaf.beats[pass],last=SPRING_COUNT-1;
+ const {start,end,rank}=leaf,last=SPRING_COUNT-1;
  const u=rank/last;
  const portrait=accordionRamp(height/width,.78,1.83);
  const palmH=Math.min(width*.405,height*.356),palmW=palmH*.75;
  const margin=palmW*.67+width*.053;
  const carry=accordionRamp(age,0,405);
- const switchHand=accordionRamp(age,2180,2490);
  const drift=Math.sin(u*Math.PI);
  const high=height*(.423-.165*portrait),low=height*(.568+.12*portrait);
- const fromY=pass?accordionMix(low,high,switchHand):high;
- const source=pass?width-margin:margin;
- const catchX=width-source;
- const depth=pass?leaf.middleRank/last:1-u;
+ const catchX=width-margin;
+ const depth=1-u;
  const squeeze=accordionRamp(age,start-165,start);
  const t=Math.max(0,Math.min(1,(age-start)/(end-start)));
  // Mostly ballistic. No eased stop mid-flight or slow dissolve between poses.
  const flight=t*.83+.17*accordionEase(t),arc=4*t*(1-t);
  const rebound=Math.sin(Math.PI*accordionRamp(age,end,end+96));
- const leftHand=accordionMix(pass?switchHand:carry,0,flight);
- const gripDir=pass?1-2*switchHand:1;
- const homeX=pass?source:accordionMix(width*.5,source,carry);
- const homeY=pass?fromY:accordionMix(height*.47,fromY,carry);
- const homeAngle=pass?accordionMix(.14,.29,switchHand):accordionMix(-.12,-.29,carry);
+ const leftHand=carry*(1-flight);
+ const homeX=accordionMix(width*.5,margin,carry);
+ const homeY=accordionMix(height*.47,high,carry);
+ const homeAngle=accordionMix(-.12,-.29,carry);
  const grip=depth-.5,landing=u-.5;
  const push=Math.sin(t*Math.PI*2)*arc;
  const bow=.067*squeeze*(1-accordionRamp(t,0,.35))-.026*push+.018*rebound;
- let x=accordionMix(homeX+palmW*(gripDir*grip*.064+dir*.06*squeeze),catchX+dir*palmW*.064*landing,flight);
+ let x=accordionMix(homeX+palmW*(grip*.064+.06*squeeze),catchX+palmW*.064*landing,flight);
  let y=accordionMix(homeY-palmH*grip*.075,low-palmH*landing*.075,flight);
  const lift=palmH*(.24+.10*drift+.022*Math.sin(rank*2));
- x+=dir*palmW*(.18*arc*portrait+.024*rebound);
+ x+=palmW*(.18*arc*portrait+.024*rebound);
  y-=arc*lift+palmH*(.033*rebound+.017*squeeze*(1-t));
  // Roll around the long edge. Shortening is projection, not a face swap.
- let tilt=accordionMix(homeAngle+gripDir*grip*.054,dir*(.14+.054*landing),flight);
- tilt+=dir*(push*.29+arc*(pass?-.13:.095)+.085*rebound);
+ let tilt=accordionMix(homeAngle+grip*.054,.14+.054*landing,flight);
+ tilt+=push*.29+arc*.095+.085*rebound;
  const heightScale=1+.47*(1-carry)+arc*(.055+.047*Math.sin(rank*2.8));
  const h=palmH*heightScale;
  const w=palmW*heightScale*(1-arc*(.25+.10*Math.sin(rank*1.87))-.105*leftHand);
  const order=t===0?depth:t===1?u:2+t;
- const pose={x,y,w,h,order,tilt,bow,edge:h*(.055*dir*arc),arc,flight:t,rank};
- if(age<3960)return pose;
+ const pose={x,y,w,h,order,tilt,bow,edge:h*.055*arc,arc,flight:t,rank};
+ const fanAge=age-SPRING_FAN_AT;
+ if(fanAge<0)return pose;
 
- // The catching hand spreads the finished pack from its left pivot into
+ // The catching hand spreads the finished pack from its right pivot into
  // a fan. A travelling bend straightens one leaf at a time onto the rail.
- const f=leaf.id/last,open=accordionRamp(age,3960+f*157,4450+f*105);
- const align=accordionRamp(age,4440+f*120,4800+f*145);
+ const f=leaf.id/last,open=accordionRamp(fanAge,f*157,490+f*105);
+ const align=accordionRamp(fanAge,480+f*120,840+f*145);
  const angle=(f-.5)*1.26;
  const fanH=Math.min(height*.39,width*.405);
  const fanX=width*.5+Math.sin(angle)*width*(.55-.145*portrait);
@@ -168,17 +135,18 @@ function springPose(leaf,age,width,height,rail){
  const blend=(a,b,c)=>accordionMix(accordionMix(a,b,open),c,align);
  return {...pose,x:blend(x,fanX,rail.x),y:blend(y,fanY,rail.y),
   w:blend(w,fanH*.75,rail.w),h:blend(h,fanH,rail.h),
-  order:1-f,tilt:blend(tilt,angle,0),edge:blend(0,0,rail.h*.15),
+  tilt:blend(tilt,angle,0),edge:blend(0,0,rail.h*.15),
   bow:blend(0,.028*Math.sin(f*7+age*.009),0)};
 }
 
 // Same Great Vibes lettering, pressed spine and double gold rule as .bound.
 // Keep this texture separate from the face revealed by showCover.
-function accordionBack({color,image}){
+function accordionBack({color,image},width=540){
  const paper=document.createElement('canvas');
- paper.width=540;paper.height=720;
+ paper.width=width;paper.height=width*4/3;
  const c=paper.getContext('2d');
  if(!c)return null;
+ c.scale(width/540,width/540);
  // Cream, lemon and sage papers need darker foil for legible lettering.
  const rgb=parseInt(color.slice(1),16);
  const light=!image&&(.2126*(rgb>>16)+.7152*(rgb>>8&255)+.0722*(rgb&255)>145);
@@ -235,6 +203,44 @@ function springColors(style){
  // A supplied illustration is itself a complete back, not a tint mask.
  return style.image?[style.color]:[...new Set([style.color,...(style.colors||[])])];
 }
+// Deal only after selecting the gift. The full ring can hold all print inks
+// plus eight classic backs. Short hands sample these colours without replacement.
+// Keep nearby reds, greens and blues apart when several choices are available.
+function dealShuffleInks(style,prints,count,winner,ink,random=Math.random){
+ if(style.image)return Array(count).fill(style.color);
+ const classics=springColors(style);
+ const hand=Array(count);
+ hand[winner]=ink??classics[Math.floor(random()*classics.length)];
+ const pool=[...new Set([...prints,...classics])].filter(color=>color!==hand[winner]);
+ // Reserve room for a saved classic colour outside the current palette.
+ if(count>=prints.length)pool.splice(count-1);
+ function distance(a,b){
+  const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);
+  return ((x>>16)-(y>>16))**2+((x>>8&255)-(y>>8&255))**2+((x&255)-(y&255))**2;
+ }
+ for(let n=1;n<count;n++){
+  const slot=(winner+n)%count,prev=hand[(slot+count-1)%count];
+  if(!pool.length)pool.push(...classics);
+  let best=0,score=-1;
+  for(let attempt=0;attempt<6;attempt++){
+   const i=Math.floor(random()*pool.length);
+   const d=distance(prev,pool[i]);
+   if(d>score){best=i;score=d}
+   if(score>=135**2)break;
+  }
+  hand[slot]=pool.splice(best,1)[0];
+ }
+ return hand;
+}
+
+// Only the winning card needs a full-size canvas for the close-up and flip.
+function shuffleTextures(style,shades,winner,pickedBack,width){
+ const cache=new Map([[shades[winner],pickedBack]]);
+ return shades.map(color=>{
+  if(!cache.has(color))cache.set(color,accordionBack({...style,color},width));
+  return cache.get(color);
+ });
+}
 function playAccordionDeck(host,draw,style,winnerInk=null){
  const board=document.createElement('canvas');
  board.className='accordion-card-stage';
@@ -242,22 +248,11 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
  const ctx=board.getContext('2d');
  const deck=springDeck(draw),count=deck.length;
  const winner=deck.findIndex(leaf=>leaf.slot===draw.slot);
- const colors=springColors(style);
- // Assign the print or saved classic colour before the first throw.
- // A configured image still supplies the entire back without tinting.
- const fixedInk=style.image?null:winnerInk;
- const textures=new Map();
- for(const color of new Set(fixedInk?[...colors,fixedInk]:colors)){
-  const back=accordionBack({...style,color});
-  if(!ctx||!back)return null;
-  textures.set(color,back);
- }
- // Select one colour per physical leaf. The texture and revealed face
- // read from this same assignment, even when the turn is skipped.
- const offset=Math.floor(Math.random()*colors.length);
- const shades=deck.map(leaf=>colors[(offset+leaf.ticketRank)%colors.length]);
- if(fixedInk)shades[winner]=fixedInk;
- const backs=shades.map(color=>textures.get(color));
+ if(!ctx)return null;
+ const shades=dealShuffleInks(style,coverInks,count,winner,winnerInk);
+ const pickedBack=accordionBack({...style,color:shades[winner]});
+ const backs=shuffleTextures(style,shades,winner,pickedBack,324);
+ if(backs.some(back=>!back))return null;
  const castShadow=document.createElement('canvas');
  castShadow.width=198;castShadow.height=248;
  const shade=castShadow.getContext('2d');
@@ -365,9 +360,9 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
   }
   ctx.restore();
  }
- const sounds=[[250,'pleat'],[2180,'pleat'],[4110,'fan'],[4700,'pleat'],[7100,'lift']];
+ const sounds=[[250,'pleat'],[SPRING_FAN_AT+150,'fan'],[ACCORDION_DOMINO_AT-300,'pleat'],[ACCORDION_SWEEP,'lift']];
  for(const leaf of deck){
-  for(const beat of leaf.beats)sounds.push([beat.start+18,'flick']);
+  sounds.push([leaf.start+18,'flick']);
   sounds.push([ACCORDION_DOMINO_AT+leaf.id*DOMINO_RUN/(count-1)+DOMINO_FALL,'domino']);
  }
  function foley(age){
@@ -379,7 +374,7 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
   const age=Math.min(ACCORDION_DURATION,Math.max(0,now-began));
   const delta=age-lastAge;
   slowFrames=delta>38&&delta<180?slowFrames+1:0;
-  if(slowFrames===5&&board.width*board.height>650000&&age<6800){
+  if(slowFrames===5&&board.width*board.height>650000&&age<ACCORDION_SWEEP-300){
    pixelBudget=650000;width=0;
   }
   measure();
@@ -388,7 +383,8 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
   const tiles=accordionLayout(width,height,count);
   const camera=accordionCamera(age,tiles,width,height);
   const {h,y}=tiles[0],ground=y+h/2;
-  const pull=accordionRamp(age,ACCORDION_SWEEP,7790);
+  const liftAge=age-ACCORDION_SWEEP;
+  const pull=accordionRamp(liftAge,0,690);
   ctx.clearRect(0,0,width,height);
   dust(age,camera);
   ctx.save();
@@ -396,11 +392,11 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
   if(age<ACCORDION_DOMINO_AT){
    const poses=deck.map(leaf=>({...springPose(leaf,age,width,height,tiles[leaf.id]),id:leaf.id}));
    poses.sort((a,b)=>a.order-b.order);
-   const fan=accordionRamp(age,3940,4760);
+   const fan=accordionRamp(age,SPRING_FAN_AT-20,ACCORDION_DOMINO_AT-240);
    glow(width*.5,ground,width*.51,h*.22,-.58*fan);
    for(const pose of poses)springLeaf(pose,backs[pose.id]);
   }else{
-   ctx.globalAlpha=1-accordionRamp(age,7100,7550);
+   ctx.globalAlpha=1-accordionRamp(liftAge,0,450);
    const first=tiles[0],last=tiles.at(-1);
    const end=last.x+last.w/2+dominoAmount(age,count-1,count)*last.reach;
    const start=first.x-first.w/2;
@@ -428,12 +424,12 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
    glow(x,cy,size*pull+1,size*pull+1,.51);
    for(let i=0;i<14;i++){
     const angle=i*2.4,distance=size*pull*(.69+.24*Math.sin(i*13));
-    const spark=accordionRamp(age,7200+i*18,7490+i*18)*(1-accordionRamp(age,7770,7990));
+    const spark=accordionRamp(liftAge,100+i*18,390+i*18)*(1-accordionRamp(liftAge,670,890));
     glint(x+Math.cos(angle)*distance,cy+Math.sin(angle)*distance*1.18,size*.027*spark);
    }
    dominoLeaf({...source,x,y:cy-(h-rise)/2,w,tilt:-.21*arch},
     {lean:pose.lean*(1-pull),rise,edge:pose.edge*(1-pull),impact:0},arch,backs[winner]);
-   glint(x+w/2,cy-rise/2,size*.053*accordionRamp(age,7590,7720)*(1-accordionRamp(age,7800,7970)));
+   glint(x+w/2,cy-rise/2,size*.053*accordionRamp(liftAge,490,620)*(1-accordionRamp(liftAge,700,870)));
   }
   foley(age);
  }

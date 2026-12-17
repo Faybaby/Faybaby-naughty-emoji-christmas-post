@@ -43,7 +43,7 @@ Illustrated cover|插画封面|イラスト表紙|Portada ilustrada
 Classic cover|经典封面|クラシック表紙|Portada clásica
 Close video|关闭视频|動画を閉じる|Cerrar vídeo
 Open video file|打开视频文件|動画ファイルを開く|Abrir archivo de vídeo
-10.5 s|10.5 秒|10.5 秒|10,5 s
+8.7 s|8.7 秒|8.7 秒|8,7 s
 North Pole Post|北极邮局|北極郵便局|Correo del Polo Norte
 Card ideas|贺卡灵感|カードのアイデア|Ideas de tarjetas
 Crush|心动的人|気になる人|Persona especial

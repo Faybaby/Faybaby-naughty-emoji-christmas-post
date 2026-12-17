@@ -1995,22 +1995,14 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
 #jacket.classic .bound img{display:none}
 #jacket .classicType{display:none}
 #jacket.classic .classicType{display:block;font:normal calc(var(--reveal-width)*.19) Pen,serif}
-/* Use the same art as a wide, soft ink wash on the mobile flip. The original
-   full cover sits over it at its own aspect ratio, inside the gold frame. */
+/* The front cover and the inside panel share the bottom hinge, not their
+   aspect ratios. The entire illustration rotates away as one piece. */
+#desk:has(#sheet.vertical-fold #outside:not(.plain)){perspective-origin:50% 50%}
 #sheet.vertical-fold #outside:not(.plain){
- background-size:cover;background-color:var(--cover);overflow:hidden;
- box-shadow:inset 0 0 0 3px #ffe5ad,inset 0 0 0 6px #74552e,inset 0 0 0 7px #edc074,0 3px #f2e3c3,0 12px 24px #02081966
-}
-#sheet.vertical-fold #outside:not(.plain)::before,
-#sheet.vertical-fold #outside:not(.plain)::after{content:"";position:absolute;pointer-events:none;background-repeat:no-repeat}
-#sheet.vertical-fold #outside:not(.plain)::before{
- inset:-12px;clip-path:inset(19px);
- background-image:linear-gradient(110deg,#07192320,#07192300 45%,#07192330),var(--fold-cover-art);
- background-size:cover;background-position:center;filter:blur(14px) saturate(.94) brightness(.79)
-}
-#sheet.vertical-fold #outside:not(.plain)::after{
- top:7px;bottom:7px;left:7px;right:7px;
- background-image:var(--fold-cover-art);background-size:contain;background-position:center;
+ top:auto;bottom:0;height:auto;aspect-ratio:var(--fold-ratio,3/4);padding:0;
+ background-size:cover;background-position:center;
+ /* An outer shadow crosses the hinge plane and can put the inside over the title. */
+ box-shadow:none
 }
 
 @media(max-width:525px){#album .samples{grid-template-columns:repeat(3,1fr);gap:13px}#bookTools button{gap:6px;font-size:13px}}

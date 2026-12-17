@@ -41,7 +41,7 @@ for(const src of [main,raw]){
    const foldStyle=element('outside').style;
    const foldURL=src===main?'/'+ctx.urls[i]:ctx.urls[i];
    assert.equal(foldStyle.backgroundImage,'url("'+foldURL+'")');
-   assert.equal(foldStyle['--fold-cover-art'],foldStyle.backgroundImage);
+   assert.equal(foldStyle['--fold-cover-art'],undefined,'only one copy of the cover is painted');
    assert.equal(new URL(foldURL,'https://example.org/assets/card.css').href,new URL(ctx.urls[i],'https://example.org/').href);
    if(src===main)assert(fs.existsSync(dist+ctx.urls[i]));
    for(let f=0;f<34;f++)step();
@@ -61,7 +61,7 @@ for(const src of [main,raw]){
  ctx.present(()=>calls++);
  assert.equal(element('img').src,undefined);
  assert.equal(element('outside').style.backgroundImage,'none');
- assert.equal(element('outside').style['--fold-cover-art'],'none');
+ assert.equal(element('outside').style['--fold-cover-art'],undefined);
  for(let f=0;f<125;f++)step();
  assert.equal(calls,1);
  assert(element('jacket').hidden&&!ctx.isUnboxing&&!element('main').inert);
