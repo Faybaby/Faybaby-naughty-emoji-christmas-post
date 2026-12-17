@@ -137,6 +137,10 @@ for(const page of [html,offline]){
  a(page.includes('christmasMusic.voice(true)'));
  a(page.includes('christmasMusic.voice(false)'));
  a(page.includes('source=null;endHowler(id)'));
+ a(page.includes('document.body.append(btnResultHome)'));
+ a(/body > #btn-result-home\{[\s\n]*position:fixed;top:var\(--lang-top/.test(page));
+ a(page.includes('body:not(:has(#screen-result:not(.hidden,.writing))) > #btn-result-home{display:none}'));
+ a(page.includes("'#btn-result-home','#screen-unwrap button'"));
  a(page.includes('if(voiceReturnFolio&&folio.open)folioRead.focus'));
  a(page.includes("if(voiceSpent){originCard.style.visibility='';spell.close();return}"));
  for(const id of ['voice-back','btn-result-home','btn-back-hero','btn-back-to-builder']){

@@ -1920,6 +1920,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
 }
 
 btnResultHome.parentNode.append(btnResultPeek);
+document.body.append(btnResultHome);
 const exportRow=document.createElement('div');
 exportRow.className='exportRow';
 btnResultCopy.before(exportRow);

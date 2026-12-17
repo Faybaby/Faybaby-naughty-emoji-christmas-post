@@ -29,7 +29,7 @@ function paintLocalizedInterface(){
  const roots=[
    '#screen-hero','#ax-home-guide h2','#ax-home-guide .ax-eyebrow','#ax-home-guide .ax-tpl-btn','#ax-home-guide nav','#ax-home-guide .ax-cta',
    '#screen-builder button:not(.emoji-chip)','#screen-builder label','#screen-result button:not(.emoji-chip)',
-   '#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
+   '#btn-result-home','#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
    '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn','#folio-read-letter',
    '#spell button','#toast','#album','.xmas-sfx'
  ];
