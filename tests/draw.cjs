@@ -159,16 +159,57 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
 
 const warmScript=vm.createContext({state:{},document:{body:{dataset:{}}}});
 vm.runInContext(portion('const postmarkCount=18','function textToEmojis(')+
- ';this.pick=drawStationery;this.warm=warmCoverPool;this.blue=blueCoverPool;',
+ ';this.pick=drawStationery;this.warm=warmCoverPool;',
  warmScript);
-const blue=Array.from(warmScript.blue), warm=Array.from(warmScript.warm), seen=new Set();
+const warm=Array.from(warmScript.warm), seen=new Set();
 for(let n=0;n<warm.length*10;n++){
  warmScript.pick(.01,'sibling');
  const idx=warmScript.state.coverIndex;
- assert(warm.includes(idx)&&!blue.includes(idx));
+ assert(warm.includes(idx));
  seen.add(idx);
 }
 assert.equal(seen.size,warm.length);
 assert(html.includes('drawStationery(undefined,key);'));
-assert(html.includes("legacyBlue?['#559cba','#203f67']"));
-console.log('Warm envelope winner stays in the warm palette. Shuffle backs do not show the print.');
+// Exercise the actual stationery, back and envelope paths, including saved
+// cards. Two jackets can have the same inside scene but different backs.
+const inks={};
+Object.assign(warmScript,{
+ ROLE_KEYS:['crush','bestie','lover','coworker','mom','dad','sibling','family'],
+ design:7,reduced:{matches:false},accordionBack:style=>style,
+ unboxOverlay:{style:{setProperty:(key,value)=>inks[key]=value},querySelector:()=>({})},
+ mailbox:{querySelector:()=>({})},workSnowflake:"",MOTE_SVGS:[],unboxMark:{},motes:{replaceChildren(){}},
+ matchMedia:()=>({matches:true})
+});
+vm.runInContext(portion('const cast=[',"const select=document.createElement('select')")+
+ portion('const shuffleBacks=','// Start decoding configured artwork')+
+ portion('function coverHue(','function syncFoldFace(')+
+ portion('function backInk(','const MOTE_SVGS=')+
+ portion('function showMagic(','const specials='),warmScript);
+function checkMail(expected,key='sibling'){
+ const back=warmScript.revealBack(key);
+ assert.equal(back.color,expected);
+ warmScript.showMagic(key,warmScript.backInk(key));
+ assert.equal(inks['--lo'],expected,'the envelope must follow the selected card');
+ assert.equal(inks['--mail-ink'],expected,'the fallback insert must not flash red');
+ if(warmScript.state.classic)assert.equal(warmScript.classicHue(key),expected);
+}
+const gold=require('../src/shuffle-backs.json').sibling.color;
+assert.equal(pairs.find(p=>p.image===145).backColor,'#8ba26b');
+warmScript.pick(.8,'sibling');
+for(const {id} of pairs){
+ warmScript.design=id;
+ checkMail(gold);
+}
+for(const savedInk of ['#8a143a','#195044','#264d7a','#573665']){
+ warmScript.state.classicColor=savedInk;
+ checkMail(savedInk);
+}
+warmScript.pick(.8,'sibling');
+checkMail(gold);
+warmScript.state.classic=false;
+for(const [index,pair] of pairs.entries()){
+ warmScript.state.coverIndex=index;
+ for(const key of warmScript.ROLE_KEYS)checkMail(pair.backColor,key);
+ assert.equal(warmScript.state.coverIndex,index,'the selected illustration is preserved');
+}
+console.log('All 60 illustrated backs and envelopes match across eight recipients. Saved classic inks and older designs passed.');

@@ -6,6 +6,8 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
   const a=html.indexOf(from),b=html.indexOf(to,a+1);
   assert(a>=0&&b>a,from);return html.slice(a,b);
  }
+ const inks=JSON.parse(html.match(/const coverInks=(\[.*?\]);/)[1]);
+ assert.deepEqual(inks,pairs.map(p=>p.backColor),'both builds keep the colour at the original cover index');
  const api=vm.createContext({document:{body:{dataset:{}}},TextDecoder,TextEncoder,btoa,atob,
   state:{},design:7,renderBuilder(){},setDesign(id){api.design=id}});
  const code=part('const ROLES = {','const uiOriginals=')+

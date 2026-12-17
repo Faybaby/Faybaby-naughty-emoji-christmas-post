@@ -179,6 +179,9 @@ function accordionBack({color,image}){
  paper.width=540;paper.height=720;
  const c=paper.getContext('2d');
  if(!c)return null;
+ // Cream, lemon and sage papers need darker foil for legible lettering.
+ const rgb=parseInt(color.slice(1),16);
+ const light=!image&&(.2126*(rgb>>16)+.7152*(rgb>>8&255)+.0722*(rgb&255)>145);
  const crease=c.createLinearGradient(10,0,28,0);
  crease.addColorStop(0,'#02040042');
  crease.addColorStop(.32,'transparent');
@@ -192,13 +195,13 @@ function accordionBack({color,image}){
    const w=art.naturalWidth*scale,h=art.naturalHeight*scale;
    c.drawImage(art,270-w/2,360-h/2,w,h);
   }else{
-   c.fillStyle='#ffe1a6';c.font=backFont;c.textAlign='center';
+   c.fillStyle=light?'#493217':'#ffe1a6';c.font=backFont;c.textAlign='center';
    const text=c.measureText('For you');
    const offset=(text.actualBoundingBoxAscent-text.actualBoundingBoxDescent)/2;
    c.fillText('For you',270,360+offset);
   }
   c.fillStyle=crease;c.fillRect(10,10,18,700);
-  c.lineWidth=3.3;c.strokeStyle='#ebc884';
+  c.lineWidth=3.3;c.strokeStyle=light?'#805821':'#ebc884';
   for(const pad of [1.65,8.25]){
    c.beginPath();
    if(c.roundRect)c.roundRect(pad,pad,540-2*pad,720-2*pad,[2,8,8,2]);
@@ -232,7 +235,7 @@ function springColors(style){
  // A supplied illustration is itself a complete back, not a tint mask.
  return style.image?[style.color]:[...new Set([style.color,...(style.colors||[])])];
 }
-function playAccordionDeck(host,draw,style,savedColor=null){
+function playAccordionDeck(host,draw,style,winnerInk=null){
  const board=document.createElement('canvas');
  board.className='accordion-card-stage';
  board.setAttribute('aria-hidden','true');
@@ -240,11 +243,11 @@ function playAccordionDeck(host,draw,style,savedColor=null){
  const deck=springDeck(draw),count=deck.length;
  const winner=deck.findIndex(leaf=>leaf.slot===draw.slot);
  const colors=springColors(style);
- // On a shared card the winner is already known. Give it the sender's
- // colour before the first throw, including colours outside this palette.
- const replayColor=style.image?null:savedColor;
+ // Assign the print or saved classic colour before the first throw.
+ // A configured image still supplies the entire back without tinting.
+ const fixedInk=style.image?null:winnerInk;
  const textures=new Map();
- for(const color of new Set(replayColor?[...colors,replayColor]:colors)){
+ for(const color of new Set(fixedInk?[...colors,fixedInk]:colors)){
   const back=accordionBack({...style,color});
   if(!ctx||!back)return null;
   textures.set(color,back);
@@ -253,7 +256,7 @@ function playAccordionDeck(host,draw,style,savedColor=null){
  // read from this same assignment, even when the turn is skipped.
  const offset=Math.floor(Math.random()*colors.length);
  const shades=deck.map(leaf=>colors[(offset+leaf.ticketRank)%colors.length]);
- if(replayColor)shades[winner]=replayColor;
+ if(fixedInk)shades[winner]=fixedInk;
  const backs=shades.map(color=>textures.get(color));
  const castShadow=document.createElement('canvas');
  castShadow.width=198;castShadow.height=248;

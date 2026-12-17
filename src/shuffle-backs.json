@@ -2,5 +2,6 @@
   "default": { "image": null, "color": "#9e2a56", "colors": ["#264d7a", "#195044", "#8a143a", "#573665", "#9e2a56"] },
   "coworker": { "color": "#264d7a" },
   "dad": { "color": "#264d7a" },
+  "sibling": { "color": "#a87c06" },
   "family": { "color": "#264d7a" }
 }

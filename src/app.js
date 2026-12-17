@@ -519,7 +519,7 @@ function getPoint(e) {
       const nextPostmark=stationeryBag(postmarkCount);
       const nextCover=stationeryBag(coverCount);
       const warmCoverPool=/* @embed warmCoverPool */[];
-      const blueCoverPool=/* @embed blueCoverPool */[];
+      const coverInks=/* @embed coverInks */[];
       const hasAmberEnvelope=role=>role==='sibling';
       const nextWarmCover=stationeryBag(warmCoverPool.length);
       let lastPrint,lastWarmPrint;
@@ -890,7 +890,7 @@ const cast=[
  ['Coworker','✓','#559cba','#203f67',6,'Priority delivery','translateX(-105vw) rotate(-12deg)','translateX(8vw)','translateX(-3vw)','scaleY(.84)'],
  ['Mom','✿','#d88469','#982e45',0,'A wish in bloom','translateY(55vh) rotate(-30deg)','translateX(-5vw) rotate(9deg)','translateX(5vw) rotate(-7deg)','translateY(-2vh)'],
  ['Dad','✦','#418879','#13443a',1,'A northern light','rotateX(82deg) translateY(65vh)','rotateX(-32deg)','rotateX(16deg)','rotateX(-6deg)'],
- ['Sibling','ϟ','#ff9945','#ae3220',5,'Mischief inside','translateX(90vw) rotate(112deg)','translateX(-12vw) rotate(-22deg)','translateX(10vw) rotate(17deg)','translateX(-6vw) rotate(-9deg)'],
+ ['Sibling','ϟ','#ffda67','#956906',5,'Mischief inside','translateX(90vw) rotate(112deg)','translateX(-12vw) rotate(-22deg)','translateX(10vw) rotate(17deg)','translateX(-6vw) rotate(-9deg)'],
  ['Family','❄','#528ed0','#223b82',3,'Home for the holidays','scale(.16) rotate(-50deg)','scale(.6) rotate(-23deg)','scale(.92) rotate(9deg)','scale(1.04)']
 ];
 const select=document.createElement('select');select.id='chooseRole';select.setAttribute('aria-label','Choose a recipient');
@@ -904,11 +904,15 @@ const ENVELOPE_MS=2400;
 unboxOverlay.append(drawStack);
 /* @embed accordion-shuffle.js */
 /* @embed ring-shuffle.js */
+// The illustration index survives replay and sharing, independently of
+// the recipient and the inside scene. Only classic cards carry separate ink.
+function backInk(key){
+ return state.classic?classicHue(key):coverInks[state.coverIndex];
+}
 // A cover is never a shuffle texture. Only showCover may expose a face.
-function revealBack(key){
+function revealBack(key,ink=backInk(key)){
  if(reduced.matches)return null;
- const style=shuffleBackFor(key);
- return accordionBack({...style,color:state.classic?classicHue(key):style.color});
+ return accordionBack({...shuffleBackFor(key),color:ink});
 }
 const MOTE_SVGS=[
  '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
@@ -1003,13 +1007,12 @@ function playWorkSnow(){
  motes.append(pieces);
 }
 /* @embed foil-burst.js */
-function showMagic(k){
- const j=Math.max(0,ROLE_KEYS.indexOf(k)),[,,roleBright,roleDark,,tag]=cast[j];
- // An already-shared blue card must keep its cover. Cool the animation palette
- // instead of changing the sender's card when reopening one of those links.
- const legacyBlue=hasAmberEnvelope(k)&&!state.classic&&blueCoverPool.includes(state.coverIndex);
- const [bright,dark]=legacyBlue?['#559cba','#203f67']:[roleBright,roleDark];
- unboxOverlay.style.setProperty('--hi',bright);unboxOverlay.style.setProperty('--lo',dark);
+function showMagic(k,ink){
+ const j=Math.max(0,ROLE_KEYS.indexOf(k)),tag=cast[j][5];
+ const bright='color-mix(in srgb, '+ink+' 68%, #fff2c7)';
+ unboxOverlay.style.setProperty('--mail-ink',ink);
+ unboxOverlay.style.setProperty('--hi',bright);
+ unboxOverlay.style.setProperty('--lo',ink);
  const mark=k==='coworker'?workSnowflake:MOTE_SVGS[j];
  mailbox.querySelector('.wax').innerHTML=mark;
  unboxOverlay.querySelector('small').textContent='✦  '+tag.toUpperCase()+'  ✦';
@@ -1240,8 +1243,11 @@ wrapBtn.onclick=()=>pickDesign(false);
 stampBtn.onclick=()=>pickDesign(true);
 
 function coverHue(key,id){
- const tones=['#9e2a56','#5c3ec2','#8a143a','#264d7a','#a1364c','#195044','#b83b24','#2a4994'];
- return id>=7?tones[Math.max(0,ROLE_KEYS.indexOf(key))]:['#822734','#680710','#92212a','#973235','#245244','#993833','#27385a'][id];
+ // The inside scene (including the older low-numbered designs) must not
+ // turn a gold jacket red. Use the same configured ink as the plain back.
+ if(key==='sibling')return shuffleBackFor(key).color;
+ const tones={crush:'#9e2a56',bestie:'#5c3ec2',lover:'#8a143a',coworker:'#264d7a',mom:'#a1364c',dad:'#195044',family:'#2a4994'};
+ return id>=7?(tones[key]||tones.crush):['#822734','#680710','#92212a','#973235','#245244','#993833','#27385a'][id];
 }
 function classicHue(key){
  return state.classicColor||coverHue(key,design);
@@ -1363,8 +1369,9 @@ function openScene(key,label,done,shuffle=false,draw=null){
  }
  skip.onclick=event=>{if(event?.isTrusted)christmasMusic.open(event);finish()};
  if(accordion){
-  const savedColor=state.classic&&state.unwrapData?classicHue(key):null;
-  stopShuffle=playAccordionDeck(overlay,draw,shuffleBackFor(key),savedColor);
+  // Only a newly drawn classic card can take a random colour from the pack.
+  const winnerInk=state.classic&&!state.unwrapData?null:backInk(key);
+  stopShuffle=playAccordionDeck(overlay,draw,shuffleBackFor(key),winnerInk);
   if(stopShuffle){
    back=stopShuffle.back;
    if(state.classic&&stopShuffle.color)state.classicColor=stopShuffle.color;
@@ -1384,9 +1391,10 @@ function openScene(key,label,done,shuffle=false,draw=null){
   }
   overlay.classList.remove('blind-shuffling');
  }
- back=revealBack(key);
+ const ink=backInk(key);
+ back=revealBack(key,ink);
  if(back)unboxInsert.append(back);
- showMagic(key);
+ showMagic(key,ink);
  if(back){sound(693,'pleat');sound(1160,'lift')}
  timer=setTimeout(reveal,reduced.matches?60:ENVELOPE_MS);
 }
@@ -3128,7 +3136,7 @@ async function unfold(friend=false,prePicture=null){
   const wctx=written.getContext('2d');
 
   const roleIdx=Math.max(0,ROLE_KEYS.indexOf(data.k));
-  const coverColor=state.classic?classicHue(data.k):coverHue(data.k,design);
+  const coverColor=backInk(data.k);
   sheet.style.setProperty('--cover',coverColor);
   folio.style.setProperty('--folio-lo',cast[roleIdx]?cast[roleIdx][3]:'#3b2f45');
   // Reserve the actual controls height. Keep all answers reachable, including
