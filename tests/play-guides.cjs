@@ -10,6 +10,22 @@ a(home.indexOf('id="features"')>home.indexOf('id="screen-hero"'));
 a(home.indexOf('id="features"')<home.indexOf('id="how-it-works"'));
 a.equal(guideSection(home),guideSection(hub),'Home and hub should share the visual entry points');
 const cards=guideSection(home);
+// Recordings introduce the hidden animation without exposing its activation.
+const featured=home.match(/<section id="card-films"[\s\S]*?<\/section>/)?.[0];
+a(featured&&home.indexOf(featured)>home.indexOf(cards)&&home.indexOf(featured)<home.indexOf('id="how-it-works"'));
+a(!hub.includes('id="card-films"'));
+a(!/data-demo-src|data-ax-start|data-select-recipient|hero-wax-shuffle|openBlindBox|autoplay/.test(featured));
+const player=featured.match(/<video\b[^>]*>/)[0];
+a(player.includes('preload="none"')&&player.includes('controls')&&player.includes('playsinline')&&!player.includes('src='));
+for(const edition of ['illustrated','classic']){
+ const path='/gameplay/spring-'+edition;
+ a(featured.includes('href="'+path+'.mp4"')&&featured.includes('src="'+path+'.webp"'));
+ const film=fs.readFileSync('dist'+path+'.mp4'),poster=fs.readFileSync('dist'+path+'.webp');
+ a.equal(poster.toString('ascii',8,12),'WEBP');
+ a.equal(film.toString('ascii',4,8),'ftyp');
+ a(film.indexOf('moov')>0&&film.indexOf('moov')<film.indexOf('mdat'),'fast-start MP4');
+ a(film.includes('avc1')&&film.includes('mp4a'),'retain the original recording and audio');
+}
 const previewKeys=['box','emoji','voice','sharing'];
 a.deepEqual(Array.from(cards.matchAll(/data-demo-motion="([^"]+)"/g),m=>m[1]),previewKeys);
 a(!/<video\b|data-demo-src=|\.mp4\b/.test(cards),'The four Playbook thumbnails use inline art and CSS');

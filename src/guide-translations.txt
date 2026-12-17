@@ -35,3 +35,12 @@ Funny cards|搞笑贺卡|面白いカード|Tarjetas divertidas
 Top|回到顶部|ページ上部|Arriba
 Starting Christmas music|正在播放前加载音乐|クリスマス音楽を読み込み中|Cargando música navideña
 Music could not start. Tap the music icon to try again.|音乐没能播放。再点一次音符试试。|再生できませんでした。音符をもう一度タップしてください。|No se pudo reproducir la música. Toca la nota para intentarlo de nuevo.
+Easter egg|隐藏彩蛋|隠し演出|Sorpresa oculta
+The secret shuffle|神秘洗牌|秘密のシャッフル|La baraja secreta
+The cards spring apart, fan out and fall like dominoes. Just one floats up for a tarot-style flip.|彩色卡牌逐张弹出，铺成扇形，再像多米诺骨牌一样依次倒下。只有一张缓缓升起，像塔罗牌一样翻面。|カードが一枚ずつ飛び出し、扇状に広がってドミノのように倒れます。一枚だけが浮かび上がり、タロットカードのように裏返ります。|Las cartas saltan una a una, se abren en abanico y caen como fichas de dominó. Solo una se eleva y se gira como una carta de tarot.
+Play recording|播放录屏|動画を再生|Reproducir vídeo
+Illustrated cover|插画封面|イラスト表紙|Portada ilustrada
+Classic cover|经典封面|クラシック表紙|Portada clásica
+Close video|关闭视频|動画を閉じる|Cerrar vídeo
+Open video file|打开视频文件|動画ファイルを開く|Abrir archivo de vídeo
+10.5 s|10.5 秒|10.5 秒|10,5 s
