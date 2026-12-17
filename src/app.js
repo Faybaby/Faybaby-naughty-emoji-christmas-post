@@ -913,14 +913,15 @@ const heroCoverGroups=/* @embed heroCoverGroups */[];
 const heroCoverPriority=/* @embed heroCoverPriority */[];
 let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false,heroCoverPeek=null;
 let heroCoverBag=[],heroNextGroup=null,heroNextImages=[];
-const heroShown=new Set([0]);
+const heroShown=new Set();
+const heroRotationGroups=heroCoverGroups.slice(1).map((_,i)=>i+1);
 function prepareHeroCoverGroup(){
  if(heroNextGroup!==null||!heroCoversActive||document.hidden)return;
  if(!heroCoverBag.length){
-  const available=heroCoverGroups.map((_,i)=>i).filter(i=>!heroShown.has(i));
+  const available=heroRotationGroups.filter(i=>!heroShown.has(i));
   if(!available.length){
    heroShown.clear();
-   available.push(...heroCoverGroups.map((_,i)=>i));
+   available.push(...heroRotationGroups);
   }
   for(let i=available.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));

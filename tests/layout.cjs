@@ -13,10 +13,22 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
 }
 a.equal(index,131);
 const coverPairs=require('../src/covers.json');
-const featureArt=[[115,108,114],[120,113,125],[118,112,62],[122,111,61],[117,109,124],[45,48,136],[59,127,139]];
+const featureArt=[[115,108,114],[120,113,122],[118,112,110],[116,111,123],[117,109,119],[51,124,125],[129,133,136]];
 for(let slot=0;slot<3;slot++)a.equal(new Set(featureArt.map(group=>group[slot])).size,featureArt.length);
 a.deepEqual(featureArt[0],[115,108,114]);
 const preferred=[false,true,true,true,true,false,false];
+const named=art=>coverPairs.find(p=>p.image===art).name;
+const character=name=>/^Niu Lai|^Nailong/.test(name);
+for(const [i,group] of featureArt.entries()){
+ if(!i)continue;
+ const names=group.map(named);
+ if(preferred[i]){
+  a(names.every(character));
+  a(names.some(name=>name.startsWith('Niu Lai')));
+  a(names.some(name=>name.startsWith('Nailong')));
+ }else a(names.every(name=>!character(name)));
+}
+a.deepEqual(featureArt[5],[51,124,125]);
 const featured=featureArt.map(row=>row.map(art=>coverPairs.findIndex(p=>p.image===art)));
 a(featured.flat().every(i=>i>=0));
 for(const page of [html,offline]){
@@ -32,7 +44,7 @@ for(const page of [html,offline]){
  const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;';
  vm.runInNewContext(code,fake);
  a.deepEqual(imagePaths,featureArt[0]);a.equal(timer,undefined);fake.visible(true);
- const seen=new Set([imagePaths.join('/')]);
+ const seen=new Set();
  for(let i=0;i<18;i++){
   const before=[...imagePaths];
   if(i===0){
@@ -42,9 +54,9 @@ for(const page of [html,offline]){
   timer();
   a(imagePaths.every((art,j)=>art!==before[j]));
   const pick=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
-  a(pick>=0);
-  if(i<6)a.equal(preferred[pick],i%3<2);
-  if(seen.size===featureArt.length)seen.clear();
+  a(pick>0);
+  a.equal(preferred[pick],i%3<2);
+  if(seen.size===featureArt.length-1)seen.clear();
   a(!seen.has(imagePaths.join('/')));seen.add(imagePaths.join('/'));
  }
  fake.document.hidden=true;fake.visible(true);a.equal(timer,null);

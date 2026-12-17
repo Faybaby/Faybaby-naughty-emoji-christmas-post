@@ -15,13 +15,18 @@ const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">So
 // Each row is a coordinated left, right and center trio.
 const heroCoverGroups=[
  [115,108,114], // The requested opening composition.
- [120,113,125], [118,112,62], [122,111,61], [117,109,124],
- [45,48,136], [59,127,139]
+ [120,113,122], [118,112,110], [116,111,123], [117,109,119], // Niu Lai and Nailong only.
+ [51,124,125], // Three Christmas trees.
+ [129,133,136] // Three winter animal illustrations.
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.flat().every(i=>i>=0),'Missing featured homepage cover');
-const heroCoverPriority=heroCoverGroups.map(group=>{
+const heroCoverPriority=heroCoverGroups.map((group,index)=>{
+ if(index===0)return false; // The hand-picked opening arrangement is not part of the rotation.
  const names=group.map(i=>pairs[i].name);
- return names.some(n=>n.startsWith('Niu Lai'))&&names.some(n=>n.startsWith('Nailong'));
+ const niu=names.filter(n=>n.startsWith('Niu Lai')).length;
+ const nai=names.filter(n=>n.startsWith('Nailong')).length;
+ assert(niu+nai===0||(niu>0&&nai>0&&niu+nai===3),'Do not mix other illustrations into character trios');
+ return niu>0&&nai>0;
 });
 const embed={heroCoverGroups,heroCoverPriority,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
