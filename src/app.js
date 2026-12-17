@@ -1199,12 +1199,15 @@ function heroCoverSource(i){return covers[i]??heroOnlyCovers[i-covers.length]?.s
 function heroOpeningGroup(){return document.documentElement?.dataset.xmasTheme==='day'?1:0}
 function heroRotation(start){
  const order=heroCoverGroups.map((_,i)=>(i+start)%heroCoverGroups.length);
- if(start===1){
-  const train=order.findIndex(i=>coverNames[heroCoverGroups[i][2]]==='Christmas Express');
-  if(train>1)order.splice(1,0,order.splice(train,1)[0]); // Day: train second, zombie third.
- }
- const showcase=order.indexOf(heroCoverGroups.length-1);
- if(showcase>3)order.splice(3,0,order.splice(showcase,1)[0]);
+ const label=i=>heroCoverTitle(heroCoverGroups[i][2]);
+ const move=(name,to)=>{
+  const from=order.findIndex((i,position)=>position>=to&&label(i)===name);
+  if(from>to)order.splice(to,0,order.splice(from,1)[0]);
+ };
+ if(start===1)move('Christmas Express',1);
+ // Both modes keep their own first two trios. The shared fourth set stays put.
+ ['Meowy Christmas','Christmas Zombie with a gift','All is Bright','Gingerbread','Joyeux Noël']
+  .forEach((name,i)=>move(name,i+2));
  return order;
 }
 let heroFirstGroup=heroOpeningGroup(),heroCoverGroup=heroFirstGroup,heroCoversActive=false;
