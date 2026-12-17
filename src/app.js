@@ -940,7 +940,39 @@ const unboxInsert=mailbox.querySelector('.insert');
 const unboxPrint=document.createElement('img');unboxPrint.alt='';unboxPrint.className='unbox-print';
 const unboxMark=document.createElement('span');unboxMark.className='unbox-mark';unboxMark.setAttribute('aria-hidden','true');
 unboxInsert.prepend(unboxPrint,unboxMark);
-function showMagic(k){
+// The original role-specific routes. Keep the path geometry separate from the opening motion.
+function classicFoilPoint(j,phase,q){
+ const ang=phase*2*Math.PI,h=phase*17%1,b=ang+q*3,r=.18+.52*q;
+ switch(j){
+ case 0:{const size=.42+q;return [.49*Math.sin(ang)**3*size,-(13*Math.cos(ang)-5*Math.cos(2*ang)-2*Math.cos(3*ang)-Math.cos(4*ang))*size/32]}
+ case 1:return [Math.cos(ang)*q*1.15,-q*(1+h)+q*q*1.62];
+ case 2:return [r*Math.sin(b*2),(Math.round(phase*56)%2?1:-1)*(.23*Math.cos(2*b)+.59*q)];
+ case 3:return [1.8*q-.9,(h-.5)*1.44-.26*q+.06*Math.sin(7*q+ang)];
+ case 4:return [Math.cos(b)*r*(1+.34*Math.sin(5*ang)),Math.sin(b)*r*(1+.34*Math.sin(5*ang))-.32*q];
+ case 5:return [(h-.5)*1.5+.2*Math.sin(b),.66-1.5*q+.1*Math.sin(b*2)];
+ case 6:return [(q-.5)*1.5+.18*Math.sin(18*q+ang),(h-.5)*1.6+.12*Math.cos(14*q)];
+ default:return [(phase-.5)*1.65+.12*Math.sin(b*2),-1+q*2.1];
+ }
+}
+function playClassicFoil(j,bright){
+ const size=Math.min(innerWidth*.52,innerHeight*.64,570),pieces=document.createDocumentFragment();
+ for(let n=0;n<56;n++){
+  const bit=document.createElement('i'),phase=n/56,h=phase*17%1;
+  bit.className='legacy-mote';bit.innerHTML=MOTE_SVGS[j];
+  bit.style.color=[bright,'#ffdd9a','#fff2cd','#ff9d98'][n%4];
+  bit.style.fontSize=(7+h*11)+'px';
+  pieces.append(bit);
+  const frames=Array.from({length:25},(_,i)=>{
+   const t=i/24,q=j===0?1-Math.pow(1-t,2):t;
+   const [x,y]=classicFoilPoint(j,phase,q);
+   const strength=Math.min(1,t*6,(1-t)*5);
+   return {offset:t,transform:'translate3d('+x*size+'px,'+y*size+'px,0) rotate('+(j===0?0:200*q*(.4+h))+'deg) scale('+(.64+.36*Math.sin(Math.PI*t))+')',opacity:strength*.94};
+  });
+  bit.animate(frames,{duration:1170,delay:390+h*78,easing:'linear',fill:'both'});
+ }
+ motes.append(pieces);
+}
+function showMagic(k,modern=false){
  const j=Math.max(0,ROLE_KEYS.indexOf(k)),[,,bright,dark,,tag]=cast[j];
  unboxOverlay.style.setProperty('--hi',bright);unboxOverlay.style.setProperty('--lo',dark);
  mailbox.querySelector('.wax').innerHTML=MOTE_SVGS[j];
@@ -954,6 +986,7 @@ function showMagic(k){
  else{unboxPrint.removeAttribute('src');unboxMark.innerHTML=MOTE_SVGS[j]}
  motes.replaceChildren();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(!modern){playClassicFoil(j,bright);return}
  // The front layer reads as foil ejected from the opening; fine sugar flecks follow.
  const foil=['#fc536b','#ffce58','#70e9b0','#75ccff','#e791eb','#fff0a8'];
  const pieces=document.createDocumentFragment();
@@ -1245,7 +1278,7 @@ function openScene(key,label,done,shuffle=false){
  };
  const startEnvelope=()=>{
   drawStack.hidden=true;overlay.classList.remove('blind-shuffling');
-  showMagic(key);
+  showMagic(key,shuffling);
   timer=setTimeout(open,reduced.matches?60:1800);
  };
  skip.onclick=finish;
@@ -1270,7 +1303,7 @@ function openBlindBox(avoidCurrentRole){
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
   if(scratchMode)quiz(false);
   else unfold(false,prePic);
- },true);
+ },shuffleDraws);
  showScreen('result',true);
  if(!scratchMode&&!reduced.matches)prePic=makePicture(cardData(),true).catch(()=>null);
 }
@@ -2698,7 +2731,16 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
 
       updateShareLabels();
       const folio=byId('folio'),sheet=byId('sheet'),leaf=byId('leaf'),skipFold=byId('skipFold'),folioFoil=byId('folioFoil'),folioQuiz=byId('folioQuiz'),folioHint=byId('folioHint'),folioRevealBtn=byId('folioRevealBtn');
-const modeButton=document.createElement('button');modeButton.id='chooseMode';btnStart.after(modeButton);
+const modeButton=byId('chooseMode'),shuffleButton=byId('chooseShuffle');
+const shufflePreferenceKey='north-pole-draw-shuffle';
+let shuffleDraws=false;
+try{shuffleDraws=localStorage.getItem(shufflePreferenceKey)==='on'}catch{}
+function renderShuffleChoice(){shuffleButton.setAttribute('aria-checked',String(shuffleDraws))}
+renderShuffleChoice();
+shuffleButton.onclick=()=>{
+ shuffleDraws=!shuffleDraws;renderShuffleChoice();
+ try{localStorage.setItem(shufflePreferenceKey,shuffleDraws?'on':'off')}catch{}
+};
 let scratchMode=false,foldRun=0,folioContext=null;
 modeButton.setAttribute('role','switch');modeButton.textContent='Scratch-off mode';
 function modeLabel(){modeButton.setAttribute('aria-checked',String(scratchMode))}

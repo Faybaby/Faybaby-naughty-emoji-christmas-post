@@ -79,6 +79,10 @@
  animation:unboxHalo var(--time) both;
 }
 #unbox-overlay .motes{z-index:3;overflow:hidden;pointer-events:none}
+#unbox-overlay .motes .legacy-mote{
+ position:absolute;display:block;left:50%;top:44%;width:1em;height:1em;
+ background:none;filter:drop-shadow(0 0 4px #ffcf886b);opacity:0;
+}
 #unbox-overlay .motes i[data-foil]{
  display:block;left:50%;top:calc(50% - min(14vw,75px,11svh));
  width:var(--chip);height:var(--chip);opacity:0;background:none;filter:none;

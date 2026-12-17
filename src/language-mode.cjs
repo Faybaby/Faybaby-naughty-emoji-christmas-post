@@ -26,6 +26,7 @@ Create a card|制作贺卡|カードを作る|Crear una tarjeta
 Open Blind Box|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Open blind box|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Scratch-off mode|刮刮乐模式|スクラッチモード|Modo de rascar
+Shuffle animation|洗牌动画|シャッフル演出|Animación de barajado
 Choose a recipient|选择收件人|相手を選ぶ|Elige a quién va dirigida
 Surprise me|随机选择|おまかせ|Sorpréndeme
 For Crush|送给心动的人|気になる人へ|Para alguien que te gusta

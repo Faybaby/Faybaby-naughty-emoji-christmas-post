@@ -120,7 +120,14 @@ for(const page of [html,offline]){
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
  a(page.includes('const shuffling=shuffle&&!reduced.matches'));
 
- a(/unfold\(false,prePic\);\s*\},true\)/.test(page));
+ a(/unfold\(false,prePic\);\s*\},shuffleDraws\)/.test(page));
+ a(page.includes('id="chooseShuffle" type="button" role="switch" aria-checked="false"'));
+ a(page.includes('let shuffleDraws=false;'));
+ a(page.includes('if(!modern){playClassicFoil(j,bright);return}'));
+ const classicPath=page.slice(page.indexOf('function classicFoilPoint'),page.indexOf('function playClassicFoil'));
+ const heart=vm.runInNewContext(classicPath+';classicFoilPoint');
+ a(heart(0,.25,1)[0]>0&&heart(0,.75,1)[0]<0);
+ a(heart(0,.5,1)[1]>heart(0,.25,1)[1]);
  a(page.includes('const burstCount=innerWidth<600?118:156, coloredCount=innerWidth<600?94:124'));
  a(page.includes('for(let n=0;n<burstCount;n++)'));
  a(page.includes('@keyframes candyFoilTurn'));
