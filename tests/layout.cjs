@@ -17,7 +17,7 @@ const character=name=>/^(Niu Lai|Nailong)/.test(name);
 for(const page of [html,offline]){
  const featureArt=JSON.parse(page.match(/const heroCoverGroups=(\[.*?\]);/)[1])
   .map(group=>group.map(i=>coverPairs[i].image));
- a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[67,66,145]]);
+ a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[66,67,145]]);
  a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
  a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
  a.deepEqual(new Set(featureArt.flat()),new Set(coverPairs.map(p=>p.image)));
@@ -70,8 +70,13 @@ for(const page of [html,offline]){
  fake.document.documentElement.dataset.xmasTheme='day';themeChanged();
  a.deepEqual(imagePaths,featureArt[1],'day shows the Niu Lai trio immediately');
  const dayShown=new Set(imagePaths);
+ const dayOrder=[...featureArt.slice(1),featureArt[0]];
+ const trainIndex=dayOrder.findIndex(group=>group[2]===62);
+ dayOrder.splice(2,0,dayOrder.splice(trainIndex,1)[0]);
+ a.deepEqual(dayOrder[2],[45,43,62],'Christmas Express is centered in the third day trio');
+ a.equal(featureArt.filter(group=>group.includes(66)&&group.includes(67)).length,1,'only the zombie trio uses the Gold and Lemon pair');
  for(let i=1;i<featureArt.length;i++){
-  fake.manual();a.deepEqual(imagePaths,featureArt[(i+1)%featureArt.length]);
+  fake.manual();a.deepEqual(imagePaths,dayOrder[i]);
   imagePaths.forEach(id=>dayShown.add(id));
  }
  a.deepEqual(dayShown,shown,'day rotation also covers all images');
@@ -576,7 +581,7 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  let ms=0,opened=0;
  const buttons=Array.from({length:3},()=>({attrs:{},firstElementChild:{},addEventListener(k,f){this.fire=f},setAttribute(k,v){this.attrs[k]=v}}));
  const mail={dataset:{},querySelectorAll:()=>buttons};
- const api=vm.createContext({mail,performance:{now:()=>ms},clearTimeout(){},setTimeout(){return 1},matchMedia:()=>({matches:true}),fan:buttons.map(parentElement=>({parentElement})),heroCoverGroup:0,heroCoversActive:true,heroCoverGroups:[[10,20,30]],paintHeroCovers(){opened++}});
+ const api=vm.createContext({mail,performance:{now:()=>ms},clearTimeout(){},setTimeout(){return 1},matchMedia:()=>({matches:true}),fan:buttons.map(parentElement=>({parentElement})),heroCoverGroup:0,heroCoversActive:true,heroCoverGroups:[[10,20,30]],coverNames:{},paintHeroCovers(){opened++}});
  vm.runInContext(page.slice(start,end)+';installHeroPairSelection(mail);this.reset=()=>resetCenterCardLayer(mail);',api);
  const tap=(n=2,gap=120)=>{ms+=gap;buttons[n].fire({detail:1,stopPropagation(){}})};
  tap();tap();a(!Object.hasOwn(mail.dataset,'centerBehind'));tap();a(Object.hasOwn(mail.dataset,'centerBehind'));
@@ -585,4 +590,7 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  api.reset();tap();tap();tap();a(Object.hasOwn(mail.dataset,'centerBehind'));
  api.reset();a(!Object.hasOwn(mail.dataset,'centerBehind'));
  tap(0);tap(2);a.equal(opened,1,'existing two-card swap still works');
+ api.coverNames[30]='Christmas Zombie';
+ tap(0);tap(2);a.equal(opened,1,'zombie cannot swap out of the center');
+ tap(1);a.equal(opened,2,'the two side covers can still swap');
 }

@@ -48,6 +48,7 @@ function installHeroPairSelection(mail){
    centerCardTapTimes=tap.times;
    if(tap.toggle){toggleCenterCardLayer(mail,btn);return}
   }else centerCardTapTimes=[];
+  if(second===2&&coverNames[heroCoverGroups[heroCoverGroup][2]]==='Christmas Zombie')return;
   if(pickedHeroCard===second){clearPickedHeroCard();return}
   if(pickedHeroCard===null){
    pickedHeroCard=second;btn.setAttribute('aria-pressed','true');

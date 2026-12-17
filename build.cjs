@@ -18,10 +18,10 @@ for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
 // Slots are left, right, center. The rabbit is framed in the center of the opening trio.
-const sageTrio=[67,66,145];
+const sageTrio=[66,67,145];
 const heroCoverGroups=[
  [127,134,131], [115,108,114], sageTrio, [112,110,116],
- [120,113,122], [111,123,121], [117,109,119], [66,67,118], [68,69,108], // Niu Lai and Nailong.
+ [120,113,122], [111,123,121], [117,109,119], [68,108,118], [68,69,108], // Niu Lai and Nailong.
  [51,124,125], [45,43,62], // Trees; then a tree, decorations, and the Christmas train.
  [52,53,61], [44,54,56], [46,55,140],
  [47,57,50], [48,58,49], [59,60,126],

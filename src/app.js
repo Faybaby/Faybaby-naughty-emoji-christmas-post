@@ -1195,7 +1195,12 @@ const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
 function heroOpeningGroup(){return document.documentElement?.dataset.xmasTheme==='day'?1:0}
 function heroRotation(start){
- return heroCoverGroups.map((_,i)=>(i+start)%heroCoverGroups.length);
+ const order=heroCoverGroups.map((_,i)=>(i+start)%heroCoverGroups.length);
+ if(start===1){
+  const train=order.findIndex(i=>coverNames[heroCoverGroups[i][2]]==='Christmas Express');
+  if(train>2)order.splice(2,0,order.splice(train,1)[0]);
+ }
+ return order;
 }
 let heroFirstGroup=heroOpeningGroup(),heroCoverGroup=heroFirstGroup,heroCoversActive=false;
 let heroCoverBag=heroRotation(heroFirstGroup).slice(1);
