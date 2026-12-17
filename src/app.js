@@ -461,25 +461,35 @@ function getPoint(e) {
         }, 2600);
       }
 
-      function copyText(text, successMsg) {
+      let nearbyNotice,nearbyTimer;
+      function showNearbyFeedback(trigger,message){
+        if(!trigger?.isConnected){showToast(message);return}
+        nearbyNotice??=Object.assign(document.createElement('div'),{className:'nearby-feedback'});
+        nearbyNotice.setAttribute('role','status');
+        (trigger.closest('dialog[open]')||document.body).append(nearbyNotice);
+        nearbyNotice.textContent=uiPhrase(message);
+        nearbyNotice.hidden=false;
+        const r=trigger.getBoundingClientRect(), width=nearbyNotice.offsetWidth, height=nearbyNotice.offsetHeight;
+        nearbyNotice.style.left=Math.max(8,Math.min(innerWidth-width-8,r.left+r.width/2-width/2))+'px';
+        nearbyNotice.style.top=(r.top>height+14?r.top-height-7:r.bottom+7)+'px';
+        clearTimeout(nearbyTimer);nearbyTimer=setTimeout(()=>{nearbyNotice.hidden=true},2300);
+      }
+      function copyText(text,successMsg,trigger){
+        const notify=msg=>trigger?showNearbyFeedback(trigger,msg):showToast(msg);
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+          navigator.clipboard.writeText(text).then(()=>notify(successMsg)).catch(()=>fallbackCopy(text,successMsg,notify));
         } else {
-          fallbackCopy(text, successMsg);
+          fallbackCopy(text,successMsg,notify);
         }
       }
-
-      function fallbackCopy(text, successMsg) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
+      function fallbackCopy(text,successMsg,notify=showToast){
+        const ta=document.createElement('textarea'),focus=document.activeElement;
+        ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+        (focus?.closest('dialog[open]')||document.body).appendChild(ta);
         ta.select();
-        try { showToast(document.execCommand('copy')?successMsg:'Copy failed. Check clipboard access.'); } catch (e) { showToast('Copy failed'); }
-        document.body.removeChild(ta);
+        try { notify(document.execCommand('copy')?successMsg:'Copy failed. Check clipboard access.'); } catch { notify('Copy failed'); }
+        ta.remove();focus?.focus?.({preventScroll:true});
       }
-
       // Stamp and cover have independent shuffle cycles. Draw only for new cards.
       const postmarkCount=18;
 
@@ -1509,13 +1519,15 @@ function updateShareLabels(){
  btnCopyLink.firstElementChild.textContent=applied?label+' without photo':label;
 }
 async function shareCard(offline){
+ const trigger=offline?.currentTarget;
  if(!localFile&&offline!==true){
-   copyText(getCurrentCardUrl(),applied?'Link copied without photo. Save the image to include it.':'Card link copied!');
+   copyText(getCurrentCardUrl(),applied?'Link copied without photo. Save the image to include it.':'Card link copied!',offline?.currentTarget);
    return;
  }
  // A file URL is private to this device. Package a fresh document with only the intended card.
  if(!await downloadInteractiveCard(cardData(),'Holiday-Card.html'))return;
- showToast(applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.');
+ const message=applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.';
+ if(trigger)showNearbyFeedback(trigger,message);else showToast(message);
 }
 function downloadInteractiveCard(data,filename){
  const html=originalDocument.replace('<meta name="gift" content="">','<meta name="gift" content="'+encodePayload(data)+'">');
@@ -1536,12 +1548,34 @@ function previewCard(from){
       // =========================================================
       // 9. UNWRAP RENDER & SCRATCH REVEAL
       // =========================================================
-      const popup=document.querySelector('#picture'), photo=popup.querySelector('img'), save=popup.querySelector('a'), send=popup.querySelector('#sendPNG'), note=popup.querySelector('p');
-let file;
-popup.onclose=()=>{if(save.href)URL.revokeObjectURL(save.href);save.removeAttribute('href');photo.removeAttribute('src');file=null};
+      const popup=document.querySelector('#picture'), photo=popup.querySelector('img'), save=popup.querySelector('a'), send=popup.querySelector('#sendPNG'), note=popup.querySelector('.picture-note');
+const saveCardFile=popup.querySelector('#savePictureCard'),pictureStatus=popup.querySelector('#picture-status');
+let file,pictureData;
+popup.onclose=()=>{
+ if(save.href)URL.revokeObjectURL(save.href);
+ save.removeAttribute('href');photo.removeAttribute('src');file=null;pictureData=null;pictureStatus.textContent='';
+};
 send.onclick=async()=>{
- try{await navigator.share({files:[file]})}
- catch(e){if(e.name!=='AbortError')note.textContent='Save the PNG first, then send it from your photos.'}
+ if(!file)return;
+ try{
+  if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}
+  if(navigator.clipboard?.write&&typeof ClipboardItem==='function'){
+   await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);
+   quizLabel(pictureStatus,'Image copied. Paste it into your message.');return;
+  }
+ }catch(e){if(e.name==='AbortError')return}
+ quizLabel(pictureStatus,'Save the PNG first, then attach it to your message.');
+};
+saveCardFile.onclick=async()=>{
+ if(!pictureData)return;
+ const data=pictureData;
+ saveCardFile.disabled=true;
+ try{
+  const ok=await downloadInteractiveCard(data,'Holiday-Card.html');
+  if(pictureData!==data)return;
+  quizLabel(pictureStatus,ok?'Card file saved. Open it in a browser.':'Could not save the card file. Try again.');
+ }catch{if(pictureData===data)quizLabel(pictureStatus,'Could not save the card file. Try again.')}
+ finally{saveCardFile.disabled=false;}
 };
 const byId=id=>document.getElementById(id), chooser=byId('coverFile'),cropBox=byId('cropBox'),crop=byId('cropImage'),brush=crop.getContext('2d'),zoom=cropBox.querySelector('[type=range]'),greeting=cropBox.querySelector('[type=checkbox]');
 
@@ -1906,13 +1940,13 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  button.onclick=async()=>{
   button.disabled=true;
   try{
-    const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:{rich:state.rich,to:state.recipient,k:state.role,e:[...state.emojis],m:state.message.trim()||'Merry Christmas, you chaotic legend!',f:state.sender.trim()||ROLES[state.role].defaultSign};
+    const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:cardData();
     const blob=await makePicture(data);
     if(section.classList.contains('hidden'))return;
     file=new File([blob],'Christmas-Card.png',{type:'image/png'});
     photo.src=save.href=URL.createObjectURL(blob);
-    send.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}));
-    note.textContent=send.hidden?'Save or long-press the image, then send it to a friend.':'This image shows your message. Hold the image to save it to Photos.';
+    pictureData=data;pictureStatus.removeAttribute('data-quiz-label');pictureStatus.textContent='';
+    quizLabel(note,'The PNG is a still image. The card file keeps the interactive card.');
     popup.showModal();
   }catch(e){console.error(e);showToast('Could not create your image. Please try again.')}
   finally{button.disabled=false}
@@ -1928,22 +1962,12 @@ const imageButton=screenResult.querySelector('.photoAction');
 imageButton.textContent='Save or share';
 btnResultCopy.textContent='Copy link';
 exportRow.append(imageButton,btnResultCopy);
-if(!localFile){
- const offline=document.createElement('button');
- offline.type='button';
- offline.textContent='Save card file';
- offline.onclick=()=>shareCard(true);
- offline.className='photoAction offlineGift';
- exportRow.append(offline);
-}
 /* @embed christmas-music.js */
-const musicButtons=[byId('result-preferences'),byId('unwrap-music-tools')].filter(Boolean).map(slot=>{
- const button=document.createElement('button');
- button.type='button';button.className='christmas-music';
- button.innerHTML='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round"><path d="M9 18V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/></svg>';
- slot.append(button);return button;
-});
-const christmasMusic=createChristmasMusic(musicButtons);
+const musicButton=document.createElement('button');
+musicButton.id='global-christmas-music';musicButton.type='button';musicButton.className='christmas-music';
+musicButton.innerHTML='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linejoin="round"><path d="M9 18V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/></svg>';
+byId('globalLanguage').prepend(musicButton);
+const christmasMusic=createChristmasMusic([musicButton]);
 const spell=document.getElementById('spell'), pick=q=>spell.querySelector(q), play=pick('#perform'), info=pick('output'), modes=[...spell.querySelectorAll('.modes button')];
 let tone=0,voiceText='',voiceRun=0,source,frame,utter,selection=0;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');

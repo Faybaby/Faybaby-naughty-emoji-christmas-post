@@ -31,7 +31,7 @@ function paintLocalizedInterface(){
    '#screen-builder button:not(.emoji-chip)','#screen-builder label','#screen-result button:not(.emoji-chip)',
    '#btn-result-home','#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
    '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn','#folio-read-letter',
-   '#spell button','#toast','#album','.xmas-sfx'
+   '#spell button','#toast','#album','.xmas-sfx','#picture .picture-actions'
  ];
  document.querySelectorAll(roots.join(',')).forEach(element=>{
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
@@ -68,9 +68,14 @@ function paintLocalizedInterface(){
    toggle.setAttribute('aria-label',uiPhrase('Language')+' · '+item.textContent);
  });
 }
+let languageScreen='hero';
+function sharedControlsHome(){
+ return (languageScreen==='hero'||languageScreen==='result')?document.getElementById(languageScreen+'-preferences')||document.body:document.body;
+}
 function syncLanguagePlacement(screen){
+ languageScreen=screen;
  const control=document.getElementById('globalLanguage');
- const target=(screen==='hero'||screen==='result')?document.getElementById(screen+'-preferences'):document.body;
+ const target=control?.parentElement?.matches('dialog[open]')?control.parentElement:sharedControlsHome();
  if(control&&target&&control.parentElement!==target)target.append(control);
 }
 function installLanguageControls(){
@@ -124,7 +129,7 @@ function installLanguageControls(){
      if(i>=0)stack.splice(i,1);
      if(target.open)stack.push(target);
    }
-   const layer=stack.at(-1)||document.body;
+   const layer=stack.at(-1)||sharedControlsHome();
    if(control.parentElement!==layer){
      showLanguages(false);
      layer.append(control);

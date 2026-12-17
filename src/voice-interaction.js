@@ -11,7 +11,7 @@ function releaseLook(){
  if(previous&&stage.hasPointerCapture(previous.id))stage.releasePointerCapture(previous.id);
  stage.classList.remove('dragging-letter');
 }
-stage.tabIndex=0;stage.setAttribute('aria-hidden','false');stage.setAttribute('aria-label','Talking letter. Drag or use the arrow keys to rotate.');stage.title='Drag to rotate';
+stage.tabIndex=0;stage.setAttribute('aria-hidden','false');stage.setAttribute('aria-label','Talking letter. Drag or use the arrow keys to rotate.');
 stage.addEventListener('pointerdown',e=>{
  if(e.button!==0||voiceEntrance||turning||stage.hidden)return;
  lookPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -33,6 +33,17 @@ function setVoiceBackLabel(dialog,label){quizLabel(dialog.querySelector('[data-b
 function clearHowlerShards(){
  ++shardRun;clearTimeout(shardTimer);shatter.replaceChildren();shatter.hidden=true;shatter.style.removeProperty('--shard-texture');voiceSpent=false;
 }
+const SHATTER_MS=5450, SHATTER_STAGGER=640;
+function paperShardFrames(dx,dy,spin,fall){
+ const pose=(offset,x,y,r,scale,opacity,easing='ease-out')=>({offset,
+  transform:'translate3d('+x+'px,'+y+'px,0) rotate('+r+'deg) scale('+scale+')',opacity,easing});
+ return [pose(0,0,0,0,1,1,'cubic-bezier(.37,0,.67,.98)'),
+  pose(.105,dx*.066,dy*.085,spin*.045,1.015,1,'cubic-bezier(.13,.67,.25,1)'),
+  pose(.35,dx*.69,dy*.73,spin*.51,.98,1,'cubic-bezier(.2,.62,.4,1)'),
+  pose(.69,dx*.9,dy*.55+fall*.24,spin*.83,.84,.94,'ease-in-out'),
+  pose(.88,dx*.97,dy*.37+fall*.45,spin*.93,.71,.75,'ease-in'),
+  pose(1,dx*1.06,dy*.3+fall*.72,spin,.55,0)];
+}
 function endHowler(id){
  if(id!==voiceRun||!spell.open||turning)return;
  releaseLook();halt(true);clearHowlerShards();voiceSpent=true;
@@ -51,20 +62,34 @@ function endHowler(id){
  info.textContent=uiPhrase('The letter turned to confetti');
  if(reduced.matches)return;
  const list=document.createDocumentFragment(),colors=['#edd5a5','#fff3da','#9a4f42','#4e7a65'];
+ const w=innerWidth,h=innerHeight,cols=7,rows=5;
  if(texture)shatter.style.setProperty('--shard-texture','url('+texture+')');
- for(let y=0;y<4;y++)for(let x=0;x<6;x++)for(let t=0;t<2;t++){
+ let shard=0;
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)for(let t=0;t<2;t++){
   const piece=document.createElement('i');
-  const l=100*x/6,r=100*(x+1)/6,u=25*y,d=25*(y+1);
+  const l=100*x/cols,r=100*(x+1)/cols,u=100*y/rows,d=100*(y+1)/rows;
+  const px=l+(r-l)*(t?2/3:1/3),py=u+(d-u)*(t?2/3:1/3);
+  piece.style.transformOrigin=px+'% '+py+'%';
   piece.style.clipPath=t?'polygon('+r+'% '+d+'%, '+l+'% '+d+'%, '+r+'% '+u+'%)':'polygon('+l+'% '+u+'%, '+r+'% '+u+'%, '+l+'% '+d+'%)';
-  if(!texture) piece.style.backgroundColor=colors[(x+y+t)%colors.length];
-  const dx=(x-2.5)*65+46*(Math.random()-.5),dy=(y-1.5)*32+35*(Math.random()-.65),turn=(Math.random()-.5)*580;
-  piece.animate(
-   [{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+dx+'px,'+(dy-50)+'px) rotate('+turn*.48+'deg) scale(.88)',opacity:.92,offset:.45},
-    {transform:'translate('+dx*1.6+'px,'+(dy+150)+'px) rotate('+turn+'deg) scale(.48)',opacity:0}],
-   {duration:720+Math.random()*250,delay:Math.random()*55,easing:'cubic-bezier(.21,.69,.32,1)',fill:'both'}
-  );
+  if(!texture)piece.style.backgroundColor=colors[(x+y+t)%colors.length];
+  const side=px>=50?1:-1,spread=(px-50)/100;
+  const dx=w*(1.51*spread+side*.12)+w*.16*(Math.random()-.5);
+  const dy=h*(1.40*((py-50)/100)-.15)+h*.24*(Math.random()-.5);
+  const spin=side*(160+Math.random()*470);
+  piece.animate(paperShardFrames(dx,dy,spin,h),
+   {duration:SHATTER_MS+(shard%8)*27,delay:Math.abs(y-2)*61+(shard++%5)*34,fill:'both'});
   list.append(piece);
  }
+ // Tiny fibers follow behind the main sheets so the tear remains visible
+ // across the full stage even after the biggest fragments leave the edges.
+ for(let i=0;i<25;i++){
+  const bit=document.createElement('i');bit.className='paper-fleck';
+  const theta=2*Math.PI*i/25,r=.52+Math.random()*.32,side=i%2?1:-1;
+  bit.style.cssText='left:'+(30+i*17%40)+'%;top:'+(24+i*13%52)+'%;width:'+(4+i%7)+'px;height:'+(7+i%9)+'px;background-color:'+colors[i%colors.length];
+  bit.animate(paperShardFrames(w*.86*r*Math.cos(theta),h*.86*r*Math.sin(theta),side*(260+i*19),h),
+   {duration:SHATTER_MS+(i%6)*30,delay:180+i%6*42,fill:'both'});
+  list.append(bit);
+ }
  shatter.append(list);shatter.hidden=false;
- shardTimer=setTimeout(()=>{if(current===shardRun){shatter.replaceChildren();shatter.hidden=true;shatter.style.removeProperty('--shard-texture')}},1060);
+ shardTimer=setTimeout(()=>{if(current===shardRun){shatter.replaceChildren();shatter.hidden=true;shatter.style.removeProperty('--shard-texture')}},SHATTER_MS+SHATTER_STAGGER);
 }

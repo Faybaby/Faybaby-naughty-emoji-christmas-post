@@ -133,7 +133,14 @@ for(const page of [html,offline]){
  runFolioVoice(true)({pointerType:'mouse'});runFolioVoice(false);read.click();
  a.deepEqual(callOrder,['stop sound','recipient','stop sound','sender']);
 
- a(page.includes('const christmasMusic=createChristmasMusic(musicButtons)'));
+ a(page.includes('const christmasMusic=createChristmasMusic([musicButton])'));
+ a(page.includes("byId('globalLanguage').prepend(musicButton)"));
+ const picture=page.match(/<dialog id="picture"[\s\S]+?<\/dialog>/)?.[0]||'';
+ a(/class="picture-actions"><a[^>]+>Save PNG<\/a><button id="sendPNG"[^>]*>Share image<\/button><button id="savePictureCard"[^>]*>Save card file<\/button>/.test(picture));
+ a(page.includes("async()=>{\n if(!pictureData)return;"));
+ a(page.includes("const notify=msg=>trigger?showNearbyFeedback(trigger,msg):showToast(msg)"));
+ a(page.includes("r.top-height-7:r.bottom+7"));
+
  a(page.includes('christmasMusic.voice(true)'));
  a(page.includes('christmasMusic.voice(false)'));
  a(page.includes('source=null;endHowler(id)'));
@@ -154,6 +161,13 @@ for(const page of [html,offline]){
  const shatterCode=page.slice(page.indexOf('function endHowler('),page.indexOf('function voiceSwallowPose('));
  a(shatterCode.includes('stage.hidden=true;voicePortrait.hidden=true;fallback.hidden=true'));
  a(!shatterCode.includes('showVoiceRest('));
+ a(page.includes('const SHATTER_MS=5450, SHATTER_STAGGER=640'));
+ const shardFramesCode=page.slice(page.indexOf('function paperShardFrames('),page.indexOf('function endHowler('));
+ const shardFrames=vm.runInNewContext(shardFramesCode+';paperShardFrames');
+ const tear=shardFrames(1000,-500,420,850);
+ a.equal(tear[0].opacity,1);a(tear[4].opacity>.7);a.equal(tear.at(-1).opacity,0);
+ a(tear[2].transform.includes('690px,-365px')&&tear.at(-1).transform.includes('1060px,462px'));
+
 
  const snowCode=page.slice(page.indexOf('function snowfallWeather('),page.indexOf('const spellFlakes='));
  const snow=vm.runInNewContext(snowCode+';({snowfallWeather,homeSnowSpeed,snowFade})');

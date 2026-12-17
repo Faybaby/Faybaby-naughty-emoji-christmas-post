@@ -63,3 +63,5 @@
 #spell .howler-shatter[hidden]{display:none}
 #spell .howler-shatter i{position:absolute;inset:0;background-image:var(--shard-texture,none);background-position:center;background-size:100% 100%;background-repeat:no-repeat;transform-origin:center}
 @media(max-width:420px){#spell .modes{max-width:96vw;gap:5px}#spell .modes button{padding-inline:8px;font-size:12px;white-space:nowrap}}
+
+#spell .howler-shatter .paper-fleck{right:auto;bottom:auto;background-image:none;clip-path:polygon(8% 0,100% 23%,78% 100%,0 72%);box-shadow:0 0 4px #f2ce8542}

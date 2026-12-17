@@ -148,6 +148,11 @@ Not quite. Try again!|还差一点，再试一次！|惜しい。もう一度！
 One left. Give it a tap!|还剩一个选项，点一下！|あと一つ。タップしてみて！|Queda una opción. ¡Pruébala!
 You got it!|猜对了！|正解！|¡Acertaste!
 First try!|一次猜中！|一発で正解！|¡A la primera!
+The PNG is a still image. The card file keeps the interactive card.|PNG 是静态图片。贺卡文件保留互动。|PNG は静止画です。カードファイルなら操作できます。|El PNG es una imagen fija. El archivo conserva la interacción.
+Image copied. Paste it into your message.|图片已复制，粘贴到聊天里即可。|画像をコピーしました。メッセージに貼り付けてください。|Imagen copiada. Pégala en tu mensaje.
+Save the PNG first, then attach it to your message.|先保存 PNG，再把图片发出去。|PNG を保存してメッセージに添付してください。|Guarda el PNG y adjúntalo al mensaje.
+Card file saved. Open it in a browser.|贺卡文件已保存，可以用浏览器打开。|カードファイルを保存しました。ブラウザーで開けます。|Archivo guardado. Ábrelo en el navegador.
+Could not save the card file. Try again.|没能保存贺卡文件，请再试一次。|カードファイルを保存できませんでした。もう一度お試しください。|No se pudo guardar el archivo. Inténtalo de nuevo.
 Card link copied!|贺卡链接已复制！|カードのリンクをコピーしました！|¡Enlace copiado!`;
 const dict={
  'Sound effects':['音效','効果音','Efectos de sonido'],};
@@ -177,12 +182,14 @@ const css=`
 :root {--lang-top:max(6px,env(safe-area-inset-top));--lang-clearance:calc(var(--lang-top) + 50px)}
 #globalLanguage{
  position:fixed;top:var(--lang-top);right:max(10px,env(safe-area-inset-right));
- z-index:2147483647;text-align:left;display:block;letter-spacing:normal;
+ z-index:2147483647;text-align:left;display:flex;align-items:center;gap:5px;letter-spacing:normal;
 }
 #globalLanguage button{
  color:#fff5dc;font:600 14px/1.2 system-ui,sans-serif;display:flex;align-items:center;
  min-height:44px;cursor:pointer;touch-action:manipulation;border:none;border-radius:8px;
 }
+#globalLanguage .christmas-music{display:grid;place-items:center;border:1px solid #e9ce9688;border-radius:50%;background:#132e2a}
+#globalLanguage .christmas-music:hover,#globalLanguage .christmas-music[aria-pressed=true]{background:#264d40;border-color:#e9ce96}
 #globalLanguage .xmas-language{
  background:none;position:relative;isolation:isolate;
  padding:0 12px;justify-content:center;gap:5px;
