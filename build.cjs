@@ -104,7 +104,7 @@ const homepage='https://animatedxmascards.com/';
 const seoTitle='Free Animated Christmas Cards to Send by Text | Animated Xmas Cards';
 const seoDescription='Make a free animated Christmas card. Choose a surprise envelope, write a message and copy a link to share. No sign-up needed.';
 const ogTitle='Animated Xmas Cards | Open a Surprise Card';
-const ogImage=homepage+'og-cover.jpg';
+const ogImage=homepage+'animated-xmas-share.jpg';
 const schema={
   '@context':'https://schema.org',
   '@type':'WebApplication',
@@ -124,12 +124,12 @@ site=site.replace('</head>',[
  '<meta property="og:image" content="'+ogImage+'">',
  '<meta property="og:image:width" content="1200">',
  '<meta property="og:image:height" content="630">',
- '<meta property="og:image:alt" content="An open Christmas envelope revealing a gold scratch-off card">',
+ '<meta property="og:image:alt" content="Two illustrated Christmas cards in a red envelope">',
  '<meta name="twitter:card" content="summary_large_image">',
  '<meta name="twitter:title" content="'+ogTitle+'">',
  '<meta name="twitter:description" content="'+seoDescription+'">',
  '<meta name="twitter:image" content="'+ogImage+'">',
- '<meta name="twitter:image:alt" content="An open Christmas envelope revealing a gold scratch-off card">',
+ '<meta name="twitter:image:alt" content="Two illustrated Christmas cards in a red envelope">',
  '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Animated Xmas Cards',alternateName:'AnimatedXmasCards.com',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Animated Xmas Cards',url:homepage,logo:homepage+'favicon.svg',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',

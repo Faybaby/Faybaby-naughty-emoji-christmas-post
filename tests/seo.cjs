@@ -2,6 +2,11 @@ const a=require('node:assert/strict'),fs=require('node:fs'),url=require('node:ur
 const {pages,p,origin}=require('../src/seo-pages.cjs');
 const web=fs.readFileSync('dist/index.html','utf8');
 a(Buffer.byteLength(web)<100000);
+a(web.includes('https://animatedxmascards.com/animated-xmas-share.jpg'));
+a(!web.includes('/og-cover.jpg'));
+a(fs.statSync('dist/animated-xmas-share.jpg').size<300000);
+const sample=web.match(/<figure class="ax-card ax-sample"><img src="(.*?)"[^>]+class="ax-sample-cover"/);
+a.equal(sample?.[1],'/art/120.webp');
 a(web.includes('content="Animated Xmas Cards"'));
 a(web.includes('Animated Xmas Cards</span></a></strong>'));
 a(!/Naughty Emoji/.test(web));
@@ -21,6 +26,7 @@ for(const page of pages){
  a(html.includes('<link rel="canonical" href="'+origin+page.path+'">'));
  a(home.includes('href="'+page.path+'"'));
  a(html.includes('"@type":"BreadcrumbList"'));
+ a(html.includes('https://animatedxmascards.com/animated-xmas-share.jpg'));
  a(html.includes('"@type":"FAQPage"'));
  a.equal((html.match(/<h1\b/g)||[]).length,1);
  a.equal((html.match(/<details>/g)||[]).length,3);

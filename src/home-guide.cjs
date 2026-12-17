@@ -37,7 +37,7 @@ const title=(id,k,h,sub='')=>'<div class="ax-head"><p class="ax-eyebrow">'+e(k)+
 const section=(id,k,h,sub,body)=>'<section id="'+id+'" class="ax-section" aria-labelledby="'+id+'-title">'+title(id+'-title',k,h,sub)+body+'</section>';
 const payload=Object.fromEntries(roles.map(([key,,,emojis,message])=>[key,{emojis:emojis.split(' '),message}]));
 const samples='<div class="ax-showcase"><h3>Two cards you can try</h3><div class="ax-grid-2">'+[
- ['crush',114,'A Christmas note for your crush','A playful opener you can send as a surprise.'],
+ ['crush',120,'A Christmas note for your crush','A playful opener you can send as a surprise.'],
  ['coworker',112,'A card for your work bestie','An inbox joke for someone who’s ready to log off.']
 ].map(([key,source,title,description])=>'<figure class="ax-card ax-sample"><img src="/art/'+source+'.webp" width="540" height="720" alt="'+e(title)+' cover" loading="lazy" decoding="async" class="ax-sample-cover"><figcaption><h4>'+e(title)+'</h4><p>'+e(description)+'</p><a href="/?preset='+key+'&amp;note=0#card-maker">Try this card <span aria-hidden="true">→</span></a></figcaption></figure>').join('')+'</div></div>';
 const body='<div id="ax-home-guide" class="ax-below-fold">'+
