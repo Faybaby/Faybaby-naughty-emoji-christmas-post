@@ -509,7 +509,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.*/@font-face{font-family:Pen;src:url(fonts/g
 #screen-result,#screen-unwrap{padding:14px 0}
 #unbox-overlay{background:#071730cc;overflow:hidden}
 .delivery{width:min(80vw,360px,60vh);aspect-ratio:1.55;background:#801224;position:relative;transform:translateY(20%) rotate(-5deg);box-shadow:0 20px 60px #05091699}
-.delivery:before{content:'';position:absolute;inset:-59% 0 99%;background:linear-gradient(#ce4941,#90172a);clip-path:polygon(0 100%,50% 0,100% 100%)}
 .insert{position:absolute;inset:2% 5% 0;padding:7px;animation:slideout 2.1s ease both}
 .pocket{position:absolute;inset:0;background:linear-gradient(110deg,#ea5145,#b11c2b 53%,#dd4336);clip-path:polygon(0 0,50% 48%,100% 0,100% 100%,0 100%)}
 .pocket:before{content:'';position:absolute;inset:0;background:linear-gradient(150deg,#ff7660,#c12431);clip-path:polygon(0 100%,50% 41%,100% 100%)}
@@ -522,7 +521,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.*/@font-face{font-family:Pen;src:url(fonts/g
 #unbox-overlay small{top:80%;color:#ffda93;font:12px Georgia;letter-spacing:3px}
 #skipOpen{position:absolute;bottom:5%;padding:12px;color:#c1ccde;font-size:13px}
 .delivery{animation:tremble var(--time) both;isolation:isolate;border-radius:6px}
-.delivery:before{inset:0;background:linear-gradient(#e04b40,#9e1324);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:50% 0;animation:unfold var(--time) both}
 .wax{top:54%;z-index:5;animation:popseal var(--time) both}
 .insert{animation:peek var(--time) both;z-index:1}
 .pocket{z-index:2}
@@ -571,10 +569,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.*/@font-face{font-family:Pen;src:url(fonts/g
 #upper,#outside{height:100%;top:0;backface-visibility:hidden}
 #upper{box-shadow:0 -1px #ffe9c5,0 -5px 24px #02081333}
 #outside{transform:rotateX(180deg) translateZ(1.5px);padding:3.2%;box-shadow:0 2px 0 #d1a659,0 5px #f2e3c3,0 12px 24px #02081966;background:linear-gradient(165deg,#ffffff19,transparent 40%,#14021055),var(--cover)}
-#outside div{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #f7d58b;outline:1px solid #f7d58b77;outline-offset:-5px;height:100%;gap:5%;container-type:inline-size}
-#outside em{font:normal 16cqw/1.16 Pen,serif;text-shadow:0 1px 3px #12091866}
-#outside b{font:5cqw Georgia}
-#outside small{font:2.6cqw Georgia;letter-spacing:.4em}
+#outside.plain{padding:0;border:5px double #ebc884;color:#ffe1a6}
+#outside.plain div{position:relative;display:grid;place-items:center;height:100%;container-type:size}
+#outside em{font:normal min(19cqw,14.25cqh)/1 Pen,serif}
 #upper canvas,#lower canvas{display:block;width:100%;height:100%;background:#fff8e6}
 .crease{position:absolute;inset:0;pointer-events:none}
 #upper .crease{background:linear-gradient(0deg,#55331142,transparent 12%),linear-gradient(#30160944,#43240a05)}
@@ -821,7 +818,7 @@ body[data-deck="3"]:not(.customPhoto) .village{background-image:url(art/04.webp)
 .writing #replay,.customPhoto #styles{display:none}
 #unbox-overlay{background:radial-gradient(ellipse at center,var(--lo,#553e46),#10172e 73%)}
 #unbox-overlay .delivery{background:var(--lo)}
-#unbox-overlay .pocket,#unbox-overlay .delivery:before{background:linear-gradient(130deg,var(--hi),var(--lo))}
+#unbox-overlay .pocket{background:linear-gradient(130deg,var(--hi),var(--lo))}
 #unbox-overlay .pocket:before{background:linear-gradient(170deg,var(--hi),var(--lo))}
 .flight{perspective:750px}
 #skipOpen{z-index:15}
@@ -1902,7 +1899,9 @@ body:has(#screen-hero:not(.hidden)){
  --fiber:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.43' filter='url(%23grain)'/%3E%3C/svg%3E")
 }
 #screen-hero .mail:focus-visible{transform:rotate(2deg) translateY(-3px)!important;filter:drop-shadow(.1em 1.3em 1.1em #03151088)!important}
-#screen-hero :focus-visible,#jacket button:focus-visible{outline:2px solid #f3d99a;outline-offset:6px}
+#screen-hero :focus-visible{outline:2px solid #f3d99a;outline-offset:6px}
+#jacket button:focus-visible{outline:none}
+#jacket button:focus-visible .prompt{outline:2px solid #f3d99a;outline-offset:4px;border-radius:6px}
 #screen-hero .mail::before{background:radial-gradient(ellipse,#f7c87520,transparent 70%);animation:none}
 .mail .pocket-back,.mail .pocket-paper{inset:46% 0 0;overflow:hidden;border-radius:.25em}
 .mail .pocket-back{background:linear-gradient(160deg,#9b201f,#691816 70%);box-shadow:0 .15em 0 #9d2b1a,inset 0 .07em #ff9484}
@@ -1935,9 +1934,9 @@ body:has(#screen-hero:not(.hidden)){
 #jacket[hidden]{display:none}
 #jacket{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#365747,#0b2b26 64%,#081c18)}
 #jacket button{display:flex;flex-direction:column;align-items:center;gap:21px;perspective:1100px;transform:none;touch-action:manipulation}
-:is(#jacket,.blind-draw-stack) .bound{position:relative;overflow:hidden;box-shadow:1px 1px #d2c3a9,2px 2px #faedce,3px 3px #baa17b,4px 4px #c6b597,0px 24px 50px #01090694;border-radius:2px 6px 6px 2px}
+#jacket .bound{position:relative;overflow:hidden;box-shadow:1px 1px #d2c3a9,2px 2px #faedce,3px 3px #baa17b,4px 4px #c6b597,0px 24px 50px #01090694;border-radius:2px 6px 6px 2px}
 #jacket .bound{transform-origin:50% 80%;animation:bookRise .58s cubic-bezier(.18,.88,.24,1.07) both}
-:is(#jacket,.blind-draw-stack) .bound:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#02040042,transparent 1.1%,#fff4d545 1.5%,#02040030 1.9%,transparent 3.2%);box-shadow:inset 1px 1px #fff4cf44,inset -1px -1px #13060635}
+#jacket .bound:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#02040042,transparent 1.1%,#fff4d545 1.5%,#02040030 1.9%,transparent 3.2%);box-shadow:inset 1px 1px #fff4cf44,inset -1px -1px #13060635}
 #jacket .bound:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#fff8d629,transparent 68%);animation:laminate 1.55s .23s ease-in-out both}
 #jacket img{display:block;width:auto;max-width:min(82vw,474px,58svh);max-height:77svh;object-fit:contain}
 #jacket .prompt{color:#fbedd4;font:500 16px system-ui;padding:2px 9px 7px;border-bottom:1px solid #eac89288}
@@ -1985,15 +1984,17 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
 #album .samples span{width:100%;font-size:21px;background-size:100% 100%}
 #album .samples button{scroll-margin-top:76px}
 #album [aria-pressed=true]{outline:3px solid #bf3a26;outline-offset:3px}
-#album .samples .classicWrap{border:4px double #dfbd7b}
+#album .samples .classicWrap,#bookTools .classicWrap{position:relative;container-type:inline-size;border:3px double #dfbd7b}
+#bookTools .classicWrap{border-width:1px}
+.classicWrap em{font:normal 19cqw/1 Pen,serif}
 #bookTools #swapPrint span,#album .samples.postmarks span{background-color:transparent;box-shadow:none;background-size:180% auto;background-repeat:no-repeat;background-position:100% center}
-:is(#jacket.classic,.blind-draw-stack) .bound{aspect-ratio:3/4;display:grid;place-items:center;background:var(--classic-color,#841b25);color:#ffe1a6;border:6px double #ebc884}
-#jacket.classic .bound{width:min(82vw,474px,55svh)}
+#jacket.classic .bound{aspect-ratio:3/4;display:grid;place-items:center;background:var(--classic-color,#841b25);color:#ffe1a6;border:6px double #ebc884}
+#jacket.classic{--reveal-width:min(82vw,474px,55svh)}
+#jacket.classic .bound{width:var(--reveal-width)}
 #jacket.classic .bound:before{display:none}
 #jacket.classic .bound img{display:none}
 #jacket .classicType{display:none}
-#jacket.classic .classicType{display:block;font:normal min(15vw,90px,10svh) Pen,serif}
-#outside.plain div{display:flex}
+#jacket.classic .classicType{display:block;font:normal calc(var(--reveal-width)*.19) Pen,serif}
 /* Use the same art as a wide, soft ink wash on the mobile flip. The original
    full cover sits over it at its own aspect ratio, inside the gold frame. */
 #sheet.vertical-fold #outside:not(.plain){
@@ -2106,7 +2107,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
   <div id="lower"><canvas></canvas><div class="crease"></div></div>
   <div id="leaf">
    <div id="upper"><canvas></canvas><div class="crease"></div></div>
-   <div id="outside"><div><b>✧　❄　✧</b><em>For you</em><small>CHRISTMAS POST</small></div></div>
+   <div id="outside"><div><svg class="tarot-engraving" viewBox="0 0 360 480" fill="none" stroke="currentColor" aria-hidden="true"><use href="#classic-etching"/></svg><em>For you</em></div></div>
   </div>
   <div id="folioQuiz" hidden role="group" aria-label="Emoji quiz" tabindex="-1"></div>
   <canvas id="folioFoil" hidden aria-label="Scratch gold foil to reveal message"></canvas>
@@ -2143,27 +2144,10 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
     class="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-[88vw] truncate px-4 py-2 rounded-full bg-[#13251e]/95 backdrop-blur-md border border-[#d4a24c]/45 text-[#fbf7ef] text-xs sm:text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-8px]">
   </div>
 
-  <div id="jacket" role="dialog" aria-modal="true" aria-label="Your Christmas card" hidden>
-<svg class="tarot-orbit" viewBox="-300 -300 600 600" aria-hidden="true" stroke="#efd493" fill="none">
- <circle r="231" opacity=".62"/><circle r="237" opacity=".36"/>
- <circle r="266" stroke-dasharray="1 8" stroke-width="2" opacity=".66"/>
- <g id="tarot-arc">
-  <path d="M-115-200Q0-309 115-200M-64-222Q0-270 64-222" opacity=".45"/>
-  <path d="M-8-255L0-269L8-255L0-241Z"/>
-  <use href="#tarot-star" transform="translate(0 -255) scale(.42)"/>
-  <use href="#tarot-star" transform="rotate(30) translate(0 -231) scale(.85)"/>
-  <use href="#tarot-star" transform="rotate(15) translate(0 -261) scale(.35)"/>
- </g>
- <use href="#tarot-arc" transform="rotate(60)"/><use href="#tarot-arc" transform="rotate(120)"/>
- <use href="#tarot-arc" transform="rotate(180)"/><use href="#tarot-arc" transform="rotate(240)"/>
- <use href="#tarot-arc" transform="rotate(300)"/>
-</svg>
-
-<button type="button"><span class="bound"><svg class="tarot-engraving" viewBox="0 0 360 480" fill="none" stroke="currentColor" aria-hidden="true">
- <defs>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
   <path id="tarot-star" d="M0-20Q1-1 11 0Q1 1 0 20Q-1 1-11 0Q-1-1 0-20Z" fill="currentColor" stroke="none"/>
   <path id="tarot-pine" d="M0-53L-8-34L-4-36L-13-21L-7-23L-19-5L-2-10V0H2V-10L19-5L7-23L13-21L4-36L8-34Z" fill="currentColor" stroke="none"/>
- </defs>
+ <g id="classic-etching">
  <path d="M32 11H328Q328 32 349 32V448Q328 448 328 469H32Q32 448 11 448V32Q32 32 32 11Z"/>
  <path d="M23 159V64Q23 45 47 45H92M337 159V64Q337 45 313 45H268M23 317V416Q23 435 47 435H92M337 317V416Q337 435 313 435H268" opacity=".58"/>
  <circle cx="180" cy="108" r="57" stroke-dasharray="1 5"/>
@@ -2183,9 +2167,26 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
  <use href="#tarot-star" transform="translate(216 309) scale(.32)"/>
  <use href="#tarot-star" transform="translate(89 350) scale(.48)"/>
  <use href="#tarot-star" transform="translate(267 339) scale(.64)"/>
+</g></defs></svg>
+  <div id="jacket" role="dialog" aria-modal="true" aria-label="Your Christmas card" hidden>
+<svg class="tarot-orbit" viewBox="-300 -300 600 600" aria-hidden="true" stroke="#efd493" fill="none">
+ <circle r="231" opacity=".62"/><circle r="237" opacity=".36"/>
+ <circle r="266" stroke-dasharray="1 8" stroke-width="2" opacity=".66"/>
+ <g id="tarot-arc">
+  <path d="M-115-200Q0-309 115-200M-64-222Q0-270 64-222" opacity=".45"/>
+  <path d="M-8-255L0-269L8-255L0-241Z"/>
+  <use href="#tarot-star" transform="translate(0 -255) scale(.42)"/>
+  <use href="#tarot-star" transform="rotate(30) translate(0 -231) scale(.85)"/>
+  <use href="#tarot-star" transform="rotate(15) translate(0 -261) scale(.35)"/>
+ </g>
+ <use href="#tarot-arc" transform="rotate(60)"/><use href="#tarot-arc" transform="rotate(120)"/>
+ <use href="#tarot-arc" transform="rotate(180)"/><use href="#tarot-arc" transform="rotate(240)"/>
+ <use href="#tarot-arc" transform="rotate(300)"/>
 </svg>
+
+<button type="button"><span class="bound"><svg class="tarot-engraving" viewBox="0 0 360 480" fill="none" stroke="currentColor" aria-hidden="true"><use href="#classic-etching"/></svg>
 <span class="classicType">For you</span><img alt=""></span><span class="prompt">Tap to open</span></button></div>
-  <div id="unbox-overlay" class="hidden fixed inset-0 z-40 bg-[#07100d]/92 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center"><div class="glory"></div><button id="skipOpen">Skip</button><div class="delivery"><div class="insert"><div class="village"></div><div id="unbox-slot-label"></div><span hidden id="unbox-slot-emoji"></span></div><div class="pocket"></div><div class="wax">✶</div></div><small>✧   NORTH POLE POST   ✧</small></div><main class="app-layer min-h-[100dvh] w-full flex items-center justify-center p-4 sm:p-6">
+  <div id="unbox-overlay" class="hidden fixed inset-0 z-40 bg-[#07100d]/92 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center"><div class="glory"></div><button id="skipOpen">Skip</button><div class="delivery"><div class="mail-lining" aria-hidden="true"></div><div class="insert"><div class="village"></div><div id="unbox-slot-label"></div><span hidden id="unbox-slot-emoji"></span></div><div class="pocket"></div><div class="wax">✶</div></div><small>✧   NORTH POLE POST   ✧</small></div><main class="app-layer min-h-[100dvh] w-full flex items-center justify-center p-4 sm:p-6">
 
     <!-- =========================================================
          CHRISTMAS POST

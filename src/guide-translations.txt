@@ -25,7 +25,7 @@ Compare sharing options|比较分享方式|共有方法を比べる|Comparar for
 Use this card|用这张卡|このカードを使う|Usar esta tarjeta
 Swipe to browse|左右滑动挑贺卡|スワイプして選ぶ|Desliza para explorar
 
-Play|玩法|遊び方|Jugar
+Play|玩法|ゲーム|Jugar
 How to play|怎么玩|遊び方|Cómo jugar
 Game guides|玩法攻略|プレイガイド|Guías de juego
 Find a card|按收件人找卡|相手から選ぶ|Busca una tarjeta
@@ -44,3 +44,16 @@ Classic cover|经典封面|クラシック表紙|Portada clásica
 Close video|关闭视频|動画を閉じる|Cerrar vídeo
 Open video file|打开视频文件|動画ファイルを開く|Abrir archivo de vídeo
 10.5 s|10.5 秒|10.5 秒|10,5 s
+North Pole Post|北极邮局|北極郵便局|Correo del Polo Norte
+Card ideas|贺卡灵感|カードのアイデア|Ideas de tarjetas
+Crush|心动的人|気になる人|Persona especial
+Bestie|挚友|親友|Mejor amigo
+Partner|恋人|恋人|Pareja
+Coworker|同事|同僚|Colega
+Mom|妈妈|お母さん|Mamá
+Dad|爸爸|お父さん|Papá
+Sibling|兄弟姐妹|きょうだい|Hermanos
+Family|家人|家族|Familia
+About|关于我们|このサイトについて|Acerca de
+Privacy|隐私政策|プライバシー|Privacidad
+Back to top|回到顶部|ページ上部へ|Volver arriba

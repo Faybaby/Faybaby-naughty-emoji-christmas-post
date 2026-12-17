@@ -5,7 +5,7 @@ function portion(start,end){
  const a=html.indexOf(start),b=html.indexOf(end,a+1);
  assert(a>=0&&b>a,start);return html.slice(a,b)
 }
-const body=portion('const postmarkCount=18','function textToEmojis(')+portion('function cardData(){','function getCurrentCardUrl()')+
+const body=portion('const postmarkCount=18','function textToEmojis(')+portion('function cardData(){','function getCurrentCardUrl(data)')+
  'function restore(decoded){'+portion('state.unwrapData=decoded;','manualLayout=decoded.auto')+'}';
 
 // Each complete shuffle must contain every value exactly once. Check the seam too.
@@ -47,6 +47,25 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    const previous=d=>Buffer.from(JSON.stringify(script.compactCard(d))).toString('base64url');
    const preset={...sample,m:require('../src/share-presets-v1.json')[0],to:'',r:'',rich:null};
    const custom={...sample,to:'Ava',r:'',m:'For all the little things you did this year, for making room at the table, for the tea after dinner, and for always, always making us laugh. Merry Christmas, Ava.'};
+   // The opening choice belongs to the share, not to the next draw.
+   for(const d of [sample,preset,styled,custom])for(const opening of ['envelope','ring','shuffle','direct']){
+     const result=saved({...d,opening,classicColor:'#8a143a'});
+     assert.equal(result.opening,opening);
+     assert.equal(result.classicColor,'#8a143a');
+     for(const k of ['postmark','deck','coverIndex','m','k','voice','v','scratch','classic'])assert.equal(result[k],d[k]);
+     assert.equal(saved({...d,classic:false,opening,classicColor:'#123456'}).classicColor,null);
+   }
+   for(const invalid of ['#fff','red','url(example)',17,['#123456']]){
+     const linked=decodePayload(Buffer.from(JSON.stringify({...sample,opening:'true',classicColor:invalid})).toString('base64url'));
+     assert.equal(linked.classicColor,null);
+     assert.equal(linked.opening,'envelope');
+   }
+   assert.equal(decodePayload(old).opening,'envelope');
+   restore(saved({...sample,classicColor:'#195044',opening:'shuffle'}));
+   assert.equal(state.classicColor,'#195044');
+   assert.equal(saved().classicColor,'#195044');
+   assert.equal(saved().opening,'envelope');
+
    const rows=[];
    for(const [label,d] of [['preset',preset],['custom',custom],['styled',styled]]){
       const old=previous(d),next=encodePayload(d);
@@ -78,6 +97,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
  function drawWithRoll(roll,expectedClassic){
    const previous=state.coverIndex;
    drawStationery(roll);
+   assert.equal(state.classicColor,null);
    checkDraw(previous,expectedClassic);
    const data=saved();
    for(const key of ['classic','postmark','coverIndex'])assert.equal(data[key],state[key]);
@@ -138,21 +158,17 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
 }
 
 const warmScript=vm.createContext({state:{},document:{body:{dataset:{}}}});
-vm.runInContext(portion('const postmarkCount=18','function textToEmojis(')+portion('function drawCoverSlots(','// Preserve the initial fling')+
- ';this.pick=drawStationery;this.slots=drawCoverSlots;this.warm=warmCoverPool;this.blue=blueCoverPool;',
- Object.assign(warmScript,{covers:pairs.map(x=>x.image),heroCoverGroup:0,heroCoverGroups:[[28,29,30],[31,32,33]]}));
+vm.runInContext(portion('const postmarkCount=18','function textToEmojis(')+
+ ';this.pick=drawStationery;this.warm=warmCoverPool;this.blue=blueCoverPool;',
+ warmScript);
 const blue=Array.from(warmScript.blue), warm=Array.from(warmScript.warm), seen=new Set();
 for(let n=0;n<warm.length*10;n++){
  warmScript.pick(.01,'sibling');
  const idx=warmScript.state.coverIndex;
  assert(warm.includes(idx)&&!blue.includes(idx));
- const slots=Array.from(warmScript.slots(idx,10,'sibling'));
- assert.equal(slots[0],idx);
- assert.equal(new Set(slots).size,10);
- assert(slots.every(i=>warm.includes(i)&&!blue.includes(i)));
  seen.add(idx);
 }
 assert.equal(seen.size,warm.length);
 assert(html.includes('drawStationery(undefined,key);'));
 assert(html.includes("legacyBlue?['#559cba','#203f67']"));
-console.log('Warm envelope winner and all shuffle teasers stay in the warm palette.');
+console.log('Warm envelope winner stays in the warm palette. Shuffle backs do not show the print.');

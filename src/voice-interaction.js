@@ -85,23 +85,31 @@ function endHowler(id){
   piece.style.clipPath=t?'polygon('+r+'% '+d+'%, '+l+'% '+d+'%, '+r+'% '+u+'%)':'polygon('+l+'% '+u+'%, '+r+'% '+u+'%, '+l+'% '+d+'%)';
   if(!texture)piece.style.backgroundColor=colors[(x+y+t)%colors.length];
   const side=px>=50?1:-1,spread=(px-50)/100;
-  const dx=w*(1.51*spread+side*.12)+w*.16*(Math.random()-.5);
-  const dy=h*(1.40*((py-50)/100)-.15)+h*.24*(Math.random()-.5);
+  const dx=w*(1.83*spread+side*.14+.22*(Math.random()-.5));
+  const dy=h*(1.74*((py-50)/100)-.19+.3*(Math.random()-.5));
   const spin=side*(160+Math.random()*470);
   piece.animate(paperShardFrames(dx,dy,spin,h),
    shatterTiming((shard%8)*27,Math.abs(y-2.5)*57+(shard++%5)*34));
   list.append(piece);
  }
- // Tiny fibers follow behind the main sheets so the tear remains visible
- // across the full stage even after the biggest fragments leave the edges.
- const flecks=42;
- for(let i=0;i<flecks;i++){
+ // Keep a single cut texture. The nearest flecks fly past the edges first,
+ // while smaller, slower pieces flutter in the wake of the initial tear.
+ const flecks=42,layers=w<600?2:3;
+ for(let layer=0;layer<layers;layer++)for(let i=0;i<flecks;i++){
   const bit=document.createElement('i');bit.className='paper-fleck'+(i%3!==1?' paper-snow':'');
-  const theta=2*Math.PI*i/flecks,r=.52+Math.random()*.32,side=i%2?1:-1;
-  const size=2+((i*17)%11)*(i%7===0?1.55:.82);
-  bit.style.cssText='left:'+(30+i*17%40)+'%;top:'+(24+i*13%52)+'%;width:'+size+'px;height:'+(size*(i%3===1?1.7:1))+'px;background-color:'+colors[i%colors.length];
-  bit.animate(paperShardFrames(w*.86*r*Math.cos(theta),h*.86*r*Math.sin(theta),side*(260+i*19),h),
-   shatterTiming((i%6)*30,180+i%6*42));
+  const depth=layer/(layers-1),side=i%2?1:-1;
+  const theta=2*Math.PI*(i+depth*.55+Math.random()*.45)/flecks;
+  const reach=(.82+Math.random()*.45)*(1-depth*.58);
+  const size=(4+Math.random()*(i%7===0?14:9))*(1-depth*.5);
+  bit.style.cssText='left:'+(29+Math.random()*42)+'%;top:'+(24+Math.random()*52)+'%;width:'+size+'px;height:'+(size*(i%3===1?1.7:1))+'px;background-color:'+colors[(i+layer)%colors.length];
+  const frames=paperShardFrames(w*reach*Math.cos(theta),h*(reach*Math.sin(theta)-.09),
+   side*(310+Math.random()*650),h*(1.15-depth*.45));
+  frames[0].opacity=0;
+  for(const frame of frames){
+   const turn=frame.offset*(5+depth*3)+i;
+   frame.transform+=' scaleX('+(.16+.84*Math.abs(Math.cos(turn)))+')';
+  }
+  bit.animate(frames,shatterTiming(i%6*30,45+depth*210+i%6*27));
   list.append(bit);
  }
  shatter.append(list);shatter.hidden=false;

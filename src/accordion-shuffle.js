@@ -232,7 +232,7 @@ function springColors(style){
  // A supplied illustration is itself a complete back, not a tint mask.
  return style.image?[style.color]:[...new Set([style.color,...(style.colors||[])])];
 }
-function playAccordionDeck(host,draw,style){
+function playAccordionDeck(host,draw,style,savedColor=null){
  const board=document.createElement('canvas');
  board.className='accordion-card-stage';
  board.setAttribute('aria-hidden','true');
@@ -240,11 +240,21 @@ function playAccordionDeck(host,draw,style){
  const deck=springDeck(draw),count=deck.length;
  const winner=deck.findIndex(leaf=>leaf.slot===draw.slot);
  const colors=springColors(style);
- const textures=colors.map(color=>accordionBack({...style,color}));
- if(!ctx||textures.some(t=>!t))return null;
- // Independent of the winning roll. A colour must never predict a prize.
- const offset=Math.floor(Math.random()*textures.length);
- const backs=deck.map(leaf=>textures[(offset+leaf.ticketRank)%textures.length]);
+ // On a shared card the winner is already known. Give it the sender's
+ // colour before the first throw, including colours outside this palette.
+ const replayColor=style.image?null:savedColor;
+ const textures=new Map();
+ for(const color of new Set(replayColor?[...colors,replayColor]:colors)){
+  const back=accordionBack({...style,color});
+  if(!ctx||!back)return null;
+  textures.set(color,back);
+ }
+ // Select one colour per physical leaf. The texture and revealed face
+ // read from this same assignment, even when the turn is skipped.
+ const offset=Math.floor(Math.random()*colors.length);
+ const shades=deck.map(leaf=>colors[(offset+leaf.ticketRank)%colors.length]);
+ if(replayColor)shades[winner]=replayColor;
+ const backs=shades.map(color=>textures.get(color));
  const castShadow=document.createElement('canvas');
  castShadow.width=198;castShadow.height=248;
  const shade=castShadow.getContext('2d');
@@ -427,6 +437,7 @@ function playAccordionDeck(host,draw,style){
  paint(began);
  const stop=()=>{cancelAnimationFrame(job);board.remove()};
  stop.back=backs[winner];
+ stop.color=style.image?null:shades[winner];
  return stop;
 }
 // These are choices, not a rapid triple-tap gesture.

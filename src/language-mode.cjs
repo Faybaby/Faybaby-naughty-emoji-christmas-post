@@ -52,6 +52,16 @@ Back to editor|返回编辑|編集に戻る|Volver al editor
 Done|完成|完了|Listo
 Done · View card|完成 · 查看贺卡|完了・カードを見る|Listo · Ver tarjeta
 Copy link|复制链接|リンクをコピー|Copiar enlace
+Choose an opening|选择开场动画|オープニングを選ぶ|Elige una apertura
+Classic envelope|经典信封|いつもの封筒|Sobre clásico
+Your card slips out and turns over.|贺卡滑出信封，缓缓翻面。|封筒からカードが出て、ゆっくり裏返ります。|La tarjeta sale del sobre y se da la vuelta.
+Ring shuffle|环形洗牌|リングシャッフル|Barajado circular
+The cards circle, then yours flips over.|卡牌环绕一圈，翻出你的贺卡。|輪になって回り、あなたのカードがめくれます。|Las cartas giran en círculo y la tuya se voltea.
+Accordion shuffle|手风琴洗牌|アコーディオンシャッフル|Barajado en acordeón
+Cards fall like dominoes. Yours rises and flips.|卡牌依次倒下，你的贺卡升起翻面。|ドミノのように倒れ、一枚が浮かんで裏返ります。|Las cartas caen como fichas de dominó. La tuya se alza y gira.
+Show the cover|直接看封面|表紙をすぐに表示|Ver portada
+Skip the opening animation.|跳过开场动画。|演出をスキップします。|Sin animación de apertura.
+Cancel|取消|キャンセル|Cancelar
 Copy Card Link|复制贺卡链接|カードのリンクをコピー|Copiar enlace de la tarjeta
 Copy Scratch Card Link|复制刮刮乐链接|スクラッチカードのリンクをコピー|Copiar enlace de la tarjeta para rascar
 Link (no photo)|链接（不含照片）|リンク（写真なし）|Enlace sin foto

@@ -187,7 +187,17 @@ for(const page of [html,offline]){
  a(page.includes("byId('globalLanguage').prepend(musicButton)"));
  const picture=page.match(/<dialog id="picture"[\s\S]+?<\/dialog>/)?.[0]||'';
  a(/class="picture-actions"><a[^>]+>Save PNG<\/a><button id="sendPNG"[^>]*>Share image<\/button><button id="savePictureCard"[^>]*>Save card file<\/button>/.test(picture));
- a(page.includes("async()=>{\n if(!pictureData)return;"));
+ a(page.includes("const picture=pictureData;\n if(!picture)return;"));
+ a(page.includes("chooseOpening(picture,'Save card file'"));
+ a(page.includes("chooseOpening(voiceSharePayload(voiceCardData,tone)"));
+ a(page.includes("chooseOpening(cardData(),localFile?'Save card file':'Copy link'"));
+ a(page.includes("if(decoded.opening==='direct'||reduced.matches)showCover(unwrap,true,null,true)"));
+ a(page.includes("mode==='accordion'?accordionDraw():null"));
+ a(page.includes("showCover(finish,true,reduced.matches?null:back)"));
+ a.equal((page.match(/id="classic-etching"/g)||[]).length,1);
+ a.equal((page.match(/href="#classic-etching"/g)||[]).length,2,'jacket and fold reference the same artwork');
+ a(page.includes('#jacket.classic .tarot-engraving,#outside.plain .tarot-engraving,.classicWrap .tarot-engraving'));
+ a(!page.includes('#jacket.tarot.classic .tarot-engraving'));
  a(page.includes("const notify=msg=>trigger?showNearbyFeedback(trigger,msg):showToast(msg)"));
  a(page.includes("r.top-height-7:r.bottom+7"));
 
@@ -250,19 +260,39 @@ for(const page of [html,offline]){
  a(page.includes('if(!forVoice)christmasMusic.openedAfter(celebrateLandedCard(card,sec))'));
  a(page.includes("copy.getContext('2d').drawImage(snapshot.image,0,0)"));
 
- a(page.includes("timer=setTimeout(open,reduced.matches?60:1800)"));
- a(page.includes('const BLIND_DRAW_COUNT=10,BLIND_BASE_MS=690,DRAW_SLOW_EXTRA_MS=420'));
- a(page.includes('2*Math.PI*slot/count+2.55*spin'));
- a(page.includes('card.animate(drawOrbitFrames('));
- a(page.includes("drawStack.animate(drawLensFrames(),{duration:BLIND_SHUFFLE_MS"));
- const mapCode=page.slice(page.indexOf('function drawTimelineOffset('),page.indexOf('function drawLensEase('));
- const map=vm.runInNewContext('const BLIND_BASE_MS=690,DRAW_SLOW_EXTRA_MS=420,BLIND_SHUFFLE_MS=1110;'+mapCode+';drawTimelineOffset');
- for(const normal of [.1,.31])a(Math.abs(1110*map(normal)-690*normal)<.01);
- for(const after of [.82,.9,1])a(Math.abs(1110*map(after)-690*after-420)<.01);
- a(1110*(map(.82)-map(.32))>690*(.82-.32)*2);
- a(page.includes('picked?coverHue(state.role,design)'));
- a(page.includes('drawCoverSlots(state.coverIndex,cards.length,openingRole)'));
- a(page.includes(':is(#jacket.classic,.blind-draw-stack) .bound'));
+ a(page.includes('timer=setTimeout(reveal,reduced.matches?60:ENVELOPE_MS)'));
+ a(page.includes('timer=setTimeout(reveal,BLIND_SHUFFLE_MS)'));
+ const orbit=vm.runInNewContext(page.slice(page.indexOf('function accordionEase('),page.indexOf('const DOMINO_RUN='))+
+  page.slice(page.indexOf('const BLIND_DRAW_COUNT='),page.indexOf('function paintRingLight('))+
+  ';({layout:ringLayout,pose:ringPose,count:BLIND_DRAW_COUNT,duration:BLIND_SHUFFLE_MS})');
+ a.equal(orbit.count,68);
+ for(const [w,h] of [[320,568],[390,844],[1440,900],[1920,1080],[844,390],[768,1024]]){
+  const layout=orbit.layout(w,h);
+  const winner=w%orbit.count;
+  const at=ms=>Array.from({length:orbit.count},(_,slot)=>orbit.pose(slot,ms,layout,winner));
+  for(const t of [2250,2650,3100]){
+   const leaves=at(t);
+   const spacing=2*layout.r*Math.sin(Math.PI/68);
+   for(const [i,leaf] of leaves.entries()){
+    const next=leaves[(i+1)%leaves.length];
+    a.equal(leaf.opacity,1);
+    a(Math.abs(Math.hypot(leaf.x-layout.cx,leaf.y-layout.cy)-layout.r)<.01,'one circle on either orientation');
+    a(Math.abs(Math.hypot(leaf.x-next.x,leaf.y-next.y)-spacing)<.01,'even spacing across the closing seam');
+    a(leaf.w<spacing*(1-leaf.w*2/3/layout.r),'gold edges have room even on the inner rim');
+    const edge=5*leaf.w/6;
+    a(leaf.x>=edge&&leaf.x+edge<=w&&leaf.y>=edge&&leaf.y+edge<h*.95-44,'all 68 cards fit above Skip');
+   }
+  }
+  const last=at(orbit.duration);
+  a.equal(last.filter(card=>card.opacity>0).length,1);
+  a.equal(last[winner].opacity,1);
+  a.equal(last[winner].x,w/2);
+  a.equal(last[winner].y,h/2-27);
+  a.equal(last[winner].w,Math.min(w*.76,474,h*.50));
+ }
+ const ring=page.slice(page.indexOf('function setBlindDrawRing('),page.indexOf('const MOTE_SVGS='));
+ a(ring.includes('slot===winner?pickedBack:')&&ring.includes('stop.back=pickedBack'));
+ a(!ring.includes('covers[')&&!ring.includes('has-art'),'only backs are visible while choosing');
  a(page.includes('openedAfter(celebrateLandedCard(card,sec))'));
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
  a(page.includes("const shuffling=(shuffle===true||shuffle==='on')&&!reduced.matches"));
@@ -274,7 +304,7 @@ for(const page of [html,offline]){
  a(page.includes("if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw(e)"));
  a(page.includes("waxTurn=shuffleButton.animate("));
  a(page.includes("let shuffleDraws='off';"));
- a(page.includes('setTimeout(startEnvelope,ACCORDION_DURATION)'));
+ a(page.includes('setTimeout(reveal,ACCORDION_DURATION)'));
  const model=vm.runInNewContext(fs.readFileSync('src/accordion-shuffle.js','utf8')+';({accordionDraw,springDeck,springPose,accordionLayout,dominoAmount,nextShuffleChoice,duration:ACCORDION_DURATION,domino:ACCORDION_DOMINO_AT,sweep:ACCORDION_SWEEP})');
  a.equal(model.duration,8000);
  let choice='off';
@@ -297,7 +327,7 @@ for(const page of [html,offline]){
  a.equal(model.dominoAmount(5270,deck.length-1,deck.length),0);
  a.equal(model.dominoAmount(7050,deck.length-1,deck.length),1);
  a.equal(model.sweep,7100);
- a(page.includes('if(!modern){playClassicFoil(j,bright);return}'));
+ a(page.includes('playClassicFoil(j,bright);'));
  const classicPath=page.slice(page.indexOf('function familyFoilArc'),page.indexOf('function playClassicFoil'));
  const heart=vm.runInNewContext(classicPath+';classicFoilPoint');
  a(heart(0,.25,1)[0]>0&&heart(0,.75,1)[0]<0);
@@ -320,16 +350,21 @@ for(const page of [html,offline]){
   }
   a(Math.max(...paths.map(points=>points[22][1]*sy))>h*.30,'snow falls well below the envelope mouth');
  }
- a(page.includes('const burstCount=innerWidth<600?118:156, coloredCount=innerWidth<600?94:124'));
- a(page.includes('for(let n=0;n<burstCount;n++)'));
- a(page.includes('@keyframes candyFoilTurn'));
- a(page.includes('@keyframes candyFoilDrift'));
+ const flight=vm.runInNewContext(page.slice(page.indexOf('function foilFlight('),page.indexOf('function playBurstFoil('))+';foilFlight');
+ a(page.includes('const count=innerWidth<600?180:288;'));
+ for(const count of [180,288]){
+  const pieces=Array.from({length:count},(_,n)=>n);
+  a(pieces.every(i=>flight(i,0).x===.5&&flight(i,0).y===.5),'launch from the seal');
+  const spread=pieces.map(i=>flight(i,.55).x);
+  a(Math.min(...spread)<.06&&Math.max(...spread)>.94,'fill the width');
+  a(pieces.some(i=>flight(i,.42).y<.1),'reach the top of the scene');
+  a(pieces.some(i=>flight(i,.95).y>.9),'fall below the letter');
+ }
  a.equal((page.match(/'Reading aloud';showVoiceHowler\(\)/g)||[]).length,2);
  a(page.includes("spell.classList.remove('live');if(!keepHowler){showVoiceRest();mouth(0)}"));
  a(!page.includes('for(let n=0;n<48;n++)'));
- a(page.includes('if(illustration)unboxPrint.src=illustration'));
- a(!page.includes('unboxPrint.src=covers[state.coverIndex]'));
- a(page.includes('mask-composite:intersect'));
+ a(page.includes('if(back)unboxInsert.append(back)'));
+ a(!page.includes('unboxPrint.src='),'no face is visible inside the envelope');
  a(page.includes('@keyframes unboxLetterRise'));
  a(page.includes("data.voice===true?'Play voice card':'Voice card'"));
  const voiceCode=page.slice(page.indexOf('function voiceSharePayload('),page.indexOf('async function copyVoiceUrl('));

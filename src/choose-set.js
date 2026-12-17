@@ -27,7 +27,7 @@ function pickDesign(stamps){
    button.setAttribute('aria-pressed',String(i===selected));
    const sample=document.createElement('span');
    if(stamps)sample.dataset.stamp=i;
-   else if(classic){sample.textContent='For you';sample.className='classicWrap';sample.style.backgroundColor=coverHue(state.role,design)}
+   else if(classic)paintClassicSample(sample);
    else sample.style.backgroundImage='url("'+covers[i]+'")';
    button.append(sample);
    if(!stamps&&!applied){

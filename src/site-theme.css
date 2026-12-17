@@ -97,12 +97,8 @@ html[data-xmas-theme=day] .ax-head>.ax-art-icon{color:var(--day-pine)}
 
 /* Reading pages and footer use the same paper, ink, and button roles. */
 html[data-xmas-theme=day] .post-footer{
- --foot-rule:var(--day-rule);--foot-text:var(--day-ink);--foot-key:var(--day-pine)
-}
-html[data-xmas-theme=day] .post-footer .post-footer-lockup strong{color:var(--day-ink)}
-html[data-xmas-theme=day] .post-footer .post-foot-group{background:var(--day-paper)}
-html[data-xmas-theme=day] :is(.post-footer .post-foot-group a,.post-footer .post-footer-top):hover{
- background:var(--day-pine-soft);color:var(--day-pine)
+ --foot-rule:var(--day-rule);--foot-text:var(--day-ink);--foot-key:var(--day-pine);
+ --foot-foil:var(--day-gold);--foot-hover:var(--day-wax);--foot-paper:var(--day-paper)
 }
 html[data-xmas-theme=day] :is(.seo-top,.inner-section,.crush-page,.crush-examples,.crush-help,.crush-related){border-color:var(--day-rule)}
 html[data-xmas-theme=day] :is(.seo-top .inner-brand,.crumb a,.inner-document a){color:var(--day-pine)}

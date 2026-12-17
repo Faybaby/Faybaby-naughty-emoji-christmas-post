@@ -437,8 +437,7 @@ function getPoint(e) {
         const role = ROLES[state.role] || ROLES.bestie;
         screenResult.classList.remove("locked");resultScratchStatus.textContent = '🎉 Revealed! Ready to send';
         btnResultPeek.textContent = 'Add foil';
-        if (!silentOpen)christmasMusic.openedAfter(!reduced.matches&&typeof window.confetti==='function'
-          ?window.confetti({particleCount:55,spread:62,origin:{y:.6},colors:role.confettiColors}):null);
+        if (!silentOpen)christmasMusic.openedAfter(celebrateLandedCard(resultCard,screenResult,role.confettiColors));
       });
 
       const unwrapScratch = createScratchController(unwrapScratchCanvas, () => {
@@ -535,6 +534,7 @@ function getPoint(e) {
       // Each new card gets an independent roll. A solid cover saves the next print for later.
       function drawStationery(roll=Math.random(),openingRole=null){
         state.classic=roll>=.30;
+        state.classicColor=null;
         setPostmark(nextPostmark(state.postmark));
         if(!state.classic){
           if(hasAmberEnvelope(openingRole)){
@@ -605,26 +605,30 @@ function getPoint(e) {
         return out.subarray(0,w);
       }
 
-      // Version 2 is a compact array. Older object links still decode as before.
+      // Classic cards can carry their drawn ink. Never accept arbitrary CSS from a link.
+      const classicInk=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:null;
+      // Bits 7–8 are the opening, zero for all legacy links. The optional
+      // final colour is omitted when the card still uses the role's default.
+      const shareOpenings=['envelope','shuffle','ring','direct'];
       function compactCard(obj){
         const flags=(obj.wide===true?1:0)|(obj.auto===true?2:0)|(obj.scratch===true?4:0)
           |(obj.classic===true?8:0)|(obj.voice===true?16:0)|(typeof obj.wide==='boolean'?32:0)
-          |(obj.cardStyle==='editorial'?64:0);
+          |(obj.cardStyle==='editorial'?64:0)|(Math.max(0,shareOpenings.indexOf(obj.opening))<<7);
         const role=Math.max(0,ROLE_KEYS.indexOf(obj.k));
         const signed=typeof obj.f==='string'&&obj.f!==ROLES[ROLE_KEYS[role]]?.defaultSign?obj.f:'';
         const fields=[2,role,flags,obj.deck??null,obj.postmark??0,obj.coverIndex??0,obj.e,obj.m,
-          obj.to||'',signed,obj.r||'',obj.v||0,obj.rich||null];
+          obj.to||'',signed,obj.r||'',obj.v||0,obj.rich||null,obj.classic===true?classicInk(obj.classicColor):null];
         while(fields.length>8&&['',0,null].includes(fields.at(-1)))fields.pop();
         return fields;
       }
       function expandCard(fields){
-        if(![2,3].includes(fields[0])||fields.length<8||fields.length>13)return null;
-        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich]=fields;
-        if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>127)return null;
+        if(![2,3].includes(fields[0])||fields.length<8||fields.length>14)return null;
+        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor]=fields;
+        if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>511)return null;
         return {k:ROLE_KEYS[role],wide:flags&32?!!(flags&1):undefined,auto:!!(flags&2),scratch:!!(flags&4),
           classic:!!(flags&8),voice:!!(flags&16),cardStyle:flags&64?'editorial':undefined,
           deck,postmark,coverIndex,e,m:fields[0]===3?(Number.isInteger(m)&&m>=0?sharePresets[m]:undefined):m,
-          to,f,r,v:v??0,rich:rich??undefined};
+          to,f,r,v:v??0,rich:rich??undefined,classicColor,opening:shareOpenings[flags>>7]};
       }
       function encodePayload(obj) {
         const encoder=new TextEncoder(),fields=compactCard(obj);
@@ -661,7 +665,8 @@ function getPoint(e) {
           const checkedIndex=(value,count)=>Number.isInteger(value)&&value>=0&&value<count?value:0;
           const postmark=checkedIndex(parsed.postmark,postmarkCount);
           const coverIndex=checkedIndex(parsed.coverIndex,coverCount);
-          return {...parsed,k,postmark,coverIndex,to:field('to',56),f:field('f',64)||ROLES[k].defaultSign,r:field('r',100)};
+          return {...parsed,k,postmark,coverIndex,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
+            classicColor:parsed.classic===true?classicInk(parsed.classicColor):null,to:field('to',56),f:field('f',64)||ROLES[k].defaultSign,r:field('r',100)};
         } catch (e) {
           return null;
         }
@@ -895,84 +900,15 @@ mailbox.before(flight);flight.className='flight';flight.append(mailbox);
 const motes=document.createElement('div');motes.className='motes';unboxOverlay.append(motes);
 const drawStack=document.createElement('div');drawStack.className='blind-draw-stack';
 drawStack.hidden=true;drawStack.setAttribute('aria-hidden','true');
-const BLIND_DRAW_COUNT=10,BLIND_BASE_MS=690,DRAW_SLOW_EXTRA_MS=420;
-const BLIND_SHUFFLE_MS=BLIND_BASE_MS+DRAW_SLOW_EXTRA_MS;
-for(let n=0;n<BLIND_DRAW_COUNT;n++){
- const cover=document.createElement('span');cover.className='bound';
- cover.innerHTML='<span class="classicType">For you</span><img alt="" decoding="async">';
- drawStack.append(cover);
-}
+const ENVELOPE_MS=2400;
 unboxOverlay.append(drawStack);
 /* @embed accordion-shuffle.js */
-function drawCoverSlots(index,count,openingRole=null){
- const near=heroCoverGroups.find(group=>group.includes(index))||[];
- const sameDisplay=heroCoverGroups[heroCoverGroup]||[];
- const amber=hasAmberEnvelope(openingRole);
- const extras=amber?warmCoverPool:[];
- const neighbors=[...new Set([...near,...sameDisplay,...[1,-1,2,-2,3,-3,4,-4,5,-5].map(d=>(index+d+covers.length)%covers.length),...extras])]
-  .filter(i=>i!==index&&covers[i]&&(!amber||warmCoverPool.includes(i)));
- return Array.from({length:count},(_,i)=>i===0?index:neighbors[i-1]??index);
-}
-// Preserve the initial fling and the final cut. Stretch only the full ring → picked card.
-function drawTimelineOffset(t){
- const slow=Math.max(0,Math.min(1,(t-.32)/(.82-.32)));
- const added=DRAW_SLOW_EXTRA_MS*slow*slow*(3-2*slow);
- return (t*BLIND_BASE_MS+added)/BLIND_SHUFFLE_MS;
-}
-function drawLensEase(t,x1,y1,x2,y2){
- const cubic=(a,b,u)=>3*(1-u)**2*u*a+3*(1-u)*u*u*b+u**3;
- let lo=0,hi=1;
- for(let i=0;i<14;i++){const mid=(lo+hi)/2;if(cubic(x1,x2,mid)<t)lo=mid;else hi=mid}
- return cubic(y1,y2,(lo+hi)/2);
-}
-function drawLensFrames(){
- return Array.from({length:49},(_,i)=>{
-  const t=i/48;
-  const scale=t<=.09?1.08:t<.34?1.08-.17*drawLensEase((t-.09)/.25,.22,.7,.28,1)
-   :t<=.49?.91:t<.84?.91+.37*drawLensEase((t-.49)/.35,.27,.08,.21,1):1.28;
-  return {offset:drawTimelineOffset(t),transform:'scale('+scale.toFixed(5)+')'};
- });
-}
-// Sample a real orbit rather than interpolating straight lines between parked cards.
-function drawOrbitFrames(slot,count,rx,ry,picked){
- const smooth=t=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x)};
- return Array.from({length:25},(_,step)=>{
-  const t=step/24;
-  const spin=1-Math.pow(1-Math.min(1,t/.70),2);
-  const angle=-Math.PI/2+2*Math.PI*slot/count+2.55*spin-.55;
-  const pull=smooth((t-.51)/(picked?.31:.27));
-  const spread=(1-Math.pow(1-Math.min(1,t/.31),3))*(1-pull);
-  const x=Math.cos(angle)*rx*spread,y=Math.sin(angle)*ry*spread+(1-spread)*(picked?0:23*pull);
-  const tilt=(32*Math.sin(angle+.33)+12*spin)*(1-pull)-(picked?2*pull:0);
-  const zoom=.74+.26*smooth(t/.26)+(picked?.35:-.26)*pull;
-  const opacity=smooth(t/.105)*(1-smooth((t-(picked?.90:.51))/(picked?.10:.29)));
-  return {offset:drawTimelineOffset(t),opacity,transform:'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+tilt.toFixed(2)+'deg) scale('+zoom.toFixed(3)+')'};
- });
-}
-function setBlindDrawRing(openingRole=null){
- drawStack.getAnimations().forEach(animation=>animation.cancel());
- drawStack.animate(drawLensFrames(),{duration:BLIND_SHUFFLE_MS,easing:'linear',fill:'both'});
- const rx=Math.min(innerWidth*.30,227),ry=Math.min(innerHeight*.24,165);
- const cards=[...drawStack.children],winner=state.coverIndex%cards.length;
- const coverSlots=state.classic?[]:drawCoverSlots(state.coverIndex,cards.length,openingRole);
- const roleIndex=Math.max(0,ROLE_KEYS.indexOf(state.role));
- cards.forEach((card,n)=>{
-  const offset=(n-winner+cards.length)%cards.length,picked=offset===0;
-  card.dataset.draw=picked?'picked':'pass';
-  const hue=picked?coverHue(state.role,design):coverHue(ROLE_KEYS[(roleIndex+offset)%ROLE_KEYS.length],design>=7?design:(design+offset)%7);
-  card.style.setProperty('--classic-color',hue);
-  card.getAnimations().forEach(animation=>animation.cancel());
-  card.animate(drawOrbitFrames(n,cards.length,rx,ry,picked),{duration:BLIND_SHUFFLE_MS,easing:'linear',fill:'both'});
-  card.querySelector('.classicType').textContent=uiPhrase('For you');
-  const image=card.querySelector('img'),src=covers[coverSlots[offset]];
-  card.classList.remove('has-art');
-  image.onload=null;
-  if(!src){image.removeAttribute('src');return}
-  image.fetchPriority=picked?'high':'low';
-  image.onload=()=>{if(image.getAttribute('src')===src&&image.naturalWidth)card.classList.add('has-art')};
-  if(image.getAttribute('src')!==src)image.setAttribute('src',src);
-  if(image.complete&&image.naturalWidth)card.classList.add('has-art');
- });
+/* @embed ring-shuffle.js */
+// A cover is never a shuffle texture. Only showCover may expose a face.
+function revealBack(key){
+ if(reduced.matches)return null;
+ const style=shuffleBackFor(key);
+ return accordionBack({...style,color:state.classic?classicHue(key):style.color});
 }
 const MOTE_SVGS=[
  '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
@@ -985,9 +921,8 @@ const MOTE_SVGS=[
  '<svg viewBox="0 0 24 24"><path d="M11 2h2v4.6l2.3-2.3 1.4 1.4L13 9.4V11h1.6l3.7-3.7 1.4 1.4L17.4 11H22v2h-4.6l2.3 2.3-1.4 1.4L14.6 13H13v1.6l3.7 3.7-1.4 1.4L13 17.4V22h-2v-4.6l-2.3 2.3-1.4-1.4L11 14.6V13H9.4l-3.7 3.7-1.4-1.4L6.6 13H2v-2h4.6L4.3 8.7l1.4-1.4L9.4 11H11V9.4L7.3 5.7l1.4-1.4L11 6.6V2z"/></svg>'
 ];
 const unboxInsert=mailbox.querySelector('.insert');
-const unboxPrint=document.createElement('img');unboxPrint.alt='';unboxPrint.className='unbox-print';
 const unboxMark=document.createElement('span');unboxMark.className='unbox-mark';unboxMark.setAttribute('aria-hidden','true');
-unboxInsert.prepend(unboxPrint,unboxMark);
+unboxInsert.prepend(unboxMark);
 // The original role-specific routes. Keep the path geometry separate from the opening motion.
 // Family's blue envelope: silver-blue streams rise from the mouth, then fall outward.
 function familyFoilArc(phase,q){
@@ -1031,7 +966,7 @@ function playClassicFoil(j,bright){
    const strength=Math.min(1,t*6,(1-t)*5);
    return {offset:t,transform:'translate3d('+x*spanX+'px,'+y*spanY+'px,0) rotate('+(j===0?0:200*q*(.4+h))+'deg) scale('+(.64+.36*Math.sin(Math.PI*t))+')',opacity:strength*.94};
   });
-  bit.animate(frames,{duration:1170,delay:390+h*78,easing:'linear',fill:'both'});
+  bit.animate(frames,{duration:1430,delay:745+h*91,easing:'linear',fill:'both'});
  }
  motes.append(pieces);
 }
@@ -1063,11 +998,12 @@ function playWorkSnow(){
    return {offset:t,transform:'translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+rotation.toFixed(1)+'deg) scale('+scale.toFixed(3)+')',
     opacity:Math.min(t*11,1,(1-t)*3.8)*(soft?.7:1)};
   });
-  flake.animate(frames,{duration:1135+seed*185,delay:215+((n*29)%239),easing:'linear',fill:'both'});
+  flake.animate(frames,{duration:1320+seed*145,delay:685+((n*29)%189),easing:'linear',fill:'both'});
  }
  motes.append(pieces);
 }
-function showMagic(k,modern=false){
+/* @embed foil-burst.js */
+function showMagic(k){
  const j=Math.max(0,ROLE_KEYS.indexOf(k)),[,,roleBright,roleDark,,tag]=cast[j];
  // An already-shared blue card must keep its cover. Cool the animation palette
  // instead of changing the sender's card when reopening one of those links.
@@ -1077,40 +1013,15 @@ function showMagic(k,modern=false){
  const mark=k==='coworker'?workSnowflake:MOTE_SVGS[j];
  mailbox.querySelector('.wax').innerHTML=mark;
  unboxOverlay.querySelector('small').textContent='✦  '+tag.toUpperCase()+'  ✦';
- // Print the actual inside illustration on the note, not the glossy jacket cover.
- const illustration=!state.classic&&!applied
-  ?getComputedStyle(resultCard.querySelector('.village')).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1]:null;
- unboxPrint.hidden=!illustration;
- unboxMark.hidden=!!illustration;
- if(illustration)unboxPrint.src=illustration;
- else{unboxPrint.removeAttribute('src');unboxMark.innerHTML=mark}
+ // The scene belongs inside. Leave it hidden until the actual card opens.
+ unboxMark.innerHTML=mark;
  motes.replaceChildren();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ playBurstFoil(k==='coworker'||k==='family');
  if(k==='coworker'){playWorkSnow();return}
- if(!modern){playClassicFoil(j,bright);return}
- // The front layer reads as foil ejected from the opening; fine sugar flecks follow.
- const foil=['#fc536b','#ffce58','#70e9b0','#75ccff','#e791eb','#fff0a8'];
- const pieces=document.createDocumentFragment();
- const burstCount=innerWidth<600?118:156, coloredCount=innerWidth<600?94:124;
- const reach=Math.min(innerWidth*.46,600),height=Math.min(innerHeight*.42,380);
- for(let n=0;n<burstCount;n++){
-  const bit=document.createElement('i'),face=document.createElement('b');
-  const sugar=n>=coloredCount,side=n%2?1:-1,lane=n>>1;
-  const phase=lane+(side>0?71:0);
-  const u=(phase*29%89)/88,v=((phase*41+13)%97)/96;
-  const start=side*(6+v*27),spread=side*reach*(.34+u*.64);
-  const upward=height*(.40+v*.54),fall=Math.min(innerHeight*.35,290)*(.32+u*.62);
-  const size=sugar?2.6+u*2.8:5.5+u*8.5;
-  bit.dataset.foil=sugar?'sugar':['petal','ribbon','pane'][lane%3];
-  const props={'--start':start+'px','--crest':spread*.79+'px','--drift':spread+'px',
-   '--rise':-upward+'px','--fall':fall+'px','--chip':size+'px','--tone':sugar?'#fff1cc':foil[(lane+3*(n%2))%foil.length],
-   '--launch':Math.round(590+v*107+(sugar?125:(lane%5===0?150:0)))+'ms','--float':Math.round(890+u*190)+'ms',
-   '--angle':(u*170-85)+'deg','--roll':side*(200+v*360)+'deg'};
-  for(const [prop,val] of Object.entries(props))bit.style.setProperty(prop,val);
-  bit.append(face);pieces.append(bit);
- }
- motes.append(pieces);
+ playClassicFoil(j,bright);
 }
+
 const specials=[["I said I\u2019d get into the Christmas spirit. Now I need help getting out.", "\ud83d\udc27 \ud83c\udf84 \ud83d\udedf"], ["I wrapped your present all by myself. Could you untie my ears?", "\ud83d\udc30 \ud83c\udf80 \ud83c\udf81"], ["I picked out the prettiest ornament for you. I can\u2019t put it down.", "\ud83e\udebf \u2728 \ud83c\udf84"], ["I saved you half a gingerbread man. Which half was yours again?", "\ud83c\udf6a \ud83d\udc39 \ud83e\udd5b"], ["You said the tree needed more lights. I was standing too close.", "\ud83d\udc11 \ud83d\udca1 \ud83c\udf84"], ["I\u2019ll be there soon. First I have to let go.", "\ud83e\udda5 \ud83c\udf6c \u23f3"], ["A little bird told me you wanted a quiet Christmas. He\u2019s still here.", "\ud83d\udc3b \u2744\ufe0f \ud83d\udc26"], ["The sweater fits perfectly. I just have two sleeves left over.", "\ud83e\udd8a \ud83e\uddf6 \ud83c\udf81"]];
 
 const meanings=[
@@ -1180,7 +1091,7 @@ function quiz(friend){
  if(!reduced.matches)b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:210});return}
  xmasSfx.play('correct',e);
  reveal(uiPhrase(b.dataset.autoPicked?'Auto-selected':tries?'You got it!':'First try!')+'  ✦  '+uiPhrase(a),uiPhrase(a));
- if(!reduced.matches&&window.confetti)confetti({particleCount:42,spread:65,origin:{y:.62},colors:['#ba3932','#d9af63','#426956']})
+ if(!reduced.matches)celebrateLandedCard(card,sec,undefined,true);
  });quizLabel(b,a);b.dataset.letter='ABC'[j];b.style.setProperty('--idx',j);
  });
  box.append(status);box.insertAdjacentHTML("beforeend",soundButton);xmasSfx.refresh();paintLocalizedInterface();quizLabel(button('',()=>reveal(''),'skipQ'),scratchMode?'Skip to scratch':'Reveal message');
@@ -1310,11 +1221,18 @@ album.innerHTML='<div class="album-head"><h2 id="albumTitle"></h2><button type="
 document.body.append(album);
 album.querySelector('button').onclick=()=>album.close();
 const wrapBtn=bookTools.firstElementChild,stampBtn=bookTools.lastElementChild;
+function paintClassicSample(sample){
+ const text=document.createElement('em');
+ text.textContent='For you';
+ sample.classList.add('classicWrap');
+ sample.style.backgroundColor=classicHue(state.role);
+ sample.replaceChildren(jacket.querySelector('.tarot-engraving').cloneNode(true),text);
+}
 function updateBookTools(){
  const front=wrapBtn.firstElementChild;
  front.style.backgroundImage=state.classic?'none':'url("'+covers[state.coverIndex]+'")';
- front.textContent=state.classic?'For you':'';
- front.style.backgroundColor=state.classic?coverHue(state.role,design):'';
+ if(state.classic)paintClassicSample(front);
+ else{front.replaceChildren();front.classList.remove('classicWrap');front.style.backgroundColor=''}
  stampBtn.firstElementChild.dataset.stamp=String(state.postmark);
 }
 /* @embed choose-set.js */
@@ -1325,6 +1243,9 @@ function coverHue(key,id){
  const tones=['#9e2a56','#5c3ec2','#8a143a','#264d7a','#a1364c','#195044','#b83b24','#2a4994'];
  return id>=7?tones[Math.max(0,ROLE_KEYS.indexOf(key))]:['#822734','#680710','#92212a','#973235','#245244','#993833','#27385a'][id];
 }
+function classicHue(key){
+ return state.classicColor||coverHue(key,design);
+}
 function syncFoldFace(){
  const foldFace=document.getElementById('outside');
  foldFace.classList.toggle('plain',!!state.classic);
@@ -1334,7 +1255,7 @@ function syncFoldFace(){
  foldFace.style.backgroundImage=image;
  foldFace.style.setProperty('--fold-cover-art',image);
 }
-const showCover=(onFinish,musical=false,tarotBack=null)=>{
+const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
  const index=state.coverIndex;
  const oldFocus=document.activeElement;
  const main=document.querySelector('main');
@@ -1344,7 +1265,7 @@ const showCover=(onFinish,musical=false,tarotBack=null)=>{
  isUnboxing=true;
  if(state.classic){
   artwork.removeAttribute('src');artwork.alt='';
-  jacket.style.setProperty('--classic-color',coverHue(state.unwrapData?.k||state.role,design));
+  jacket.style.setProperty('--classic-color',classicHue(state.unwrapData?.k||state.role));
  }else{
   artwork.alt=coverNames[index];artwork.src=covers[index];
  }
@@ -1355,6 +1276,7 @@ const showCover=(onFinish,musical=false,tarotBack=null)=>{
   jacket.classList.add('tarot');
  }
  jacket.classList.toggle('classic',!!state.classic);
+ jacket.classList.toggle('still',still);
  jacket.hidden=false;
  main.inert=true;
  if(!unboxOverlay.classList.contains('hidden'))unboxOverlay.inert=true;
@@ -1405,47 +1327,71 @@ function openScene(key,label,done,shuffle=false,draw=null){
  overlay.classList.remove('hidden');main.inert=true;
  const accordion=shuffle==='accordion'&&!reduced.matches;
  const shuffling=(shuffle===true||shuffle==='on')&&!reduced.matches;
- overlay.classList.toggle('blind-shuffling',shuffling||accordion);drawStack.hidden=!shuffling;
- if(shuffling)setBlindDrawRing(key);
+ overlay.classList.toggle('blind-shuffling',shuffling||accordion);
+ drawStack.hidden=!shuffling;
+ if(!reduced.matches)prepareAccordion();
  unboxSlotLabel.textContent=label;
- overlay.style.setProperty('--time','1.55s');
+ overlay.style.setProperty('--time',ENVELOPE_MS+'ms');
  if(!state.classic){const warm=new Image();warm.src=covers[state.coverIndex]}
- let timer=null,stopAccordion=null;
+ let timer=null,stopShuffle=null,back=null,finished=false;
+ const cues=[];
+ function sound(at,kind){
+  cues.push(setTimeout(()=>xmasSfx.cue(kind),at));
+ }
  skip.focus({preventScroll:true});
+ function clearStage(){
+  clearTimeout(timer);cues.forEach(clearTimeout);
+  stopShuffle?.();stopShuffle=null;
+  skip.onclick=null;
+  drawStack.hidden=true;
+  motes.replaceChildren();
+  unboxInsert.querySelector('canvas')?.remove();
+ }
  function finish(){
-  clearTimeout(timer);stopAccordion?.();skip.onclick=null;isUnboxing=false;
-  main.inert=false;
-  overlay.classList.add('hidden');overlay.classList.remove('blind-shuffling');drawStack.hidden=true;motes.replaceChildren();
+  if(finished)return;
+  finished=true;
+  clearStage();
+  main.inert=false;isUnboxing=false;
+  overlay.classList.add('hidden');overlay.classList.remove('blind-shuffling');
   done();
  }
- const open=()=>{
-  skip.onclick=null;
-  showCover(finish,true);
- };
- const startEnvelope=()=>{
-  // Hand the exact winning back to the cover. The face is attached only
-  // now, after the shuffle and pick have finished.
-  const back=stopAccordion?.back;
-  stopAccordion?.();stopAccordion=null;
-  if(back){
-   skip.onclick=null;
-   showCover(finish,true,back);
-   return;
-  }
-  drawStack.hidden=true;overlay.classList.remove('blind-shuffling');
-  showMagic(key,shuffling||accordion);
-  timer=setTimeout(open,reduced.matches?60:1800);
- };
+ function reveal(){
+  if(finished)return;
+  // Move the original canvas, including the winner's exact ink and grain.
+  clearStage();
+  showCover(finish,true,reduced.matches?null:back);
+ }
  skip.onclick=event=>{if(event?.isTrusted)christmasMusic.open(event);finish()};
  if(accordion){
-  stopAccordion=playAccordionDeck(overlay,draw,shuffleBackFor(key));
-  if(stopAccordion)timer=setTimeout(startEnvelope,ACCORDION_DURATION);
-  else startEnvelope();
- }else if(shuffling)timer=setTimeout(startEnvelope,BLIND_SHUFFLE_MS);
- else startEnvelope();
+  const savedColor=state.classic&&state.unwrapData?classicHue(key):null;
+  stopShuffle=playAccordionDeck(overlay,draw,shuffleBackFor(key),savedColor);
+  if(stopShuffle){
+   back=stopShuffle.back;
+   if(state.classic&&stopShuffle.color)state.classicColor=stopShuffle.color;
+   timer=setTimeout(reveal,ACCORDION_DURATION);
+   return;
+  }
+  overlay.classList.remove('blind-shuffling');
+ }
+ if(shuffling){
+  stopShuffle=setBlindDrawRing(key);
+  if(stopShuffle){
+   back=stopShuffle.back;
+   for(let i=0;i<BLIND_DRAW_COUNT;i+=4)sound(215+i*1250/BLIND_DRAW_COUNT,'flick');
+   sound(1620,'fan');sound(RING_LIFT_MS+20,'lift');sound(RING_LIFT_MS+420,'fan');
+   timer=setTimeout(reveal,BLIND_SHUFFLE_MS);
+   return;
+  }
+  overlay.classList.remove('blind-shuffling');
+ }
+ back=revealBack(key);
+ if(back)unboxInsert.append(back);
+ showMagic(key);
+ if(back){sound(693,'pleat');sound(1160,'lift')}
+ timer=setTimeout(reveal,reduced.matches?60:ENVELOPE_MS);
 }
 replay.textContent='Unfold card';
-replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic.open(event,true);stopChoice?.();showCover(()=>unfold(false),true)};
+replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic.open(event,true);stopChoice?.();showCover(()=>unfold(false),true,revealBack(state.role))};
 
 function openBlindBox(avoidCurrentRole,event){
  if(isUnboxing)return;
@@ -1641,30 +1587,33 @@ function cardData(){
  return {
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
+   classicColor:state.classic?state.classicColor:null,
    rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
    e:[...state.emojis],m:state.message.trim()||'Merry Christmas, you chaotic legend!',
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
 }
-function getCurrentCardUrl(){
- return 'https://animatedxmascards.com/#card='+encodePayload(cardData());
+function getCurrentCardUrl(data){
+ return 'https://animatedxmascards.com/#card='+encodePayload(data);
 }
+/* @embed share-opening.js */
 function updateShareLabels(){
  const label=localFile?'Save card file':'Copy link';
  btnResultCopy.textContent=applied?(localFile?'File (no photo)':'Link (no photo)'):label;
  btnCopyLink.firstElementChild.textContent=applied?label+' without photo':label;
 }
-async function shareCard(offline){
- const trigger=offline?.currentTarget;
- if(!localFile&&offline!==true){
-   if(applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
-   copyText(getCurrentCardUrl(),applied?'Link copied without photo. Save the image to include it.':'Card link copied!',offline?.currentTarget);
+function shareCard(event){
+ const trigger=event.currentTarget;
+ if(!localFile&&applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
+ chooseOpening(cardData(),localFile?'Save card file':'Copy link',async data=>{
+  if(!localFile){
+   copyText(getCurrentCardUrl(data),applied?'Link copied without photo. Save the image to include it.':'Card link copied!',trigger);
    return;
- }
- // A file URL is private to this device. Package a fresh document with only the intended card.
- if(!await downloadInteractiveCard(cardData(),'Holiday-Card.html'))return;
- const message=applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.';
- if(trigger)showNearbyFeedback(trigger,message);else showToast(message);
+  }
+  // A file URL is private to this device. Package only the intended card.
+  if(!await downloadInteractiveCard(data,'Holiday-Card.html'))return;
+  showNearbyFeedback(trigger,applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.');
+ });
 }
 function downloadInteractiveCard(data,filename){
  const html=originalDocument.replace('<meta name="gift" content="">','<meta name="gift" content="'+encodePayload(data)+'">');
@@ -1679,7 +1628,7 @@ function previewCard(from,event){
  state.cameFromBuilder=true;
  state.previewFrom=from;
  state.unwrapData=cardData();
- if(!isUnboxing){christmasMusic.open(event,true);showCover(()=>showScreen('unwrap'),true);}
+ if(!isUnboxing){christmasMusic.open(event,true);showCover(()=>showScreen('unwrap'),true,revealBack(state.role));}
 }
 
       // =========================================================
@@ -1703,16 +1652,17 @@ send.onclick=async()=>{
  }catch(e){if(e.name==='AbortError')return}
  quizLabel(pictureStatus,'Save the PNG first, then attach it to your message.');
 };
-saveCardFile.onclick=async()=>{
- if(!pictureData)return;
- const data=pictureData;
- saveCardFile.disabled=true;
- try{
-  const ok=await downloadInteractiveCard(data,'Holiday-Card.html');
-  if(pictureData!==data)return;
-  quizLabel(pictureStatus,ok?'Card file saved. Open it in a browser.':'Could not save the card file. Try again.');
- }catch{if(pictureData===data)quizLabel(pictureStatus,'Could not save the card file. Try again.')}
- finally{saveCardFile.disabled=false;}
+saveCardFile.onclick=()=>{
+ const picture=pictureData;
+ if(!picture)return;
+ chooseOpening(picture,'Save card file',async data=>{
+  saveCardFile.disabled=true;
+  try{
+   const ok=await downloadInteractiveCard(data,'Holiday-Card.html');
+   if(pictureData===picture)quizLabel(pictureStatus,ok?'Card file saved. Open it in a browser.':'Could not save the card file. Try again.');
+  }catch{if(pictureData===picture)quizLabel(pictureStatus,'Could not save the card file. Try again.')}
+  finally{saveCardFile.disabled=false}
+ });
 };
 const byId=id=>document.getElementById(id), chooser=byId('coverFile'),cropBox=byId('cropBox'),crop=byId('cropImage'),brush=crop.getContext('2d'),zoom=cropBox.querySelector('[type=range]'),greeting=cropBox.querySelector('[type=checkbox]');
 
@@ -2153,9 +2103,11 @@ async function copyVoiceUrl(url){
  try{return document.execCommand('copy')}catch{return false}finally{input.remove();shareVoice.focus()}
 }
 shareVoice.textContent=localFile?'Save voice card':'Share voice card';
-shareVoice.onclick=async()=>{
+shareVoice.onclick=()=>{
  if(!voiceCardData)return;
- const data=voiceSharePayload(voiceCardData,tone);
+ chooseOpening(voiceSharePayload(voiceCardData,tone),localFile?'Save voice card':'Share voice card',sendVoiceCard);
+};
+async function sendVoiceCard(data){
  if(localFile){if(await downloadInteractiveCard(data,'Voice-Christmas-Card.html'))voiceShareStatus.textContent=uiPhrase('Voice card file saved');return}
  const url=voiceShareUrl(data);
  if(navigator.share){
@@ -2164,7 +2116,7 @@ shareVoice.onclick=async()=>{
  }
  const ok=await copyVoiceUrl(url);
  voiceShareStatus.textContent=uiPhrase(ok?(voiceCardOwner&&applied?'Link copied without the photo':'Voice card link copied'):'Unable to copy the voice card link');
-};
+}
 const rig=document.createElement('div'),paper=document.createElement('div'),fallback=document.createElement('div');
 rig.className='voiceRig';paper.className='foldingPage';fallback.className='paperJaw';
 const spellSnow=document.createElement('canvas');spellSnow.className='spellSnow';spellSnow.setAttribute('aria-hidden','true');
@@ -2616,8 +2568,7 @@ function renderUnwrap() {
           unwrapRevealedArea.classList.add('hidden');
         }
 
-        if (!silentOpen)christmasMusic.openedAfter(!reduced.matches&&typeof window.confetti==='function'
-          ?window.confetti({particleCount:75,spread:70,origin:{y:.56},colors:role.confettiColors}):null);
+        if (!silentOpen)christmasMusic.openedAfter(celebrateLandedCard(unwrapCard,screenUnwrap,role.confettiColors));
       }
 
       // =========================================================
@@ -3013,25 +2964,70 @@ let scratchMode=false,foldRun=0,folioContext=null;
 const folioDesk=byId('desk');
 // Keep the question centered in the stage, independent of the hinge or note position.
 folioDesk.append(folioQuiz);
-// A smaller final flourish belongs to the static card, outside the modal top layer.
-function celebrateLandedCard(card,sec){
- if(reduced.matches||typeof window.confetti!=='function')return null;
- return new Promise(resolve=>requestAnimationFrame(()=>{
-  if(reduced.matches||folio.open||isUnboxing||sec.classList.contains('hidden')){resolve();return}
-  const bounds=card.getBoundingClientRect();
-  if(!bounds.width||!bounds.height){resolve();return}
-  const clamp=(value,low,high)=>Math.min(high,Math.max(low,value));
-  const y=clamp((bounds.top+bounds.height*.67)/innerHeight,.28,.76);
-  const bursts=[];
-  try{
-   for(const side of [-1,1]){
-    const x=clamp((bounds.left+bounds.width*(side<0?.24:.76))/innerWidth,.14,.86);
-    bursts.push(window.confetti({particleCount:27,angle:90+side*-32,spread:48,startVelocity:35,
-     gravity:1.08,decay:.93,ticks:76,scalar:.83,zIndex:1200,disableForReducedMotion:true,
-     origin:{x,y},colors:['#f76f76','#f7c963','#87dabb','#fff0c5','#9acaf2']}));
+// Paper from the card's shoulders, then two taller side jets of gold stars.
+// Confetti runs in its own layer inside the active dialog when answering a quiz.
+let stopCelebration=null;
+function celebrateLandedCard(card,sec,colors=['#f76f76','#f7c963','#87dabb','#fff0c5','#9acaf2'],quick=false){
+ if(reduced.matches||document.hidden||!window.confetti?.create)return null;
+ stopCelebration?.();
+ return new Promise(resolve=>{
+  const modal=sec===folio;
+  function visible(){
+   if(document.hidden)return false;
+   if(modal)return folio.open&&!reduced.matches;
+   if(reduced.matches||folio.open||isUnboxing)return false;
+   return !sec.classList.contains('hidden');
+  }
+  const layer=document.createElement('canvas');
+  layer.setAttribute('aria-hidden','true');
+  layer.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:39';
+  const fire=window.confetti.create(layer,{resize:true,disableForReducedMotion:true});
+  const watch=new MutationObserver(()=>{if(!visible())stop()});
+  let frame,timer;
+  function stop(){
+   if(stopCelebration!==stop)return;
+   stopCelebration=null;
+   clearTimeout(timer);cancelAnimationFrame(frame);
+   watch.disconnect();
+   document.removeEventListener('visibilitychange',stop);
+   reduced.removeEventListener('change',stop);
+   fire.reset();layer.remove();resolve();
+  }
+  stopCelebration=stop;
+  document.addEventListener('visibilitychange',stop);
+  reduced.addEventListener('change',stop);
+  watch.observe(sec,{attributes:true,attributeFilter:['class','open']});
+  frame=requestAnimationFrame(()=>{
+   const bounds=card.getBoundingClientRect();
+   if(!visible()||!bounds.width||!bounds.height){stop();return}
+   (modal?folio:document.body).append(layer);
+   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+   const w=layer.clientWidth,h=layer.clientHeight;
+   const count=Math.round(clamp(36+w*h/37000,46,88)*(quick?.62:1));
+   const speed=clamp(h*.052+11,29,98);
+   const y=clamp((bounds.top+bounds.height*.69)/h,.48,.78);
+   const bursts=[];
+   function wave(stars){
+    if(!visible()){stop();return}
+    for(const side of [-1,1]){
+     // A narrower cone on tall screens keeps both arcs in view.
+     const angle=clamp(Math.atan2(w*.31,h*.64)*180/Math.PI,12,53);
+     const x=clamp((bounds.left+bounds.width*(.5+side*.25))/w,.21,.79);
+     bursts.push(fire({
+      particleCount:count,colors:stars?['#ffdc84','#ffeac3','#edac48','#fffbea']:colors,
+      shapes:stars?['star','circle','square']:['square','square','circle'],
+      origin:stars?{x:.5+side*.46,y:Math.max(.73,y)}:{x,y},
+      angle:90+side*angle*(stars?.86:-.58),spread:stars?44:55+angle,
+      startVelocity:speed*(stars?1.08:.83),decay:.938,gravity:clamp(h/765,.85,1.65),
+      ticks:quick?72:109,scalar:(stars?.84:1.08)*(w<550?.86:1)
+     }));
+    }
+    if(stars)Promise.allSettled(bursts).then(stop);
    }
-  }finally{Promise.allSettled(bursts).then(resolve)}
- }));
+   wave(false);
+   timer=setTimeout(()=>wave(true),quick?100:165);
+  });
+ });
 }
 function finishFold({forVoice=false}={}){
  xmasSfx.stop();
@@ -3132,7 +3128,7 @@ async function unfold(friend=false,prePicture=null){
   const wctx=written.getContext('2d');
 
   const roleIdx=Math.max(0,ROLE_KEYS.indexOf(data.k));
-  const coverColor=coverHue(data.k,design);
+  const coverColor=state.classic?classicHue(data.k):coverHue(data.k,design);
   sheet.style.setProperty('--cover',coverColor);
   folio.style.setProperty('--folio-lo',cast[roleIdx]?cast[roleIdx][3]:'#3b2f45');
   // Reserve the actual controls height. Keep all answers reachable, including
@@ -3531,7 +3527,7 @@ async function unfold(friend=false,prePicture=null){
        xmasSfx.play('correct',e);
        b.classList.add('correct');
        stopChoice?.();quizLabel(title,b.dataset.autoPicked?'Auto-selected. Opening your card…':'Spot on! Opening your card…');
-       if(window.confetti)confetti({particleCount:36,spread:60,origin:{y:.6},colors:['#ba3932','#d9af63','#426956']});
+       celebrateLandedCard(folioQuiz,folio,undefined,true);
        ctx.timer=setTimeout(()=>proceed(uiPhrase(a)),620);
       }else{
        b.disabled=true;
@@ -3617,12 +3613,20 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
         if(decoded){
           state.unwrapData=decoded;
           setPostmark(decoded.postmark);setCoverIndex(decoded.coverIndex);state.classic=decoded.classic===true;
+          state.classicColor=decoded.classicColor;
           manualLayout=decoded.auto===true||typeof decoded.wide!=='boolean'?null:decoded.wide;
           fitDevice();scratchMode=decoded.scratch===true;
           restorePair(decoded);
           state.cameFromBuilder=false;
           const k=decoded.k;
-          openScene(k,decoded.to||ROLES[k].toLabel,()=>showScreen('unwrap'));
+          // Only the staging is shuffled here. The saved card, postmark and
+          // message have already been restored and must never be redrawn.
+          const unwrap=()=>showScreen('unwrap');
+          if(decoded.opening==='direct'||reduced.matches)showCover(unwrap,true,null,true);
+          else{
+            const mode=decoded.opening==='shuffle'?'accordion':decoded.opening==='ring'?'on':false;
+            openScene(k,decoded.to||ROLES[k].toLabel,unwrap,mode,mode==='accordion'?accordionDraw():null);
+          }
           return;
         }
         showToast('This card could not be opened. Check that the link is complete.');
