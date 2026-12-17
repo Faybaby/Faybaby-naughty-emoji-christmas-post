@@ -910,6 +910,7 @@ const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
+const heroCoverPriority=/* @embed heroCoverPriority */[];
 let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false,heroCoverPeek=null;
 let heroCoverBag=[],heroNextGroup=null,heroNextImages=[];
 const heroShown=new Set([0]);
@@ -925,8 +926,10 @@ function prepareHeroCoverGroup(){
    const j=Math.floor(Math.random()*(i+1));
    [available[i],available[j]]=[available[j],available[i]];
   }
-  if(available[0]===heroCoverGroup)[available[0],available[1]]=[available[1],available[0]];
-  heroCoverBag=available;
+  // Bring the two recurring characters back sooner, not in a long clump.
+  const featured=available.filter(i=>heroCoverPriority[i]),others=available.filter(i=>!heroCoverPriority[i]);
+  while(featured.length||others.length)heroCoverBag.push(...featured.splice(0,2),...others.splice(0,1));
+  if(heroCoverBag[0]===heroCoverGroup)[heroCoverBag[0],heroCoverBag[1]]=[heroCoverBag[1],heroCoverBag[0]];
  }
  heroNextGroup=heroCoverBag.shift();
  heroNextImages=heroCoverGroups[heroNextGroup].map(i=>{

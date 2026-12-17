@@ -14,11 +14,16 @@ assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must 
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
 // Each row is a coordinated left, right and center trio.
 const heroCoverGroups=[
- [115,108,47], [120,113,125], [118,112,62],
- [122,114,61], [117,115,124], [119,109,136]
+ [115,108,114], // The requested opening composition.
+ [120,113,125], [118,112,62], [122,111,61], [117,109,124],
+ [45,48,136], [59,127,139]
 ].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.flat().every(i=>i>=0),'Missing featured homepage cover');
-const embed={heroCoverGroups,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const heroCoverPriority=heroCoverGroups.map(group=>{
+ const names=group.map(i=>pairs[i].name);
+ return names.some(n=>n.startsWith('Niu Lai'))&&names.some(n=>n.startsWith('Nailong'));
+});
+const embed={heroCoverGroups,heroCoverPriority,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(id+44)+'.webp)}').join('\n');
 const template=read('index.html')

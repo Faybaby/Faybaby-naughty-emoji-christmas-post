@@ -13,13 +13,15 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
 }
 a.equal(index,131);
 const coverPairs=require('../src/covers.json');
-const featureArt=[[115,108,47],[120,113,125],[118,112,62],[122,114,61],[117,115,124],[119,109,136]];
+const featureArt=[[115,108,114],[120,113,125],[118,112,62],[122,111,61],[117,109,124],[45,48,136],[59,127,139]];
 for(let slot=0;slot<3;slot++)a.equal(new Set(featureArt.map(group=>group[slot])).size,featureArt.length);
-a.deepEqual(featureArt[0],[115,108,47]);
+a.deepEqual(featureArt[0],[115,108,114]);
+const preferred=[false,true,true,true,true,false,false];
 const featured=featureArt.map(row=>row.map(art=>coverPairs.findIndex(p=>p.image===art)));
 a(featured.flat().every(i=>i>=0));
 for(const page of [html,offline]){
  a(page.includes('const heroCoverGroups='+JSON.stringify(featured)));
+ a(page.includes('const heroCoverPriority='+JSON.stringify(preferred)));
  const start=page.indexOf('const heroCoverGroups='),end=page.indexOf("window.addEventListener('pageshow',syncHeroCoverTimer);",start);
  a(start>=0&&end>start);
  let timer;const imagePaths=[],preloaded=[];
@@ -39,7 +41,9 @@ for(const page of [html,offline]){
   }
   timer();
   a(imagePaths.every((art,j)=>art!==before[j]));
-  a(featureArt.some(group=>group.join('/')===imagePaths.join('/')));
+  const pick=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
+  a(pick>=0);
+  if(i<6)a.equal(preferred[pick],i%3<2);
   if(seen.size===featureArt.length)seen.clear();
   a(!seen.has(imagePaths.join('/')));seen.add(imagePaths.join('/'));
  }
