@@ -44,15 +44,9 @@ heroCoverGroups.slice(3,-1).forEach(group=>{
  const nai=names.filter(n=>n.startsWith('Nailong')).length;
  assert(niu+nai===0||(niu>0&&nai>0&&niu+nai===3),'Do not mix other illustrations into character trios');
 });
-// The warm amber envelope draws from a curated warm-cover bag. Match by asset
-// number so older saved cover indices keep their meaning.
-const warmCoverImages=new Set([44,45,49,50,52,55,59,62,66,67,69,111,112,114,115,119,122,124,125,130,134,138,139,140,142]);
-const blueCoverImages=new Set([48,53,56,57,58,61,108,110,113,117,118,120,123,126,129,133,135,136,137,141]);
-const warmCoverPool=pairs.flatMap((p,i)=>warmCoverImages.has(p.image)?[i]:[]);
-const blueCoverPool=pairs.flatMap((p,i)=>blueCoverImages.has(p.image)?[i]:[]);
-assert(warmCoverPool.length>=10&&warmCoverPool.every(i=>!blueCoverPool.includes(i)));
 // Deck IDs can repeat. Keep each paper colour alongside its own illustration.
 for(const p of pairs)assert(/^#[0-9a-f]{6}$/i.test(p.backColor),'Missing or invalid backColor on cover '+p.image);
+for(const p of pairs)assert(p.foldFocus==null||Number.isFinite(p.foldFocus)&&p.foldFocus>=0&&p.foldFocus<=100,'Invalid foldFocus on cover '+p.image);
 const roleKeys=new Set(['crush','bestie','lover','mom','dad','sibling','coworker','family']);
 // Backs are independent of the numbered cover catalog. Embed only configured
 // artwork so the hosted and downloaded shuffles use the same local images.
@@ -70,7 +64,7 @@ for(const [role,back] of Object.entries(shuffleBacks)){
   back.image='data:image/'+type+';base64,'+asBase64(back.image);
  }
 }
-const embed={shuffleBacks,warmCoverPool,coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const embed={shuffleBacks,foldFocus:pairs.map(p=>p.foldFocus??50),coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(scenes[id].image??id+44)+'.webp)}').join('\n');
 const template=read('index.html')
@@ -425,7 +419,13 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
  const graph=[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:title,item:seo.origin+path}]}];
  fs.writeFileSync(file,themedPage(seo.layout(path,title,desc,utility(key,copy),graph,contentCss,{crumb:key[0].toUpperCase()+key.slice(1),titleTag})));
 }
-const indexed=[{path:'/',images:heroCoverGroups[0].map(i=>pairs[i].image) },...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))];
+const snowfall=require('./src/snowfall.cjs');
+const indexed=[
+ {path:'/',images:heroCoverGroups[0].map(i=>pairs[i].image)},
+ {path:snowfall.path,images:snowfall.images},
+ ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
+ ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
+];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+indexed.map(({path,images})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+'</url>').join('\n')+'\n</urlset>');
 fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
@@ -457,4 +457,5 @@ site=site.replace(/<script>([\s\S]*?)<\/script>/g,(tag,js)=>js.length<900?tag:'<
 site=site.replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');
 assert(Buffer.byteLength(site)<100*1024,'Hosted HTML size: '+Buffer.byteLength(site));
 fs.writeFileSync(output+'index.html',site);
+snowfall.build(output,{writeHash,hostedMusic,guideFont});
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');

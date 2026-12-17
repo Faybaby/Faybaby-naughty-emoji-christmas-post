@@ -10,7 +10,7 @@ function recording(id,label,width,height){
  const file='/gameplay/spring-'+id;
  return `<a class="ax-film ax-film--${id}" href="${file}.mp4" data-recording aria-labelledby="film-play film-${id}" aria-describedby="film-story">
   <img loading="lazy" decoding="async" width="${width}" height="${height}" src="${file}.webp" alt="">
-  <span class="ax-film-duration" aria-hidden="true">10.5 s</span>
+  <span class="ax-film-duration" aria-hidden="true">8.7 s</span>
   <span class="ax-film-label"><span class="ax-film-play">${play}</span><span data-film-name id="film-${id}">${label}</span></span>
  </a>`;
 }

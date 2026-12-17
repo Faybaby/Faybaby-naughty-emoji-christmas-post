@@ -28,7 +28,29 @@ const missing=fs.readFileSync('dist/404.html','utf8');
 a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
-a.equal((sitemap.match(/<loc>/g)||[]).length,20);
+a.equal((sitemap.match(/<loc>/g)||[]).length,21);
+const snowPath='/snowfall-christmas-cards/',snowCover='/snowfall-share.jpg';
+const ideas=web.match(/<section id="card-ideas"[^>]*>[\s\S]*?<\/section>/)?.[0];
+a.equal(web.split('href="'+snowPath+'"').length-1,1,'Keep a single homepage link to the snow card');
+a.match(ideas,/<a\b[^>]*href="\/snowfall-christmas-cards\/"[^>]*>Snowy Christmas Cards with Music<\/a>/);
+a(web.includes('<title>Free Animated Christmas Cards to Send by Text | Animated Xmas Cards</title>'));
+a(web.includes('<h1>Free Animated<br><span>Christmas Cards</span></h1>'));
+const snowEntry=sitemap.split('</url>').find(entry=>entry.includes('<loc>'+origin+snowPath+'</loc>'));
+a(snowEntry?.includes('<image:loc>'+origin+snowCover+'</image:loc>'));
+a(!/<loc>[^<]*[?#]/.test(sitemap),'Sitemap must only contain public landing pages');
+const snowPage=fs.readFileSync('dist'+snowPath+'index.html','utf8');
+a(snowPage.includes('property="og:image" content="'+origin+snowCover+'"'));
+a(fs.statSync('dist'+snowCover).size>0);
+a(snowPage.replaceAll('&amp;','&').includes('<title>Animated Christmas Cards with Falling Snow & Music | Animated Xmas Cards</title>'));
+a.deepEqual([...snowPage.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gs)].map(([,title])=>title.replace(/<[^>]+>/g,'')),['Animated Christmas Cards with Falling Snow']);
+a(snowPage.includes('<h2>Send a snowy Christmas card with music</h2>'));
+a(!/<meta[^>]*name="robots"[^>]*noindex/i.test(snowPage));
+const snowGraph=JSON.parse(snowPage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+const snowFaq=snowGraph.find(entry=>entry['@type']==='FAQPage').mainEntity;
+a(snowFaq.length>0);
+for(const question of snowFaq){
+ a(snowPage.includes('<summary>'+question.name+'</summary><p>'+question.acceptedAnswer.text+'</p>'),'FAQ answers must be readable outside structured data');
+}
 const {init}=require('../src/site-theme.cjs');
 const themeAsset=web.match(/src="(\/assets\/site-theme\.[^"]+\.js)"/)[1];
 const themes=fs.readFileSync('dist'+themeAsset,'utf8');
@@ -147,7 +169,7 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 20 sitemap pages, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 21 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
 
 // The same palette tokens serve the plain paper, printed text, and wax buttons.
 const daylight=fs.readFileSync('src/site-theme.css','utf8');

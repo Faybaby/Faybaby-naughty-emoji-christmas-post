@@ -4,7 +4,7 @@ This folder is an internal source of truth. It is **not** published by the websi
 
 ## Start here
 
-- `search-map.json`: 20 canonical pages. Each row gives its job, who it serves, the first existing answer block, and the source which proves that answer exists. A query marked `target_unverified` is a target, not a measured search.
+- `search-map.json` covers 21 canonical pages. Each row gives its job, who it serves, the first existing answer block, and the source which proves that answer exists. Treat queries marked `target_unverified` as hypotheses.
 - `observations.json`: dated Google Search Console observations. Missing metrics are `null`, not zero. Keep query-level observations separate from traffic totals.
 - `../tests/search-map.cjs`: checks coverage against the generated sitemap, validates answer blocks in the raw HTML, checks metadata consistency and its connection to the site, and rejects invented metrics.
 
@@ -17,6 +17,19 @@ Run `npm test` when pages or their answer blocks change. Update the mapping when
 3. Attach the first observed query to an existing row when the intent matches. If a different page is showing, note it without changing titles or internal links. When there is a new intent, list the answer gap before proposing changes.
 4. Make one change at a time only after approval if it affects copy, layouts, product functionality, page titles or URLs, index rules, or public content. Compare similar time windows; record Christmas season and rollout dates as possible confounders.
 5. Run GEO separately. A question in the GEO checklist is an experiment seed, not a proven search term or citation. Record platform, time, exact prompt, output URLs, and repeatability before making claims.
+
+## Snowfall launch check
+
+The seasonal music and snow trends informed the design. Neither establishes demand for a greeting card. Keep their Trends buckets out of the search observations.
+
+1. Inspect `/` and `/snowfall-christmas-cards/` separately in Search Console. Check the index status and Google's selected canonical. Use the exact page filter in Performance for each URL over the same dates. Record the queries, impressions and clicks separately.
+2. To find relevant queries in either word order, try the custom regex `(?i)\b(e[ -]?)?cards?\b.*(music|snow)|(music|snow).*\b(e[ -]?)?cards?\b`. Read the matching queries to confirm card intent. Keep generic homepage searches separate.
+3. Share the public sample URL through an existing channel. Use edge request logs to count successful GETs for `snow_sample_open.txt` → `snow_make_start.txt` → `snow_link_copied.txt` under `/snowfall-christmas-cards/`. Filter out tests and bots. A successful copy does not establish delivery.
+4. Look for both relevant impressions on the snow page and sample visitors starting a card. If visitors open the sample but rarely start, test the card and its button first. Consider a music page only if card queries with music persist.
+
+For the phone wallpapers, filter for `wallpaper` and `lock screen` separately from card searches. Check Image Search and Web Search independently. The `#wallpapers` link opens the gallery on the same page. Full-size JPG requests under `/wallpapers/` can indicate interest in the artwork. They also include previews and crawlers and cannot verify saves or card sends. The page loads only WebP thumbnails in the gallery.
+
+Each action triggers at most one request per public sample page load. Personal cards, Global Privacy Control and Do Not Track are excluded. Reloads can count again. If edge logs are unavailable, leave counts unknown. Search Console cannot attribute individual actions to queries. Keep private card URLs and personal text out of analytics.
 
 ## First GEO benchmark seeds
 

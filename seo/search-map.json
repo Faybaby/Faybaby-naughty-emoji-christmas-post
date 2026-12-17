@@ -70,6 +70,67 @@
       ]
     },
     {
+      "path": "/snowfall-christmas-cards/",
+      "topic": "make and send a snowy card with optional music",
+      "mappings": [
+        {
+          "query": "animated christmas cards with falling snow",
+          "intent": "try a Christmas card with animated snowfall",
+          "source": "proposed",
+          "component": "snowy carousel sample",
+          "within": {
+            "start": "id=\"sample\"",
+            "end": "</div>",
+            "answer": "Scratch the gold foil to reveal a wish. Play a little Christmas music while the snow falls."
+          }
+        },
+        {
+          "query": "animated christmas cards with music",
+          "intent": "listen to the card before choosing whether to include music",
+          "source": "proposed",
+          "component": "music preview",
+          "within": {
+            "start": "<h3>Try the sample</h3>",
+            "end": "</li>",
+            "answer": "Press Play music to hear a short music box tune."
+          }
+        },
+        {
+          "query": "snowy christmas ecard",
+          "intent": "personalize the snowy sample for a friend",
+          "source": "proposed",
+          "component": "sample to editor",
+          "within": {
+            "start": "<h3>Write your wish</h3>",
+            "end": "</li>",
+            "answer": "Choose Make this card. Add a name, a wish and your signature."
+          }
+        },
+        {
+          "query": "send a snowy christmas card by text",
+          "intent": "share a link to the personalized card by text",
+          "source": "proposed",
+          "component": "sending steps",
+          "within": {
+            "start": "<h3>Share your card</h3>",
+            "end": "</li>",
+            "answer": "Preview your snowy Christmas ecard, copy the link and send it by text or WhatsApp."
+          }
+        },
+        {
+          "query": "christmas tree wallpaper for phone",
+          "intent": "preview a lock screen and save the artwork without the clock",
+          "source": "proposed",
+          "component": "phone wallpaper gallery",
+          "within": {
+            "start": "id=\"wallpapers\"",
+            "end": "</section>",
+            "answer": "Tap a tree to open the full image, then press and hold to save it."
+          }
+        }
+      ]
+    },
+    {
       "path": "/funny-christmas-card-messages/",
       "topic": "message writing",
       "mappings": [

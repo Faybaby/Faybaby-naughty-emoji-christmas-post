@@ -311,128 +311,7 @@
       // =========================================================
       // 4. SCRATCH-OFF METALLIC FOIL ENGINE (TOUCH + MOUSE)
       // =========================================================
-      const _noiseCache = new Map();
-      function getNoisePattern(ctx2d, strength) {
-        let tile = _noiseCache.get(strength);
-        if (!tile) {
-          tile = document.createElement('canvas');
-          tile.width = tile.height = 128;
-          const tctx = tile.getContext('2d');
-          const img = tctx.createImageData(128, 128);
-          for (let i = 0; i < img.data.length; i += 4) {
-            const v = Math.max(0, Math.min(255, 128 + (Math.random() - 0.5) * strength * 2));
-            img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-            img.data[i + 3] = 255;
-          }
-          tctx.putImageData(img, 0, 0);
-          _noiseCache.set(strength, tile);
-        }
-        return ctx2d.createPattern(tile, 'repeat');
-      }
-
-      function createScratchController(canvas, onComplete) {
-        const sctx = canvas.getContext('2d', { willReadFrequently: true });
-        let drawing = false;
-        let revealed = false;
-        let strokeCount = 0;
-        let lastPt = null;
-
-        function paintFoil(foilColors) {
-          const rect = canvas.parentElement.getBoundingClientRect();
-          const w = Math.max(240, Math.round(rect.width));
-          const h = Math.max(118, Math.round(rect.height));
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-          canvas.width = w * dpr;
-          canvas.height = h * dpr;
-          sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          revealed = false;
-          strokeCount = 0;
-          canvas.style.opacity = '1';
-          drawing=false;lastPt=null;pointer=null;
-          canvas.style.pointerEvents = 'auto';
-
-          const g=sctx.createLinearGradient(0,h,w,0);
-['#a57531','#efc971','#fff0ae','#c68f3a','#e7b95f','#fff1b6','#bc8637'].forEach((c,i)=>g.addColorStop(i/6,c));
-sctx.fillStyle=g;sctx.fillRect(0,0,w,h);
-const pat=getNoisePattern(sctx,58);if(pat){sctx.save();sctx.globalCompositeOperation='overlay';sctx.globalAlpha=0.38;sctx.fillStyle=pat;sctx.fillRect(0,0,w,h);sctx.restore();}
-sctx.strokeStyle='#69420c88';sctx.setLineDash([3,3]);sctx.strokeRect(6,6,w-12,h-12);sctx.setLineDash([]);
-sctx.fillStyle='#56350f';sctx.textAlign='center';sctx.textBaseline='middle';
-sctx.font='italic bold 21px Georgia,serif';sctx.fillText('Scratch to reveal',w/2,h/2, w-54);
-sctx.font='16px serif';for(const x of [24,w-24])sctx.fillText('✦',x,h/2);
-}
-function getPoint(e) {
-          const rect = canvas.getBoundingClientRect();
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-          return { x: (clientX - rect.left)*canvas.width/sctx.getTransform().a/rect.width, y: (clientY - rect.top)*canvas.height/sctx.getTransform().d/rect.height };
-        }
-
-        function scratchAt(pt) {
-          if (revealed) return;
-          sctx.globalCompositeOperation = 'destination-out';
-          sctx.lineCap = 'round';
-          sctx.lineJoin = 'round';
-          sctx.lineWidth = 34;
-
-          sctx.beginPath();
-          if (lastPt) {
-            sctx.moveTo(lastPt.x, lastPt.y);
-            sctx.lineTo(pt.x, pt.y);
-          } else {
-            sctx.arc(pt.x, pt.y, 17, 0, Math.PI * 2);
-            sctx.fill();
-          }
-          sctx.stroke();
-          lastPt = pt;
-
-          strokeCount++;
-          if (strokeCount % 6 === 0) checkCleared();
-        }
-
-        function checkCleared() {
-          if (revealed) return;
-          try {
-            const img = sctx.getImageData(0, 0, canvas.width, canvas.height).data;
-            let transparent = 0;
-            const total = img.length / 4;
-            for (let i = 3; i < img.length; i += 16) {
-              if (img[i] < 128) transparent++;
-            }
-            const pct = transparent / (total / 4);
-            if (pct >= 0.42) forceReveal();
-          } catch (e) {}
-        }
-
-        function forceReveal() {
-          if (revealed) return;
-          revealed = true;
-          canvas.style.opacity = '0';
-          canvas.style.pointerEvents = 'none';
-          if (typeof onComplete === 'function') onComplete();
-        }
-
-        let pointer=null;
-        canvas.addEventListener('pointerdown', (e) => {
-          if (revealed || !e.isPrimary || e.button!==0) return;
-          pointer=e.pointerId;drawing=true;lastPt=null;
-          canvas.setPointerCapture?.(pointer);
-          scratchAt(getPoint(e));
-        });
-        canvas.addEventListener('pointermove', e=>{
-          if(drawing && e.pointerId===pointer)scratchAt(getPoint(e));
-        });
-        function endStroke(e){
-          if(pointer!==e.pointerId)return;
-          drawing=false;pointer=null;lastPt=null;
-          checkCleared();
-        }
-        for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,endStroke);
-
-        return { paintFoil, forceReveal, isRevealed: () => revealed };
-      }
-
+/* @embed card-foil.js */
       let silentOpen=false;const resultScratch = createScratchController(resultScratchCanvas, () => {
         const role = ROLES[state.role] || ROLES.bestie;
         screenResult.classList.remove("locked");resultScratchStatus.textContent = '🎉 Revealed! Ready to send';
@@ -518,11 +397,8 @@ function getPoint(e) {
       }
       const nextPostmark=stationeryBag(postmarkCount);
       const nextCover=stationeryBag(coverCount);
-      const warmCoverPool=/* @embed warmCoverPool */[];
       const coverInks=/* @embed coverInks */[];
-      const hasAmberEnvelope=role=>role==='sibling';
-      const nextWarmCover=stationeryBag(warmCoverPool.length);
-      let lastPrint,lastWarmPrint;
+      let lastPrint;
       function setPostmark(index){
         state.postmark=index;
         document.body.dataset.postmark=String(index);
@@ -532,18 +408,15 @@ function getPoint(e) {
         document.body.dataset.coverIndex=String(index);
       }
       // Each new card gets an independent roll. A solid cover saves the next print for later.
-      function drawStationery(roll=Math.random(),openingRole=null){
+      function drawStationery(roll=Math.random()){
         state.classic=roll>=.30;
         state.classicColor=null;
         setPostmark(nextPostmark(state.postmark));
         if(!state.classic){
-          if(hasAmberEnvelope(openingRole)){
-            lastWarmPrint=nextWarmCover(lastWarmPrint??warmCoverPool.indexOf(state.coverIndex));
-            setCoverIndex(warmCoverPool[lastWarmPrint]);
-          }else{
-            lastPrint=nextCover(lastPrint??state.coverIndex);
-            setCoverIndex(lastPrint);
-          }
+          // All recipients share a single bag. The envelope takes the ink
+          // of the selected print, so a yellow envelope needs no colour filter.
+          lastPrint=nextCover(lastPrint??state.coverIndex);
+          setCoverIndex(lastPrint);
         }
       }
       // The opening screen is not a card. Leave both collections full.
@@ -554,57 +427,7 @@ function getPoint(e) {
       // future copy revisions can add a separate dictionary without breaking old links.
       const sharePresets=/* @embed sharePresets */[];
       const sharePresetIds=new Map(sharePresets.map((message,id)=>[message,id]));
-      const maxPackedCardBytes=45000;
-
-      // Bytewise literal/back-reference encoding, confined to this card. Marker 1
-      // cannot begin valid JSON, so uncompressed JSON links remain readable.
-      function packShareCard(bytes){
-        const output=[1],last=new Map();
-        let i=0,start=0;
-        const key=at=>bytes[at]*16777216+bytes[at+1]*65536+bytes[at+2]*256+bytes[at+3];
-        function literal(end){
-          while(start<end){
-            const n=Math.min(128,end-start);
-            output.push(n-1);
-            for(let j=0;j<n;j++)output.push(bytes[start++]);
-          }
-        }
-        while(i+3<bytes.length){
-          const k=key(i),before=last.get(k);
-          last.set(k,i);
-          const distance=i-before;
-          if(distance>0&&distance<=65535){
-            let length=4;
-            while(length<131&&i+length<bytes.length&&bytes[before+length]===bytes[i+length])length++;
-            literal(i);
-            output.push(128+length-4,distance>>8,distance&255);
-            for(let j=1;j<length&&i+j+3<bytes.length;j++)last.set(key(i+j),i+j);
-            i+=length;start=i;
-          }else i++;
-        }
-        literal(bytes.length);
-        return Uint8Array.from(output);
-      }
-      function unpackShareCard(bytes){
-        const out=new Uint8Array(maxPackedCardBytes);
-        let i=1,w=0;
-        while(i<bytes.length){
-          const head=bytes[i++];
-          if(head<128){
-            const n=head+1;
-            if(i+n>bytes.length||w+n>out.length)throw new Error('Invalid card');
-            out.set(bytes.subarray(i,i+n),w);i+=n;w+=n;
-          }else{
-            const n=head-128+4;
-            if(i+2>bytes.length||w+n>out.length)throw new Error('Invalid card');
-            const back=bytes[i++]*256+bytes[i++];
-            if(!back||back>w)throw new Error('Invalid card');
-            for(let j=0;j<n;j++){out[w]=out[w-back];w++}
-          }
-        }
-        return out.subarray(0,w);
-      }
-
+/* @embed card-packing.js */
       // Classic cards can carry their drawn ink. Never accept arbitrary CSS from a link.
       const classicInk=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:null;
       // Bits 7–8 are the opening, zero for all legacy links. The optional
@@ -1106,6 +929,7 @@ function quiz(friend){
 /* @embed album.js */
 const coverNames=/* @embed coverNames */[];
 const covers=/* @embed covers */[];
+const foldFocus=/* @embed foldFocus */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
 const heroOnlyCovers=/* @embed heroOnlyCovers */[];
@@ -1255,11 +1079,10 @@ function classicHue(key){
 function syncFoldFace(){
  const foldFace=document.getElementById('outside');
  foldFace.classList.toggle('plain',!!state.classic);
- // The fold pseudo-elements resolve CSS variables relative to /assets/.
  // Anchor hosted artwork at the site root and leave offline data URLs intact.
  const image=state.classic?'none':'url("'+covers[state.coverIndex].replace(/^art\//,'/art/')+'")';
  foldFace.style.backgroundImage=image;
- foldFace.style.setProperty('--fold-cover-art',image);
+ foldFace.style.setProperty('--fold-focus',(foldFocus[state.coverIndex]??50)+'%');
 }
 const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
  const index=state.coverIndex;
@@ -1413,8 +1236,7 @@ function openBlindBox(avoidCurrentRole,event){
  const pool=avoidCurrentRole?ROLE_KEYS.filter(k=>k!==state.role):ROLE_KEYS;
  const key=(!avoidCurrentRole&&select.value)||pool[Math.floor(Math.random()*pool.length)],role=ROLES[key];
  const draw=shuffleDraws==='accordion'?accordionDraw():null;
- if(draw)drawStationery(draw.roll,key);
- else drawStationery(undefined,key);
+ drawStationery(draw?.roll);
  newDelivery(key);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
@@ -3139,6 +2961,16 @@ async function unfold(friend=false,prePicture=null){
   const coverColor=backInk(data.k);
   sheet.style.setProperty('--cover',coverColor);
   folio.style.setProperty('--folio-lo',cast[roleIdx]?cast[roleIdx][3]:'#3b2f45');
+  let halfHeight;
+  const perspective=parseFloat(getComputedStyle(folioDesk).perspective)||1250;
+  function portraitTransform(open){
+   // The hinge is fixed at the seam. Pull the camera back as the near edge
+   // approaches it, then centre the whole sheet as the second panel opens.
+   const angle=179.8*open*Math.PI/180;
+   const scale=perspective/(perspective+halfHeight*Math.sin(angle)+4);
+   const y=-.5*halfHeight*scale*open*open*(3-2*open);
+   return 'translateY('+y+'px) scale3d('+scale+','+scale+','+scale+')';
+  }
   // Reserve the actual controls height. Keep all answers reachable, including
   // when rotation or the virtual keyboard makes the available area shorter.
   function size(){
@@ -3148,6 +2980,7 @@ async function unfold(friend=false,prePicture=null){
    const ratio=W/H;
    const w=Math.min(dw*.98,dh*.96*ratio,foldWide?920:490);
    const h=w/ratio;
+   halfHeight=h/2;
    Object.assign(sheet.style,{width:w+'px',height:h+'px',left:(dw-w)/2+'px',top:(dh-h)/2+'px'});
   }
   const viewport=window.visualViewport;
@@ -3567,7 +3400,7 @@ async function unfold(friend=false,prePicture=null){
   showFace(false);
   // Set initial closed-cover frame immediately before showing sheet so there is zero jump
   leaf.style.transform=foldWide?'translateZ(1px) rotateY(179.8deg)':'translateZ(2px) rotateX(-179.8deg)';
-  sheet.style.transform=foldWide?'translateX(-22%) rotateZ(-2.5deg) scale(0.95)':'translateY(-22%) rotateZ(-4deg) rotateY(12deg) scale(0.95)';
+  sheet.style.transform=foldWide?'translateX(-22%) rotateZ(-2.5deg) scale(0.95)':portraitTransform(1);
   sheet.style.visibility='visible';
   function renderIntro(now){
    if(run!==foldRun)return;
@@ -3579,7 +3412,7 @@ async function unfold(friend=false,prePicture=null){
     leaf.style.transform=foldWide?'translateZ(1px) rotateY('+(179.8*open)+'deg)':'translateZ(2px) rotateX('+(-179.8*open)+'deg)';
     sheet.style.transform=foldWide
      ?'translateX('+(-22*open)+'%) rotateZ('+(-2.5*open)+'deg) scale('+(1-.12*Math.sin(k*Math.PI))+')'
-     :'translateY('+(-22*open)+'%) rotateZ('+(-4*open)+'deg) rotateY('+(open*12)+'deg) scale('+(1-.14*Math.sin(k*Math.PI))+')';
+     :portraitTransform(open);
     upperShade.style.opacity=.24+open*.76;
     lowerShade.style.backgroundSize=foldWide?'100% 100%,'+(4+96*open*open)+'% 100%':'100% 100%,100% '+(4+96*open*open)+'%';
     lowerShade.style.opacity=.28+open*.72;
