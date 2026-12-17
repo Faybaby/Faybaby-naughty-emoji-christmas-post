@@ -14,16 +14,16 @@ const records=[
 const screenshots={
  box:{name:'box',width:593,height:582,alt:'Three illustrated cards inside the red blind-box envelope',caption:'The red envelope on the homepage holds the current set of covers. Open blind box draws your card.'},
  emoji:{name:'emoji',width:480,height:372,alt:'A five-emoji clue, three answer buttons and the three-second timer',caption:'Read all five emojis together. Pick one of the three meanings before the timer finishes.'},
- voice:{name:'voice',width:610,height:340,alt:'Tiny Voice, Secret Whisper, Elf Courier and Share voice card controls',caption:'Tap a voice to change how the greeting sounds. Share voice card copies the interactive version.'},
+ voice:{name:'voice-letter',width:871,height:936,alt:'A curled, animated talking letter above Tiny Voice, Secret Whisper, Elf Courier and Share voice card',caption:'The paper moves as it reads the wish. Pick a voice below the letter, or use Share voice card to copy the interactive version.',preview:{name:'voice-letter-preview',width:871,height:826,alt:'The whole animated talking letter, with curled paper and a gold ribbon'}},
  sharing:{name:'sharing',width:600,height:338,alt:'Export menu showing Save PNG, Share image, and Save card file',caption:'Open More actions, then Save or share. Choose Save PNG for a still or Save card file for offline interaction.'}
 };
-const shotPath=key=>screenshots[key]?'/gameplay/'+screenshots[key].name+'.jpg':null;
+const shotPath=(key,preview=false)=>screenshots[key]?'/gameplay/'+((preview&&screenshots[key].preview)||screenshots[key]).name+'.jpg':null;
 const vector=(d,cls='')=>'<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const arrow=vector('<path d="M4 12h15m-6-6 6 6-6 6"/>','post-folio-arrow');
 function gallery(){
   return '<ul class="post-folios" aria-label="Gameplay guides">'+records.map(([key,n,verb,title,description,path,art,alt])=>{
-    const shot=screenshots[key];
-    const image='<img class="post-folio-image" src="'+shotPath(key)+'" width="'+shot.width+'" height="'+shot.height+'" alt="'+e(shot.alt)+'" loading="lazy" decoding="async">';
+    const shot=screenshots[key].preview||screenshots[key];
+    const image='<img class="post-folio-image" src="'+shotPath(key,true)+'" width="'+shot.width+'" height="'+shot.height+'" alt="'+e(shot.alt)+'" loading="lazy" decoding="async">';
     return '<li><a class="post-folio post-folio--'+key+'" href="'+path+'" aria-labelledby="post-title-'+key+'"><div class="post-folio-stage post-folio-stage--capture"><span class="post-folio-art">'+image+'</span><span class="post-folio-stamp" aria-hidden="true">'+vector(marks[key])+'</span></div><div class="post-folio-copy"><span class="post-folio-kicker">'+n+' <span aria-hidden="true">/</span> '+e(verb)+'</span><h3 id="post-title-'+key+'">'+e(title)+'</h3><p>'+e(description)+'</p><span class="post-folio-action" aria-hidden="true">'+arrow+'</span></div></a></li>';
   }).join('')+'</ul>';
 }

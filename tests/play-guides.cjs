@@ -12,7 +12,7 @@ a.equal(guideSection(home),guideSection(hub),'Home and hub should share the visu
 for(const p of guides.pages.slice(1)){
  const cards=guideSection(home);
  const card=cards.match(new RegExp('<a class="post-folio[^"]*" href="'+p.path+'"[^>]+>([\\s\\S]*?)</a>'))?.[1];
- a(card?.includes(shotPath(p.key))&&card.includes('<h3'),'Art and heading must be inside each functional link');
+ a(card?.includes(shotPath(p.key,true))&&card.includes('<h3'),'Art and heading must be inside each functional link');
  a.equal(fs.readFileSync('dist'+shotPath(p.key)).readUInt16BE(0),0xffd8);
 }
 a(!home.includes('<h3>Photos stay out of links</h3>'),'Old static feature panels should be removed');

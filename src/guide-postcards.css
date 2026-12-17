@@ -51,3 +51,5 @@
 .field-capture a img{display:block;width:100%;height:auto;max-height:570px;object-fit:contain}
 .field-capture figcaption{margin-top:.55rem;color:#e9d4b2;font-size:.88rem;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.post-folio:hover .post-folio-stage--capture .post-folio-art,.post-folio:focus-visible .post-folio-stage--capture .post-folio-art{transform:none}}
+
+.post-folio--voice .post-folio-stage--capture .post-folio-art img{object-fit:cover;object-position:50% 50%}

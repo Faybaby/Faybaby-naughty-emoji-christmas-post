@@ -33,7 +33,18 @@ function setVoiceBackLabel(dialog,label){quizLabel(dialog.querySelector('[data-b
 function clearHowlerShards(){
  ++shardRun;clearTimeout(shardTimer);shatter.replaceChildren();shatter.hidden=true;shatter.style.removeProperty('--shard-texture');voiceSpent=false;
 }
-const SHATTER_MS=5450, SHATTER_STAGGER=640;
+const SHATTER_TOTAL_MS=3500;
+function shatterTiming(extra,delay){
+ const scale=SHATTER_TOTAL_MS/5990;
+ return {duration:(5450+extra)*scale,delay:delay*scale,fill:'both'};
+}
+function paperCuts(count,phase){
+ const cuts=[0],weights=Array.from({length:count},(_,i)=>[.61,1.26,.8,1.55,.46,1.12,.93][(i+phase)%7]);
+ const total=weights.reduce((a,b)=>a+b,0);
+ for(const weight of weights)cuts.push(cuts.at(-1)+100*weight/total);
+ cuts[count]=100;
+ return cuts;
+}
 function paperShardFrames(dx,dy,spin,fall){
  const pose=(offset,x,y,r,scale,opacity,easing='ease-out')=>({offset,
   transform:'translate3d('+x+'px,'+y+'px,0) rotate('+r+'deg) scale('+scale+')',opacity,easing});
@@ -62,12 +73,13 @@ function endHowler(id){
  info.textContent=uiPhrase('The letter turned to confetti');
  if(reduced.matches)return;
  const list=document.createDocumentFragment(),colors=['#edd5a5','#fff3da','#9a4f42','#4e7a65'];
- const w=innerWidth,h=innerHeight,cols=7,rows=5;
+ const w=innerWidth,h=innerHeight,cols=9,rows=6;
+ const xCuts=paperCuts(cols,0),yCuts=paperCuts(rows,3);
  if(texture)shatter.style.setProperty('--shard-texture','url('+texture+')');
  let shard=0;
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)for(let t=0;t<2;t++){
   const piece=document.createElement('i');
-  const l=100*x/cols,r=100*(x+1)/cols,u=100*y/rows,d=100*(y+1)/rows;
+  const l=xCuts[x],r=xCuts[x+1],u=yCuts[y],d=yCuts[y+1];
   const px=l+(r-l)*(t?2/3:1/3),py=u+(d-u)*(t?2/3:1/3);
   piece.style.transformOrigin=px+'% '+py+'%';
   piece.style.clipPath=t?'polygon('+r+'% '+d+'%, '+l+'% '+d+'%, '+r+'% '+u+'%)':'polygon('+l+'% '+u+'%, '+r+'% '+u+'%, '+l+'% '+d+'%)';
@@ -77,19 +89,21 @@ function endHowler(id){
   const dy=h*(1.40*((py-50)/100)-.15)+h*.24*(Math.random()-.5);
   const spin=side*(160+Math.random()*470);
   piece.animate(paperShardFrames(dx,dy,spin,h),
-   {duration:SHATTER_MS+(shard%8)*27,delay:Math.abs(y-2)*61+(shard++%5)*34,fill:'both'});
+   shatterTiming((shard%8)*27,Math.abs(y-2.5)*57+(shard++%5)*34));
   list.append(piece);
  }
  // Tiny fibers follow behind the main sheets so the tear remains visible
  // across the full stage even after the biggest fragments leave the edges.
- for(let i=0;i<25;i++){
-  const bit=document.createElement('i');bit.className='paper-fleck';
-  const theta=2*Math.PI*i/25,r=.52+Math.random()*.32,side=i%2?1:-1;
-  bit.style.cssText='left:'+(30+i*17%40)+'%;top:'+(24+i*13%52)+'%;width:'+(4+i%7)+'px;height:'+(7+i%9)+'px;background-color:'+colors[i%colors.length];
+ const flecks=42;
+ for(let i=0;i<flecks;i++){
+  const bit=document.createElement('i');bit.className='paper-fleck'+(i%3!==1?' paper-snow':'');
+  const theta=2*Math.PI*i/flecks,r=.52+Math.random()*.32,side=i%2?1:-1;
+  const size=2+((i*17)%11)*(i%7===0?1.55:.82);
+  bit.style.cssText='left:'+(30+i*17%40)+'%;top:'+(24+i*13%52)+'%;width:'+size+'px;height:'+(size*(i%3===1?1.7:1))+'px;background-color:'+colors[i%colors.length];
   bit.animate(paperShardFrames(w*.86*r*Math.cos(theta),h*.86*r*Math.sin(theta),side*(260+i*19),h),
-   {duration:SHATTER_MS+(i%6)*30,delay:180+i%6*42,fill:'both'});
+   shatterTiming((i%6)*30,180+i%6*42));
   list.append(bit);
  }
  shatter.append(list);shatter.hidden=false;
- shardTimer=setTimeout(()=>{if(current===shardRun){shatter.replaceChildren();shatter.hidden=true;shatter.style.removeProperty('--shard-texture')}},SHATTER_MS+SHATTER_STAGGER);
+ shardTimer=setTimeout(()=>{if(current===shardRun){shatter.replaceChildren();shatter.hidden=true;shatter.style.removeProperty('--shard-texture')}},SHATTER_TOTAL_MS);
 }

@@ -163,7 +163,15 @@ for(const page of [html,offline]){
  const shatterCode=page.slice(page.indexOf('function endHowler('),page.indexOf('function voiceSwallowPose('));
  a(shatterCode.includes('stage.hidden=true;voicePortrait.hidden=true;fallback.hidden=true'));
  a(!shatterCode.includes('showVoiceRest('));
- a(page.includes('const SHATTER_MS=5450, SHATTER_STAGGER=640'));
+ a(/#spell #voice-back svg\{width:17px;height:17px;/.test(page));
+ a(shatterCode.includes('cols=9,rows=6')&&shatterCode.includes('const flecks=42'));
+ a(shatterCode.includes('},SHATTER_TOTAL_MS);'));
+ const timingSource=page.slice(page.indexOf('const SHATTER_TOTAL_MS='),page.indexOf('function paperShardFrames('));
+ const timing=vm.runInNewContext(timingSource+';({shatterTiming,paperCuts})');
+ const tailCut=timing.shatterTiming(150,390);
+ a(Math.abs(tailCut.duration+tailCut.delay-3500)<.00001);
+ for(let i=0;i<108;i++){const t=timing.shatterTiming((i%8)*27,Math.abs(Math.floor(i/18)-2.5)*57+i%5*34);a(t.duration+t.delay<=3500);}
+ const cuts=timing.paperCuts(9,0);a.equal(cuts.at(-1),100);a(new Set(cuts.slice(1).map((x,i)=>(x-cuts[i]).toFixed(3))).size>4);
  const shardFramesCode=page.slice(page.indexOf('function paperShardFrames('),page.indexOf('function endHowler('));
  const shardFrames=vm.runInNewContext(shardFramesCode+';paperShardFrames');
  const tear=shardFrames(1000,-500,420,850);
