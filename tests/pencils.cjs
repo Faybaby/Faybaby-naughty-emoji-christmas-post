@@ -26,7 +26,7 @@ for (const id of [...Array.from({length:14},(_,i)=>i+1),...Array.from({length:41
 }
 assert.equal(seen.size,55);
 for (const file of ['dist/card-source.txt','dist/index.html']){
- const html=fs.readFileSync(file,'utf8');
+ const html=require('./hosted.cjs')(file);
  assert(html.includes(source));
  assert(html.includes('sketch:animateArt?sketchOnCard('));
  assert(html.includes('if(ms>=sketchEnd)pic.seal?.commit'));

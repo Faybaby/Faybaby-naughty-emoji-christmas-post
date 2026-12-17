@@ -1156,6 +1156,7 @@ function prepareHeroCoverGroup(){
 function paintHeroCovers(){
  (heroCoverOrder||heroCoverGroups[heroCoverGroup]).forEach((n,i)=>{
   if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
+  fan[i].setAttribute('alt',coverNames[n]+' Christmas card cover');
  });
 }
 function switchHeroGroupByMouse(){
@@ -1297,8 +1298,9 @@ function openScene(key,label,done,shuffle=false){
 replay.textContent='Unfold card';
 replay.onclick=()=>{if(isUnboxing||snapshot||folio.open)return;stopChoice?.();showCover(()=>unfold(false))};
 
-function openBlindBox(avoidCurrentRole){
+function openBlindBox(avoidCurrentRole,event){
  if(isUnboxing)return;
+ christmasMusic.open(event);
  stopPencilPreview?.();
  scratchMode=false;
  drawStationery();
@@ -1311,6 +1313,7 @@ function openBlindBox(avoidCurrentRole){
  newDelivery(key);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
+  christmasMusic.opened();
   if(scratchMode)quiz(false);
   else unfold(false,prePic);
  },shuffleDraws);
@@ -1501,6 +1504,7 @@ function updateShareLabels(){
 async function shareCard(offline){
  const trigger=offline?.currentTarget;
  if(!localFile&&offline!==true){
+   if(applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
    copyText(getCurrentCardUrl(),applied?'Link copied without photo. Save the image to include it.':'Card link copied!',offline?.currentTarget);
    return;
  }
@@ -2467,20 +2471,22 @@ function renderUnwrap() {
       // =========================================================
       // 10. EVENT LISTENERS
       // =========================================================
-      btnStart.addEventListener('click', () => openBlindBox(false));
+      btnStart.addEventListener('click', event => openBlindBox(false,event));
       const heroMail = document.querySelector('#screen-hero .mail');
       if (heroMail) {
         installHeroCoverGesture(heroMail);
         installHeroPairSelection(heroMail);
-        const triggerHeroDraw = () => {
+        const triggerHeroDraw = event => {
+          if(isUnboxing||heroMail.classList.contains('drawing'))return;
+          christmasMusic.open(event);
           heroMail.classList.add('drawing');
           setTimeout(() => { heroMail.classList.remove('drawing'); openBlindBox(false); }, 130);
         };
         heroMail.addEventListener('click',e=>{
-          if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw();
+          if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw(e);
         });
       }
-      btnDrawBlindbox.addEventListener('click', () => openBlindBox(true));
+      btnDrawBlindbox.addEventListener('click', event => openBlindBox(true,event));
 
       btnResultHome.addEventListener('click', () => {
         try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
@@ -2500,7 +2506,7 @@ function renderUnwrap() {
 
       btnResultCopy.addEventListener('click',shareCard);
 
-      btnResultRedraw.addEventListener('click', () => openBlindBox(true));
+      btnResultRedraw.addEventListener('click', event => openBlindBox(true,event));
       const recipient=byId('recipient');
 recipient.oninput=()=>state.recipient=recipient.value.trim();
 const row=document.createElement('div');row.className='editRow';

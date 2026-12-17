@@ -1,6 +1,7 @@
 // Run from the repository root with Node.js 18 or later. No network or package install needed.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const homeGuide=require('./src/home-guide.cjs');
+const seo=require('./src/seo-pages.cjs'),{createHash}=require('node:crypto');
 const languageMode=require('./src/language-mode.cjs');
 const output='dist/';
 const read=file=>fs.readFileSync('src/'+file,'utf8');
@@ -107,7 +108,7 @@ const ogImage=homepage+'og-cover.jpg';
 const schema={
   '@context':'https://schema.org',
   '@type':'WebApplication',
-  name:'Naughty Emoji · Christmas Post', url:homepage,
+  name:'Naughty Emoji', url:homepage, image:ogImage, operatingSystem:'Any',
   applicationCategory:'DesignApplication', browserRequirements:'Requires JavaScript',
   description:seoDescription, offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}
 };
@@ -116,7 +117,7 @@ site=site.replace(/<meta name="description" content="[^"]*">/,'<meta name="descr
 site=site.replace('</head>',[
  '<link rel="canonical" href="'+homepage+'">',
  '<meta property="og:type" content="website">',
- '<meta property="og:site_name" content="Naughty Emoji · Christmas Post">',
+ '<meta property="og:site_name" content="Naughty Emoji">',
  '<meta property="og:url" content="'+homepage+'">',
  '<meta property="og:title" content="'+ogTitle+'">',
  '<meta property="og:description" content="'+seoDescription+'">',
@@ -128,7 +129,8 @@ site=site.replace('</head>',[
  '<meta name="twitter:title" content="'+ogTitle+'">',
  '<meta name="twitter:description" content="'+seoDescription+'">',
  '<meta name="twitter:image" content="'+ogImage+'">',
- '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[schema,{
+ '<meta name="twitter:image:alt" content="An open Christmas envelope revealing a gold scratch-off card">',
+ '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Naughty Emoji',alternateName:'Naughty Emoji Christmas Post',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Naughty Emoji',url:homepage,logo:homepage+'favicon.svg',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
  '<script>if(/^#card=[A-Za-z0-9_-]+$/.test(location.hash))document.documentElement.setAttribute("data-ax-unwrapping","");</script>',
@@ -168,6 +170,32 @@ site=site.replace(initCTA,()=>initCTA+`
         if(event.target.closest('[data-ax-start]')){ event.preventDefault(); openGuidePreset(state.role||'bestie'); }
       });
 `);
+const ideaPaths=Object.fromEntries(Object.entries(seo.p).map(([key,page])=>[key,page.path]));
+site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipient="([^"]+)"[^>]*>.*?<\/button>)/g,(_,button,key)=>button+'<a class="ax-idea-link" href="'+ideaPaths[key]+'">More card ideas</a>');
+site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-eyebrow">FAQ<\/p>/,'$1');
+site=site.replace('</nav></footer></div>',()=>seo.cards+'<a href="/about/">About</a></nav></footer></div>');
+const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
+const fromUrl=`{
+ const q=new URLSearchParams(location.search),key=q.get('preset'),note=q.get('note')||'';
+ if(!location.hash.startsWith('#card=')&&Object.hasOwn(guidePresets,key)){
+   const table=${json(presetNotes)};
+   const seasonal=note.startsWith('s')?seasonalMessages[Number(note.slice(1))]:null;
+   const text=seasonal?.keys.includes(key)?seasonal.message:/^[0-7]$/.test(note)?table[key][Number(note)]:'';
+   if(text)guidePresets[key]={...guidePresets[key],message:text,emojis:seasonal?.emojis||guidePresets[key].emojis};
+   openGuidePreset(key);
+ }
+}`;
+const initialScreen="showScreen('hero');";
+const finalHero=site.lastIndexOf(initialScreen);
+assert(finalHero>=0);
+site=site.slice(0,finalHero+initialScreen.length)+'\n'+fromUrl+site.slice(finalHero+initialScreen.length);
+let coverSlot=0;
+site=site.replace(/<img class="mini" alt="" draggable="false">/g,()=>{
+ const i=heroCoverGroups[0][coverSlot++],p=pairs[i];
+ return '<img class="mini" alt="'+seo.e(p.name+' Christmas card cover')+'" draggable="false" src="art/'+p.image+'.webp" width="540" height="720" fetchpriority="high" decoding="async">';
+});
+site=site.replace(/(<header class="hero-header">\s*)<strong>([\s\S]*?)<\/strong>/,(_,head,logo)=>head+'<strong><a href="/">'+logo+'</a></strong>');
+site=site.replace(/<meta name="gift" content="">/,'').replace("const includedCard=gift.content;gift.content='';","const includedCard=gift?.content||'';if(gift)gift.content='';");
 site=site.replace('<img id="miniCover" hidden alt="Cover preview"','<img id="miniCover" hidden alt="Your selected Christmas card cover"');
 const translatedClues=Object.fromEntries(read('quiz-translations.txt').trim().split(/\r?\n/).map(line=>{
  const [answer,...translations]=line.split('|');
@@ -183,9 +211,10 @@ const allAnswers=[...new Set([...originalAnswers,...seasonalClueMeanings,...scen
 assert.equal(Object.keys(translatedClues).length,allAnswers.length);
 for(const answer of allAnswers)assert(translatedClues[answer], 'Missing translation for '+answer);
 for(let i=0;i<3;i++)assert.equal(new Set(allAnswers.map(a=>translatedClues[a][i])).size,allAnswers.length);
+const guideDictionary=Object.fromEntries(read("guide-translations.txt").trim().split(/\r?\n/).map(line=>{const [key,...labels]=line.split("|");return [key,labels]}));
 const localeData=[
  'const uiLocaleIndex='+JSON.stringify({en:-1,'zh-CN':0,ja:1,es:2})+';',
- 'const uiDictionary='+JSON.stringify({...languageMode.dict,...translatedClues}).replaceAll('<','\\u003c')+';',
+ 'const uiDictionary='+JSON.stringify({...languageMode.dict,...guideDictionary,...translatedClues}).replaceAll('<','\\u003c')+';',
  'const localizedWishes='+JSON.stringify(languageMode.localized).replaceAll('<','\\u003c')+';'
 ].join('\n');
 function withLanguages(site){
@@ -281,5 +310,56 @@ for(const match of site.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g)){
  if(match[1]?.includes('application/ld+json')) JSON.parse(match[2]);
  else new vm.Script(match[2]);
 }
+const writeHash=(name,ext,data)=>{
+ const hash=createHash('sha256').update(data).digest('hex').slice(0,14);
+ const file='assets/'+name+'.'+hash+'.'+ext;fs.mkdirSync(output+'assets',{recursive:true});
+ fs.writeFileSync(output+file,data);return '/'+file;
+};
+const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#18423b"/><path fill="#bc3835" d="M6 15h36v23H6z"/><path fill="#efbd79" d="m7 16 17 12 17-12-1-2-16 10L8 14z"/><circle cx="24" cy="28" r="4" fill="#e8b869"/></svg>';
+fs.writeFileSync(output+'favicon.svg',icon);
+fs.writeFileSync(output+'site.webmanifest',JSON.stringify({name:'Naughty Emoji',short_name:'Naughty Emoji',start_url:'/',display:'standalone',theme_color:'#102d27',background_color:'#102d27',icons:[{src:'/favicon.svg',sizes:'any',type:'image/svg+xml'}]}));
+const legal={
+ privacy:'Learn how Naughty Emoji card links work, why photos stay out of links, and how to share a PNG instead when you want to include a photo.',
+ terms:'Read the terms for making and sharing Naughty Emoji Christmas Post cards, including personal use, respectful sharing, and external services.',
+ contact:'Get in touch with Naughty Emoji about Christmas Post. Send feedback, report a browser issue, or ask how to create and share a holiday card.'
+};
+for(const [route,description] of Object.entries(legal)){
+ const path=output+route+'/index.html';
+ let html=fs.readFileSync(path,'utf8');
+ html=html.replace(/<meta name="description"[^>]*>/g,'').replace('<title>','<meta name="description" content="'+seo.e(description)+'"><title>').replace(' | Naughty Emoji Christmas Post</title>',' | Naughty Emoji</title>');
+ fs.writeFileSync(path,html.replace('</main>',' <a href="/about/">About Naughty Emoji</a></main>'));
+}
+const contentCss=writeHash('guides','css',read('seo-pages.css'));
+for(const page of seo.pages){
+ const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',seo.render(page,seasonalMessages,contentCss));
+}
+fs.mkdirSync(output+'about',{recursive:true});
+const aboutBread={'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:'About Naughty Emoji',item:homepage+'about/'}]};
+fs.writeFileSync(output+'about/index.html',seo.layout('/about/','About Naughty Emoji','Naughty Emoji is a free browser-based card maker. See how Christmas Post works, how card links handle photos, and where to get help.','<h1>About Naughty Emoji</h1><p>Christmas Post is our animated Christmas card maker. A greeting arrives in an illustrated surprise envelope. Add a hidden message, an emoji hint, or a voice reading.</p><p>Making a card is free. You do not need to sign up. Anyone holding the complete link can open it. Local cover photos are not included in interactive links. Export a PNG if you want to send your picture.</p><p><a href="/privacy/">Read how card links work</a> · <a href="/contact/">Contact Naughty Emoji</a></p>',[aboutBread],contentCss));
+const indexed=[{path:'/',images:[115,108,114] },...seo.pages.map(p=>({path:p.path,images:[p.art]})),...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))];
+fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+indexed.map(({path,images})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+'art/'+n+'.webp</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+'</url>').join('\n')+'\n</urlset>');
+fs.writeFileSync(output+'llms.txt','# Naughty Emoji · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+seo.pages.map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
+const errorFile=output+'404.html';fs.writeFileSync(errorFile,fs.readFileSync(errorFile,'utf8').replace('</main>',' <a href="/funny-christmas-card-messages/" style="color:#f5cd87">Browse funny Christmas messages</a></main>'));
+site=site.replace('</head>','<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest"><style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
+const cssFont=new Map();
+site=site.replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>{
+ const hosted=css.replace(/url\((["']?)(data:font\/woff2;base64,([A-Za-z0-9+/=]+))\1\)/g,(_,q,url,b64)=>{
+  if(!cssFont.has(url))cssFont.set(url,writeHash('type','woff2',Buffer.from(b64,'base64')));
+  return 'url('+cssFont.get(url)+')';
+ }).replace(/(@font-face\s*\{)/g,'$1font-display:swap;').replace(/(url\(["']?)art\//g,'$1/art/');
+ return '<link rel="stylesheet" href="'+writeHash('card','css',hosted)+'">';
+});
+const onlineReadings=Object.fromEntries(Object.entries(require('./src/readings.json')).map(([text,[b64,levels]])=>[text,[writeHash('reading','mp3',Buffer.from(b64,'base64')),levels]]));
+site=site.replace('const readings='+read('readings.json').trim()+';',()=> 'const readings='+json(onlineReadings)+';');
+site=site.replace('new Audio(getAudioUrl(voiceText,clip))','new Audio(clip)');
+site=site.replace(/<svg class="forest"[\s\S]*?<\/svg>/,tree=>{
+ const file=writeHash('winter-forest','svg',tree.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/^(<svg[^>]*>)/,'$1<style>path:nth-of-type(1){fill:#163831!important}path:nth-of-type(2){fill:#0e2823!important}path:nth-of-type(3){fill:#081816!important}</style>'));
+ return '<img class="forest" src="'+file+'" alt="" aria-hidden="true" width="1500" height="250" decoding="async">';
+});
+site=site.replace('<h3>✦ SPELLBOUND POST ✦</h3>','');
+let nScript=0;
+site=site.replace(/<script>([\s\S]*?)<\/script>/g,(tag,js)=>js.length<900?tag:'<script defer src="'+writeHash('card-'+ ++nScript,'js',js)+'"></script>');
+site=site.replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');
+assert(Buffer.byteLength(site)<100*1024,'Hosted HTML size: '+Buffer.byteLength(site));
 fs.writeFileSync(output+'index.html',site);
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');

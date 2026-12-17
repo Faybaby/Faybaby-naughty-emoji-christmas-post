@@ -25,7 +25,8 @@ function renderChristmasMusic(rate=24000){
 }
 
 function createChristmasMusic(buttons,Audio=window.AudioContext||window.webkitAudioContext){
- let context,buffer,source,bus,at=0,offset=0,wanted=false,blocked=false,epoch=0;
+ let context,buffer,source,bus,at=0,offset=0,wanted=false,blocked=false,epoch=0,autoOpening=false,muted=false;
+ try{muted=localStorage.getItem("christmas-music")==='off'}catch{}
  function refresh(){
   for(const button of buttons){
    const label=uiPhrase(wanted?'Stop Christmas music':'Play Christmas music');
@@ -76,12 +77,18 @@ function createChristmasMusic(buttons,Audio=window.AudioContext||window.webkitAu
  for(const button of buttons){
   button.addEventListener('click',event=>{
    if(!event.isTrusted)return;
-   wanted=!wanted;refresh();sync();
+   wanted=!wanted;autoOpening=false;muted=!wanted;
+   try{localStorage.setItem("christmas-music",muted?'off':'on')}catch{}
+   refresh();sync();
   });
  }
  document.addEventListener('visibilitychange',sync);
  document.addEventListener('xmas-language-change',refresh);
  window.addEventListener('pagehide',()=>{wanted=false;stop(false);refresh()});
  refresh();
- return {voice(active){blocked=active;sync()}};
+ return {
+  voice(active){blocked=active;sync()},
+  open(event){if(!event?.isTrusted||muted||wanted||!Audio)return;autoOpening=true;wanted=true;refresh();sync()},
+  opened(){if(!autoOpening)return;autoOpening=false;wanted=false;stop(false);refresh()}
+ };
 }

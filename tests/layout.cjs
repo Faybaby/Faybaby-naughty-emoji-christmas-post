@@ -1,9 +1,9 @@
 const a=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const root='dist/';
-const html=fs.readFileSync(root+'index.html','utf8');
+const html=require('./hosted.cjs')(root+'index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
-const ids=Array.from(html.matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
+const ids=Array.from(html.replace(/<img class="mini"[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
 a.equal(ids.length,131);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:140},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
 a.equal(fs.readdirSync(root+'art').length,131);
 let index=0;
@@ -36,10 +36,10 @@ for(const page of [html,offline]){
  a(start>=0&&end>start);
  const imagePaths=[],preloaded=[],handlers={},hostHandlers={};let now=100;
  class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this)}}
- const cards=featureArt[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path}));
+ const cards=featureArt[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>{if(k==='src')imagePaths[i]=path}}));
  const fake={Image,fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
   window:{addEventListener(){}},performance:{now:()=>now},
-  covers:coverPairs.map(p=>p.image),setInterval:()=>{throw Error('Cover groups must never auto-advance')}};
+  covers:coverPairs.map(p=>p.image),coverNames:coverPairs.map(p=>p.name),setInterval:()=>{throw Error('Cover groups must never auto-advance')}};
  const mail={clientWidth:450,addEventListener(k,fn){hostHandlers[k]=fn},contains:()=>true,querySelectorAll:()=>cards};
  fake.mail=mail;
  const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;prepareHeroCoverGroup()};this.manual=switchHeroGroupByMouse;installHeroCoverGesture(mail);';
@@ -211,7 +211,7 @@ for(const page of [html,offline]){
  a(page.includes('id="hero-wax-shuffle" type="button" aria-label="Envelope seal" aria-pressed="false"'));
  a(!page.includes('id="chooseShuffle"'));
  a(!page.includes('id="chooseMode"'));
- a(page.includes("if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw()"));
+ a(page.includes("if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw(e)"));
  a(page.includes("waxTurn=shuffleButton.animate("));
  a(page.includes('let shuffleDraws=false;'));
  a(page.includes('if(!modern){playClassicFoil(j,bright);return}'));

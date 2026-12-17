@@ -1,0 +1,45 @@
+const a=require('node:assert/strict'),fs=require('node:fs'),url=require('node:url'),vm=require('node:vm');
+const {pages,p,origin}=require('../src/seo-pages.cjs');
+const web=fs.readFileSync('dist/index.html','utf8');
+a(Buffer.byteLength(web)<100000);
+a.equal((web.match(/<h1\b/g)||[]).length,1);
+a(!web.includes('name="gift"'));
+for(const asset of web.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g))a(fs.existsSync('dist'+asset[1]),asset[1]);
+const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
+a.equal((sitemap.match(/<loc>/g)||[]).length,15);
+const home=fs.readFileSync('dist/index.html','utf8');
+for(const page of pages){
+ const html=fs.readFileSync('dist'+page.path+'index.html','utf8');
+ a(html.includes('<link rel="canonical" href="'+origin+page.path+'">'));
+ a(home.includes('href="'+page.path+'"'));
+ a(html.includes('"@type":"BreadcrumbList"'));
+ a(html.includes('"@type":"FAQPage"'));
+ a.equal((html.match(/<h1\b/g)||[]).length,1);
+ a.equal((html.match(/<details>/g)||[]).length,3);
+ a.equal((html.match(/>Use in card /g)||[]).length,page.key==='messages'?50:8);
+ for(const m of html.matchAll(/href="(\/\?preset=[^"]+)"/g)){
+  const query=new URL(m[1].replaceAll('&amp;','&'),origin).searchParams;
+  a(Object.hasOwn(p,query.get('preset')));
+ }
+}
+const code=fs.readFileSync('src/christmas-music.js','utf8');
+let played=0,stopped=0,stored,visible={};
+const control={props:{},setAttribute(k,v){this.props[k]=v},addEventListener(k,f){this[k]=f}};
+const node=()=>({gain:{value:1},connect(){},disconnect(){},start(){played++},stop(){stopped++}});
+class Audio{
+ state='running';createGain=node;createBufferSource=node;
+ createBuffer(){return {duration:14,getChannelData(){return new Float32Array(350000)}}}
+}
+const api=vm.runInNewContext(code+';createChristmasMusic(buttons,Audio)',{
+ Audio,buttons:[control],uiPhrase:s=>s,window:{addEventListener(){}},document:{addEventListener(k,f){visible[k]=f}},
+ localStorage:{getItem:()=>stored,setItem(k,v){stored=v}}
+});
+a.equal(played,0,'Home must stay quiet');
+api.open({isTrusted:false});a.equal(played,0);
+api.open({isTrusted:true});a.equal(played,1);
+api.open({isTrusted:true});a.equal(played,1);
+api.opened();a.equal(stopped,1);
+api.open({isTrusted:true});control.click({isTrusted:true});a.equal(stored,'off');
+api.open({isTrusted:true});a.equal(played,2,'Honor explicit mute on the next draw');
+control.click({isTrusted:true});api.opened();a.equal(stopped,2,'Do not stop manually enabled music');
+console.log('Verified 15 sitemap pages, 50 message links, home asset budget, and trusted opening-only default music.');

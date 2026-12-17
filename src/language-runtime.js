@@ -27,7 +27,7 @@ function paintLocalizedInterface(){
    if(node.textContent!==label)node.textContent=label;
  });
  const roots=[
-   '#screen-hero','#ax-home-guide h2','#ax-home-guide .ax-eyebrow','#ax-home-guide .ax-tpl-btn','#ax-home-guide nav','#ax-home-guide .ax-cta',
+   '#screen-hero','#ax-home-guide',
    '#screen-builder button:not(.emoji-chip)','#screen-builder label','#screen-result button:not(.emoji-chip)',
    '#btn-result-home','#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
    '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn','#folio-read-letter',

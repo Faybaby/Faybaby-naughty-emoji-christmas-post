@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
 const pairs=require('../src/covers.json');
 for(const file of ['dist/index.html','dist/card-source.txt']){
- const html=fs.readFileSync(file,'utf8');
+ const html=require('./hosted.cjs')(file);
  function part(from,to){
   const a=html.indexOf(from),b=html.indexOf(to,a+1);
   assert(a>=0&&b>a,from);return html.slice(a,b);
