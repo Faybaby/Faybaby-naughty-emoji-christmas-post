@@ -211,8 +211,8 @@ site=site.replace(initCTA,()=>initCTA+`
         else pairArtwork(presetArt[key]);
         matchedMessages.set(choice.message,design);
         state.message=choice.message; state.emojis=[...choice.emojis]; state.ref='';
-        showScreen('builder');
-        roleBtns.find(button=>button.dataset.role===key)?.focus({preventScroll:true});
+        showScreen('result');
+        beginCard();
       }
       byId('ax-home-guide').addEventListener('click', event=>{
         const preset=event.target.closest('[data-select-recipient]');
@@ -299,13 +299,13 @@ soundPatch(poolAnchor,read('sound-effects.js')+'\n'+poolAnchor);
 soundPatch('installLanguageControls();','installLanguageControls();\nxmasSfx.refresh();');
 
 const headerSound='<button type="button" class="xmas-sfx hero-sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg><span>Sound effects</span></button>';
-soundPatch('<div id="hero-preferences"></div>','<div id="hero-preferences">'+headerSound+'</div>');
-soundPatch('<div id="result-preferences"></div>','<div id="result-preferences">'+headerSound+'</div>');
-for(const name of ['builder','unwrap']){
- const region=new RegExp('(<section id="screen-'+name+'"[^>]*>)');
- assert(region.test(site));
- site=site.replace(region,(_,start)=>start+'<div class="xmas-settings">'+soundToggle+'</div>');
+for(const name of ['hero','result','builder']){
+ const start='<div id="'+name+'-preferences">';
+ soundPatch(start+'</div>',start+headerSound+'</div>');
 }
+const unwrapRegion=/(<section id="screen-unwrap"[^>]*>)/;
+assert(unwrapRegion.test(site));
+site=site.replace(unwrapRegion,(_,start)=>start+'<div class="xmas-settings">'+soundToggle+'</div>');
 const folioSound=headerSound.replace('class="xmas-sfx hero-sound"','id="folio-sound" class="xmas-sfx" aria-label="Sound effects"').replace('<span>Sound effects</span>','');
 soundPatch('<div class="folio-aura" aria-hidden="true"></div>','<div class="folio-aura" aria-hidden="true"></div>'+folioSound);
 soundPatch('turn.onclick=finish;', "turn.onclick=e=>{xmasSfx.play('envelope',e);if(musical&&e.isTrusted)christmasMusic.open(e);finish()};");
@@ -318,7 +318,7 @@ soundPatch("if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activ
 site=site.replace('</head>','<style>.xmas-settings{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px}#screen-hero .xmas-settings{margin-bottom:11px}.xmas-sfx{appearance:none;border:1px solid #c9a667;border-radius:9px;padding:5px 9px;min-height:32px;background:#102f28;color:#fff5dc;font:600 13px/1.2 system-ui;cursor:pointer}.xmas-sfx:before{content:"🔊";margin-right:5px}.xmas-sfx[data-enabled=false]:before{content:"🔇"}.xmas-sfx:focus-visible{outline:2px solid #e9ce96;outline-offset:2px}.folio-btns{flex-wrap:wrap}</style></head>');
 return site;
 }
-const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css')+read('result-controls.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+'</style></head>');
+const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css')+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+'</style></head>');
 site=withToolbar(withSound(site));
 const offline=withToolbar(withSound(withMeaningQuiz(withLanguages(withSeasonalPool(raw)))));
 for(const m of offline.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g))new vm.Script(m[2]);
@@ -431,6 +431,7 @@ fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n>
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest"><style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
 site=rewriteHomeTheme(site);
+site=site.replace('</head>','<meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA"></head>');
 const hostedMusic=writeHash('christmas-box','mp3',fs.readFileSync('src/christmas-box.mp3'));
 const offlineMusicStart='const christmasMusic=createChristmasMusic([musicButton]);';
 assert(site.includes(offlineMusicStart));

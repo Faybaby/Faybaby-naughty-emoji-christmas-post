@@ -65,3 +65,23 @@ Family|家人|家族|Familia
 About|关于我们|このサイトについて|Acerca de
 Privacy|隐私政策|プライバシー|Privacidad
 Back to top|回到顶部|ページ上部へ|Volver arriba
+Write your card|写张圣诞卡|カードを書く|Escribe tu tarjeta
+Recipient|收件人|宛先|Para
+Message under the foil|藏在金箔下的祝福|金箔の下のメッセージ|Mensaje bajo la lámina
+Signature|署名|署名|Firma
+New wish|换一句|別のメッセージ|Otro deseo
+Movie quote|电影台词|映画のセリフ|Frase de cine
+Tap any emoji to swap|轻点表情替换|絵文字をタップして変更|Cambia los emojis
+Auto-match|自动匹配|自動選択|Autoajuste
+Draw Blind Box|抽盲盒|福袋を引く|Sacar una caja sorpresa
+Upload photo|上传照片|写真を追加|Subir foto
+Save image|保存图片|画像を保存|Guardar imagen
+Preview|预览|プレビュー|Vista previa
+Change photo|更换照片|写真を変更|Cambiar foto
+Matched emojis to your message ✨|已为祝福匹配表情 ✨|絵文字を選びました ✨|Emojis elegidos para tu mensaje ✨
+Tap the card to edit|轻点贺卡即可编辑|カードをタップして編集|Toca la tarjeta para editar
+Artwork|插画|イラスト|Dibujo
+Stamp|邮票|切手|Sello
+Text|文字|文字|Texto
+Emoji|表情|絵文字|Emoji
+Photo|照片|写真|Foto

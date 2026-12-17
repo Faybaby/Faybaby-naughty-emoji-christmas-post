@@ -267,7 +267,7 @@
       const btnDrawBlindbox = document.getElementById('btn-draw-blindbox');
       const btnRandomRoast = document.getElementById('btn-random-roast');
       const templateCounter = document.getElementById('template-counter');
-      const roleBtns = Array.from(document.querySelectorAll('.role-btn'));
+      const roleSelect = document.getElementById('role-bar');
       const builderCard = document.getElementById('builder-card');
       const emojiSlotsEl = document.getElementById('emoji-slots');
       const btnMovieOnly = document.getElementById('btn-movie-only');
@@ -1297,10 +1297,6 @@ function renderResult(opening=false) {
           clearInterval(heroInterval);
           screenResult.classList.remove('hidden');
           renderResult(opening);
-        } else if (name === 'builder') {
-          clearInterval(heroInterval);
-          screenBuilder.classList.remove('hidden');
-          renderBuilder();
         } else if (name === 'unwrap') {
           clearInterval(heroInterval);
           screenUnwrap.classList.remove('hidden');
@@ -1315,7 +1311,14 @@ function renderResult(opening=false) {
       function loadRoleTemplate(roleKey,idx,updateSign){
         const role=ROLES[roleKey]||ROLES.bestie;
         const list=templatesFor(role);
-        applyTemplate(role,list[idx%list.length],updateSign);
+        if(!snapshot)return applyTemplate(role,list[idx%list.length],updateSign);
+        if(!syncDraft()){roleSelect.value=state.role;return}
+        const {sender,message,rich,emojis,role:oldRole}=state;
+        const keep=updateSign&&!matchedMessages.has(message)&&!templatesFor(ROLES[oldRole]).some(t=>t.message===message);
+        applyTemplate(role,list[idx%list.length],updateSign&&sender===ROLES[oldRole].defaultSign);
+        if(keep)Object.assign(state,{message,emojis,rich,ref:''});
+        else state.rich=[rich[0],null,rich[2]];
+        renderResult();paintDraft();renderBuilder();updateBookTools();
       }
 
       function renderBuilder() {
@@ -1324,13 +1327,7 @@ function renderResult(opening=false) {
         const role = ROLES[state.role] || ROLES.bestie;
         applyCardTheme(builderCard, role.key);
 
-        roleBtns.forEach((btn) => {
-          const active = btn.dataset.role === role.key;
-          btn.className = active
-            ? 'role-btn px-2 py-2 rounded-xl text-xs font-semibold border border-[#e8c682] bg-[#e8c682]/20 text-[#fbf7ef] transition-all cursor-pointer'
-            : 'role-btn px-2 py-2 rounded-xl text-xs font-medium border border-white/10 bg-white/5 text-[#b8c9c1] hover:bg-white/10 transition-all cursor-pointer';
-        });
-
+        roleSelect.value=role.key;
         templateCounter.textContent = `${(state.templateIdx % templatesFor(role).length) + 1}/${templatesFor(role).length}`;
         if (state.ref) {
           builderRefBadge.textContent = state.ref;
@@ -1339,6 +1336,7 @@ function renderResult(opening=false) {
           builderRefBadge.classList.add('hidden');
         }
 
+        if(screenResult.classList.contains('writing'))directEmoji.textContent=state.emojis.join(' ');
         emojiSlotsEl.innerHTML = '';
         state.emojis.forEach((em, idx) => {
           const btn = document.createElement('button');
@@ -1351,6 +1349,7 @@ function renderResult(opening=false) {
                 ? 'bg-white/10 border-[#e8c682]/30 hover:border-[#e8c682]'
                 : 'bg-white/85 border-black/10 hover:border-[#d4a24c]'
           }`;
+          btn.setAttribute('aria-pressed',String(isSelected));
           btn.textContent = em;
           btn.title = 'Tap to swap emoji';
           btn.addEventListener('click', () => {
@@ -1367,6 +1366,7 @@ function renderResult(opening=false) {
           addBtn.className = `emoji-chip text-lg font-bold w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center cursor-pointer border border-dashed ${
             isAdding ? 'bg-[#c62828]/20 border-[#e8c682]' : 'bg-transparent border-current/30 opacity-70 hover:opacity-100'
           }`;
+          addBtn.setAttribute('aria-pressed',String(isAdding));
           addBtn.textContent = '+';
           addBtn.title = 'Add another emoji';
           addBtn.addEventListener('click', () => {
@@ -1502,7 +1502,7 @@ function refreshPhoto(){
  byId('miniCover').hidden=!active;
  if(active)byId('miniCover').src=applied.src;else byId('miniCover').removeAttribute('src');
  updateArtwork();
- byId('uploadCover').textContent=active?'Change photo':'+ Upload photo';
+ byId('uploadCover').querySelector('span').textContent=uiPhrase(active?'Change photo':'Upload photo');
  for(const id of ['recrop','defaultArt','localHint'])byId(id).hidden=!active;
  updateShareLabels();
 }
@@ -2423,7 +2423,7 @@ function renderUnwrap() {
           if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw(e);
         });
       }
-      btnDrawBlindbox.addEventListener('click', event => openBlindBox(true,event));
+      btnDrawBlindbox.addEventListener('click', event => {if(endCard(true))openBlindBox(true,event)});
 
       btnResultHome.addEventListener('click', () => {
         try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
@@ -2517,12 +2517,7 @@ editable.forEach((el,i)=>{
  el.ondrop=e=>{if(snapshot)e.preventDefault()};
  el.onbeforeinput=e=>{if(snapshot&&!e.isComposing&&['insertParagraph','insertLineBreak'].includes(e.inputType)){e.preventDefault();if(i===1)document.execCommand('insertLineBreak');else el.blur()}}
 });
-const tools=document.createElement('div');tools.id='inlinePhoto';
-tools.innerHTML='<button>Change photo</button><button>Crop</button><button>Reset</button>';cover.append(tools);
-tools.onclick=e=>{const n=[...tools.children].indexOf(e.target);if(n>=0)byId(['uploadCover','recrop','defaultArt'][n]).click()};
-cover.onclick=e=>{if(snapshot&&e.target===cover)chooser.click()};
-const more=document.createElement('div');more.id='inlineExtras';more.innerHTML='<button id="undoCard">Cancel changes</button><button id="advancedCard">More templates & emoji →</button>';row.after(more);
-const cancel=byId('undoCard');
+/* @embed writing-desk.js */
 const directEmoji=resultEmojiDisplay;
 directEmoji.dataset.hint='Add emoji';
 directEmoji.onpaste=e=>{if(snapshot){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}};
@@ -2538,16 +2533,21 @@ function beginCard(){
  }
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
  const values=[resultRoleHeading.textContent,state.message.trim()||resultMessageDisplay.textContent.slice(1,-1),state.sender.trim()||ROLES[state.role].defaultSign];
- snapshot={values,applied,design,postmark:state.postmark,coverIndex:state.coverIndex,classic:state.classic};updateBookTools();activeText=storedRange=null;
+ snapshot={applied,design,original:{...state,emojis:[...state.emojis]}};
+ updateBookTools();activeText=storedRange=null;
  screenResult.classList.add('writing');
+ editorHeader.append(btnResultCustomize);
+ btnResultCustomize.textContent='Done';
+ renderBuilder();
+ paintDraft(values);
+}
+function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('To:', 'To'),state.message,state.sender]){
  paintRich(editable,state.rich,values,true);
+ directEmoji.textContent=state.emojis.join(' ');
  for(const el of [...editable,directEmoji])el.contentEditable='true';
- btnResultCustomize.textContent='✓ Done editing';
  fitText(resultCard);
 }
-function endCard(save){
- const values=snapshot.values;
- if(save){
+function syncDraft(){
   const runs=editable.map(collect),texts=runs.map(rr=>rr.map(r=>r[0]).join(''));
   for(let i=0;i<3;i++){
    if(!texts[i]||texts[i].length>limits[i]){showToast(titles[i]+' must contain 1–'+limits[i]+' characters');editable[i].focus();return false}
@@ -2561,21 +2561,24 @@ function endCard(save){
   const fixed=matchedMessages.get(state.message);
   if(fixed&&fixed!==design)pairArtwork(fixed);
   state.emojis=icons;state.rich=runs;recipient.value=state.recipient
- }else{setPostmark(snapshot.postmark);setCoverIndex(snapshot.coverIndex);state.classic=snapshot.classic;applied=snapshot.applied;setDesign(snapshot.design);refreshPhoto()}
+  return true
+}
+function endCard(save){
+ if(save&&!syncDraft())return false;
+ if(!save){
+  Object.assign(state,snapshot.original);
+  setPostmark(state.postmark);setCoverIndex(state.coverIndex);
+  applied=snapshot.applied;setDesign(snapshot.design);refreshPhoto();
+ }
+ closeTools();
  for(const el of [...editable,directEmoji])el.removeAttribute('contenteditable');
- directEmoji.textContent=state.emojis.join(' ');
  stopPencilPreview?.();screenResult.classList.remove('writing');
- paintRich(editable,state.rich,save?[state.recipient||ROLES[state.role].toLabel.replace("To:","To"),state.message,state.sender]:values);
- snapshot=null;btnResultCustomize.textContent='Edit card';
- fitText(resultCard);autoReveal(false);
+ snapshot=null;row.prepend(btnResultCustomize);btnResultCustomize.textContent='Edit card';
+ renderResult();
  return true
 }
 document.body.append(cropBox);btnResultCustomize.onclick=()=>snapshot?endCard(true):beginCard();
 cancel.onclick=()=>endCard(false);
-byId('advancedCard').onclick=()=>{if(endCard(true))showScreen('builder')};
-
-const done=document.createElement('button');done.id='finishEdit';done.textContent='Done · View card';
-builderCard.after(done);done.onclick=()=>{btnBackHero.click();window.scrollTo(0,0)};
 
       btnResultPreview.addEventListener('click',event=>previewCard('result',event));
 
@@ -2604,10 +2607,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
 
       btnBackHero.addEventListener('click', () => showScreen('result'));
 
-      roleBtns.forEach((btn) => {
-        btn.addEventListener('click', () => loadRoleTemplate(btn.dataset.role, 0, true));
-      });
-
+      roleSelect.addEventListener('change',()=>loadRoleTemplate(roleSelect.value,0,true));
       btnRandomRoast.addEventListener('click', () => loadRoleTemplate(state.role, state.templateIdx + 1, false));
 
       btnMovieOnly.addEventListener('click', () => {
@@ -2623,7 +2623,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
       });
 
       btnAutoEncode.addEventListener('click', () => {
-        state.emojis = textToEmojis(wishInput.value);
+        state.emojis = textToEmojis(resultMessageDisplay.innerText);
         state.activeSlotIndex = null;
         renderBuilder();
         showToast('Matched emojis to your message ✨');
@@ -2653,7 +2653,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
       senderInput.addEventListener('input', (e) => { state.sender = e.target.value; });
 
       btnCopyLink.addEventListener('click',shareCard);
-      btnPreviewFriend.addEventListener('click',event=>previewCard('builder',event));
+      btnPreviewFriend.addEventListener('click',event=>{if(syncDraft()){closeTools();previewCard('builder',event)}});
 
       btnUnwrapNow.addEventListener('click', () => unwrapScratch.forceReveal());
       friendGuessInput.addEventListener('keydown', (e) => {
@@ -2661,6 +2661,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
       });
 
       btnRoastBack.addEventListener('click', event => {
+        if(snapshot)endCard(false);
         state.cameFromBuilder = false;
         state.unwrapData = null;
         try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
@@ -2676,7 +2677,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
         copyText(lines.join('\n'), 'Result copied — ready to paste in chat 📋');
       });
 
-      btnBackToBuilder.addEventListener('click', () => showScreen(state.previewFrom||'result'));
+      btnBackToBuilder.addEventListener('click', () => {showScreen('result');if(snapshot)paintDraft()});
 
       // =========================================================
       // 11. SNOWFALL CANVAS (DPR + Visibility/Modal Pause + Reduced Motion)
