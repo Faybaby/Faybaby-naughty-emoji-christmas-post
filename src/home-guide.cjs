@@ -34,7 +34,6 @@ const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const title=(id,k,h,sub='')=>'<div class="ax-head"><p class="ax-eyebrow">'+e(k)+'</p><h2 id="'+id+'">'+e(h)+'</h2>'+(sub?'<p>'+e(sub)+'</p>':'')+'</div>';
 const section=(id,k,h,sub,body)=>'<section id="'+id+'" class="ax-section" aria-labelledby="'+id+'-title">'+title(id+'-title',k,h,sub)+body+'</section>';
 const payload=Object.fromEntries(roles.map(([key,,,emojis,message])=>[key,{emojis:emojis.split(' '),message}]));
-const anchors='<nav class="ax-topnav" aria-label="On this page"><a href="#how-it-works">How It Works</a><a href="#card-ideas">Card Ideas</a><a href="#faq">FAQ</a></nav>';
 const body='<div id="ax-home-guide" class="ax-below-fold">'+
  section('how-it-works','How it works','Send an animated Christmas card in 3 steps','No account to make one. No separate app to open it.','<ol class="ax-grid-3 ax-list">'+steps.map(([h,p],i)=>'<li class="ax-card"><span class="ax-eyebrow" aria-hidden="true">0'+(i+1)+'</span><h3>'+e(h)+'</h3><p>'+e(p)+'</p></li>').join('')+'</ol>')+
  section('features','The little details','Made for group chats','', '<div class="ax-grid-3">'+features.map(([icon,h,p])=>'<article class="ax-card"><span class="ax-icon" aria-hidden="true">'+e(icon)+'</span><h3>'+e(h)+'</h3><p>'+e(p)+'</p></article>').join('')+'</div>')+
@@ -44,4 +43,4 @@ const body='<div id="ax-home-guide" class="ax-below-fold">'+
  section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
  '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+
  '<footer class="ax-footer"><strong>Naughty Emoji · Christmas Post</strong><nav aria-label="Footer"><a href="#how-it-works">How It Works</a><a href="#card-ideas">Card Ideas</a><a href="#faq">FAQ</a><a href="/privacy/">Privacy &amp; Card Links</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></nav></footer></div>';
-module.exports={faq,payload,anchors,body};
+module.exports={faq,payload,body};

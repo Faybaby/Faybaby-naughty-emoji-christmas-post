@@ -1956,8 +1956,9 @@ const wandIcon='<svg class="voice-wand-icon" width="21" height="21" viewBox="0 0
 const voicePortrait=document.createElement('img');
 voicePortrait.className='voice-portrait';voicePortrait.alt='';voicePortrait.hidden=true;
 let voicePortraitUrl=null,voicePortraitRun=0,voicePortraitRevision=0,voiceCardData=null,voiceCardOwner=false;
+let voicePortraitReady=Promise.resolve(false),voicePlayRequest=0;
 function clearVoicePortrait(){
- voicePortraitRun++;voicePortraitRevision++;voicePortrait.onload=null;
+ voicePortraitRun++;voicePortraitRevision++;voicePortrait.onload=null;voicePortrait.onerror=null;
  if(voicePortraitUrl)URL.revokeObjectURL(voicePortraitUrl);
  voicePortraitUrl=null;voicePortrait.hidden=true;voicePortrait.removeAttribute('src');
 }
@@ -1965,17 +1966,19 @@ function drawVoicePortrait(data){
  clearVoicePortrait();
  const run=voicePortraitRun;
  stage.hidden=true;fallback.hidden=false;
- makePicture(data,false,true).then(blob=>{
-  if(run!==voicePortraitRun||!spell.open)return;
+ voicePortraitReady=makePicture(data,false,true).then(blob=>new Promise(resolve=>{
+  if(run!==voicePortraitRun||!spell.open){resolve(false);return}
   voicePortraitUrl=URL.createObjectURL(blob);
   voicePortrait.onload=()=>{
-   if(run!==voicePortraitRun||!spell.open)return;
+   if(run!==voicePortraitRun||!spell.open){resolve(false);return}
    voicePortraitRevision++;
    if(!spell.classList.contains('live'))showVoiceRest();
    else if(letterUnavailable)showPaperCard();
+   resolve(true);
   };
+  voicePortrait.onerror=()=>resolve(false);
   voicePortrait.src=voicePortraitUrl;
- }).catch(()=>{});
+ })).catch(()=>false);
 }
 function voiceSharePayload(data,style){
  return {...data,voice:true,v:[0,1,2].includes(style)?style:0};
@@ -2290,6 +2293,17 @@ function styleDeviceReading(utterance,style){
 const synth=window.speechSynthesis;
 synth?.getVoices();
 function speakLetter(){
+ const request=++voicePlayRequest,run=voiceRun;
+ if(voicePortrait.complete&&voicePortrait.naturalWidth)return speakLetterNow();
+ info.textContent='Preparing voice card…';
+ let deadline;
+ const fallbackWait=new Promise(resolve=>{deadline=setTimeout(resolve,3000)});
+ Promise.race([voicePortraitReady,fallbackWait]).then(()=>{
+  clearTimeout(deadline);
+  if(request===voicePlayRequest&&run===voiceRun&&spell.open&&!turning)speakLetterNow();
+ });
+}
+function speakLetterNow(){
  const language=/\p{Script=Han}/u.test(voiceText)?'zh-CN':'en-US';
  halt();delete info.dataset.error;const id=voiceRun;
  const fail=()=>{if(id===voiceRun){halt();info.dataset.error='1';info.textContent='No voice available for this text. Check your device speech settings.'}};

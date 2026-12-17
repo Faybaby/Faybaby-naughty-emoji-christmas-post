@@ -140,7 +140,6 @@ const footerAnchor='</section>\n<section id="screen-result"';
 assert(site.includes(footerAnchor));
 site=site.replace('<small>North Pole Post</small>\n <h1>Christmas<br><span>Blind Box</span></h1>','<small>Christmas Blind Box · North Pole Post</small>\n <h1>Free Animated<br><span>Christmas Cards</span></h1>');
 site=site.replace('<section id="screen-hero" class="screen-enter">','<span id="card-maker"></span><section id="screen-hero" class="screen-enter">');
-site=site.replace('<button id="btn-hero-create"',homeGuide.anchors+'<button id="btn-hero-create"');
 const mainEnd='  </main>';
 assert(site.includes(mainEnd));
 site=site.replace(mainEnd,homeGuide.body+'\n'+mainEnd);

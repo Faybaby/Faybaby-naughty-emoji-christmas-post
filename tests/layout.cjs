@@ -86,6 +86,13 @@ for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);
  const header=page.match(/<header class="hero-header">[\s\S]*?<\/header>/)[0];
  a(header.includes('id="btn-hero-create"'));
+ a(!header.includes('ax-topnav'));
+ if(page===html){
+  for(const id of ['how-it-works','card-ideas','faq'])a(page.includes('id="'+id+'"'));
+  const footer=page.match(/<footer class="ax-footer">[\s\S]*?<\/footer>/)[0];
+  for(const id of ['how-it-works','card-ideas','faq'])a(footer.includes('href="#'+id+'"'));
+ }
+
  a(header.includes('id="hero-preferences"><button type="button" class="xmas-sfx hero-sound"'));
  a(!page.match(/<div class="intro">[\s\S]*?<\/div>/)[0].includes('xmas-settings'));
  a(page.includes("syncLanguagePlacement(name)"));
@@ -101,6 +108,7 @@ for(const page of [html,offline]){
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('paintHowlerPostcard(ctx,voicePortrait,page.width,page.height)'));
  a(page.includes('lastPortrait!==voicePortraitRevision'));
+ a(page.includes('Promise.race([voicePortraitReady,fallbackWait])'));
  const portraitCode=page.slice(page.indexOf('function paintHowlerPostcard('),page.indexOf('function buildLetter('));
  const paintPortrait=vm.runInNewContext(portraitCode+';paintHowlerPostcard');
  let drawn;
