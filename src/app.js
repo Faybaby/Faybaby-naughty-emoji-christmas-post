@@ -519,7 +519,11 @@ function getPoint(e) {
       }
       const nextPostmark=stationeryBag(postmarkCount);
       const nextCover=stationeryBag(coverCount);
-      let lastPrint;
+      const warmCoverPool=/* @embed warmCoverPool */[];
+      const blueCoverPool=/* @embed blueCoverPool */[];
+      const hasAmberEnvelope=role=>role==='sibling';
+      const nextWarmCover=stationeryBag(warmCoverPool.length);
+      let lastPrint,lastWarmPrint;
       function setPostmark(index){
         state.postmark=index;
         document.body.dataset.postmark=String(index);
@@ -529,10 +533,18 @@ function getPoint(e) {
         document.body.dataset.coverIndex=String(index);
       }
       // Each new card gets an independent roll. A solid cover saves the next print for later.
-      function drawStationery(roll=Math.random()){
+      function drawStationery(roll=Math.random(),openingRole=null){
         state.classic=roll>=.30;
         setPostmark(nextPostmark(state.postmark));
-        if(!state.classic){lastPrint=nextCover(lastPrint??state.coverIndex);setCoverIndex(lastPrint)}
+        if(!state.classic){
+          if(hasAmberEnvelope(openingRole)){
+            lastWarmPrint=nextWarmCover(lastWarmPrint??warmCoverPool.indexOf(state.coverIndex));
+            setCoverIndex(warmCoverPool[lastWarmPrint]);
+          }else{
+            lastPrint=nextCover(lastPrint??state.coverIndex);
+            setCoverIndex(lastPrint);
+          }
+        }
       }
       // The opening screen is not a card. Leave both collections full.
       setPostmark(Math.floor(Math.random()*postmarkCount));
@@ -891,11 +903,13 @@ for(let n=0;n<BLIND_DRAW_COUNT;n++){
  drawStack.append(cover);
 }
 unboxOverlay.append(drawStack);
-function drawCoverSlots(index,count){
+function drawCoverSlots(index,count,openingRole=null){
  const near=heroCoverGroups.find(group=>group.includes(index))||[];
  const sameDisplay=heroCoverGroups[heroCoverGroup]||[];
- const neighbors=[...new Set([...near,...sameDisplay,...[1,-1,2,-2,3,-3,4,-4,5,-5].map(d=>(index+d+covers.length)%covers.length)])]
-  .filter(i=>i!==index&&covers[i]);
+ const amber=hasAmberEnvelope(openingRole);
+ const extras=amber?warmCoverPool:[];
+ const neighbors=[...new Set([...near,...sameDisplay,...[1,-1,2,-2,3,-3,4,-4,5,-5].map(d=>(index+d+covers.length)%covers.length),...extras])]
+  .filter(i=>i!==index&&covers[i]&&(!amber||warmCoverPool.includes(i)));
  return Array.from({length:count},(_,i)=>i===0?index:neighbors[i-1]??index);
 }
 // Preserve the initial fling and the final cut. Stretch only the full ring → picked card.
@@ -934,12 +948,12 @@ function drawOrbitFrames(slot,count,rx,ry,picked){
   return {offset:drawTimelineOffset(t),opacity,transform:'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+tilt.toFixed(2)+'deg) scale('+zoom.toFixed(3)+')'};
  });
 }
-function setBlindDrawRing(){
+function setBlindDrawRing(openingRole=null){
  drawStack.getAnimations().forEach(animation=>animation.cancel());
  drawStack.animate(drawLensFrames(),{duration:BLIND_SHUFFLE_MS,easing:'linear',fill:'both'});
  const rx=Math.min(innerWidth*.30,227),ry=Math.min(innerHeight*.24,165);
  const cards=[...drawStack.children],winner=state.coverIndex%cards.length;
- const coverSlots=state.classic?[]:drawCoverSlots(state.coverIndex,cards.length);
+ const coverSlots=state.classic?[]:drawCoverSlots(state.coverIndex,cards.length,openingRole);
  const roleIndex=Math.max(0,ROLE_KEYS.indexOf(state.role));
  cards.forEach((card,n)=>{
   const offset=(n-winner+cards.length)%cards.length,picked=offset===0;
@@ -1053,7 +1067,11 @@ function playWorkSnow(){
  motes.append(pieces);
 }
 function showMagic(k,modern=false){
- const j=Math.max(0,ROLE_KEYS.indexOf(k)),[,,bright,dark,,tag]=cast[j];
+ const j=Math.max(0,ROLE_KEYS.indexOf(k)),[,,roleBright,roleDark,,tag]=cast[j];
+ // An already-shared blue card must keep its cover. Cool the animation palette
+ // instead of changing the sender's card when reopening one of those links.
+ const legacyBlue=hasAmberEnvelope(k)&&!state.classic&&blueCoverPool.includes(state.coverIndex);
+ const [bright,dark]=legacyBlue?['#559cba','#203f67']:[roleBright,roleDark];
  unboxOverlay.style.setProperty('--hi',bright);unboxOverlay.style.setProperty('--lo',dark);
  const mark=k==='coworker'?workSnowflake:MOTE_SVGS[j];
  mailbox.querySelector('.wax').innerHTML=mark;
@@ -1306,7 +1324,7 @@ function openScene(key,label,done,shuffle=false){
  overlay.classList.remove('hidden');main.inert=true;
  const shuffling=shuffle&&!reduced.matches;
  overlay.classList.toggle('blind-shuffling',shuffling);drawStack.hidden=!shuffling;
- if(shuffling)setBlindDrawRing();
+ if(shuffling)setBlindDrawRing(key);
  unboxSlotLabel.textContent=label;
  overlay.style.setProperty('--time','1.55s');
  if(!state.classic){const warm=new Image();warm.src=covers[state.coverIndex]}
@@ -1339,13 +1357,13 @@ function openBlindBox(avoidCurrentRole,event){
  christmasMusic.open(event,true);
  stopPencilPreview?.();
  scratchMode=false;
- drawStationery();
  hideToast();clearInterval(heroInterval);
  applied=null;state.recipient='';recipient.value='';
  state.unwrapData=null;state.cameFromBuilder=false;
  refreshPhoto();
  const pool=avoidCurrentRole?ROLE_KEYS.filter(k=>k!==state.role):ROLE_KEYS;
  const key=(!avoidCurrentRole&&select.value)||pool[Math.floor(Math.random()*pool.length)],role=ROLES[key];
+ drawStationery(undefined,key);
  newDelivery(key);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{

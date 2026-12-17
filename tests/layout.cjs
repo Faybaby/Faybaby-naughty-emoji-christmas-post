@@ -216,7 +216,7 @@ for(const page of [html,offline]){
  for(const after of [.82,.9,1])a(Math.abs(1110*map(after)-690*after-420)<.01);
  a(1110*(map(.82)-map(.32))>690*(.82-.32)*2);
  a(page.includes('picked?coverHue(state.role,design)'));
- a(page.includes('drawCoverSlots(state.coverIndex,cards.length)'));
+ a(page.includes('drawCoverSlots(state.coverIndex,cards.length,openingRole)'));
  a(page.includes(':is(#jacket.classic,.blind-draw-stack) .bound'));
  a(page.includes('openedAfter(celebrateLandedCard(card,sec))'));
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));

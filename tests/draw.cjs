@@ -136,3 +136,23 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
  }
  console.log(mode,'1800 illustrated + 1800 mixed draws, 2052 shares, invalid and missing values passed');
 }
+
+const warmScript=vm.createContext({state:{},document:{body:{dataset:{}}}});
+vm.runInContext(portion('const postmarkCount=18','function textToEmojis(')+portion('function drawCoverSlots(','// Preserve the initial fling')+
+ ';this.pick=drawStationery;this.slots=drawCoverSlots;this.warm=warmCoverPool;this.blue=blueCoverPool;',
+ Object.assign(warmScript,{covers:pairs.map(x=>x.image),heroCoverGroup:0,heroCoverGroups:[[28,29,30],[31,32,33]]}));
+const blue=Array.from(warmScript.blue), warm=Array.from(warmScript.warm), seen=new Set();
+for(let n=0;n<warm.length*10;n++){
+ warmScript.pick(.01,'sibling');
+ const idx=warmScript.state.coverIndex;
+ assert(warm.includes(idx)&&!blue.includes(idx));
+ const slots=Array.from(warmScript.slots(idx,10,'sibling'));
+ assert.equal(slots[0],idx);
+ assert.equal(new Set(slots).size,10);
+ assert(slots.every(i=>warm.includes(i)&&!blue.includes(i)));
+ seen.add(idx);
+}
+assert.equal(seen.size,warm.length);
+assert(html.includes('drawStationery(undefined,key);'));
+assert(html.includes("legacyBlue?['#559cba','#203f67']"));
+console.log('Warm envelope winner and all shuffle teasers stay in the warm palette.');
