@@ -13,7 +13,7 @@ for(const m of offline.matchAll(/data:image\/webp;base64,([\w+/=]+)/g)){
 }
 a.equal(index,131);
 const coverPairs=require('../src/covers.json');
-const featureArt=[[115,108,114],[118,112,110],[120,113,122],[116,111,123],[117,109,119],[51,124,125],[45,125,62]];
+const featureArt=[[115,108,114],[112,110,116],[120,113,122],[116,111,123],[117,109,119],[51,124,125],[45,125,62]];
 for(let slot=0;slot<3;slot++)a.equal(new Set(featureArt.map(group=>group[slot])).size,featureArt.length);
 a.deepEqual(featureArt[0],[115,108,114]);
 const preferred=[false,true,true,true,true,false,false];
@@ -37,9 +37,9 @@ for(const page of [html,offline]){
  a(page.includes('const heroCoverPriority='+JSON.stringify(preferred)));
  const start=page.indexOf('const heroCoverGroups='),end=page.indexOf("window.addEventListener('pageshow',syncHeroCoverTimer);",start);
  a(start>=0&&end>start);
- let timer;const imagePaths=[],preloaded=[];
+ let timer;const imagePaths=[],preloaded=[],animated=[];
  class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this);}}
- const fake={Image,fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path})),
+ const fake={Image,fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path,parentElement:{animate:(frames,opts)=>animated.push([i,frames,opts])}})),
   document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},
   covers:coverPairs.map(p=>p.image),clearInterval:()=>{timer=null},setInterval:(fn,ms)=>{a.equal(ms,10000);timer=fn;return 1}};
  const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;';
@@ -56,7 +56,13 @@ for(const page of [html,offline]){
   a(imagePaths.every((art,j)=>art!==before[j]));
   const pick=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
   a(pick>0);
-  if(i===0){a.equal(pick,1);a.equal(imagePaths[2],110);}
+  if(i===0){
+   a.equal(pick,1);a.deepEqual(imagePaths,[112,110,116]);
+   a.deepEqual(animated.map(v=>v[0]),[0,1,2]);
+   a.equal(animated[0][1][0].transform,animated[1][1][2].transform);
+   a.equal(animated[0][1][2].transform,animated[2][1][0].transform);
+   a.equal(animated[1][1][0].transform,animated[2][1][2].transform);
+  }
   a.equal(preferred[pick],i%3<2);
   if(seen.size===featureArt.length-1)seen.clear();
   a(!seen.has(imagePaths.join('/')));seen.add(imagePaths.join('/'));

@@ -954,6 +954,21 @@ function paintHeroCovers(){
   if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
  });
 }
+function shuffleSecondCoverSides(){
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ // The red cover goes right to left, blue goes center to right, green rises from the left.
+ const left='translate(-16%,11%) rotate(-22deg)',right='translate(17%,7%) rotate(19deg)';
+ const center='translate(-3%,-1%) rotate(-6deg)';
+ const curves=[
+  [right,'translate(2%,20%) rotate(-3deg)',left],
+  [center,'translate(11%,-9%) rotate(8deg)',right],
+  [left,'translate(-10%,-21%) rotate(-12deg)',center]
+ ];
+ curves.forEach((frames,i)=>fan[i].parentElement?.animate?.(
+  frames.map((transform,n)=>({transform,offset:[0,.52,1][n]})),
+  {duration:720,easing:'cubic-bezier(.23,.72,.28,1)'}
+ ));
+}
 function syncHeroCoverTimer(){
  clearInterval(heroCoverTimer);heroCoverTimer=null;
  if(heroCoversActive&&!document.hidden&&!heroCoverPeek){
@@ -964,6 +979,7 @@ function syncHeroCoverTimer(){
     heroCoverGroup=heroNextGroup;
     heroShown.add(heroCoverGroup);
     paintHeroCovers();
+    if(heroCoverGroup===heroRotationGroups[0])shuffleSecondCoverSides();
    }
    heroNextGroup=null;heroNextImages=[];
    prepareHeroCoverGroup();
