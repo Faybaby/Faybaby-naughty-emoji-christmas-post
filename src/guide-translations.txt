@@ -14,3 +14,11 @@ Can my friend send a card back?|朋友可以回赠一张吗？|友だちから�
 Yes. Open a Blind Box Back starts a new card. Your friend can customize it and send its link back in your chat.|可以。点回赠盲盒就能制作一张新卡，再把链接发回聊天里。|はい。お返しのカードを作って、リンクをチャットで送り返せます。|Sí. Puede crear una tarjeta de vuelta, personalizarla y enviarte el enlace en el chat.
 More card ideas|更多贺卡点子|ほかのカード案|Más ideas para tarjetas
 Pick a preset to open the editor with the wish and emojis you see here.|选一款模板，把这句祝福直接带进编辑器。|テンプレートを選ぶと、表示されたメッセージと絵文字が編集画面に入ります。|Elige una plantilla para abrir el editor con este mensaje y sus emojis.
+Pick|选人|相手|Elegir
+Write|写卡|書く|Escribir
+Send|发送|送る|Enviar
+Choose a recipient|选一个收件人|相手を選ぶ|Elegir destinatario
+Open the editor|打开编辑器|編集画面を開く|Abrir el editor
+See sharing options|查看分享方式|共有方法を見る|Ver formas de compartir
+See how it opens|看看贺卡怎么拆|開け方を見る|Ver cómo se abre
+Compare sharing options|比较分享方式|共有方法を比べる|Comparar formas de compartir

@@ -29,17 +29,37 @@ const html=htmlFor('/guides/emoji-clues/');
 const src=html.match(/src="(\/assets\/emoji-practice[^"]+)"/)[1];
 const css=html.match(/href="(\/assets\/guides[^"]+)"/)[1];
 a(fs.readFileSync('dist'+css,'utf8').includes('@media(max-width:520px){.field-gallery{grid-template-columns:1fr}'));
+let focused;
 function element(){
- return {children:[],hidden:false,disabled:false,textContent:'',addEventListener(k,l){this[k]=l},focus(){},append(x){this.children.push(x)},replaceChildren(){this.children.length=0},get firstElementChild(){return this.children[0]}};
+ return {children:[],hidden:false,disabled:false,textContent:'',addEventListener(k,l){this[k]=l},focus(){focused=this},append(x){this.children.push(x)},replaceChildren(){this.children.length=0},get firstElementChild(){return this.children[0]}};
 }
 const nodes=Object.fromEntries(['clue','choices','status','start','skip'].map(k=>['practice-'+k,element()]));
 const events={},pending=new Map();let clock=0;
-const document={hidden:false,getElementById:key=>nodes[key],createElement:element,addEventListener:(k,fn)=>events[k]=fn};
+const document={hidden:false,get activeElement(){return focused},getElementById:key=>nodes[key],createElement:element,addEventListener:(k,fn)=>events[k]=fn};
 vm.runInNewContext(fs.readFileSync('dist'+src,'utf8'),{document,window:{addEventListener(){}},setTimeout(fn,ms){pending.set(++clock,[fn,ms]);return clock},clearTimeout:i=>pending.delete(i)});
 const start=nodes['practice-start'],skip=nodes['practice-skip'],choices=nodes['practice-choices'],status=nodes['practice-status'];
 for(const sample of guides.practice){start.click();a.equal(choices.children.length,3);a.equal(new Set(sample.answers).size,3);a.equal(pending.size,1);a.equal([...pending.values()][0][1],3000);choices.children[(sample.correct+1)%3].click();a(status.textContent.includes('Not quite'));a.equal(pending.size,1);choices.children[sample.correct].click();a(status.textContent.includes(sample.answers[sample.correct]));a.equal(pending.size,0);}
 start.click();document.hidden=true;events.visibilitychange();a.equal(pending.size,0);
 document.hidden=false;events.visibilitychange();a.equal([...pending.values()][0][1],3000);
 [...pending.values()][0][0]();a(status.textContent.startsWith('Auto-picked'));
-start.click();skip.click();a(status.textContent.startsWith('Answer'));
+start.click();skip.click();a(status.textContent.startsWith('Answer'));a.equal(focused,start);
+start.click();const unrelated=element();unrelated.focus();[...pending.values()][0][0]();a.equal(focused,unrelated);a(status.textContent.startsWith('Auto-picked'));
+const tourScript=home.match(/src="(\/assets\/post-office-motion[^"]+)"/)[1];
+function tab(id){return {id,attrs:{},events:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this.events[k]=f},focus(){focused=this}};}
+const tabs=Array.from({length:3},(_,i)=>tab('tab'+i)),panels=Array.from({length:3},(_,i)=>tab('panel'+i));
+const track=tab('track');track.hidden=true;
+const tour={dataset:{},querySelector:()=>track,querySelectorAll:s=>s.includes('tab')?tabs:panels};
+let observe,unobserved;
+const stage={id:'how-it-works',classList:{add(s){this[s]=true}}};
+const mockDocument={getElementById:()=>({querySelector:()=>tour,querySelectorAll:()=>[stage]})};
+const mockWindow={IntersectionObserver:true,matchMedia:()=>({matches:false})};
+class MockObserver{constructor(f){observe=f;}observe(){}unobserve(node){unobserved=node;}}
+vm.runInNewContext(fs.readFileSync('dist'+tourScript,'utf8'),{document:mockDocument,window:mockWindow,IntersectionObserver:MockObserver});
+a.equal(track.hidden,false);a.equal(track.attrs.role,'tablist');a.equal(tour.dataset.playing,undefined);
+observe([{isIntersecting:true,target:stage}]);a.equal(tour.dataset.playing,'true');a.equal(stage.classList['ax-arrived'],true);a.equal(unobserved,stage);
+a.deepEqual(panels.map(p=>p.hidden),[false,true,true]);
+tabs[1].events.click();a.deepEqual(panels.map(p=>p.hidden),[true,false,true]);a.equal(focused,tabs[1]);
+tabs[1].events.keydown({key:'End',preventDefault(){}});a.deepEqual(panels.map(p=>p.hidden),[true,true,false]);
+tabs[2].events.keydown({key:'ArrowRight',preventDefault(){}});a.equal(tabs[0].attrs['aria-selected'],'true');a.equal(focused,tabs[0]);
+a(home.includes('data-ax-start')&&home.includes('/guides/sharing-help/'));
 console.log('Verified 5 gameplay guides, real sample payloads, three-choice practice, retry, 3-second auto-pick, tab pause and skip.');

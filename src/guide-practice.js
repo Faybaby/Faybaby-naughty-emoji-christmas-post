@@ -10,8 +10,9 @@
   clear();finished=true;
   const example=samples[index];
   status.textContent=name+': '+example.answers[example.correct]+'. '+example.reason;
+  const returnFocus=document.activeElement===skip||[...choices.children].includes(document.activeElement);
   for(const b of choices.children)b.disabled=true;
-  skip.hidden=true;start.textContent='Start next round';start.focus();
+  skip.hidden=true;start.textContent='Start next round';if(returnFocus)start.focus();
  };
  const countdown=()=>{clear();timeout=setTimeout(()=>conclude('Auto-picked'),3000)};
  start.addEventListener('click',()=>{
