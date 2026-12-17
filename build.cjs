@@ -1,6 +1,7 @@
 // Run from the repository root with Node.js 18 or later. No network or package install needed.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const homeGuide=require('./src/home-guide.cjs');
+const playGuides=require('./src/play-guides.cjs');
 const seo=require('./src/seo-pages.cjs'),{createHash}=require('node:crypto');
 const languageMode=require('./src/language-mode.cjs');
 const output='dist/';
@@ -173,7 +174,7 @@ site=site.replace(initCTA,()=>initCTA+`
 const ideaPaths=Object.fromEntries(Object.entries(seo.p).map(([key,page])=>[key,page.path]));
 site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipient="([^"]+)"[^>]*>.*?<\/button>)/g,(_,button,key)=>button+'<a class="ax-idea-link" href="'+ideaPaths[key]+'">More card ideas</a>');
 site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-eyebrow">FAQ<\/p>/,'$1');
-site=site.replace('</nav></footer></div>',()=>seo.cards+'<a href="/about/">About</a></nav></footer></div>');
+site=site.replace('</nav></footer></div>',()=>seo.cards+'<a href="/guides/">Gameplay guides</a><a href="/about/">About</a></nav></footer></div>');
 const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
 const fromUrl=`{
  const q=new URLSearchParams(location.search),key=q.get('preset'),note=q.get('note')||'';
@@ -333,12 +334,18 @@ const contentCss=writeHash('guides','css',read('seo-pages.css'));
 for(const page of seo.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',seo.render(page,seasonalMessages,contentCss));
 }
+const practiceJs=writeHash('emoji-practice','js',read('guide-practice.js').replace('/* @guide-practice */[]',()=>json(playGuides.practice)));
+new vm.Script(fs.readFileSync(output+practiceJs.slice(1),'utf8'));
+for(const page of playGuides.pages){
+ const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
+ fs.writeFileSync(dir+'index.html',playGuides.render(page,contentCss,practiceJs));
+}
 fs.mkdirSync(output+'about',{recursive:true});
 const aboutBread={'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:homepage},{'@type':'ListItem',position:2,name:'About Animated Xmas Cards',item:homepage+'about/'}]};
 fs.writeFileSync(output+'about/index.html',seo.layout('/about/','About Animated Xmas Cards','Animated Xmas Cards is a free browser-based card maker. See how Christmas Post works, how card links handle photos, and where to get help.','<h1>About Animated Xmas Cards</h1><p>Christmas Post is our animated Christmas card maker. A greeting arrives in an illustrated surprise envelope. Add a hidden message, an emoji hint, or a voice reading.</p><p>Making a card is free. You do not need to sign up. Anyone holding the complete link can open it. Local cover photos are not included in interactive links. Export a PNG if you want to send your picture.</p><p><a href="/privacy/">Read how card links work</a> · <a href="/contact/">Contact Animated Xmas Cards</a></p>',[aboutBread],contentCss));
-const indexed=[{path:'/',images:[115,108,114] },...seo.pages.map(p=>({path:p.path,images:[p.art]})),...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))];
+const indexed=[{path:'/',images:[115,108,114] },...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[p.art]})),...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+indexed.map(({path,images})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+'art/'+n+'.webp</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+'</url>').join('\n')+'\n</urlset>');
-fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+seo.pages.map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
+fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,fs.readFileSync(errorFile,'utf8').replace('</main>',' <a href="/funny-christmas-card-messages/" style="color:#f5cd87">Browse funny Christmas messages</a></main>'));
 site=site.replace('</head>','<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest"><style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
 const cssFont=new Map();

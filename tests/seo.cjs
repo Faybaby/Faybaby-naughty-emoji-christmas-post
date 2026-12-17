@@ -19,7 +19,7 @@ a.equal((web.match(/<h1\b/g)||[]).length,1);
 a(!web.includes('name="gift"'));
 for(const asset of web.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g))a(fs.existsSync('dist'+asset[1]),asset[1]);
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
-a.equal((sitemap.match(/<loc>/g)||[]).length,15);
+a.equal((sitemap.match(/<loc>/g)||[]).length,20);
 const home=fs.readFileSync('dist/index.html','utf8');
 for(const page of pages){
  const html=fs.readFileSync('dist'+page.path+'index.html','utf8');
@@ -93,4 +93,4 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 15 sitemap pages, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 20 sitemap pages, 50 message links, home asset budget, and trusted opening-only default music.');

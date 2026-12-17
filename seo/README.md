@@ -4,7 +4,7 @@ This folder is an internal source of truth. It is **not** published by the websi
 
 ## Start here
 
-- `search-map.json`: 15 canonical pages. Each row gives its job, who it serves, the first existing answer block, and the source which proves that answer exists. A query marked `target_unverified` is a target, not a measured search.
+- `search-map.json`: 20 canonical pages. Each row gives its job, who it serves, the first existing answer block, and the source which proves that answer exists. A query marked `target_unverified` is a target, not a measured search.
 - `observations.json`: dated Google Search Console observations. Missing metrics are `null`, not zero. Keep query-level observations separate from traffic totals.
 - `../tests/search-map.cjs`: checks coverage against the generated sitemap, validates answer blocks in the raw HTML, checks metadata consistency and its connection to the site, and rejects invented metrics.
 

@@ -1,0 +1,33 @@
+const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const guides=require('../src/play-guides.cjs');
+const htmlFor=p=>fs.readFileSync('dist'+p+'index.html','utf8');
+const home=htmlFor('/');
+a(home.indexOf('href="/guides/"')>home.indexOf('id="ax-home-guide"'),'Home guide link must be below the tool');
+for(const p of guides.pages){
+ const html=htmlFor(p.path);
+ a(html.includes('id="quick-answer"')&&html.includes('"@type":"BreadcrumbList"'));
+ a(html.includes('src="/art/'+p.art+'.webp"'));
+ a.equal((html.match(/<h1>/g)||[]).length,1);
+ const link=html.match(/href="\/#card=([^"]+)"/);
+ const card=JSON.parse(Buffer.from(link[1],'base64url').toString());
+ a.equal(typeof card.m,'string');
+ a.equal(card.voice===true,p.key==='voice');
+}
+const html=htmlFor('/guides/emoji-clues/');
+const src=html.match(/src="(\/assets\/emoji-practice[^"]+)"/)[1];
+const css=html.match(/href="(\/assets\/guides[^"]+)"/)[1];
+a(fs.readFileSync('dist'+css,'utf8').includes('@media(max-width:520px){.field-gallery{grid-template-columns:1fr}'));
+function element(){
+ return {children:[],hidden:false,disabled:false,textContent:'',addEventListener(k,l){this[k]=l},focus(){},append(x){this.children.push(x)},replaceChildren(){this.children.length=0},get firstElementChild(){return this.children[0]}};
+}
+const nodes=Object.fromEntries(['clue','choices','status','start','skip'].map(k=>['practice-'+k,element()]));
+const events={},pending=new Map();let clock=0;
+const document={hidden:false,getElementById:key=>nodes[key],createElement:element,addEventListener:(k,fn)=>events[k]=fn};
+vm.runInNewContext(fs.readFileSync('dist'+src,'utf8'),{document,window:{addEventListener(){}},setTimeout(fn,ms){pending.set(++clock,[fn,ms]);return clock},clearTimeout:i=>pending.delete(i)});
+const start=nodes['practice-start'],skip=nodes['practice-skip'],choices=nodes['practice-choices'],status=nodes['practice-status'];
+for(const sample of guides.practice){start.click();a.equal(choices.children.length,3);a.equal(new Set(sample.answers).size,3);a.equal(pending.size,1);a.equal([...pending.values()][0][1],3000);choices.children[(sample.correct+1)%3].click();a(status.textContent.includes('Not quite'));a.equal(pending.size,1);choices.children[sample.correct].click();a(status.textContent.includes(sample.answers[sample.correct]));a.equal(pending.size,0);}
+start.click();document.hidden=true;events.visibilitychange();a.equal(pending.size,0);
+document.hidden=false;events.visibilitychange();a.equal([...pending.values()][0][1],3000);
+[...pending.values()][0][0]();a(status.textContent.startsWith('Auto-picked'));
+start.click();skip.click();a(status.textContent.startsWith('Answer'));
+console.log('Verified 5 gameplay guides, real sample payloads, three-choice practice, retry, 3-second auto-pick, tab pause and skip.');
