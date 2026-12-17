@@ -1132,10 +1132,8 @@ const covers=/* @embed covers */[];
 const fan=Array.from(document.querySelectorAll('.prints .mini'));
 const heroCoverGroups=/* @embed heroCoverGroups */[];
 const heroCoverPriority=/* @embed heroCoverPriority */[];
-let heroCoverGroup=0,heroCoverTimer=null,heroCoversActive=false,heroCoverPeek=null;
+let heroCoverGroup=0,heroCoversActive=false;
 let heroCoverBag=[],heroNextGroup=null,heroNextImages=[];
-const heroCoverStrip=fan[0]?.closest?.('.prints');
-let heroCoverSlide=null,heroSlideDirection=1;
 const heroShown=new Set();
 const heroRotationGroups=heroCoverGroups.slice(1).map((_,i)=>i+1);
 function prepareHeroCoverGroup(){
@@ -1165,94 +1163,35 @@ function prepareHeroCoverGroup(){
   const img=new Image();img.src=covers[i];return img;
  });
 }
-function setHeroCoverPeek(slot){
- if(heroCoverPeek===slot)return;
- heroCoverPeek?.removeAttribute('data-peek');
- heroCoverPeek=slot;
- heroCoverPeek?.setAttribute('data-peek','');
- syncHeroCoverTimer();
-}
 function paintHeroCovers(){
  (heroCoverOrder||heroCoverGroups[heroCoverGroup]).forEach((n,i)=>{
   if(fan[i].getAttribute('src')!==covers[n])fan[i].setAttribute('src',covers[n]);
  });
 }
-function heroGroupPopFrames(slot){
- // DOM slots are left, right, center. Visually run left, center, right.
- const rank=[0,2,1][slot];
- return Array.from({length:28},(_,i)=>{
-  const lifted=i%9===rank*3+1;
-  return {offset:i/27,transform:lifted?'translateY(-22%) scale(1.025)':'translateY(0) scale(1)',easing:lifted?'cubic-bezier(.32,.02,.51,1)':'cubic-bezier(.14,.71,.32,1)'};
- });
-}
-function stopHeroCoverSlide(){
- if(!heroCoverSlide)return;
- const slide=heroCoverSlide;heroCoverSlide=null;
- for(const animation of slide.animations)animation.cancel();
-}
-function swapHeroCoverGroup(manual=false){
- if(heroCoverSlide||heroNextGroup===null||heroNextImages.some(img=>!img.complete))return;
- const next=heroNextGroup;
- if(heroNextImages.some(img=>img.naturalWidth===0)){
-  heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();return;
- }
- const direction=heroSlideDirection;
- const commit=()=>{
-  heroCoverGroup=next;heroCoverOrder=null;heroShown.add(next);paintHeroCovers();
-  heroSlideDirection*=-1;heroNextGroup=null;heroNextImages=[];
-  prepareHeroCoverGroup();
- };
- if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!heroCoverStrip?.animate){
-  commit();return;
- }
- const wave=fan.map((image,i)=>image.animate(heroGroupPopFrames(i),{duration:945}));
- const slide=heroCoverSlide={animations:[...wave],manual};
- const canContinue=()=>heroCoverSlide===slide&&heroCoversActive&&(manual||!heroCoverPeek)&&!document.hidden;
- wave.at(-1).onfinish=()=>{
-  if(!canContinue()){if(heroCoverSlide===slide)stopHeroCoverSlide();return}
-  const out=heroCoverStrip.animate(
-   [{transform:'translateX(0)',opacity:1},{transform:'translateX('+direction*13+'%)',opacity:0}],
-   {duration:165,easing:'cubic-bezier(.33,.04,.52,.97)',fill:'forwards'}
-  );
-  slide.animations.push(out);
-  out.onfinish=()=>{
-   if(!canContinue()){if(heroCoverSlide===slide)stopHeroCoverSlide();return}
-   commit();
-   const incoming=heroCoverStrip.animate(
-    [{transform:'translateX('+(-direction*13)+'%)',opacity:0},{opacity:1,offset:.43},{transform:'translateX(0)',opacity:1}],
-    {duration:290,easing:'cubic-bezier(.24,.74,.25,1)'}
-   );
-   slide.animations.push(incoming);out.cancel();
-   incoming.onfinish=()=>{if(heroCoverSlide===slide)heroCoverSlide=null};
-  };
- };
-
-}
-function syncHeroCoverTimer(){
- clearInterval(heroCoverTimer);heroCoverTimer=null;
- if(heroCoversActive&&!document.hidden&&!heroCoverPeek&&pickedHeroCard===null&&!heroPairAnimating){
-  prepareHeroCoverGroup();
-  heroCoverTimer=setInterval(swapHeroCoverGroup,10000);
- }else if(!heroCoverSlide?.manual||!heroCoversActive||document.hidden)stopHeroCoverSlide();
-}
-
 function switchHeroGroupByMouse(){
  if(!heroCoversActive||document.hidden||heroPairAnimating)return;
  if(pickedHeroCard!==null)clearPickedHeroCard();
  prepareHeroCoverGroup();
- if(heroNextImages.every(im=>im.complete)){swapHeroCoverGroup(true);return}
- const group=heroNextGroup;
- Promise.allSettled(heroNextImages.map(im=>im.decode())).then(()=>{
-  if(heroCoversActive&&!document.hidden&&heroNextGroup===group)swapHeroCoverGroup(true);
+ const next=heroNextGroup,images=heroNextImages;
+ if(next===null)return;
+ const commit=()=>{
+  if(!heroCoversActive||document.hidden||heroPairAnimating||heroNextGroup!==next)return;
+  if(images.some(image=>!image.complete||!image.naturalWidth))return;
+  heroCoverGroup=next;heroCoverOrder=null;heroShown.add(next);paintHeroCovers();
+  heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup();
+ };
+ const ready=()=>images.every(image=>image.complete&&image.naturalWidth);
+ if(ready()){commit();return}
+ Promise.allSettled(images.map(image=>image.decode())).then(()=>{
+  if(heroNextGroup!==next)return;
+  if(ready())commit();
+  else{heroNextGroup=null;heroNextImages=[];prepareHeroCoverGroup()}
  });
 }
 /* @embed cover-gesture.js */
 /* @embed cover-pair-swap.js */
 
 paintHeroCovers();
-document.addEventListener('visibilitychange',syncHeroCoverTimer);
-window.addEventListener('pagehide',()=>{clearInterval(heroCoverTimer);stopHeroCoverSlide()});
-window.addEventListener('pageshow',syncHeroCoverTimer);
 const jacket=document.getElementById('jacket');
 const artwork=jacket.querySelector('img');
 const stampTitles=['Tinsel tree','Santa’s sleigh','Gingerbread','Holiday mailbox','Snowy cottage','Snowman','Wreath','Stockings','Toy soldier','Snow globe','Gifts','Fir tree','Kitten','Christmas car','Bells','Fox','Candy canes','Penguin'];
@@ -1421,8 +1360,8 @@ function renderResult(opening=false) {
       function showScreen(name,opening=false) {
  syncLanguagePlacement(name);
  heroCoversActive=name==='hero';
- if(!heroCoversActive)setHeroCoverPeek(null);
- syncHeroCoverTimer();
+ if(heroCoversActive)prepareHeroCoverGroup();
+ else clearPickedHeroCard();
  stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
  window.scrollTo(0,0);
         screenHero.classList.add('hidden');
@@ -2528,14 +2467,6 @@ function renderUnwrap() {
       if (heroMail) {
         installHeroCoverGesture(heroMail);
         installHeroPairSelection(heroMail);
-        for(const card of heroMail.querySelectorAll('.mini-slot')){
-          card.addEventListener('pointerenter',e=>{
-            if(e.pointerType==='mouse'||e.pointerType==='pen')setHeroCoverPeek(card);
-          });
-          const endPeek=()=>{if(heroCoverPeek===card)setHeroCoverPeek(null)};
-          card.addEventListener('pointerleave',endPeek);
-          card.addEventListener('pointercancel',endPeek);
-        }
         const triggerHeroDraw = () => {
           heroMail.classList.add('drawing');
           setTimeout(() => { heroMail.classList.remove('drawing'); openBlindBox(false); }, 130);

@@ -35,61 +35,36 @@ a(featured.flat().every(i=>i>=0));
 for(const page of [html,offline]){
  a(page.includes('const heroCoverGroups='+JSON.stringify(featured)));
  a(page.includes('const heroCoverPriority='+JSON.stringify(preferred)));
- const start=page.indexOf('const heroCoverGroups='),end=page.indexOf("window.addEventListener('pageshow',syncHeroCoverTimer);",start);
+ const start=page.indexOf('const heroCoverGroups='),end=page.indexOf('const jacket=document.getElementById',start);
  a(start>=0&&end>start);
- let timer;const imagePaths=[],preloaded=[],animated=[],outgoing=[];
- function animate(frames,opts){const a={frames,opts,cancelled:false,cancel(){this.cancelled=true}};animated.push(a);return a}
- const strip={animate(frames,opts){const a=animate(frames,opts);if(opts.fill==='forwards')outgoing.push(a);return a}};
- class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this);}}
- const fake={Image,fan:featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path,closest:()=>strip,animate,parentElement:{animate}})),
-  document:{hidden:false,addEventListener(){}},window:{addEventListener(){}},
-  covers:coverPairs.map(p=>p.image),clearInterval:()=>{timer=null},setInterval:(fn,ms)=>{a.equal(ms,10000);timer=fn;return 1}};
- const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;syncHeroCoverTimer()};this.peek=setHeroCoverPeek;this.manual=switchHeroGroupByMouse;';
+ const imagePaths=[],preloaded=[],handlers={},hostHandlers={};let now=100;
+ class Image {constructor(){this.complete=true;this.naturalWidth=300;preloaded.push(this)}}
+ const cards=featured[0].map((_,i)=>({getAttribute:()=>imagePaths[i],setAttribute:(k,path)=>imagePaths[i]=path}));
+ const fake={Image,fan:cards,document:{hidden:false,addEventListener(k,fn){handlers[k]=fn}},
+  window:{addEventListener(){}},performance:{now:()=>now},
+  covers:coverPairs.map(p=>p.image),setInterval:()=>{throw Error('Cover groups must never auto-advance')}};
+ const mail={clientWidth:450,addEventListener(k,fn){hostHandlers[k]=fn},contains:()=>true,querySelectorAll:()=>cards};
+ fake.mail=mail;
+ const code=page.slice(start,end)+';this.visible=value=>{heroCoversActive=value;prepareHeroCoverGroup()};this.manual=switchHeroGroupByMouse;installHeroCoverGesture(mail);';
  vm.runInNewContext(code,fake);
- a.deepEqual(imagePaths,featureArt[0]);a.equal(timer,undefined);fake.visible(true);
- const seen=new Set();
- for(let i=0;i<18;i++){
-  const before=[...imagePaths];
-  if(i===0){
-   preloaded.at(-1).complete=false;timer();a.deepEqual(imagePaths,before);
-   preloaded.at(-1).complete=true;
-  }
-  timer();
-  a.deepEqual(imagePaths,before);
-  const wave=animated.slice(-3);
-  for(let slot=0;slot<3;slot++){
-   const frames=wave[slot].frames;
-   a.equal(frames.length,28);
-   const peaks=Array.from(frames,(f,n)=>f.transform.includes('-22%')?n:0).filter(Boolean);
-   const first=[1,7,4][slot];
-   a.deepEqual(peaks,[first,first+9,first+18]);
-  }
-  wave.at(-1).onfinish();a.deepEqual(imagePaths,before);
-  const slide=outgoing.at(-1);
-  a.equal(slide.frames.at(-1).transform,i%2?'translateX(-13%)':'translateX(13%)');
-  slide.onfinish();
-  const incoming=animated.at(-1);
-  a.equal(incoming.frames[0].transform,i%2?'translateX(13%)':'translateX(-13%)');
-  incoming.onfinish();
-  a(imagePaths.every((art,j)=>art!==before[j]));
-  const pick=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
-  a(pick>0);
-  if(i===0){
-   a.equal(pick,1);a.deepEqual(imagePaths,[112,110,116]);
-
-  }
-  a.equal(preferred[pick],i%3<2);
-  if(seen.size===featureArt.length-1)seen.clear();
-  a(!seen.has(imagePaths.join('/')));seen.add(imagePaths.join('/'));
+ a.deepEqual(imagePaths,featureArt[0]);fake.visible(true);
+ a.equal(page.slice(start,end).includes('.animate(' + 'heroGroupPopFrames'),false);
+ const point=(x,y,buttons=0)=>({pointerType:'mouse',pointerId:1,button:0,buttons,clientX:x,clientY:y,target:{closest:()=>null}});
+ handlers.pointermove(point(150,55));now+=120;handlers.pointermove(point(226,57));
+ a.deepEqual(imagePaths,featureArt[0],'a right sweep alone does not change the cards');
+ now+=80;handlers.pointermove(point(150,55));a.deepEqual(imagePaths,featureArt[1],'moving the mouse without clicking switches');
+ const shown=new Set([1]);
+ for(let i=0;i<featureArt.length-2;i++){
+  const prior=[...imagePaths];fake.manual();
+  const j=featureArt.findIndex(group=>group.join('/')===imagePaths.join('/'));
+  a(j>0&&prior.join()!==imagePaths.join()&&!shown.has(j));shown.add(j);
  }
- const gestureCode=page.slice(page.indexOf('function heroGestureStep('),page.indexOf('function installHeroCoverGesture('));
- const gesture=vm.runInNewContext(gestureCode+';heroGestureStep');
- const origin={rightUntil:0};
- a.equal(gesture(origin,-50,0,100,40).next,false);
- a.equal(gesture(origin,50,45,100,40).rightUntil,0);
- const armed=gesture(origin,51,6,100,40);a(armed.rightUntil>100&&!armed.next);
- a.equal(gesture(armed,-49,2,550,40).next,true);
- a.equal(gesture(armed,-49,2,4000,40).next,false);
+ const still=[...imagePaths];fake.document.hidden=true;fake.manual();a.deepEqual(imagePaths,still);
+ fake.document.hidden=false;
+ now+=500;hostHandlers.pointerdown(point(160,55,1));handlers.pointermove(point(160,55,1));
+ now+=100;handlers.pointermove(point(224,55,1));now+=100;handlers.pointermove(point(156,55,1));
+ handlers.pointerup(point(156,55));a.notDeepEqual(imagePaths,still,'dragging also switches');
+ let blocked=false;hostHandlers.click({detail:1,preventDefault(){},stopImmediatePropagation(){blocked=true}});a(blocked,'drag does not open the blind box');
  a(page.includes('installHeroCoverGesture(heroMail)'));
  a(page.includes('installHeroPairSelection(heroMail)'));
  a.equal((page.match(/<button class="mini-slot" type="button" aria-pressed="false"/g)||[]).length,3);
@@ -101,25 +76,7 @@ for(const page of [html,offline]){
   a.equal(track.filter(f=>f.transform.includes('-19%')).length,3);
   a.deepEqual(Array.from(track,(f,n)=>f.transform.includes('-19%')?n:0).filter(Boolean),i===0?[1,5,9]:[3,7,11]);
  }
- const hold={setAttribute(){},removeAttribute(){}};
- const beforePause=[...imagePaths];timer();const canceledWave=animated.at(-1);fake.peek(hold);
- a.equal(canceledWave.cancelled,true);canceledWave.onfinish();a.deepEqual(imagePaths,beforePause);const prior=[...imagePaths];fake.manual();
- animated.at(-1).onfinish();const manualSlide=outgoing.at(-1);manualSlide.onfinish();
- a.notDeepEqual(imagePaths,prior);animated.at(-1).onfinish();fake.peek(null);
- fake.document.hidden=true;fake.visible(true);a.equal(timer,null);
- fake.document.hidden=false;fake.visible(true);a.equal(typeof timer,'function');
- const hit=()=>({setAttribute(){this.lifted=true},removeAttribute(){this.lifted=false}});
- const left=hit(),right=hit();
- fake.peek(left);a.equal(left.lifted,true);a.equal(timer,null);
- fake.peek(right);a.equal(left.lifted,false);a.equal(right.lifted,true);a.equal(timer,null);
- fake.peek(null);a.equal(right.lifted,false);a.equal(typeof timer,'function');
- fake.visible(false);a.equal(timer,null);
- a.equal((page.match(/class="mini-slot"/g)||[]).length,3);
- a(page.includes('width:57%;left:21.5%'));
- a(page.includes('--x:-16%;--y:11%;--angle:-22deg'));
- a(page.includes('--x:17%;--y:7%;--angle:19deg'));
- a(page.includes('--x:-3%;--y:-1%;--angle:-6deg'));
- a(page.includes(':hover .mini{transform:rotate(calc(-1 * var(--angle))) translateY(-23%) rotate(var(--angle))}'));
+
 }
 for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);

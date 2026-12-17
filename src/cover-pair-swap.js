@@ -18,15 +18,14 @@ function installHeroPairSelection(mail){
  for(const [second,btn] of buttons.entries())btn.addEventListener('click',async e=>{
   e.stopPropagation();
   if(heroPairAnimating)return;
-  stopHeroCoverSlide();
-  if(pickedHeroCard===second){clearPickedHeroCard();syncHeroCoverTimer();return}
+  if(pickedHeroCard===second){clearPickedHeroCard();return}
   if(pickedHeroCard===null){
-   pickedHeroCard=second;btn.setAttribute('aria-pressed','true');syncHeroCoverTimer();
-   pickedHeroTimer=setTimeout(()=>{clearPickedHeroCard();syncHeroCoverTimer()},5000);
+   pickedHeroCard=second;btn.setAttribute('aria-pressed','true');
+   pickedHeroTimer=setTimeout(()=>{clearPickedHeroCard()},5000);
    return;
   }
   const first=pickedHeroCard,pair=[buttons[first],btn],runGroup=heroCoverGroup;
-  clearTimeout(pickedHeroTimer);heroPairAnimating=true;syncHeroCoverTimer();
+  clearTimeout(pickedHeroTimer);heroPairAnimating=true;
   btn.setAttribute('aria-pressed','true');mail.dataset.pairMotion='';
   const motions=[];
   function animate(el,frames,options){
@@ -51,7 +50,7 @@ function installHeroPairSelection(mail){
   }finally{
    for(const motion of motions)motion.cancel();
    delete mail.dataset.pairMotion;
-   heroPairAnimating=false;clearPickedHeroCard();syncHeroCoverTimer();
+   heroPairAnimating=false;clearPickedHeroCard();
   }
  });
 }
