@@ -1,4 +1,5 @@
 const seo=require('./seo-pages.cjs');
+const {gallery}=require('./guide-postcards.cjs');
 const {e,origin}=seo;
 const pages=[
  {path:'/guides/',title:'Animated Christmas Card Game Guides',art:115,key:'hub',description:'Learn how to open the Christmas blind box, guess the emoji clue, play a talking letter, and send an animated card in a link.'},
@@ -7,7 +8,8 @@ const pages=[
  {path:'/guides/talking-letter/',title:'How to Play a Talking Christmas Letter',art:112,key:'voice',description:'Open a Talking Letter, try Tiny Voice, Secret Whisper or Elf Courier, then play or share a voice card from your browser.'},
  {path:'/guides/sharing-help/',title:'Christmas Card Sharing Help: Links, Photos and PNG',art:125,key:'sharing',description:'Fix an incomplete Christmas card link, include a photo with PNG, or save an interactive HTML card. Find the right format before sending.'}
 ];
-const rel=pages.slice(1).map(({path,title})=>'<a href="'+path+'">'+e(title)+'</a>').join('');
+const {records}=require('./guide-postcards.cjs');
+const related=key=>records.filter(record=>record[0]!==key).map(([, , ,title, ,path])=>'<a href="'+path+'">'+e(title)+' <span aria-hidden="true">↗</span></a>').join('');
 const tryCard=data=>'/#card='+Buffer.from(JSON.stringify({
  k:'coworker',m:'Wishing you a Merry Christmas and an inbox that magically stays at zero until January.',
  f:'A friend',to:'My Work Bestie',e:['💻','☕','🎄','🗓️','🎉'],postmark:0,deck:32,coverIndex:28,wide:false,auto:true,scratch:false,...data
@@ -57,11 +59,11 @@ function render(page,style,js){
  voice:'Talking Letter reads the greeting aloud. Select a voice on the card, then play it or use Share voice card to pass the selected style to a friend.',
  sharing:'Choose the format before sending: an interactive link for the game, a PNG for a card with your local photo, or an HTML card file for an offline copy.'
  }[k];
- const steps=k==='hub'?'<section class="field-steps" aria-labelledby="guide-index"><h2 id="guide-index">Pick the step you need</h2><div class="field-gallery">'+pages.slice(1).map((p,i)=>'<article><img class="field-cover" src="/art/'+p.art+'.webp" width="540" height="720" loading="lazy" decoding="async" alt="Original illustrated cover from Animated Xmas Cards"><div><span class="field-kicker">0'+(i+1)+'</span><h3><a href="'+p.path+'">'+e(p.title)+'</a></h3><p>'+e(p.description)+'</p></div></article>').join('')+'</div></section>':
+ const steps=k==='hub'?'<section class="field-steps post-desk" aria-labelledby="guide-index"><div class="post-desk-head"><div><p>Four stamps, four things to try</p><h2 id="guide-index">The Playbook</h2></div></div>'+gallery()+'</section>':
  k==='emoji'?'<section><h2 id="steps">How to guess without spoiling the card</h2><ol class="field-list"><li><h3>Spot the situation</h3><p>Read all the emojis together. For example, a gamepad and antenna point to online play. A warning icon changes the story from a game wish to a connection problem.</p></li><li><h3>Compare all three answers</h3><p>The same icon can be part of more than one story. Choose the answer that explains the whole row, not just the first icon.</p></li><li><h3>Let it pick or skip</h3><p>A wrong answer can be retried. If you do not choose, the correct option is picked after three seconds. Skip to the card if you are here to read the message.</p></li></ol></section>'+practiceMarkup(js):
  '<section><h2 id="steps">'+(k==='sharing'?'Choose an export or fix a link':'Step by step')+'</h2><ol class="field-list">'+play[k].map(([name,text])=>'<li><h3>'+e(name)+'</h3><p>'+e(text)+'</p></li>').join('')+'</ol></section>';
  const questions=sectionFAQ.length?'<section><h2 id="guide-faq">Quick questions</h2>'+sectionFAQ.map(([q,a])=>'<details><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</section>':'';
- const body='<article class="field-guide"><div class="field-hero"><div><p class="field-kicker">North Pole field guide</p><h1>'+e(page.title)+'</h1><p id="quick-answer">'+e(intro)+'</p>'+links+'</div><figure><img class="field-cover" src="/art/'+page.art+'.webp" width="540" height="720" alt="Original Christmas card cover used by the game" decoding="async"><figcaption>Original card art from Animated Xmas Cards.</figcaption></figure></div>'+steps+questions+'<section><h2>Keep exploring</h2><nav aria-label="Other gameplay guides"><a href="/guides/">All gameplay guides</a>'+rel+'</nav></section></article>';
+ const body='<article class="field-guide"><div class="field-hero"><div><p class="field-kicker">North Pole field guide</p><h1>'+e(page.title)+'</h1><p id="quick-answer">'+e(intro)+'</p>'+links+'</div><figure><img class="field-cover" src="/art/'+page.art+'.webp" width="540" height="720" alt="Original Christmas card cover used by the game" decoding="async"><figcaption>Original card art from Animated Xmas Cards.</figcaption></figure></div>'+steps+questions+(k==='hub'?'':'<section><h2>Keep exploring</h2><nav class="post-guide-links" aria-label="Other gameplay guides"><a href="/guides/">All guides <span aria-hidden="true">↗</span></a>'+related(k)+'</nav></section>')+'</article>';
  const trail=[['Home','/']].concat(k==='hub'?[]:[['Gameplay guides','/guides/']],[[page.title,page.path]]);
  const graph=[{'@type':'BreadcrumbList',itemListElement:trail.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))}];
  if(sectionFAQ.length)graph.push({'@type':'FAQPage',mainEntity:sectionFAQ.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});

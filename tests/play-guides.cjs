@@ -3,6 +3,18 @@ const guides=require('../src/play-guides.cjs');
 const htmlFor=p=>fs.readFileSync('dist'+p+'index.html','utf8');
 const home=htmlFor('/');
 a(home.indexOf('href="/guides/"')>home.indexOf('id="ax-home-guide"'),'Home guide link must be below the tool');
+const hub=htmlFor('/guides/');
+const guideSection=h=>h.match(/<ul class="post-folios"[\s\S]*?<\/ul>/)[0];
+a(home.indexOf('id="features"')>home.indexOf('id="screen-hero"'));
+a(home.indexOf('id="features"')<home.indexOf('id="how-it-works"'));
+a.equal(guideSection(home),guideSection(hub),'Home and hub should share the visual entry points');
+for(const p of guides.pages.slice(1)){
+ const cards=guideSection(home);
+ const card=cards.match(new RegExp('<a class="post-folio[^"]*" href="'+p.path+'"[^>]+>([\\s\\S]*?)</a>'))?.[1];
+ a(card?.includes('/art/'+p.art+'.webp')&&card.includes('<h3'),'Art and heading must be inside each functional link');
+ a(fs.existsSync('dist/art/'+p.art+'.webp'));
+}
+a(!home.includes('<h3>Photos stay out of links</h3>'),'Old static feature panels should be removed');
 for(const p of guides.pages){
  const html=htmlFor(p.path);
  a(html.includes('id="quick-answer"')&&html.includes('"@type":"BreadcrumbList"'));

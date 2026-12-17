@@ -3,7 +3,7 @@ const root='dist/';
 const html=require('./hosted.cjs')(root+'index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
-const ids=Array.from(html.replace(/<img (?:class="mini"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
+const ids=Array.from(html.replace(/<img (?:class="(?:mini|post-folio-image)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
 a.equal(ids.length,131);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:140},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
 a.equal(fs.readdirSync(root+'art').length,131);
 let index=0;

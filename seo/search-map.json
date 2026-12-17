@@ -41,7 +41,7 @@
           "component": "how-it-works",
           "within": {
             "start": "id=\"how-it-works\"",
-            "end": "id=\"features\"",
+            "end": "id=\"card-ideas\"",
             "answer": "Paste the card link into iMessage, SMS, WhatsApp, or another chat."
           }
         },

@@ -3,8 +3,9 @@ const dist='dist/';
 const read=f=>fs.readFileSync(f,'utf8');
 const main=require('./hosted.cjs')(dist+'index.html');
 const raw=read(dist+'card-source.txt');
-assert.equal((main.match(/<div class="ax-head">/g)||[]).length,5);
+assert.equal((main.match(/<div class="ax-head">/g)||[]).length,4);
 assert(!main.includes('<header class="ax-head">'));
+assert(main.includes('id="features-title">The Playbook</h2>'));
 assert(!raw.includes('function animateQuestion('));
 assert(raw.includes('const authoredMeanings='));
 for(const src of [main,raw]){

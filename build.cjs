@@ -135,7 +135,7 @@ site=site.replace('</head>',[
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
  '<script>if(/^#card=[A-Za-z0-9_-]+$/.test(location.hash))document.documentElement.setAttribute("data-ax-unwrapping","");</script>',
- '<style>'+read('home-guide.css')+'</style>',
+ '<style>'+read('home-guide.css')+read('guide-postcards.css')+'</style>',
  '<style>#screen-hero .site-note{grid-column:1/-1;justify-self:center;text-align:center;color:#fff4dc;padding:14px 4px;font:14px/1.45 system-ui}#screen-hero .site-note a,#screen-unwrap .own-card{text-decoration:underline;text-underline-offset:3px;color:#f3d99a}#screen-unwrap .own-card{display:block;text-align:center;margin:14px auto 0;font:600 15px/1.45 system-ui}#screen-unwrap.locked .own-card{display:none}</style>',
  '</head>'
 ].join('\n'));
@@ -330,7 +330,7 @@ for(const [route,description] of Object.entries(legal)){
  html=html.replace(/<meta name="description"[^>]*>/g,'').replace('<title>','<meta name="description" content="'+seo.e(description)+'"><title>').replace(' | Animated Xmas Cards Christmas Post</title>',' | Animated Xmas Cards</title>');
  fs.writeFileSync(path,html.replace('</main>',' <a href="/about/">About Animated Xmas Cards</a></main>'));
 }
-const contentCss=writeHash('guides','css',read('seo-pages.css'));
+const contentCss=writeHash('guides','css',read('seo-pages.css')+read('guide-postcards.css'));
 for(const page of seo.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',seo.render(page,seasonalMessages,contentCss));
 }
