@@ -40,6 +40,12 @@ for(const [width,height] of [[390,844],[1200,800]]){
  a(snowPoint(15,1,width,height)[1]>height*.25);
 }
 a(app.includes("if(k==='coworker'){playWorkSnow();return}"));
+const draw=app.slice(app.indexOf('function openBlindBox'),app.indexOf('let heroInterval'));
+a(draw.includes('christmasMusic.open(event)'));
+a(draw.includes('else unfold(false,prePic)'));
+a(!/christmasMusic\.opened\(\);\s*if\(scratchMode\)/.test(draw));
+a(/ctx\.unfolding=false;\s*christmasMusic\.opened\(\);\s*mountFolioQuiz\(\)/.test(app));
+a(/function finishFold[\s\S]{0,110}christmasMusic\.opened\(\)/.test(app));
 const code=fs.readFileSync('src/christmas-music.js','utf8');
 let played=0,stopped=0,stored,visible={};
 const control={props:{},setAttribute(k,v){this.props[k]=v},addEventListener(k,f){this[k]=f}};

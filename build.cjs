@@ -259,7 +259,7 @@ for(const name of ['builder','unwrap']){
 }
 const folioSound=headerSound.replace('class="xmas-sfx hero-sound"','id="folio-sound" class="xmas-sfx" aria-label="Sound effects"').replace('<span>Sound effects</span>','');
 soundPatch('<div class="folio-aura" aria-hidden="true"></div>','<div class="folio-aura" aria-hidden="true"></div>'+folioSound);
-soundPatch('turn.onclick=finish;', "turn.onclick=e=>{xmasSfx.play('envelope',e);finish()};");
+soundPatch('turn.onclick=finish;', "turn.onclick=e=>{xmasSfx.play('envelope',e);if(musical&&e.isTrusted)christmasMusic.open(e);finish()};");
 soundPatch('pointer=e.pointerId;drawing=true;lastPt=null;', 'xmasSfx.prepare(e);pointer=e.pointerId;drawing=true;lastPt=null;');
 soundPatch('if(drawing && e.pointerId===pointer)scratchAt(getPoint(e));',
  "if(drawing && e.pointerId===pointer){const point=getPoint(e);if(lastPt&&Math.hypot(point.x-lastPt.x,point.y-lastPt.y)>2)xmasSfx.play('scratch',e);scratchAt(point);}");

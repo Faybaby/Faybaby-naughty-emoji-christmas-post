@@ -1252,7 +1252,7 @@ function syncFoldFace(){
  foldFace.style.backgroundImage=image;
  foldFace.style.setProperty('--fold-cover-art',image);
 }
-const showCover=(onFinish)=>{
+const showCover=(onFinish,musical=false)=>{
  const index=state.coverIndex;
  const oldFocus=document.activeElement;
  const main=document.querySelector('main');
@@ -1320,19 +1320,19 @@ function openScene(key,label,done,shuffle=false){
  }
  const open=()=>{
   skip.onclick=null;
-  showCover(finish);
+  showCover(finish,true);
  };
  const startEnvelope=()=>{
   drawStack.hidden=true;overlay.classList.remove('blind-shuffling');
   showMagic(key,shuffling);
   timer=setTimeout(open,reduced.matches?60:1800);
  };
- skip.onclick=finish;
+ skip.onclick=event=>{if(event?.isTrusted)christmasMusic.open(event);finish()};
  if(shuffling)timer=setTimeout(startEnvelope,BLIND_SHUFFLE_MS);
  else startEnvelope();
 }
 replay.textContent='Unfold card';
-replay.onclick=()=>{if(isUnboxing||snapshot||folio.open)return;stopChoice?.();showCover(()=>unfold(false))};
+replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic.open(event);stopChoice?.();showCover(()=>unfold(false),true)};
 
 function openBlindBox(avoidCurrentRole,event){
  if(isUnboxing)return;
@@ -1349,8 +1349,7 @@ function openBlindBox(avoidCurrentRole,event){
  newDelivery(key);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
-  christmasMusic.opened();
-  if(scratchMode)quiz(false);
+  if(scratchMode){christmasMusic.opened();quiz(false);}
   else unfold(false,prePic);
  },shuffleDraws);
  showScreen('result',true);
@@ -1558,11 +1557,11 @@ function downloadInteractiveCard(data,filename){
  setTimeout(()=>URL.revokeObjectURL(url),60000);
  return true;
 }
-function previewCard(from){
+function previewCard(from,event){
  state.cameFromBuilder=true;
  state.previewFrom=from;
  state.unwrapData=cardData();
- if(!isUnboxing)showCover(()=>showScreen('unwrap'));
+ if(!isUnboxing){christmasMusic.open(event);showCover(()=>showScreen('unwrap'),true);}
 }
 
       // =========================================================
@@ -2463,7 +2462,7 @@ function renderUnwrap() {
         state.lastGuess='';state.lastScore=null;
         fitText(unwrapCard);
         unwrapScratch.paintFoil(role.foilColors);
-        if(scratchMode){quiz(true);screenUnwrap.classList.add('locked')}
+        if(scratchMode){christmasMusic.opened();quiz(true);screenUnwrap.classList.add('locked')}
         else unfold(true);
       }
 
@@ -2675,7 +2674,7 @@ byId('advancedCard').onclick=()=>{if(endCard(true))showScreen('builder')};
 const done=document.createElement('button');done.id='finishEdit';done.textContent='Done · View card';
 builderCard.after(done);done.onclick=()=>{btnBackHero.click();window.scrollTo(0,0)};
 
-      btnResultPreview.addEventListener('click',()=>previewCard('result'));
+      btnResultPreview.addEventListener('click',event=>previewCard('result',event));
 
 const previousActions=btnResultRedraw.parentElement;
 const cardActions=document.createElement('details'),moreActions=document.createElement('summary'),actionPanel=document.createElement('div');
@@ -2751,18 +2750,18 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
       senderInput.addEventListener('input', (e) => { state.sender = e.target.value; });
 
       btnCopyLink.addEventListener('click',shareCard);
-      btnPreviewFriend.addEventListener('click',()=>previewCard('builder'));
+      btnPreviewFriend.addEventListener('click',event=>previewCard('builder',event));
 
       btnUnwrapNow.addEventListener('click', () => unwrapScratch.forceReveal());
       friendGuessInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') unwrapScratch.forceReveal();
       });
 
-      btnRoastBack.addEventListener('click', () => {
+      btnRoastBack.addEventListener('click', event => {
         state.cameFromBuilder = false;
         state.unwrapData = null;
         try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
-        openBlindBox(false);
+        openBlindBox(false,event);
       });
 
       btnCopyResult.addEventListener('click', () => {
@@ -2904,6 +2903,7 @@ function celebrateLandedCard(card,sec){
 }
 function finishFold({forVoice=false}={}){
  xmasSfx.stop();
+ christmasMusic.opened();
  const ctx=folioContext;
  if(!ctx)return;
  stopChoice?.();
@@ -2958,6 +2958,7 @@ function captureFolioVoice(){
 // The revealed paper is a mouse shortcut; the Read letter button remains
 // the keyboard and touch entry, and the paper never steals scratch gestures.
 sheet.addEventListener('click',e=>{
+ if(folioContext?.unfolding)christmasMusic.open(e);
  if(e.pointerType==='mouse'&&!folioRead.hidden)folioRead.click();
 });
 function autoReveal(friend){
@@ -2974,7 +2975,7 @@ async function unfold(friend=false,prePicture=null){
  const run=++foldRun;
  const data=friend?state.unwrapData:{k:state.role,to:state.recipient,m:state.message.trim()||'Merry Christmas, you chaotic legend!',f:state.sender.trim()||ROLES[state.role].defaultSign,e:state.emojis,rich:state.rich};
  const role=ROLES[data.k]||ROLES.bestie;
- const ctx=folioContext={friend,opener:document.activeElement};
+ const ctx=folioContext={friend,unfolding:true,opener:document.activeElement};
  if(reduced.matches){finishFold();return;}
  sheet.style.visibility='hidden';
  folioHint.textContent='Unfolding your card…';
@@ -3467,6 +3468,8 @@ async function unfold(friend=false,prePicture=null){
     leaf.style.transform=foldWide?'translateZ(1px) rotateY(0deg)':'translateZ(2px) rotateX(0deg)';
     sheet.style.transform='none';
     upperShade.style.opacity=.24;lowerShade.style.opacity=.28;
+    ctx.unfolding=false;
+    christmasMusic.opened();
     mountFolioQuiz();
    }
   }
