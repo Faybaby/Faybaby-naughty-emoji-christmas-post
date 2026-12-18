@@ -221,7 +221,11 @@ site=site.replace(initCTA,()=>initCTA+`
       });
 `);
 const ideaPaths=Object.fromEntries(Object.entries(seo.p).map(([key,page])=>[key,page.path]));
-site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipient="([^"]+)"[^>]*>.*?<\/button>)/g,(_,button,key)=>button+'<a class="ax-idea-link" href="'+ideaPaths[key]+'">More card ideas</a>');
+const ideaRecipients={
+ crush:'your crush',bestie:'your best friend',lover:'your partner',coworker:'coworkers',
+ mom:'Mom',dad:'Dad',sibling:'your sibling',family:'the whole family'
+};
+site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipient="([^"]+)"[^>]*>.*?<\/button>)/g,(_,button,key)=>button+'<a class="ax-idea-link" href="'+ideaPaths[key]+'">Christmas card ideas for '+ideaRecipients[key]+'</a>');
 site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-eyebrow">FAQ<\/p>/,'$1');
 const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
 const fromUrl=`{
