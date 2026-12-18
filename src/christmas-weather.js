@@ -86,7 +86,7 @@ async function loadDesk(){
  if(started)return;started=true;
  const local=json('/weather/latest.json').catch(()=>null);
  // The schedule writes a small public forecast issue; it never receives card data.
- const remote=json('https://raw.githubusercontent.com/Faybaby/Faybaby-naughty-emoji-christmas-post/main/public/weather/latest.json').catch(()=>null);
+ const remote=json('https://raw.githubusercontent.com/Faybaby/Faybaby-naughty-emoji-christmas-post/main/public/weather/latest.json?slot='+Math.floor(Date.now()/900000)).catch(()=>null);
  const [backup,latest]=await Promise.all([local,remote]);paintIssue(backup);paintIssue(latest);
  if(!currentIssue)get('edition-label').textContent=season(Date.now())?'Awaiting a verified edition':'Seasonal weather desk';
  showCity();
