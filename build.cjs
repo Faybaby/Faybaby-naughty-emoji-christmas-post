@@ -164,12 +164,12 @@ site=site.replace('</head>',[
  '<meta property="og:image" content="'+ogImage+'">',
  '<meta property="og:image:width" content="1200">',
  '<meta property="og:image:height" content="630">',
- '<meta property="og:image:alt" content="Three illustrated Christmas cards with a puppy, rabbit and sheep in a red envelope">',
+ '<meta property="og:image:alt" content="Three illustrated Niu Lai Christmas cards in a red envelope, with the ballet card in the center">',
  '<meta name="twitter:card" content="summary_large_image">',
  '<meta name="twitter:title" content="'+ogTitle+'">',
  '<meta name="twitter:description" content="'+seoDescription+'">',
  '<meta name="twitter:image" content="'+ogImage+'">',
- '<meta name="twitter:image:alt" content="Three illustrated Christmas cards with a puppy, rabbit and sheep in a red envelope">',
+ '<meta name="twitter:image:alt" content="Three illustrated Niu Lai Christmas cards in a red envelope, with the ballet card in the center">',
  '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Animated Xmas Cards',alternateName:'AnimatedXmasCards.com',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Animated Xmas Cards',url:homepage,logo:homepage+'icon-512.png',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
