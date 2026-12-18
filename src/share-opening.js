@@ -1,6 +1,6 @@
 // Ask only when sending an interactive card. Keep the final action inside
 // the submit gesture so mobile share sheets and the clipboard stay available.
-function chooseOpening(data,action,send){
+function chooseOpening(data,action,send,{onSelect,preview}={}){
  if(document.getElementById('share-opening'))return;
  const dialog=document.createElement('dialog');
  dialog.id='share-opening';
@@ -71,14 +71,28 @@ function chooseOpening(data,action,send){
   title.id=radio.getAttribute('aria-labelledby');title.textContent=uiPhrase(name);
   note.id=radio.getAttribute('aria-describedby');note.textContent=uiPhrase(description);
   radio.checked=radio.autofocus=radio.value===selected;
+  radio.onchange=()=>{if(radio.checked)onSelect?.(radio.value)};
  }
  const cancel=form.querySelector('[type=button]');
  cancel.textContent=uiPhrase('Cancel');
  cancel.onclick=()=>dialog.close();
- form.querySelector('[type=submit]').textContent=uiPhrase(action);
+ const copy=form.querySelector('[type=submit]');
+ copy.textContent=uiPhrase(action);
+ if(preview){
+  const demo=document.createElement('button');demo.type='button';demo.className='opening-preview-action';
+  demo.textContent=uiPhrase('Preview this opening');
+  demo.onclick=event=>{
+   const opening=form.elements.opening.value;
+   onSelect?.(opening);
+   dialog.close();
+   preview({...data,opening},event);
+  };
+  copy.parentElement.before(demo);
+ }
  form.onsubmit=event=>{
   event.preventDefault();
   const opening=form.elements.opening.value;
+  onSelect?.(opening);
   dialog.close();
   send({...data,opening});
  };

@@ -1369,7 +1369,7 @@ function cardData(){
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
-   clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
+   opening:state.opening||'envelope',clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
    e:[...state.emojis],m:state.message.trim()||'Merry Christmas, you chaotic legend!',
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
@@ -1395,7 +1395,8 @@ function shareCard(event){
   // A file URL is private to this device. Package only the intended card.
   if(!await downloadInteractiveCard(data,'Holiday-Card.html'))return;
   showNearbyFeedback(trigger,applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.');
- });
+ },{onSelect:opening=>{state.opening=opening},preview:(data,gesture)=>previewCard(snapshot?'builder':'result',gesture,data)});
+
 }
 function downloadInteractiveCard(data,filename){
  const html=originalDocument.replace('<meta name="gift" content="">','<meta name="gift" content="'+encodePayload(data)+'">');
@@ -1406,11 +1407,19 @@ function downloadInteractiveCard(data,filename){
  setTimeout(()=>URL.revokeObjectURL(url),60000);
  return true;
 }
-function previewCard(from,event){
+function playRecipientOpening(data){
+ const unwrap=()=>showScreen('unwrap');
+ if(data.opening==='direct'||reduced.matches){showCover(unwrap,true,null,true);return}
+ const mode=data.opening==='shuffle'?'accordion':data.opening==='ring'?'on':false;
+ openScene(data.k,data.to||ROLES[data.k].toLabel,unwrap,mode,mode==='accordion'?accordionDraw():null);
+}
+function previewCard(from,event,data=cardData()){
+ if(isUnboxing)return;
  state.cameFromBuilder=true;
  state.previewFrom=from;
- state.unwrapData=cardData();
- if(!isUnboxing){christmasMusic.open(event,true);showCover(()=>showScreen('unwrap'),true,revealBack(state.role));}
+ state.unwrapData=data;
+ christmasMusic.open(event,true);
+ playRecipientOpening(data);
 }
 
       // =========================================================
@@ -1883,7 +1892,8 @@ async function copyVoiceUrl(url){
 shareVoice.textContent=localFile?'Save voice card':'Share voice card';
 shareVoice.onclick=()=>{
  if(!voiceCardData)return;
- chooseOpening(voiceSharePayload(voiceCardData,tone),localFile?'Save voice card':'Share voice card',sendVoiceCard);
+ chooseOpening(voiceSharePayload(voiceCardOwner?{...voiceCardData,opening:state.opening||'envelope'}:voiceCardData,tone),localFile?'Save voice card':'Share voice card',sendVoiceCard,
+  voiceCardOwner?{onSelect:opening=>{state.opening=opening}}:undefined);
 };
 async function sendVoiceCard(data){
  if(localFile){if(await downloadInteractiveCard(data,'Voice-Christmas-Card.html'))voiceShareStatus.textContent=uiPhrase('Voice card file saved');return}
@@ -3395,15 +3405,8 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
           fitDevice();scratchMode=decoded.scratch===true;
           restorePair(decoded);
           state.cameFromBuilder=false;
-          const k=decoded.k;
-          // Only the staging is shuffled here. The saved card, postmark and
-          // message have already been restored and must never be redrawn.
-          const unwrap=()=>showScreen('unwrap');
-          if(decoded.opening==='direct'||reduced.matches)showCover(unwrap,true,null,true);
-          else{
-            const mode=decoded.opening==='shuffle'?'accordion':decoded.opening==='ring'?'on':false;
-            openScene(k,decoded.to||ROLES[k].toLabel,unwrap,mode,mode==='accordion'?accordionDraw():null);
-          }
+          // Reuse the exact same staging as Friend preview; never redraw a saved card.
+          playRecipientOpening(decoded);
           return;
         }
         showToast('This card could not be opened. Check that the link is complete.');

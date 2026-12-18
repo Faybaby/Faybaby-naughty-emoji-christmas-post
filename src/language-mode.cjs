@@ -62,6 +62,7 @@ Back to editor|返回编辑|編集に戻る|Volver al editor
 Done|完成|完了|Listo
 Done · View card|完成 · 查看贺卡|完了・カードを見る|Listo · Ver tarjeta
 Copy link|复制链接|リンクをコピー|Copiar enlace
+Preview this opening|预览这个开场|このオープニングを試す|Previsualizar esta apertura
 Choose an opening|选择开场动画|オープニングを選ぶ|Elige una apertura
 Classic envelope|经典信封|いつもの封筒|Sobre clásico
 Your card slips out and turns over.|贺卡滑出信封，缓缓翻面。|封筒からカードが出て、ゆっくり裏返ります。|La tarjeta sale del sobre y se da la vuelta.

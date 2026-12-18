@@ -191,9 +191,22 @@ for(const page of [html,offline]){
  a(/class="picture-actions"><a[^>]+>Save PNG<\/a><button id="sendPNG"[^>]*>Share image<\/button><button id="savePictureCard"[^>]*>Save card file<\/button>/.test(picture));
  a(page.includes("const picture=pictureData;\n if(!picture)return;"));
  a(page.includes("chooseOpening(picture,'Save card file'"));
- a(page.includes("chooseOpening(voiceSharePayload(voiceCardData,tone)"));
+ a(page.includes("chooseOpening(voiceSharePayload(voiceCardOwner?"));
  a(page.includes("chooseOpening(cardData(),localFile?'Save card file':'Copy link'"));
- a(page.includes("if(decoded.opening==='direct'||reduced.matches)showCover(unwrap,true,null,true)"));
+ const after=page.indexOf('function playRecipientOpening(');
+ const flow=page.slice(after,page.indexOf('function downloadInteractiveCard',after+1)>after?page.indexOf('function downloadInteractiveCard',after+1):page.indexOf('const popup=',after));
+ const got=[];
+ const ctx={showScreen:which=>got.push(which),reduced:{matches:false},ROLES:{bestie:{toLabel:'Bestie'}},
+  showCover:done=>{got.push('cover');done()},openScene:(k,to,done,mode,draw)=>{got.push([k,to,mode,draw]);done()},accordionDraw:()=>123,cardData:()=>({k:'bestie',opening:'ring'}),state:{},isUnboxing:false,christmasMusic:{open(){got.push('music')}}};
+ vm.runInNewContext(flow+';this.play=playRecipientOpening;this.preview=previewCard;',ctx);
+ for(const [opening,mode,draw] of [[undefined,false,null],['envelope',false,null],['ring','on',null],['shuffle','accordion',123]]){
+  got.length=0;ctx.play({k:'bestie',opening,to:'Ana'});
+  a.deepEqual(got,[['bestie','Ana',mode,draw],'unwrap']);
+ }
+ got.length=0;ctx.play({k:'bestie',opening:'direct'});a.deepEqual(got,['cover','unwrap']);
+ got.length=0;ctx.preview('result',{});a.deepEqual(got,['music',['bestie','Bestie','on',null],'unwrap']);a.equal(ctx.state.unwrapData.opening,'ring');
+ got.length=0;ctx.reduced.matches=true;ctx.play({k:'bestie',opening:'shuffle'});a.deepEqual(got,['cover','unwrap']);
+ a(page.includes('playRecipientOpening(decoded)'));
  a(page.includes("mode==='accordion'?accordionDraw():null"));
  a(page.includes("showCover(finish,true,reduced.matches?null:back)"));
  a.equal((page.match(/id="classic-etching"/g)||[]).length,1);

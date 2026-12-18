@@ -49,3 +49,8 @@ html:has(#share-opening[open]){overflow:hidden}
 
 /* The portrait flap foreshortens vertically without flaring across the phone. */
 #folio #desk.portrait-fold-desk { perspective: none }
+
+#share-opening .opening-preview-action{
+ grid-column:1/-1;justify-self:center;color:#184235;padding:6px 12px;min-height:36px;
+ background:transparent;border:0;border-radius:6px;text-decoration:underline;text-underline-offset:.2em
+}
