@@ -19,9 +19,15 @@ a.equal(normalize([period(time('06'),time('18'),'Chance Snow Showers')]).christm
 a.equal(normalize([period(time('18',24),time('06')),period(time('06'),time('18')),period(time('18'),time('06',26))]).christmas,'no-snow');
 a.equal(normalize([period(time('18',24),time('06'),'Snow'),period(time('06'),time('18')),period(time('18'),time('06',26))]).christmas,'partial');
 a.throws(()=>normalizeNws(ny,{updateTime:'2026-12-19T00:00:00Z',periods:[]},now),/stale/);
-const html=fs.readFileSync('dist/snowfall-christmas-cards/index.html','utf8');
-a.match(html,/<h1>Animated Christmas Cards <em>with Falling Snow<\/em><\/h1>/);
-a.match(html,/<h2 id="wx-title">Will it snow on Christmas\?<\/h2>/);
+const snow=fs.readFileSync('dist/snowfall-christmas-cards/index.html','utf8');
+const html=fs.readFileSync('dist/christmas-snow-forecast/index.html','utf8');
+a.match(snow,/<h1>Animated Christmas Cards <em>with Falling Snow<\/em><\/h1>/);
+a.match(snow,/href="\/christmas-snow-forecast\/"/);
+a(!snow.includes('id="wx-city"')&&!snow.includes('id="daily-edition"'));
+a.match(html,/<h1 id="wx-title">Will it snow on Christmas\?<\/h1>/);
+a.match(html,/href="https:\/\/animatedxmascards\.com\/christmas-snow-forecast\/"/);
+a.match(html,/href="\/snowfall-christmas-cards\/#studio" id="wx-open"/);
+a(html.indexOf('id="wx-city"')<html.indexOf('id="daily-edition"'));
 a.equal((html.match(/<option value=/g)||[]).length,weatherCities.length);
 const js=fs.readFileSync('dist'+html.match(/src="([^"]+christmas-weather[^"]+)"/)[1],'utf8');
 a.match(js,/location.hash.startsWith\('#card='\)\)\{post.hidden=true;return;\}/);
@@ -37,4 +43,4 @@ const gooseArt=html.match(/src="([^"]+weather-post-goose\.[^"]+\.webp)" srcset="
 a(gooseArt,'the newspaper has its own responsive goose art');
 for(const href of gooseArt.slice(1)) a(fs.statSync('dist'+href).size<400000,'weather illustration is compressed for its viewport');
 a.match(html,/A giant goose glares into the lens/);
-a.match(html,/Snow falls over a pink carousel, twinkling Christmas tree and lamplit city street/);
+a.match(snow,/Snow falls over a pink carousel, twinkling Christmas tree and lamplit city street/);

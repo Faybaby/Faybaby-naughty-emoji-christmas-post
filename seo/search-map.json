@@ -70,6 +70,34 @@
       ]
     },
     {
+      "path": "/christmas-snow-forecast/",
+      "topic": "check the Christmas Day snow forecast by U.S. city",
+      "mappings": [
+        {
+          "query": "will it snow on christmas",
+          "intent": "check whether a city has a Christmas Day snow forecast",
+          "source": "proposed",
+          "component": "city forecast and date coverage",
+          "within": {
+            "start": "id=\"wx-tool-head\"",
+            "end": "</div>",
+            "answer": "If Christmas Day is out of range, we show it as unknown."
+          }
+        },
+        {
+          "query": "christmas countdown by city",
+          "intent": "see time until December 25 in the selected city",
+          "source": "proposed",
+          "component": "local Christmas countdown",
+          "within": {
+            "start": "id=\"wx-clock-zone\"",
+            "end": "</p>",
+            "answer": "Midnight on December 25"
+          }
+        }
+      ]
+    },
+    {
       "path": "/snowfall-christmas-cards/",
       "topic": "make and send a snowy card with optional music",
       "mappings": [

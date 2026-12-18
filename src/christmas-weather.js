@@ -94,7 +94,6 @@ function tick(){
  Array.from(get('clock').querySelectorAll('b')).forEach((b,i)=>b.textContent=String(units[i]).padStart(2,'0'));
 }
 select.addEventListener('change',showCity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
-get('open').addEventListener('click',()=>{const foil=document.getElementById('foil');if(foil&&!foil.hidden&&!foil.disabled)foil.focus({preventScroll:true});});
 setInterval(()=>{if(!document.hidden)tick()},1000);tick();
 let started=false;
 async function loadDesk(){

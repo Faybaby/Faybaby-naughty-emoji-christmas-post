@@ -119,6 +119,7 @@ const fields=['to','wish','from'].map(byId),include=byId('include-music');
 const sample={to:'',wish:byId('words').textContent,from:'',music:true,design:0};
 let sampleDesign=0,editingDesign=0,shownDesign=0;
 const personal=location.hash.startsWith('#card=');
+if(personal)byId('weather-post').hidden=true;
 const received=personal?decodeSnowCard(location.hash.slice(6),fields.map(input=>input.maxLength)):null;
 const original=received||sample;
 function sampleAt(i){return i===0?sample:{...sample,wish:snowDesigns[i].wish,design:i}}

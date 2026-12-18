@@ -7,6 +7,9 @@ const weatherPost=require('./christmas-weather-post.cjs');
 const weatherIssue=require('../public/weather/latest.json');
 const read=file=>fs.readFileSync(__dirname+'/'+file,'utf8');
 const path='/snowfall-christmas-cards/';
+const weatherPath='/christmas-snow-forecast/';
+const weatherTitle='Will It Snow on Christmas? U.S. City Forecasts';
+const weatherDescription='Check the Christmas Day snow outlook for six U.S. cities, see the local countdown to December 25, and read the daily North Pole Weather Post.';
 const title='Animated Christmas Cards with Falling Snow & Music | Animated Xmas Cards';
 const description='Scratch the gold foil on a snowy Christmas card, play a Christmas tune and add your own wish. Send it by text or WhatsApp for free, with no sign-up.';
 const heading='Animated Christmas Cards with Falling Snow';
@@ -95,14 +98,34 @@ function stars(){
  const random=()=>((seed=seed*16807%2147483647)/2147483647);
  return Array.from({length:58},(_,i)=>`<i style="left:${(random()*100).toFixed(1)}%;top:${(random()*100).toFixed(1)}%;width:${i%5?2+i%4:9+i%12}px"></i>`).join('');
 }
-function render(css,js,image,track,weatherJs,weatherArt){
+function renderWeather(css,js,art){
+ const url=origin+weatherPath;
+ const graph={'@context':'https://schema.org','@graph':[
+  {'@type':'WebPage',name:weatherTitle,url,description:weatherDescription,inLanguage:'en',image:origin+art.large},
+  {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:origin+'/'},{'@type':'ListItem',position:2,name:'Christmas Snow Forecast',item:url}]}
+ ]};
+ return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${e(weatherTitle)} | Animated Xmas Cards</title><meta name="description" content="${e(weatherDescription)}">
+<link rel="canonical" href="${url}"><meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Animated Xmas Cards"><meta property="og:url" content="${url}">
+<meta property="og:title" content="${e(weatherTitle)}"><meta property="og:description" content="${e(weatherDescription)}"><meta property="og:image" content="${origin+art.large}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${css}">
+<script type="application/ld+json">${JSON.stringify(graph)}</script><script defer src="${js}"></script></head>
+<body class="wx-tool-page">
+<a class="wx-skip" href="#weather-post">Skip to city weather</a>
+<header class="wx-tool-nav"><a href="/" class="brand">${flake}Animated Xmas Cards</a><nav aria-label="Christmas weather"><a href="#daily-edition">Daily paper</a><a href="${path}#studio">Snowy cards</a></nav></header>
+<main class="paper">${weatherPost(art,weatherIssue,path+'#studio')}</main>
+${renderFooter()}
+</body></html>`;
+}
+function render(css,js,image,track,weatherArt){
  return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${meta()}
 <link rel="stylesheet" href="${css}">
-<script defer src="${js}"></script>
-<script defer src="${weatherJs}"></script></head>
+<script defer src="${js}"></script></head>
 <body>
 <div class="winter">
 <div class="stars" aria-hidden="true">${stars()}</div>
@@ -168,7 +191,12 @@ ${meta()}
 </main>
 </div>
 <div class="paper">
- ${weatherPost(weatherArt,weatherIssue)}
+ <section id="weather-post" class="wx-invite" aria-labelledby="weather-invite-heading">
+  <a href="${weatherPath}" class="wx-invite-link">
+   <img src="${weatherArt.small}" width="640" height="427" loading="lazy" decoding="async" alt="">
+   <span><span class="wx-invite-kicker">North Pole Weather Post</span><span class="wx-invite-heading" id="weather-invite-heading">Will it snow on Christmas?</span><span class="wx-invite-copy">Check six U.S. cities, count down to Christmas, and read the daily paper.</span><span class="wx-invite-action">Check the Christmas forecast</span></span>
+  </a>
+ </section>
  ${wallpapers()}
  <section id="steps">
   <h2>Send a snowy Christmas card with music</h2>
@@ -213,7 +241,10 @@ function build(output,{writeHash,hostedMusic,guideFont}){
  new vm.Script(weatherScript);
  const weatherJs=writeHash('christmas-weather','js',weatherScript);
  const weatherArt={large:writeHash('weather-post-goose','webp',fs.readFileSync(__dirname+'/art/weather-post-goose.webp')),small:writeHash('weather-post-goose-small','webp',fs.readFileSync(__dirname+'/art/weather-post-goose-small.webp'))};
- fs.writeFileSync(dir+'index.html',render(css,js,image,hostedMusic,weatherJs,weatherArt));
+ const weatherDir=output+weatherPath.slice(1);
+ fs.mkdirSync(weatherDir,{recursive:true});
+ fs.writeFileSync(weatherDir+'index.html',renderWeather(css,weatherJs,weatherArt));
+ fs.writeFileSync(dir+'index.html',render(css,js,image,hostedMusic,weatherArt));
  for(const id of ['snow_sample_open','snow_make_start','snow_link_copied'])fs.writeFileSync(dir+id+'.txt','ok');
 }
-module.exports={build,path,images:['/snowfall-share.jpg',...prints.map(print=>print.path+'.jpg')]};
+module.exports={build,path,weatherPath,weatherTitle,images:['/snowfall-share.jpg',...prints.map(print=>print.path+'.jpg')]};

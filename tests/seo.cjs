@@ -28,7 +28,7 @@ const missing=fs.readFileSync('dist/404.html','utf8');
 a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
-a.equal((sitemap.match(/<loc>/g)||[]).length,21);
+a.equal((sitemap.match(/<loc>/g)||[]).length,22);
 const snowPath='/snowfall-christmas-cards/',snowCover='/snowfall-share.jpg';
 const ideas=web.match(/<section id="card-ideas"[^>]*>[\s\S]*?<\/section>/)?.[0];
 a.equal(web.split('href="'+snowPath+'"').length-1,1,'Keep a single homepage link to the snow card');
@@ -169,7 +169,7 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 21 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 22 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
 
 // The same palette tokens serve the plain paper, printed text, and wax buttons.
 const daylight=fs.readFileSync('src/site-theme.css','utf8');

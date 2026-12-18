@@ -40,3 +40,27 @@
 .wx-post[data-ink=color] .wx-classified{background:#f7e3bd;outline-color:#a07647}
 .wx-post[data-ink=color] .wx-classified a{background:#244d3a;color:#fff4dc}
 .wx-post[data-ink=color] .wx-classified a:hover{background:#183d2d}
+.wx-tool-page{background:#18392f}
+.wx-skip{position:absolute;left:12px;top:12px;z-index:2;background:#fffdf3;color:#17362c;padding:10px 12px;transform:translateY(-160%)}
+.wx-skip:focus{transform:none}
+.wx-tool-page .wx-tool-nav{color:#fff6e8;border-bottom:none}
+.wx-tool-page .wx-tool-nav .brand svg{color:#e9bf8d}
+.wx-tool-page .wx-tool-nav nav a:hover{color:#ffe1a8}
+.wx-tool-page .paper{padding-top:clamp(20px,4vw,48px)}
+.wx-tool-head{max-width:62ch}
+.wx-tool-head h1{font:700 clamp(32px,5.2vw,62px)/1.01 Georgia,serif;letter-spacing:-.055em;margin:7px 0 12px}
+.wx-post .wx-desk h2,.wx-post .wx-count h2{font:700 clamp(22px,3vw,34px)/1.05 Georgia,serif;letter-spacing:-.035em;padding:0;margin:0 0 8px;border:0;text-align:left}
+.wx-post .wx-newspaper{margin-top:clamp(25px,4vw,42px)}
+.wx-post .wx-newspaper .wx-masthead{font:700 clamp(23px,5vw,58px)/.95 Georgia,serif;letter-spacing:-.055em;padding:.32em .43em .39em;border:0;text-align:center}
+.wx-post[data-ink=color] .wx-newspaper .wx-masthead{color:#fff4da}
+.wx-post .wx-brief{margin:20px 0}
+.wx-invite{margin-bottom:clamp(32px,5vw,58px)}
+.wx-invite-link{display:grid;grid-template-columns:minmax(125px,.6fr) minmax(0,1fr);gap:clamp(12px,3vw,28px);align-items:center;padding:clamp(12px,2.5vw,22px);border:1px solid #9c775e;background:#fcf0d8;color:#263f34}
+.wx-invite-link img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.wx-invite-link span{display:block}
+.wx-invite-kicker{font-size:.73rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#783443}
+.wx-invite-heading{font:700 clamp(21px,4vw,40px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:4px 0 7px}
+.wx-invite-copy{font-size:.92rem;color:#3b5046}
+.wx-invite-action{font-weight:750;text-decoration:underline;text-underline-offset:.19em;margin-top:8px}
+.wx-invite-link:hover .wx-invite-action{text-decoration-thickness:2px}
+@media(max-width:450px){.wx-invite-link{grid-template-columns:minmax(95px,.6fr) minmax(0,1fr)}.wx-invite-copy{font-size:.82rem}.wx-tool-page .wx-tool-nav nav a:last-child{display:inline-flex}}
