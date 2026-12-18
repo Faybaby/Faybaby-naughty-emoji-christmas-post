@@ -4,6 +4,9 @@ const html=fs.readFileSync('dist'+new URL(base).pathname+'index.html','utf8');
 const script=new vm.Script(fs.readFileSync('dist'+html.match(/<script defer src="([^"]+)"/)[1],'utf8'));
 const ids=['to','wish','from'];
 const limits=ids.map(id=>Number(html.match(new RegExp('id="'+id+'"[^>]*maxlength="(\\d+)"'))[1]));
+for(const path of ['snow_sample_open','snow_make_start','snow_link_copied']){
+ assert(!fs.existsSync('dist'+new URL(base).pathname+path+'.txt'),'no legacy counting files');
+}
 const track=html.match(/data-track="([^"]+)"/)[1];
 
 const downloads=[...html.matchAll(/href="(\/wallpapers\/[^"]+\.jpg)" download/g)].map(m=>m[1]);
@@ -17,8 +20,8 @@ for(const full of downloads){
 }
 
 // Run the published bundle in a fresh context for every recipient, using the tap fallback.
-function openCard(hash='',prefs={}){
- const elements={},events=[],audio=[],copies=[];
+function openCard(hash='',prefs={},analytics={}){
+ const elements={},events=[],measurement=[],audio=[],copies=[];
  function element(){
   const listeners={};
   return {
@@ -43,8 +46,10 @@ function openCard(hash='',prefs={}){
   }
  };
  const navigator={clipboard:{async writeText(url){copies.push(url)}},...prefs};
+ const win=element();
+ win.xmasMeasure=name=>{if(analytics.enabled&&!prefs.globalPrivacyControl&&prefs.doNotTrack!=='1')measurement.push(name)};
  script.runInNewContext({
-  document,navigator,window:element(),location:new URL(base+'?campaign=test'+hash),URL,TextDecoder,TextEncoder,btoa,atob,
+  document,navigator,window:win,location:new URL(base+'?campaign=test'+hash),URL,TextDecoder,TextEncoder,btoa,atob,
   matchMedia:()=>({matches:true}),ResizeObserver:class{observe(){}},cancelAnimationFrame(){},
   async fetch(url,opts){events.push({url:String(url),...opts})}
  });
@@ -55,7 +60,7 @@ function openCard(hash='',prefs={}){
   el('editor').onsubmit({preventDefault(){}});
   return el('link').value;
  }
- return {el,preview,document,navigator,events,audio,copies};
+ return {el,preview,document,navigator,events,measurement,audio,copies};
 }
 
 async function check(){
@@ -125,7 +130,8 @@ async function check(){
  assert.equal(openCard('#card='+raw([2,'','Hi','',true,'2'])).el('invalid').hidden,false);
  assert.equal(openCard('#card='+raw([2,'','Hi','',true,99])).el('invalid').hidden,false);
 
- const {el,document,audio,events,preview,navigator,copies}=openCard();
+ const analytics={enabled:true};
+ const {el,document,audio,events,preview,navigator,copies,measurement}=openCard('',{},analytics);
  el('play').fire('click',false);assert.equal(audio.length,0);
  el('play').fire('click');assert.equal(audio[0].src,track);
  el('mute').fire('click');assert.equal(audio[0].muted,true);
@@ -139,14 +145,18 @@ async function check(){
  const url=preview(unicode,true);
  const clipboard=navigator.clipboard;
  navigator.clipboard=null;await el('copy').onclick();
- assert.equal(events.length,2,'failed copies do not count');
+ assert.deepEqual(measurement,['card_start'],'failed copies do not count');
  navigator.clipboard=clipboard;await el('copy').onclick();await el('copy').onclick();
  assert.deepEqual(copies,[url,url]);
- assert.deepEqual(events.map(e=>e.url),['snow_sample_open','snow_make_start','snow_link_copied'].map(e=>base+e+'.txt'));
- assert(events.every(e=>e.credentials==='omit'&&e.referrerPolicy==='no-referrer'&&!e.body));
- for(const prefs of [{doNotTrack:'1'},{globalPrivacyControl:true}]){
-  const page=openCard('',prefs);page.preview(unicode,true);await page.el('copy').onclick();
+ assert.deepEqual(events,[],'no legacy requests even with analytics enabled');
+ assert.deepEqual(measurement,['card_start','card_link_copied','card_link_copied']);
+ analytics.enabled=false;await el('copy').onclick();
+ assert.deepEqual(measurement,['card_start','card_link_copied','card_link_copied'],'withdrawal stops measurement');
+ assert.deepEqual(events,[]);
+ for(const [prefs,allow] of [[{},undefined],[{},false],[{doNotTrack:'1'},true],[{globalPrivacyControl:true},true]]){
+  const page=openCard('',prefs,{enabled:allow});page.preview(unicode,true);await page.el('copy').onclick();
   assert.deepEqual(page.events,[]);
+  assert.deepEqual(page.measurement,[]);
  }
  console.log('Snowfall OK · private links, Unicode, limits, music, copy and event gating');
 }

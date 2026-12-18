@@ -245,6 +245,5 @@ function build(output,{writeHash,hostedMusic,guideFont}){
  fs.mkdirSync(weatherDir,{recursive:true});
  fs.writeFileSync(weatherDir+'index.html',renderWeather(css,weatherJs,weatherArt));
  fs.writeFileSync(dir+'index.html',render(css,js,image,hostedMusic,weatherArt));
- for(const id of ['snow_sample_open','snow_make_start','snow_link_copied'])fs.writeFileSync(dir+id+'.txt','ok');
 }
 module.exports={build,path,weatherPath,weatherTitle,images:['/snowfall-share.jpg',...prints.map(print=>print.path+'.jpg')]};

@@ -24,8 +24,8 @@ The seasonal music and snow trends informed the design. Neither establishes dema
 
 1. Inspect `/` and `/snowfall-christmas-cards/` separately in Search Console. Check the index status and Google's selected canonical. Use the exact page filter in Performance for each URL over the same dates. Record the queries, impressions and clicks separately.
 2. To find relevant queries in either word order, try the custom regex `(?i)\b(e[ -]?)?cards?\b.*(music|snow)|(music|snow).*\b(e[ -]?)?cards?\b`. Read the matching queries to confirm card intent. Keep generic homepage searches separate.
-3. Share the public sample URL through an existing channel. Use edge request logs to count successful GETs for `snow_sample_open.txt` → `snow_make_start.txt` → `snow_link_copied.txt` under `/snowfall-christmas-cards/`. Filter out tests and bots. A successful copy does not establish delivery.
-4. Look for both relevant impressions on the snow page and sample visitors starting a card. If visitors open the sample but rarely start, test the card and its button first. Consider a music page only if card queries with music persist.
+3. When visitors opt in to analytics, review `page_view`, `card_start` and `card_link_copied` under `/snowfall-christmas-cards/`. A page view does not tell you whether visitors saw or opened the sample, and a successful copy does not establish delivery. Do not compare opt-in totals directly with older edge request totals.
+4. Look for both relevant impressions on the snow page and page visitors starting a card. If visitors reach the page but rarely start, test the card and its button first. Consider a music page only if card queries with music persist.
 
 For the phone wallpapers, filter for `wallpaper` and `lock screen` separately from card searches. Check Image Search and Web Search independently. The `#wallpapers` link opens the gallery on the same page. Full-size JPG requests under `/wallpapers/` can indicate interest in the artwork. They also include previews and crawlers and cannot verify saves or card sends. The page loads only WebP thumbnails in the gallery.
 

@@ -135,28 +135,6 @@ function showArt(design=0){
 const base=new URL(location.pathname,location.origin);
 const music=createSnowMusic({play:byId('play'),mute:byId('mute'),status:byId('sound-status'),src:studio.dataset.track});
 
-// Static hosting can count these three paths in request logs. No IDs, query strings or
-// referring URLs. A shared card, a reload of a private link and a failed copy never count.
-const counted=new Set();
-function measure(event){
- if(personal||counted.has(event)||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
- counted.add(event);
- fetch(new URL(event+'.txt',base),{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
-}
-// A direct visit to #wallpapers should count only if the sample comes into view.
-let sampleInView=!('IntersectionObserver' in window),sampleObserver;
-function opened(){
- if(!sampleInView||document.visibilityState!=='visible'||document.prerendering)return;
- measure('snow_sample_open');
- sampleObserver?.disconnect();
- document.removeEventListener('visibilitychange',opened);
-}
-if(!sampleInView&&!personal){
- sampleObserver=new IntersectionObserver(([entry])=>{sampleInView=entry.isIntersecting;opened()});
- sampleObserver.observe(byId('flakes'));
-}
-document.addEventListener('visibilitychange',opened);
-
 function reveal(){
  if(personal&&received)window.xmasMeasure?.('card_reveal_complete');
  foil.hidden=true;
@@ -242,7 +220,6 @@ function startEditing(){
 }
 byId('make').onclick=()=>{
  window.xmasMeasure?.('card_start');
- measure('snow_make_start');
  // A recipient starts fresh, without automatically forwarding the sender's text.
  fields[0].value=fields[2].value='';
  const chosen=received?sampleAt(received.design):sampleAt(sampleDesign);
@@ -285,7 +262,7 @@ byId('copy').onclick=async()=>{
   field.focus();field.select();field.setSelectionRange(0,url.length);
   try{copied=document.execCommand('copy')}catch{}
  }
- if(copied){measure('snow_link_copied');window.xmasMeasure?.('card_link_copied')}
+ if(copied)window.xmasMeasure?.('card_link_copied')
  if(field.value===url)byId('copy-status').textContent=copied?'Link copied. Paste it into your message.':'Select and copy the link above.';
 };
 
@@ -297,7 +274,6 @@ window.addEventListener('hashchange',()=>{
  if(personal||location.hash.startsWith('#card='))location.reload();
 });
 home();
-opened();
 snowfall(byId('flakes'),byId('snow'),()=>shownDesign===0);
 
 function moveSnowRack(delta){
