@@ -55,6 +55,9 @@ for(const [key,scene] of Object.entries(scenes)){
 for(const pack of Object.values(localizedWishes))for(const [key,lines] of Object.entries(pack)){
  lines.forEach((m,i)=>matchedMessages.set(m,localePairs[key][i]));
 }
+for(const [key,choices] of Object.entries(recipientWishPresets)){
+ for(const {message} of choices)for(const line of Object.values(message))matchedMessages.set(line,presetArt[key]);
+}
 const printIds=[...sceneNotes.keys()];
 const nextPlainScene=stationeryBag(printIds.length);
 function chooseAnother(items,previous){

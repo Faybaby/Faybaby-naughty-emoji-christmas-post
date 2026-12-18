@@ -1,0 +1,410 @@
+{
+  "crush": [
+    {
+      "id": "1-crush",
+      "title": {
+        "en": "Cupid’s department",
+        "zh-CN": "丘比特负责",
+        "ja": "キューピッドの担当",
+        "es": "Cosa de Cupido"
+      },
+      "emojis": [
+        "🎅",
+        "📝",
+        "🏹",
+        "💘",
+        "🫣",
+        "🎄",
+        "✨"
+      ],
+      "message": {
+        "en": "Santa asked if I had a Christmas wish I was too shy to say out loud. I wrote down your name. He took one look and said, “Sorry, that’s Cupid’s department.”",
+        "ja": "サンタさんに「今年、恥ずかしくて言えない願い事はある？」と聞かれた。君の名前を書いて渡したら、「それはキューピッドの担当だね」って言われた。",
+        "es": "Papá Noel me preguntó si tenía algún deseo que me diera vergüenza decir en voz alta. Escribí tu nombre. Lo leyó y me dijo: «Lo siento, eso es cosa de Cupido».",
+        "zh-CN": "圣诞老人问我今年有没有什么不敢说出口的愿望。我把你的名字写给了他，他看完说：这业务归丘比特管。"
+      }
+    },
+    {
+      "id": "2-crush",
+      "title": {
+        "en": "Total recipients: 1",
+        "zh-CN": "群发人数：1",
+        "ja": "送信先：1名",
+        "es": "Total de destinatarios: 1"
+      },
+      "emojis": [
+        "🎅",
+        "🤫",
+        "📱",
+        "💬",
+        "🎄",
+        "👀",
+        "💘",
+        "💌"
+      ],
+      "message": {
+        "en": "I asked Santa how to text my crush without making it obvious. He suggested pretending to send a Christmas message to everyone. Anyway, the mass text is complete. Total recipients: 1.",
+        "ja": "好きな人に自然にメッセージを送る方法をサンタさんに聞いたら、「クリスマスの挨拶を一斉送信したふりをすればいいよ」って。というわけで、一斉送信完了。送信先：1名。",
+        "es": "Le pregunté a Papá Noel cómo escribirle a la persona que me gusta sin levantar sospechas. Me sugirió fingir que enviaba una felicitación navideña a todo el mundo. Envío masivo completado. Total de destinatarios: 1.",
+        "zh-CN": "我问圣诞老人，怎样才能自然地给喜欢的人发消息。他说，先假装群发一条圣诞祝福。好了，群发结束，本次群发人数：1。"
+      }
+    }
+  ],
+  "bestie": [
+    {
+      "id": "1-bestie",
+      "title": {
+        "en": "Santa sent a lawyer",
+        "zh-CN": "圣诞老人派了律师",
+        "ja": "サンタからの弁護士",
+        "es": "Papá Noel manda un abogado"
+      },
+      "emojis": [
+        "🎅",
+        "📱",
+        "🤡",
+        "⚖️",
+        "🚔",
+        "😂",
+        "🎁"
+      ],
+      "message": {
+        "en": "Santa read our chat history and decided to skip the presents this year. He’s sending us a lawyer instead.",
+        "ja": "サンタさんが私たちのトーク履歴を読んだ結果、今年はプレゼントの代わりに弁護士を手配してくれることになりました。",
+        "es": "Papá Noel leyó nuestro historial de mensajes y decidió que este año nada de regalos. Mejor nos manda un abogado.",
+        "zh-CN": "圣诞老人查完我们俩的聊天记录，决定今年不给我们送礼物，直接送律师。"
+      }
+    },
+    {
+      "id": "2-bestie",
+      "title": {
+        "en": "Let’s avoid everyone else",
+        "zh-CN": "一起远离其他人",
+        "ja": "ほかの人とは距離を",
+        "es": "Nos alejamos del resto"
+      },
+      "emojis": [
+        "🎅",
+        "🧠",
+        "⚠️",
+        "🤔",
+        "🤡",
+        "🤝",
+        "🏃",
+        "😂"
+      ],
+      "message": {
+        "en": "Santa suggested I distance myself from friends who are a little unhinged. After careful consideration, I’ve decided that you and I should distance ourselves from everyone else.",
+        "ja": "サンタさんに「ちょっとヤバい友達とは距離を置いたほうがいいよ」と言われた。真剣に考えた結果、君と一緒にほかの人たちから距離を置くことにした。",
+        "es": "Papá Noel me aconsejó alejarme de las amistades que están un poco locas. Tras pensarlo detenidamente, he decidido que tú y yo nos alejaremos del resto del mundo.",
+        "zh-CN": "圣诞老人建议我远离精神状态不稳定的朋友。我认真考虑了一下，决定带你一起远离其他人。"
+      }
+    }
+  ],
+  "lover": [
+    {
+      "id": "1-lover",
+      "title": {
+        "en": "Next year’s wish",
+        "zh-CN": "明年还选你",
+        "ja": "来年も君を",
+        "es": "Mi deseo del próximo año"
+      },
+      "emojis": [
+        "🎅",
+        "📜",
+        "❤️",
+        "🎁",
+        "🫂",
+        "🎄",
+        "♾️"
+      ],
+      "message": {
+        "en": "I put you on my Christmas wish list. Santa said I couldn’t ask for something I’d already received. I told him I didn’t care. You’re going on next year’s list, too.",
+        "ja": "クリスマスの願い事リストに君の名前を書いたら、サンタさんに「もう手に入れたものはダメだよ」って言われた。知らないもん。来年も君の名前を書くから。",
+        "es": "Puse tu nombre en mi lista de deseos de Navidad. Papá Noel dijo que no podía pedir algo que ya tenía. Le dije que me daba igual. El año que viene volveré a pedirte a ti.",
+        "zh-CN": "我把你写进了圣诞愿望清单，圣诞老人说不能重复领取。我说不管，我明年还填这个。"
+      }
+    },
+    {
+      "id": "2-lover",
+      "title": {
+        "en": "The galaxy won’t ship",
+        "zh-CN": "银河不在配送范围",
+        "ja": "銀河は配送エリア外",
+        "es": "La galaxia no se puede enviar"
+      },
+      "emojis": [
+        "🌌",
+        "🎁",
+        "📦",
+        "🚚",
+        "🚫",
+        "🫂",
+        "🌙",
+        "❤️"
+      ],
+      "message": {
+        "en": "I wanted to give you the entire Milky Way, but the courier said it was outside their delivery area. So you’re getting me instead. We’ll spend the years ahead watching the stars together.",
+        "ja": "銀河系をまるごとプレゼントしたかったんだけど、配達員さんに「配送エリア外です」って断られた。仕方ないから、まずは私をプレゼントするね。残りの星は、これから一緒にゆっくり眺めよう。",
+        "es": "Quería regalarte toda la Vía Láctea, pero el repartidor dijo que estaba fuera de su zona de reparto. Así que, de momento, me regalo a ti. Las estrellas que faltan las iremos contemplando juntos.",
+        "zh-CN": "我本来想送你整个银河系，但快递员说超出了配送范围。没办法，只好先把自己送给你，剩下的星星以后陪你慢慢看。"
+      }
+    }
+  ],
+  "coworker": [
+    {
+      "id": "1-coworker",
+      "title": {
+        "en": "Santa’s work schedule",
+        "zh-CN": "圣诞老人的上班频率",
+        "ja": "サンタの働き方",
+        "es": "El horario de Papá Noel"
+      },
+      "emojis": [
+        "🎅",
+        "🛷",
+        "💻",
+        "☕",
+        "💰",
+        "📅",
+        "😭"
+      ],
+      "message": {
+        "en": "Santa works one night a year, has a company sleigh, and an entire team of elves. After careful research, I’ve concluded that he’s the only one who has truly figured out work-life balance.",
+        "ja": "サンタさんは年に一晩だけ働いて、専用のソリも優秀なチームも持っている。真剣に分析した結果、理想の働き方を実現しているのは彼だと判明しました。",
+        "es": "Papá Noel trabaja una noche al año, tiene trineo de empresa y su propio equipo de elfos. Tras un exhaustivo análisis, he llegado a la conclusión de que él sí sabe conciliar la vida laboral y personal.",
+        "zh-CN": "圣诞老人一年只上一次班，还有自己的雪橇和团队。我认真研究了一下，发现他才是真正实现了职场自由的人。"
+      }
+    },
+    {
+      "id": "2-coworker",
+      "title": {
+        "en": "Santa opened LinkedIn",
+        "zh-CN": "圣诞老人打开了招聘软件",
+        "ja": "サンタが転職サイトを開いた",
+        "es": "Papá Noel abrió LinkedIn"
+      },
+      "emojis": [
+        "🎅",
+        "📝",
+        "💰",
+        "📉",
+        "🏖️",
+        "💻",
+        "🔍",
+        "😂"
+      ],
+      "message": {
+        "en": "I asked Santa for a raise, fewer meetings, and twice as much vacation next year. He read my wish list and quietly opened LinkedIn.",
+        "ja": "来年は給料アップ、会議半減、休暇倍増をお願いします、とサンタさんに願った。願い事リストを読んだサンタさんは、無言で転職サイトを開いた。",
+        "es": "Le pedí a Papá Noel un aumento de sueldo, menos reuniones y el doble de vacaciones para el próximo año. Leyó mi lista de deseos y abrió LinkedIn en silencio.",
+        "zh-CN": "我向圣诞老人许愿，希望明年工资上涨、会议减少、假期翻倍。他看完我的愿望清单，默默打开了招聘软件。"
+      }
+    }
+  ],
+  "mom": [
+    {
+      "id": "1-mom",
+      "title": {
+        "en": "Our secret Santa",
+        "zh-CN": "家里的圣诞老人",
+        "ja": "うちのサンタさん",
+        "es": "El Papá Noel de casa"
+      },
+      "emojis": [
+        "🎅",
+        "🎁",
+        "👩",
+        "💐",
+        "🏠",
+        "🥹",
+        "❤️"
+      ],
+      "message": {
+        "en": "When I was little, I thought Santa secretly brought me presents. Growing up, I realized the Santa who worked all year round in our house never had a white beard. Merry Christmas, Mom.",
+        "ja": "子どもの頃は、サンタさんがこっそりプレゼントを届けてくれると思っていた。大人になって気づいたんだ。365日休まず頑張ってくれていた、うちのサンタさんには白いひげなんてなかった。お母さん、メリークリスマス。",
+        "es": "De peque pensaba que Papá Noel me traía regalos a escondidas. Al crecer, descubrí que quien hacía de Papá Noel en casa los 365 días del año nunca tuvo barba blanca. Feliz Navidad, mamá.",
+        "zh-CN": "小时候以为圣诞老人会偷偷送礼物，长大才发现，家里那个全年无休的圣诞老人根本没有白胡子。"
+      }
+    },
+    {
+      "id": "2-mom",
+      "title": {
+        "en": "Copy-paste your happiness",
+        "zh-CN": "快乐复制粘贴一万遍",
+        "ja": "幸せをコピー＆ペースト",
+        "es": "Copia y pega la felicidad"
+      },
+      "emojis": [
+        "👩",
+        "🌌",
+        "⏳",
+        "📝",
+        "🗑️",
+        "💻",
+        "🌷",
+        "❤️"
+      ],
+      "message": {
+        "en": "I asked the universe to stop my mom from getting older. Customer service said time couldn’t be paused. Fine, then delete her worries and copy-paste her happiness ten thousand times.",
+        "ja": "宇宙の窓口に、お母さんがこれ以上年を取らないように申請したら、「時間は止められません」と言われた。じゃあ、心配事を全部削除して、幸せを1万回コピー＆ペーストしてください。",
+        "es": "Le pedí al universo que mamá dejara de cumplir años. Atención al cliente me dijo que no podían detener el tiempo. Pues entonces, borren todas sus preocupaciones y copien y peguen su felicidad diez mil veces.",
+        "zh-CN": "我向宇宙申请暂停妈妈的年龄增长，工作人员说时间无法停止。那就麻烦把她的烦恼删掉，把快乐复制粘贴一万遍。"
+      }
+    }
+  ],
+  "dad": [
+    {
+      "id": "1-dad",
+      "title": {
+        "en": "Custody of the remote",
+        "zh-CN": "遥控器终身使用权",
+        "ja": "リモコンの永久使用権",
+        "es": "La custodia del mando"
+      },
+      "emojis": [
+        "👨",
+        "🛋️",
+        "📺",
+        "😴",
+        "📜",
+        "👑",
+        "🎄"
+      ],
+      "message": {
+        "en": "Merry Christmas, Dad! May you be granted permanent custody of the TV remote and full legal immunity from being asked to get off the couch.",
+        "ja": "お父さん、メリークリスマス！テレビのリモコンの永久使用権と、ソファでくつろいでいるときに誰にも起こされない特権が与えられますように。",
+        "es": "¡Feliz Navidad, papá! Que se te conceda la custodia permanente del mando de la tele y la inmunidad legal absoluta frente a cualquier petición de levantarte del sofá.",
+        "zh-CN": "祝老爸圣诞快乐！愿你从今往后拥有遥控器的永久使用权，以及躺在沙发上不被叫起来的合法豁免权。"
+      }
+    },
+    {
+      "id": "2-dad",
+      "title": {
+        "en": "Dad’s secret superpower",
+        "zh-CN": "老爸的隐藏超能力",
+        "ja": "お父さんの超能力",
+        "es": "El superpoder de papá"
+      },
+      "emojis": [
+        "👨",
+        "🔍",
+        "💰",
+        "🤫",
+        "🎁",
+        "🦸",
+        "🎄",
+        "❤️"
+      ],
+      "message": {
+        "en": "After years of observation, I’ve discovered Dad’s superpower: telling me not to waste money, then quietly saving the best of everything for me. Merry Christmas to our family’s least romantic superhero.",
+        "ja": "長年の観察で、お父さんの超能力が判明しました。「無駄遣いするなよ」と言いながら、こっそり一番いいものを私に残してくれること。愛情表現がちょっと苦手な、わが家のスーパーヒーローへ。メリークリスマス。",
+        "es": "Tras años de observación, he descubierto el superpoder de papá: decirme que no malgaste el dinero mientras guarda discretamente lo mejor para mí. Feliz Navidad al superhéroe de la familia que peor sabe expresar sus sentimientos.",
+        "zh-CN": "经过多年观察，我发现爸爸拥有一种超能力：嘴上说着别乱花钱，转身就偷偷把最好的东西留给我。圣诞快乐，我家最不擅长表白的超级英雄。"
+      }
+    }
+  ],
+  "sibling": [
+    {
+      "id": "1-sibling",
+      "title": {
+        "en": "I don’t outsource",
+        "zh-CN": "这业务不外包",
+        "ja": "外注は認めません",
+        "es": "No se subcontrata"
+      },
+      "emojis": [
+        "😈",
+        "👊",
+        "🙄",
+        "🛡️",
+        "😂",
+        "🫂",
+        "❤️"
+      ],
+      "message": {
+        "en": "We’ve spent our entire childhood trying to get each other kicked out of the house. But if anyone messes with you, I’ll be the first to defend you. Bullying you is my job, and I don’t outsource.",
+        "ja": "子どもの頃から、お互いを家から追い出すことに全力を注いできたよね。でも、誰かが君をいじめたら、真っ先に守るから。君をいじるのは私の専属業務。外注は認めません。",
+        "es": "Desde pequeños hemos intentado echarnos mutuamente de casa. Pero si alguien se mete contigo, saldré en tu defensa sin pensarlo. Molestarte es mi trabajo, y no pienso subcontratarlo.",
+        "zh-CN": "虽然我们从小就致力于把对方逐出家门，但如果有人欺负你，我还是会第一个站出来。毕竟我的业务不允许外包。"
+      }
+    },
+    {
+      "id": "2-sibling",
+      "title": {
+        "en": "Same sibling, next life",
+        "zh-CN": "下辈子还做兄弟姐妹",
+        "ja": "来世もきょうだいに",
+        "es": "Hermanos en la próxima vida"
+      },
+      "emojis": [
+        "♾️",
+        "👫",
+        "📸",
+        "📁",
+        "🤫",
+        "😈",
+        "😂",
+        "🫂"
+      ],
+      "message": {
+        "en": "If there’s another life, I hope we’re siblings again. Not because I’d miss you or anything. It’s just too much work collecting embarrassing stories about someone new.",
+        "ja": "来世があるなら、またきょうだいになりたい。別に君と離れたくないわけじゃないよ。新しい相手の黒歴史を一から集めるのが面倒なだけ。",
+        "es": "Si existe otra vida, espero que volvamos a ser hermanos. No es que vaya a echarte tanto de menos. Es que recopilar los secretos vergonzosos de otra persona desde cero da demasiada pereza.",
+        "zh-CN": "如果有下辈子，我希望我们还能做兄弟姐妹。倒不是因为有多舍不得你，主要是换个人还得重新收集黑历史，太麻烦了。"
+      }
+    }
+  ],
+  "family": [
+    {
+      "id": "1-family",
+      "title": {
+        "en": "Santa’s spam filter",
+        "zh-CN": "圣诞过滤器",
+        "ja": "サンタの迷惑フィルター",
+        "es": "El filtro de Papá Noel"
+      },
+      "emojis": [
+        "🏠",
+        "🧧",
+        "📱",
+        "🎅",
+        "🚫",
+        "🍀",
+        "🎉"
+      ],
+      "message": {
+        "en": "May our family group chat be filled with gifts, delicious food, and good news. All questions about marriage, babies, and career plans will be automatically blocked by Santa’s spam filter.",
+        "ja": "これから家族のグループLINEには、お小遣い、おいしいご飯、うれしいニュースだけが届きますように。「結婚はまだ？」「子どもは？」「仕事は？」というメッセージは、サンタさんの迷惑メッセージフィルターで自動ブロックされます。",
+        "es": "Que a partir de hoy el grupo familiar de WhatsApp solo reciba regalos, fotos de comida rica y buenas noticias. Todas las preguntas sobre bodas, bebés y trabajo serán bloqueadas automáticamente por el filtro antispam de Papá Noel.",
+        "zh-CN": "愿我们家的群聊从今天开始只传播红包、美食和好消息，所有催婚催生催工作的消息均被圣诞老人自动拦截。"
+      }
+    },
+    {
+      "id": "2-family",
+      "title": {
+        "en": "Santa’s family rules",
+        "zh-CN": "圣诞老人家规",
+        "ja": "サンタの家族ルール",
+        "es": "Las normas de Papá Noel"
+      },
+      "emojis": [
+        "🎅",
+        "📜",
+        "🍗",
+        "🚫",
+        "🎁",
+        "🥳",
+        "🍽️",
+        "🧽"
+      ],
+      "message": {
+        "en": "Santa has issued new rules for family gatherings: no counting calories, no interrogating anyone about their life choices, no refusing gifts, and absolutely no limits on happiness. Rule breakers must do the dishes.",
+        "ja": "サンタさんが家族の集まりに新しいルールを発表しました。カロリー計算禁止、プライベートの詮索禁止、プレゼントの遠慮禁止、幸せの上限設定禁止。違反者は皿洗い担当です。",
+        "es": "Papá Noel ha publicado las nuevas normas para las reuniones familiares: prohibido contar calorías, interrogar sobre la vida privada, rechazar regalos y poner límites a la felicidad. Quien incumpla las normas tendrá que lavar los platos.",
+        "zh-CN": "圣诞老人发布了最新家庭聚会守则：吃饭不许算热量，聊天不许查户口，红包不许客气，快乐不许限量。违反规定者负责洗碗。"
+      }
+    }
+  ]
+}

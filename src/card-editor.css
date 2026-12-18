@@ -27,3 +27,11 @@
 #editorDock #miniCover{max-height:95px;object-fit:contain}
 #editorDock:has(.desk-tray>div:not([hidden])) .desk-hint{display:none}
 @media(max-width:360px){#screen-result.writing #result-preferences{gap:2px}#screen-result.writing #btn-result-customize,#undoCard{padding:0 6px;font-size:12px}}
+
+/* A compact, explicitly applied preset next to the existing random wish. */
+#editorDock .recipient-wish-picker{display:grid;gap:7px;margin-top:2px;padding:9px;border:1px solid #e6c59069;border-radius:12px;background:#fff2cf0d}
+#editorDock .recipient-wish-picker label{font-weight:700}
+#editorDock .recipient-wish-picker select{width:100%;min-width:0;padding-inline:10px;min-height:44px}
+#editorDock .recipient-wish-picker p{white-space:pre-line;overflow-wrap:anywhere;margin:0;line-height:1.5}
+#editorDock .recipient-wish-picker button{justify-self:end;min-height:44px;padding-inline:13px}
+#editorDock .recipient-wish-picker button:disabled{opacity:.55;cursor:default}

@@ -33,6 +33,31 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
  if(mode==='random'){
    const sample={k:'bestie',classic:true,deck:7,cardStyle:'editorial',postmark:14,coverIndex:12,wide:true,auto:false,
      scratch:true,voice:true,v:2,to:'小兔',f:'Santa',e:['🎄','💌','✨'],m:'I hope your Christmas wish comes true.',r:'For the holidays'};
+   const added=require('../src/recipient-wish-presets.json');
+   const seg=new Intl.Segmenter();
+   assert.equal(Object.values(added).flat().length,16);
+   const locales=['en','zh-CN','ja','es'];
+   const localeScript=portion('const templatesFor=role=>{','const uiOriginals=');
+   for(const [roleKey,entries] of Object.entries(added)){
+     const base={message:'Original unchanged',emojis:['🎄'],ref:'',answer:'x'};
+     for(const activeLanguage of locales){
+       const expected=entries.map(t=>t.message[activeLanguage]);
+       const role={key:roleKey,templates:[base]};
+       const list=vm.runInNewContext(localeScript+';templatesFor(role)',{role,activeLanguage,recipientWishPresets:added,
+         localizedWishes:{},presetArt:{[roleKey]:33}});
+       assert.equal(list[0],base);
+       assert.deepEqual([...list.slice(1)].map(t=>t.message),expected);
+       assert.equal(role.templates.length,1);
+       for(const [i,t] of entries.entries()){
+         assert.equal(t.emojis.length,i===0?7:8);
+         assert.deepEqual(t.emojis,[...seg.segment(t.emojis.join(''))].map(x=>x.segment));
+         assert(t.message[activeLanguage].length<=240);
+         const roundtrip=saved({...sample,e:t.emojis,m:t.message[activeLanguage]});
+         assert.equal(roundtrip.m,t.message[activeLanguage]);
+         assert.deepEqual([...roundtrip.e],t.emojis);
+       }
+     }
+   }
    const old=Buffer.from(JSON.stringify(sample)).toString('base64url');
    const withClue={...sample,clue:['Harry Potter Hirono','A Switch','A cozy blanket']};
    assert.deepEqual([...saved(withClue).clue],withClue.clue);

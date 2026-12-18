@@ -16,11 +16,40 @@ function resetClueEditor(){
  clueFields.forEach((input,i)=>input.value=state.clue?.[i]||'');
 }
 clueEnabled.onchange=()=>{clueInputs.hidden=!clueEnabled.checked;if(clueEnabled.checked)clueFields[0].focus()};
+const presetPicker=document.createElement('div');
+presetPicker.className='recipient-wish-picker';
+presetPicker.innerHTML='<label for="recipient-wish-choice" data-quiz-label="Christmas presets">Christmas presets</label><select id="recipient-wish-choice"></select><p hidden></p><button type="button" data-quiz-label="Use this wish" disabled>Use this wish</button>';
+const presetChoice=presetPicker.querySelector('select'),presetSample=presetPicker.querySelector('p'),applyPreset=presetPicker.querySelector('button');
+function chosenRecipientWish(){
+ return templatesFor(ROLES[state.role]).find(t=>t.presetId&&t.presetId===presetChoice.value);
+}
+function showPresetSample(){
+ const chosen=chosenRecipientWish();
+ applyPreset.disabled=!chosen;
+ presetSample.hidden=!chosen;
+ presetSample.textContent=chosen?chosen.emojis.join(' ')+'\n'+chosen.message:'';
+}
+function refreshPresetChoices(){
+ const previous=presetChoice.value;
+ const choices=templatesFor(ROLES[state.role]).filter(t=>t.presetId);
+ presetChoice.replaceChildren(new Option(uiPhrase('Choose a preset'),''),...choices.map(t=>new Option(t.presetTitle,t.presetId)));
+ if(choices.some(t=>t.presetId===previous))presetChoice.value=previous;
+ showPresetSample();
+}
+presetChoice.onchange=showPresetSample;
+applyPreset.onclick=()=>{
+ const list=templatesFor(ROLES[state.role]);
+ const index=list.findIndex(t=>t.presetId&&t.presetId===presetChoice.value);
+ if(index>=0&&snapshot)loadRoleTemplate(state.role,index,false);
+};
+document.addEventListener('xmas-language-change',()=>{
+ if(!desk.querySelector('#desk-Text')?.hidden&&snapshot)refreshPresetChoices();
+});
 const deskItems=[
  ['Recipient','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',[roleSelect,btnDrawBlindbox]],
  ['Artwork','M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',wrapBtn],
  ['Stamp','M4 3h16v3q-3 2 0 4v4q-3 2 0 4v3H4v-3q3-2 0-4v-4q3-2 0-4zM12 7l-3 5h1l-2 4h8l-2-4h1z',stampBtn],
- ['Text','M3 8V5h12v3M9 5v14M6 19h6M14 13v-2h8v2M18 11v8M16 19h4',[bar,styleBar,btnRandomRoast,btnMovieOnly,builderRefBadge]],
+ ['Text','M3 8V5h12v3M9 5v14M6 19h6M14 13v-2h8v2M18 11v8M16 19h4',[bar,styleBar,btnRandomRoast,btnMovieOnly,presetPicker,builderRefBadge]],
  ['Emoji','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9v1m6-1v1M8 14q4 6 8 0',[byId('btn-auto-encode').parentElement,emojiSlotsEl,pickerPanel,clueEditor]],
  ['Photo','M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',[byId('coverTools')]]
 ];
@@ -40,6 +69,7 @@ for(const [label,path,items] of deskItems){
  b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false');
  b.onclick=()=>{
   const open=panel.hidden;closeTools();if(!open)return;
+  if(label==='Text')refreshPresetChoices();
   if(label==='Emoji'){
    const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
    if(icons.length>10){showToast('Use up to 10 emoji');return}

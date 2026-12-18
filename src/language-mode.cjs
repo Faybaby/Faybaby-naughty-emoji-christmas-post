@@ -64,6 +64,9 @@ Done · View card|完成 · 查看贺卡|完了・カードを見る|Listo · Ve
 Copy link|复制链接|リンクをコピー|Copiar enlace
 Preview this opening|预览这个开场|このオープニングを試す|Previsualizar esta apertura
 Use 5 to 10 emoji|请使用 5 到 10 个 Emoji|絵文字を5〜10個入力してください|Usa de 5 a 10 emojis
+Christmas presets|圣诞贺词预设|クリスマスの定型文|Mensajes de Navidad
+Choose a preset|选一条贺词|メッセージを選ぶ|Elige un mensaje
+Use this wish|用这条贺词|このメッセージを使う|Usar este mensaje
 Download animation|下载动画|アニメーションをダウンロード|Descargar animación
 Save MP4|保存 MP4|MP4 を保存|Guardar MP4
 Save WebM|保存 WebM|WebM を保存|Guardar WebM
