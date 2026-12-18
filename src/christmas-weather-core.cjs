@@ -45,4 +45,12 @@ function normalizeNws(city,properties,now){
   christmas,year:target,coverage:candidates.length?{from:new Date(Math.max(start,candidates[0].start)).toISOString(),to:new Date(Math.min(end,Math.max(...candidates.map(p=>p.end)))).toISOString()}:null};
 }
 const weatherText={snow:'Snow appears in a Christmas Day forecast period.', 'no-snow':'No snow signal in the current full-day forecast.',partial:'Only part of the Christmas outlook is clear. Check the official forecast for timing.', 'not-yet':'Christmas Day isn’t in the forecast yet.'};
-if(typeof module!=='undefined')module.exports={weatherCities,localParts,localDay,midnight,christmasClock,normalizeNws,weatherText};
+
+function weatherWink(issue){
+ const statuses=Object.values(issue?.cities||{}).map(c=>c?.christmas);
+ if(statuses.includes('snow'))return 'Snowflakes spotted on the guest list.';
+ if(statuses.some(s=>s==='partial'||s==='no-snow'))return 'Christmas forecasts trickle in. Snow still has not RSVP’d.';
+ if(statuses.length)return 'Clouds refuse to RSVP for Christmas.';
+ return 'Santa’s weather desk would like a word with the clouds.';
+}
+if(typeof module!=='undefined')module.exports={weatherCities,localParts,localDay,midnight,christmasClock,normalizeNws,weatherText,weatherWink};

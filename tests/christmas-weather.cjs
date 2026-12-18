@@ -27,3 +27,9 @@ const js=fs.readFileSync('dist'+html.match(/src="([^"]+christmas-weather[^"]+)"/
 a.match(js,/location.hash.startsWith\('#card='\)\)\{post.hidden=true;return;\}/);
 a.equal(fs.existsSync('dist/weather/latest.json'),true);
 console.log('Weather desk: complete/partial/missing forecast, source freshness, six cities, local Christmas midnight, annual rollover and private-card exclusion.');
+const {weatherWink}=require('../src/christmas-weather-core.cjs');
+a.match(weatherWink({cities:{denver:{christmas:'not-yet'}}}),/refuse to RSVP/);
+a.match(weatherWink({cities:{denver:{christmas:'snow'}}}),/guest list/);
+a.match(html,/data-wx-ink="mono" aria-pressed="true"/);
+a.match(html,/data-wx-ink="color" aria-pressed="false"/);
+a.match(js,/north-pole-paper-ink/);

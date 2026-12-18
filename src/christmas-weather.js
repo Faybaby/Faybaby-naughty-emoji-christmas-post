@@ -3,6 +3,20 @@ const post=document.querySelector('#weather-post');
 if(!post)return;
 if(location.hash.startsWith('#card=')){post.hidden=true;return;}
 const get=id=>document.getElementById('wx-'+id);
+const inkSwitch=get('ink-switch');
+const inkKey='north-pole-paper-ink';
+const inkButtons=Array.from(inkSwitch.querySelectorAll('[data-wx-ink]'));
+function paintInk(value){
+ const ink=value==='color'?'color':'mono';
+ post.dataset.ink=ink;
+ inkButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wxInk===ink)));
+}
+try{paintInk(localStorage.getItem(inkKey))}catch{paintInk('mono')}
+inkSwitch.hidden=false;
+inkButtons.forEach(b=>b.addEventListener('click',()=>{
+ paintInk(b.dataset.wxInk);
+ try{localStorage.setItem(inkKey,b.dataset.wxInk)}catch{}
+}));
 const select=get('city'), paperCity=()=>weatherCities.find(c=>c[0]===select.value)||weatherCities[0];
 const fresh=ms=>Number.isFinite(ms)&&ms<=Date.now()+600000&&Date.now()-ms<36*3600000;
 const seen=new Map();let currentIssue=null,revision=0;
@@ -20,6 +34,7 @@ function paintIssue(issue){
  get('date').dateTime=issue.edition;
  get('date').textContent=longDate.format(dated);
  get('edition-label').textContent=latest?'Today’s edition':'Last verified edition';
+ get('joke').textContent=weatherWink(issue);
  get('heading').textContent=issue.heading;
  get('lead').textContent=issue.lead;
  const list=get('shorts');list.replaceChildren();

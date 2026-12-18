@@ -1,15 +1,17 @@
-const {weatherCities}=require('./christmas-weather-core.cjs');
+const {weatherCities,weatherWink}=require('./christmas-weather-core.cjs');
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 module.exports=(image,issue)=>`
 <section class="wx-post" id="weather-post" aria-labelledby="wx-title" data-last-edition="${escape(issue?.edition||'')}">
  <div class="wx-dateline"><span>December dispatch</span><time id="wx-date">${escape(issue?.edition||'U.S. Edition')}</time><span>North Pole Post</span></div>
  <div class="wx-masthead">The North Pole Weather Post</div>
+ <div class="wx-edition-bar"><span class="wx-edition-slogan">All the news that’s fit to flurry.</span><div class="wx-ink-switch" id="wx-ink-switch" role="group" aria-label="Newspaper ink edition" hidden><button type="button" data-wx-ink="mono" aria-pressed="true">Black &amp; white</button><button type="button" data-wx-ink="color" aria-pressed="false">Holiday color</button></div></div>
  <h2 id="wx-title">Will it snow on Christmas?</h2>
  <div class="wx-top">
-  <figure class="wx-photo"><img src="${image}" loading="lazy" width="1122" height="1402" alt="Snow over the North Pole's carousel and Christmas tree"><figcaption>From the card studio · An illustrated winter scene, not a weather photo</figcaption></figure>
+  <figure class="wx-photo"><img src="${image}" loading="lazy" width="1122" height="1402" alt="Snow over the North Pole's carousel and Christmas tree"><figcaption>Illustration · Our carousel reporter has been going in circles all morning.</figcaption></figure>
   <div class="wx-headline">
    <p class="wx-label" id="wx-edition-label">${issue?.edition?'Last verified edition':'The Christmas outlook'}</p>
-   <h3 id="wx-heading">${escape(issue?.heading||'Somewhere, someone is watching the sky.')}</h3>
+   <h3 id="wx-joke">${escape(weatherWink(issue))}</h3>
+   <p class="wx-factline" id="wx-heading">${escape(issue?.heading||'Somewhere, someone is watching the sky.')}</p>
    <p id="wx-lead">${escape(issue?.lead||'Will it snow where you live? Pick a city for the latest available outlook. December 25 only appears once it is in the forecast; until then, the answer is still open.')}</p>
    <p class="wx-small"><a href="https://www.climate.gov/news-features/understanding-climate/interactive-map-are-you-dreaming-white-christmas">NOAA’s historical white Christmas map</a>. Historical odds, not this year’s forecast.</p>
   </div>
@@ -33,6 +35,7 @@ module.exports=(image,issue)=>`
    <p class="wx-small" id="wx-clock-zone">Midnight on December 25 · New York, NY</p>
    <div class="wx-clock" id="wx-clock" aria-live="off"><span><b>–</b>Days</span><span><b>–</b>Hours</span><span><b>–</b>Minutes</span><span><b>–</b>Seconds</span></div>
    <p id="wx-holiday" hidden>It’s Christmas!</p>
+   <p class="wx-clock-note">Santa has not responded to our requests for an extension.</p>
   </div>
   <div class="wx-brief" id="wx-brief" ${issue?.briefs?.length?'':'hidden'}>
    <h3>Around the cities</h3>
