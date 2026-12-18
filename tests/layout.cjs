@@ -370,13 +370,17 @@ for(const page of [html,offline]){
  a(page.includes('@keyframes unboxLetterRise'));
  a(page.includes("data.voice===true?'Play voice card':'Voice card'"));
  const voiceCode=page.slice(page.indexOf('function voiceSharePayload('),page.indexOf('async function copyVoiceUrl('));
- const helpers=vm.runInNewContext(voiceCode+';({voiceSharePayload,voiceShareUrl})',{URL,encodePayload:JSON.stringify});
+ const shareCode=page.slice(page.indexOf('function getCurrentCardUrl('),page.indexOf('function updateShareLabels(')).split('}')[0]+'}';
+ const helpers=vm.runInNewContext(shareCode+voiceCode+';({getCurrentCardUrl,voiceSharePayload,voiceShareUrl})',{encodePayload:d=>Buffer.from(JSON.stringify(d)).toString('base64url')});
  const sample={m:'Merry Christmas',to:'Ana',postmark:4,deck:12,e:['🎄'],scratch:true};
  const payload=helpers.voiceSharePayload(sample,2);
  a.equal(payload.voice,true);a.equal(payload.v,2);a.equal(payload.m,sample.m);a.equal(payload.scratch,true);
  a.equal(helpers.voiceSharePayload(sample,7).v,0);
  a.equal(sample.voice,undefined);
- a(helpers.voiceShareUrl(payload).startsWith('https://animatedxmascards.com/#card='));
+ for(const [url,data] of [[helpers.getCurrentCardUrl(sample),sample],[helpers.voiceShareUrl(payload),payload]]){
+  a.equal(new URL(url).pathname,'/c/');
+  a.deepEqual(JSON.parse(Buffer.from(new URL(url).hash.slice(6),'base64url')),JSON.parse(JSON.stringify(data)));
+ }
  a(page.includes("cardActions.append(moreActions,actionPanel)"));
  a(page.includes('row.append(btnResultCopy,cardActions)'));
  const styles=vm.runInNewContext(page.slice(page.indexOf('const narrationStyles='),page.indexOf('const synth=window.speechSynthesis;'))+';({narrationStyles,styleRecording,styleDeviceReading})');

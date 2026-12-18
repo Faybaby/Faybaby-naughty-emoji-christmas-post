@@ -1425,7 +1425,7 @@ function cardData(){
  };
 }
 function getCurrentCardUrl(data){
- return 'https://animatedxmascards.com/#card='+encodePayload(data);
+ return 'https://animatedxmascards.com/c/#card='+encodePayload(data);
 }
 /* @embed share-opening.js */
 function updateShareLabels(){
@@ -1920,9 +1920,7 @@ function voiceSharePayload(data,style){
  return {...data,voice:true,v:[0,1,2].includes(style)?style:0};
 }
 function voiceShareUrl(data){
- const url=new URL('https://animatedxmascards.com/');
- url.hash='card='+encodePayload(data);
- return url.href;
+ return getCurrentCardUrl(data);
 }
 async function copyVoiceUrl(url){
  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);return true}}

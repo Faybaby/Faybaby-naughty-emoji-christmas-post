@@ -261,3 +261,12 @@ async function testHostedMobileMusic(){
  win.pagehide();a(audio.paused);
 }
 testHostedMobileMusic().catch(error=>{console.error(error);process.exitCode=1});
+
+// A new link gets a new preview cache key without changing the card payload.
+const share = fs.readFileSync('dist/c/index.html', 'utf8');
+a(share.includes('<meta property="og:url" content="https://animatedxmascards.com/c/">'));
+a(share.includes('<meta property="og:image" content="https://animatedxmascards.com/animated-xmas-ballet-preview.jpg">'));
+a(share.includes('<meta name="robots" content="noindex, follow">'));
+a(share.includes('<link rel="canonical" href="https://animatedxmascards.com/">'));
+a(fs.readFileSync('dist/animated-xmas-ballet-preview.jpg').equals(fs.readFileSync('dist/animated-xmas-share.jpg')));
+a(!fs.readFileSync('dist/sitemap.xml','utf8').includes('<loc>https://animatedxmascards.com/c/</loc>'));

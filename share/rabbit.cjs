@@ -1,10 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 
-module.exports = function rabbitShare(home, origin) {
-  const url = origin + '/share/rabbit/';
-  const image = origin + '/animated-xmas-rabbit-share.jpg';
-  const alt = 'Three illustrated Christmas cards in a red envelope, with a rabbit between a puppy and a sheep';
+module.exports = function sharePreview(home, {url, image, alt}) {
   const replace = (html, pattern, value) => {
     assert.equal([...html.matchAll(new RegExp(pattern.source, 'g'))].length, 1, String(pattern));
     return html.replace(pattern, (_, start) => start + value + '">');

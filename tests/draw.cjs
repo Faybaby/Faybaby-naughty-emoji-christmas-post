@@ -43,7 +43,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    const styled={...sample,rich:[[['小兔',1,'#9d3024']],[[sample.m,2,'']], [['Santa',0,'']]]};
    assert.equal(JSON.stringify(saved(styled).rich),JSON.stringify(styled.rich));
    assert.equal(decodePayload(Buffer.from('[9,0,0,7,14,12,[],"x"]').toString('base64url')),null);
-   const base='https://animatedxmascards.com/#card='.length;
+   const base='https://animatedxmascards.com/c/#card='.length;
    const previous=d=>Buffer.from(JSON.stringify(script.compactCard(d))).toString('base64url');
    const preset={...sample,m:require('../src/share-presets-v1.json')[0],to:'',r:'',rich:null};
    const custom={...sample,to:'Ava',r:'',m:'For all the little things you did this year, for making room at the table, for the tea after dinner, and for always, always making us laugh. Merry Christmas, Ava.'};

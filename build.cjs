@@ -503,10 +503,20 @@ for(const item of fs.readdirSync(output,{withFileTypes:true})){
 }
 
 // Social preview variants are not indexable and are omitted from the sitemap.
-const rabbitOutput = output + 'share/rabbit/';
-fs.mkdirSync(rabbitOutput, { recursive: true });
-fs.writeFileSync(rabbitOutput + 'index.html', require('./share/rabbit.cjs')(
- fs.readFileSync(output + 'index.html', 'utf8'), seo.origin
-));
+const sharePreview = require('./share/rabbit.cjs');
+const publicHome = fs.readFileSync(output + 'index.html', 'utf8');
+const balletImage = 'animated-xmas-ballet-preview.jpg';
+// Use a previously unseen image URL as well as a fresh card path: old
+// messaging caches can key the preview HTML and the image independently.
+fs.copyFileSync(output + 'animated-xmas-share.jpg', output + balletImage);
+for (const [route, image, alt] of [
+ ['c/', balletImage, 'Three illustrated Niu Lai Christmas cards in a red envelope, with the ballet card in the center'],
+ ['share/rabbit/', 'animated-xmas-rabbit-share.jpg', 'Three illustrated Christmas cards in a red envelope, with a rabbit between a puppy and a sheep']
+]) {
+ fs.mkdirSync(output + route, { recursive: true });
+ fs.writeFileSync(output + route + 'index.html', sharePreview(publicHome, {
+  url: homepage + route, image: homepage + image, alt
+ }));
+}
 
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');
