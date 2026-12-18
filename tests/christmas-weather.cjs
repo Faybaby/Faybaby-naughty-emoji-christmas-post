@@ -33,3 +33,8 @@ a.match(weatherWink({cities:{denver:{christmas:'snow'}}}),/guest list/);
 a.match(html,/data-wx-ink="mono" aria-pressed="true"/);
 a.match(html,/data-wx-ink="color" aria-pressed="false"/);
 a.match(js,/north-pole-paper-ink/);
+const gooseArt=html.match(/src="([^"]+weather-post-goose\.[^"]+\.webp)" srcset="([^"]+weather-post-goose-small\.[^"]+\.webp) 640w/);
+a(gooseArt,'the newspaper has its own responsive goose art');
+for(const href of gooseArt.slice(1)) a(fs.statSync('dist'+href).size<400000,'weather illustration is compressed for its viewport');
+a.match(html,/A giant goose glares into the lens/);
+a.match(html,/Snow falls over a pink carousel, twinkling Christmas tree and lamplit city street/);

@@ -95,7 +95,7 @@ function stars(){
  const random=()=>((seed=seed*16807%2147483647)/2147483647);
  return Array.from({length:58},(_,i)=>`<i style="left:${(random()*100).toFixed(1)}%;top:${(random()*100).toFixed(1)}%;width:${i%5?2+i%4:9+i%12}px"></i>`).join('');
 }
-function render(css,js,image,track,weatherJs){
+function render(css,js,image,track,weatherJs,weatherArt){
  return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -161,7 +161,7 @@ ${meta()}
 </main>
 </div>
 <div class="paper">
- ${weatherPost(image,weatherIssue)}
+ ${weatherPost(weatherArt,weatherIssue)}
  <section id="steps">
   <h2>Send a snowy Christmas card with music</h2>
   <ol>
@@ -196,7 +196,8 @@ function build(output,{writeHash,hostedMusic,guideFont}){
  const weatherScript="(()=>{'use strict';\n"+read('christmas-weather-core.cjs')+'\n'+read('christmas-weather.js')+'\n})();';
  new vm.Script(weatherScript);
  const weatherJs=writeHash('christmas-weather','js',weatherScript);
- fs.writeFileSync(dir+'index.html',render(css,js,image,hostedMusic,weatherJs));
+ const weatherArt={large:writeHash('weather-post-goose','webp',fs.readFileSync(__dirname+'/art/weather-post-goose.webp')),small:writeHash('weather-post-goose-small','webp',fs.readFileSync(__dirname+'/art/weather-post-goose-small.webp'))};
+ fs.writeFileSync(dir+'index.html',render(css,js,image,hostedMusic,weatherJs,weatherArt));
  for(const id of ['snow_sample_open','snow_make_start','snow_link_copied'])fs.writeFileSync(dir+id+'.txt','ok');
 }
 module.exports={build,path,images:['/snowfall-share.jpg',...prints.map(print=>print.path+'.jpg')]};

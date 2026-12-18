@@ -1,13 +1,13 @@
 const {weatherCities,weatherWink}=require('./christmas-weather-core.cjs');
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-module.exports=(image,issue)=>`
+module.exports=(art,issue)=>`
 <section class="wx-post" id="weather-post" aria-labelledby="wx-title" data-last-edition="${escape(issue?.edition||'')}">
  <div class="wx-dateline"><span>December dispatch</span><time id="wx-date">${escape(issue?.edition||'U.S. Edition')}</time><span>North Pole Post</span></div>
  <div class="wx-masthead">The North Pole Weather Post</div>
  <div class="wx-edition-bar"><span class="wx-edition-slogan">All the news that’s fit to flurry.</span><div class="wx-ink-switch" id="wx-ink-switch" role="group" aria-label="Newspaper ink edition" hidden><button type="button" data-wx-ink="mono" aria-pressed="true">Black &amp; white</button><button type="button" data-wx-ink="color" aria-pressed="false">Holiday color</button></div></div>
  <h2 id="wx-title">Will it snow on Christmas?</h2>
  <div class="wx-top">
-  <figure class="wx-photo"><img src="${image}" loading="lazy" width="1122" height="1402" alt="Snow over the North Pole's carousel and Christmas tree"><figcaption>Illustration · Our carousel reporter has been going in circles all morning.</figcaption></figure>
+  <figure class="wx-photo"><img src="${art.large}" srcset="${art.small} 640w, ${art.large} 1152w" sizes="(max-width: 700px) 86vw, 540px" loading="lazy" decoding="async" width="1152" height="768" alt="A giant goose glares into the lens while a line of scarf-wearing geese marches past a snowy carousel"><figcaption>Illustration · We asked one goose about the snow. The whole queue insisted on giving a statement.</figcaption></figure>
   <div class="wx-headline">
    <p class="wx-label" id="wx-edition-label">${issue?.edition?'Last verified edition':'The Christmas outlook'}</p>
    <h3 id="wx-joke">${escape(weatherWink(issue))}</h3>
