@@ -1,6 +1,12 @@
 name: Publish Christmas weather edition
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/christmas-weather.yml'
+      - 'scripts/update-christmas-weather.cjs'
+      - 'src/christmas-weather-core.cjs'
   schedule:
     # 08:07 Eastern Standard Time in December, off the crowded top of the hour.
     - cron: '7 13 1-25 12 *'
