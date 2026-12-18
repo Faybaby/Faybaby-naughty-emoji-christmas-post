@@ -123,6 +123,55 @@
         "ja": "サンタさんが、魅力的な人にはプレゼントを2倍あげるべきだって。それは不公平だと思う。そんなに素敵なのに、私の心まで持っていくなんて。まあ、君に限っては不公平も大歓迎です。",
         "es": "Papá Noel dice que la gente guapa merece el doble de regalos. Me parece injusto. Ya tienes ese encanto, ¿y encima te quedas con mi corazón? En fin, cuando se trata de ti, estoy a favor de la competencia desleal."
       }
+    },
+    {
+      "id": "6-crush",
+      "emojis": [
+        "🌡️",
+        "❄️",
+        "🎄",
+        "📱",
+        "💬",
+        "🔥",
+        "🔍",
+        "💘"
+      ],
+      "message": {
+        "zh-CN": "气象局说今年圣诞节可能会降温。但根据我的个人观测，只要你给我发消息，我所在区域就会出现异常升温。建议有关部门调查一下你。",
+        "en": "The weather forecast says temperatures might drop this Christmas. However, my personal observations show a sudden rise in temperature whenever you text me. I believe the authorities should investigate you.",
+        "ja": "今年のクリスマスは冷え込むらしい。でも、個人的な観測によると、君からメッセージが届くたびに、私の周辺だけ気温が異常に上昇する。関係機関には君の調査をお願いしたい。",
+        "es": "El pronóstico anuncia una bajada de temperaturas esta Navidad. Sin embargo, mis observaciones indican que cada vez que me escribes, la temperatura a mi alrededor sube misteriosamente. Las autoridades deberían investigarte."
+      },
+      "title": {
+        "en": "Unusual warming",
+        "zh-CN": "异常升温",
+        "ja": "異常な気温上昇",
+        "es": "Calentamiento anómalo"
+      }
+    },
+    {
+      "id": "7-crush",
+      "emojis": [
+        "🌙",
+        "🎅",
+        "🪄",
+        "🐈",
+        "😱",
+        "🦌",
+        "💘"
+      ],
+      "message": {
+        "zh-CN": "昨晚我拜托圣诞老人把我变成猫，好名正言顺地赖在你身边。\n\n他说：「可以，但你可能会忘记自己喜欢谁。」\n\n我吓得连夜坐着驯鹿回来了。\n\n记得喜欢你，比拥有任何魔法都重要。",
+        "en": "I asked Santa to turn me into a cat so I could stay close to you.\n\n“You might forget who you like,” he warned.\n\nI immediately caught a reindeer ride home.\n\nRemembering how much I like you is worth more than any magic.",
+        "ja": "君のそばにいたくて、サンタさんに猫にしてほしいと頼んだ。\n\n「でも、好きな人を忘れるかもよ」\n\n慌ててトナカイに乗って帰ってきた。\n\n君を好きでいられることは、どんな魔法よりも大切だから。",
+        "es": "Le pedí a Papá Noel que me convirtiera en gato para estar siempre a tu lado.\n\n«Podrías olvidar quién te gusta», me advirtió.\n\nVolví corriendo a casa en reno.\n\nRecordar lo mucho que me gustas vale más que cualquier magia."
+      },
+      "title": {
+        "en": "More than any magic",
+        "zh-CN": "记得喜欢你",
+        "ja": "どんな魔法よりも",
+        "es": "Más que cualquier magia"
+      }
     }
   ],
   "bestie": [
@@ -248,6 +297,55 @@
         "en": "After careful consideration, I’ve decided our dinner dates deserve UNESCO heritage status. Somehow, a table for two produces enough conversation for an entire town. Let’s preserve this tradition next year. We’ll take turns funding the project.",
         "ja": "慎重に検討した結果、君とのご飯会を無形文化遺産に登録することにしました。二人分の料理で、町内会一年分くらいの話ができるからです。来年もこの伝統を守りましょう。保存費用は交代で負担します。",
         "es": "Tras una profunda reflexión, he decidido declarar nuestras comidas patrimonio cultural inmaterial. Pedimos comida para dos, pero tenemos conversación para todo un pueblo. El próximo año seguiremos protegiendo esta tradición. La financiación será por turnos."
+      }
+    },
+    {
+      "id": "6-bestie",
+      "emojis": [
+        "💰",
+        "💸",
+        "👑",
+        "🥂",
+        "🤡",
+        "🤝",
+        "😂",
+        "🎄"
+      ],
+      "message": {
+        "zh-CN": "如果有一天我们突然暴富，请务必提醒我保持初心。毕竟我们以前就不是什么正经人，不能有钱了反而变得正经。",
+        "en": "If we ever become ridiculously rich, please remind me to stay true to who we are. We’ve never been respectable people. It would be a shame to start just because we have money.",
+        "ja": "もしある日、私たちが突然大金持ちになったら、初心を忘れないように注意してね。もともとまともな二人じゃなかったんだから、お金持ちになった途端にまともになるなんて許されない。",
+        "es": "Si algún día nos hacemos millonarios, recuérdame que no perdamos nuestra esencia. Nunca hemos sido gente seria. Sería una pena empezar a serlo solo por tener dinero."
+      },
+      "title": {
+        "en": "Stay unrespectable",
+        "zh-CN": "暴富也不正经",
+        "ja": "お金持ちでもまともにならない",
+        "es": "Ricos, pero nada serios"
+      }
+    },
+    {
+      "id": "7-bestie",
+      "emojis": [
+        "🌍",
+        "💥",
+        "🚀",
+        "💺",
+        "🏃",
+        "🪳",
+        "🏠"
+      ],
+      "message": {
+        "zh-CN": "昨晚我梦见世界末日，逃生飞船只剩一个座位。\n\n我把你塞了进去，结果你又跳下来，说飞船上的人看起来都不好笑。\n\n行吧，下辈子投胎成蟑螂，也要跟你住同一个厨房。",
+        "en": "In my apocalypse dream, I gave you the last seat on a spaceship.\n\nYou jumped out because nobody aboard looked funny.\n\nFine, let’s be cockroaches in the same kitchen in our next life.",
+        "ja": "世界が滅びる夢を見て、宇宙船の最後の席を君に譲った。\n\nなのに君は「面白そうな人がいない」と降りてきた。\n\n来世はゴキブリでも、同じ台所に住もうね。",
+        "es": "Soñé con el apocalipsis y te cedí el último asiento de una nave.\n\nTe bajaste porque nadie parecía divertido.\n\nEn fin, en otra vida seremos cucarachas en la misma cocina."
+      },
+      "title": {
+        "en": "Same kitchen, next life",
+        "zh-CN": "下辈子同一个厨房",
+        "ja": "来世も同じ台所",
+        "es": "La misma cocina"
       }
     }
   ],
@@ -376,6 +474,56 @@
         "ja": "初めて抱きしめ合った日を、国際記念日にするべきだと思う。人類の文明には何も貢献していないけど、私のひとりぼっち時代を終わらせた歴史的な日だから。毎年祝日にして、君と過ごしてもいいよね。",
         "es": "Propongo declarar el día de nuestro primer abrazo fiesta internacional. Puede que no haya aportado nada a la civilización humana, pero puso fin a mi época de soledad. Un acontecimiento histórico así merece un día festivo. Cada año, para pasarlo contigo."
       }
+    },
+    {
+      "id": "6-lover",
+      "emojis": [
+        "🎅",
+        "🧠",
+        "💾",
+        "⚠️",
+        "📝",
+        "🚫",
+        "➕",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "我向圣诞老人投诉，说你未经允许长期占用我的大脑内存。他问我要不要删除相关数据。我说不用，麻烦再给我扩容一点。",
+        "en": "I filed a complaint with Santa because you’ve been taking up space in my brain without permission. He asked if I wanted to delete the data. I said no. Just upgrade my storage, please.",
+        "ja": "君が無断で私の脳内ストレージを占領し続けている件について、サンタさんに苦情を申し立てた。「データを削除しますか？」と聞かれたので、「いいえ、容量を増やしてください」と答えた。",
+        "es": "Presenté una reclamación a Papá Noel porque llevas demasiado tiempo ocupando espacio en mi cerebro sin permiso. Me preguntó si quería borrar los datos. Le dije que no, que prefería ampliar la memoria."
+      },
+      "title": {
+        "en": "Upgrade my storage",
+        "zh-CN": "脑内存扩容",
+        "ja": "脳内ストレージ増量",
+        "es": "Ampliar la memoria"
+      }
+    },
+    {
+      "id": "7-lover",
+      "emojis": [
+        "⏳",
+        "👵",
+        "🛏️",
+        "⚡",
+        "👀",
+        "🫂",
+        "🥐",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "我买了台时间机器，想看看八十岁的我们还会不会抢被子。\n\n结果机器坏了，把我送回初次见面的那天。\n\n我差点跑过去提醒自己：多抱抱这个人，少说气话，记得带好吃的回家。\n\n但我忍住了，因为重来一次，我还是想慢慢爱上你。",
+        "en": "I bought a time machine to see if we’d still fight over blankets at eighty.\n\nInstead, it broke and took me back to our first meeting.\n\nI almost told my younger self: more hugs, fewer arguments, and more treats to bring home.\n\nBut I stayed quiet, because I’d rather fall in love with you all over again.",
+        "ja": "80歳になっても布団を取り合っているか見たくて、タイムマシンを買った。\n\nでも故障して、初めて出会った日に戻ってしまった。\n\n昔の自分に、もっと抱きしめて、ケンカは少なめに、お土産も忘れずに、と伝えたくなった。\n\nでもやめた。もう一度、ゆっくり君に恋をしたいから。",
+        "es": "Compré una máquina del tiempo para ver si a los ochenta seguiríamos peleándonos por las mantas.\n\nSe estropeó y me llevó al día en que nos conocimos.\n\nQuise decirle a mi yo de entonces: más abrazos, menos discusiones y algún capricho rico para llevar a casa.\n\nPero guardé silencio, porque prefiero volver a enamorarme de ti poquito a poco."
+      },
+      "title": {
+        "en": "Love you all over again",
+        "zh-CN": "再慢慢爱上你",
+        "ja": "もう一度、君に恋をする",
+        "es": "Volver a enamorarme de ti"
+      }
     }
   ],
   "coworker": [
@@ -501,6 +649,54 @@
         "en": "The real workplace role models aren’t Santa, but his reindeer. They pull the sleigh without making PowerPoint decks explaining why the sleigh needs pulling. May your new year be filled with meaningful work, fewer meetings, and the employment rights of a well-unionized reindeer.",
         "ja": "クリスマスで見習うべきなのは、サンタさんではなくトナカイです。ソリを引くだけで、ソリを引く理由について会議も報告書も必要ありません。来年はトナカイ並みに無駄のない働き方ができますように。",
         "es": "El verdadero ejemplo laboral de la Navidad no es Papá Noel, sino sus renos. Tiran del trineo sin convocar reuniones para explicar por qué hay que tirar del trineo. Que el próximo año tengas menos burocracia y los derechos laborales que todo reno merece."
+      }
+    },
+    {
+      "id": "6-coworker",
+      "emojis": [
+        "🎅",
+        "🎁",
+        "❓",
+        "💻",
+        "📊",
+        "🕒",
+        "☕",
+        "😭"
+      ],
+      "message": {
+        "zh-CN": "圣诞老人原本打算给我们送一份神秘大礼，后来发现我们已经拥有了世界上最神秘的东西：一场没有议程、没有结论、但必须参加的会议。",
+        "en": "Santa was going to bring us a mysterious gift, but then he realized we already had the world’s greatest mystery: a mandatory meeting with no agenda, no conclusions, and no apparent purpose.",
+        "ja": "サンタさんは私たちに謎のプレゼントを贈るつもりだった。でも、すでに世界最大の謎があることに気づいた。議題なし、結論なし、なのに参加必須の会議です。",
+        "es": "Papá Noel pensaba traernos un regalo misterioso, hasta que descubrió que ya teníamos el mayor misterio del mundo: una reunión obligatoria sin orden del día, sin conclusiones y sin sentido aparente."
+      },
+      "title": {
+        "en": "The world’s greatest mystery",
+        "zh-CN": "世界上最神秘的会议",
+        "ja": "世界最大の謎",
+        "es": "El mayor misterio"
+      }
+    },
+    {
+      "id": "7-coworker",
+      "emojis": [
+        "🎅",
+        "💵",
+        "💼",
+        "📅",
+        "🎁",
+        "💰"
+      ],
+      "message": {
+        "zh-CN": "昨晚我给圣诞老人塞了两百块，让他偷走你明年的工作。\n\n他嫌钱少，只肯偷走周一。\n\n也行，祝你明年每周只上四天班，领七天的工资。",
+        "en": "I bribed Santa to steal your workload for next year.\n\nApparently, I could only afford Mondays.\n\nHere’s to four-day workweeks and seven days’ worth of pay.",
+        "ja": "サンタさんにお金を渡して、来年の仕事を盗んでくれと頼んだ。\n\n予算不足で、月曜日しか盗めないらしい。\n\n来年は週4日勤務で、7日分のお給料がもらえますように。",
+        "es": "Soborné a Papá Noel para que robara tu trabajo del próximo año.\n\nSolo me alcanzó para los lunes.\n\nOjalá trabajes cuatro días y cobres siete."
+      },
+      "title": {
+        "en": "Santa stole Mondays",
+        "zh-CN": "偷走周一",
+        "ja": "月曜日を盗んだサンタ",
+        "es": "Los lunes robados"
       }
     }
   ],
@@ -628,6 +824,55 @@
         "ja": "サンタさんはお母さんに著作権料を払うべきだと思う。年に一度子どもを喜ばせるだけで世界的な有名人なのに、お母さんは何年もそれを続けて、祝日すらもらっていない。関係機関が動かないので、私がこれからの人生をかけて少しずつ恩返しします。",
         "es": "Creo que Papá Noel debería pagarte derechos de autor, mamá. Él sorprende a los niños una vez al año y tiene fama mundial. Tú llevas años haciéndolo en silencio y ni siquiera tienes un día festivo propio. Como las autoridades no hacen nada, dedicaré el resto de mi vida a devolverte un poquito de todo ese cariño."
       }
+    },
+    {
+      "id": "6-mom",
+      "emojis": [
+        "👩",
+        "👶",
+        "🧸",
+        "🤫",
+        "🫂",
+        "🎁",
+        "🎄",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "小时候总觉得妈妈什么都会，长大才发现，原来她也是第一次当妈妈。只是她把自己的慌张藏起来，把所有的安心都留给了我。今年圣诞节，换我来宠你。",
+        "en": "Growing up, I thought Mom knew how to do everything. Only later did I realize she was figuring out motherhood for the first time, too. She hid her own worries so I could feel safe. This Christmas, it’s my turn to spoil you.",
+        "ja": "子どもの頃、お母さんは何でもできると思っていた。大人になって気づいた。お母さんだって、初めてのお母さんだったんだよね。自分の不安を隠して、私には安心をくれた。今年のクリスマスは、私がいっぱい甘やかす番だね。",
+        "es": "De peque pensaba que mamá sabía hacerlo todo. Al crecer, comprendí que ella también estaba aprendiendo a ser madre por primera vez. Escondía sus propios miedos para que yo sintiera tranquilidad. Esta Navidad me toca mimarte a ti."
+      },
+      "title": {
+        "en": "My turn to spoil you",
+        "zh-CN": "换我宠你",
+        "ja": "今度は私が甘やかす番",
+        "es": "Me toca mimarte"
+      }
+    },
+    {
+      "id": "7-mom",
+      "emojis": [
+        "🌠",
+        "🤲",
+        "✨",
+        "💌",
+        "👩",
+        "🌷",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "昨晚我抓住一颗流星，想让它送你一辈子的好运。\n\n它说你以前许的愿望全是关于我，自己的那份还没用。\n\n妈妈，这次换我许愿，希望你以后只为喜欢的事情忙碌。",
+        "en": "I caught a shooting star to wish you a lifetime of luck.\n\nIt said you’d spent every wish on me and none on yourself.\n\nMom, this one’s for you: may your days be filled with things you love.",
+        "ja": "お母さんに一生分の幸運を贈りたくて、流れ星を捕まえた。\n\n今までの願い事は全部私のことで、自分の分はまだ残っているらしい。\n\nお母さん、今度は私が願うね、好きなことに時間を使える毎日になりますように。",
+        "es": "Atrapar una estrella fugaz me permitió pedir suerte para ti.\n\nMe contó que todos tus deseos habían sido para mí.\n\nMamá, ahora deseo que tus días estén llenos de cosas que te hagan feliz."
+      },
+      "title": {
+        "en": "A wish for Mom",
+        "zh-CN": "这次换我许愿",
+        "ja": "今度は私が願う番",
+        "es": "Un deseo para mamá"
+      }
     }
   ],
   "dad": [
@@ -753,6 +998,55 @@
         "en": "After years of hard work, I’ve finally become an independent, mature adult. When something breaks, I call Dad. When there’s a problem, I call Dad. When I’m completely lost, I think independently for three minutes and then call Dad. Merry Christmas to my lifelong technical support.",
         "ja": "長年の努力の結果、立派に自立した大人になりました。物が壊れたらお父さんに相談。困ったらお父さんに相談。どうしたらいいか分からないときは、自分で3分間考えてからお父さんに相談。一生頼れる相談役へ、メリークリスマス。",
         "es": "Tras años de esfuerzo, por fin soy una persona adulta, madura e independiente. Si algo se rompe, llamo a papá. Si tengo un problema, llamo a papá. Y si no sé qué hacer, reflexiono por mi cuenta durante tres minutos y luego llamo a papá. Feliz Navidad a mi servicio técnico de por vida."
+      }
+    },
+    {
+      "id": "6-dad",
+      "emojis": [
+        "👨",
+        "🔬",
+        "🧭",
+        "🚗",
+        "🗺️",
+        "🏠",
+        "💡",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "经过严格的科学研究，我发现爸爸的导航系统非常特殊。无论去哪里，他都坚持自己认识路；无论我走多远，他都记得给我留一盏回家的灯。",
+        "en": "After extensive scientific research, I’ve discovered that Dad has a very unusual navigation system. Wherever we go, he insists he knows the way. And no matter how far I travel, he always leaves a light on for me back home.",
+        "ja": "厳密な科学的研究の結果、お父さんには特殊なナビ機能が搭載されていることが判明した。どこへ行っても「道は分かってる」と言い張る。そして私がどんなに遠くへ行っても、帰る家の明かりをつけて待っていてくれる。",
+        "es": "Tras una rigurosa investigación científica, he descubierto que papá tiene un sistema de navegación muy peculiar. Vayamos donde vayamos, insiste en que conoce el camino. Y por muy lejos que yo viaje, siempre deja una luz encendida para cuando vuelva a casa."
+      },
+      "title": {
+        "en": "A light left on",
+        "zh-CN": "留一盏回家的灯",
+        "ja": "家の明かり",
+        "es": "Una luz encendida"
+      }
+    },
+    {
+      "id": "7-dad",
+      "emojis": [
+        "⏳",
+        "👦",
+        "🔮",
+        "💬",
+        "🦸",
+        "👨",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "昨天我遇见小时候的你，正蹲在路边玩弹珠。\n\n他问我长大以后会不会很厉害，我说会，还会成为一个小孩最崇拜的人。\n\n爸，希望你偶尔也能做回那个无忧无虑的小男孩。",
+        "en": "Yesterday, I met you as a little boy playing marbles.\n\nYou asked if you’d grow up to be someone amazing, and I told you you’d become a child’s greatest hero.\n\nDad, I hope you get to be that carefree little boy again sometimes.",
+        "ja": "昨日、道端でビー玉を転がして遊ぶ、子どもの頃のお父さんに会った。\n\n立派な大人になれるかと聞かれて、ある子の一番のヒーローになるよと答えた。\n\nお父さん、たまにはあの無邪気な少年に戻ってね。",
+        "es": "Ayer te encontré de niño, jugando a las canicas.\n\nMe preguntaste si serías alguien increíble y te dije que serías el mayor héroe de alguien.\n\nPapá, ojalá puedas volver a ser ese niño despreocupado de vez en cuando."
+      },
+      "title": {
+        "en": "Dad and the marbles",
+        "zh-CN": "玩弹珠的小男孩",
+        "ja": "ビー玉で遊ぶお父さん",
+        "es": "Papá y las canicas"
       }
     }
   ],
@@ -880,6 +1174,55 @@
         "ja": "どちらが優秀なきょうだいかという議論は、クリスマス期間中だけ休戦とします。何しろ同じ原材料から作られているので、君の品質を批判すると私のブランド価値にも影響が出ます。わが家の限定品2点に、幸せなクリスマスを。",
         "es": "Por Navidad, suspenderé temporalmente el debate sobre quién es el mejor de los dos. Al fin y al cabo, estamos hechos de la misma materia prima. Criticar tu calidad podría perjudicar la reputación de mi propia marca. Feliz Navidad a las dos ediciones limitadas de nuestra familia."
       }
+    },
+    {
+      "id": "6-sibling",
+      "emojis": [
+        "🎅",
+        "🔄",
+        "🐛",
+        "💻",
+        "⚠️",
+        "💾",
+        "🫂",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "圣诞老人问我想不想换一个更懂事的兄弟姐妹。我拒绝了。毕竟这个版本虽然漏洞很多，但用了这么多年，已经产生了无法删除的感情数据。",
+        "en": "Santa asked if I’d like to upgrade to a better-behaved sibling. I declined. This version may have plenty of bugs, but after all these years, it contains sentimental data that can no longer be deleted.",
+        "ja": "サンタさんに「もっと聞き分けのいいきょうだいに交換する？」と聞かれたけど、断った。このバージョンはバグだらけだけど、長年使っているうちに削除できない思い出データがたまってしまったから。",
+        "es": "Papá Noel me preguntó si quería cambiarte por una versión que se portara mejor. Rechacé la oferta. Esta versión tiene muchos fallos, pero después de tantos años acumula datos sentimentales imposibles de borrar."
+      },
+      "title": {
+        "en": "Undeletable data",
+        "zh-CN": "删不掉的感情数据",
+        "ja": "削除できない思い出",
+        "es": "Datos imposibles de borrar"
+      }
+    },
+    {
+      "id": "7-sibling",
+      "emojis": [
+        "🪔",
+        "🧞",
+        "🗣️",
+        "🙅",
+        "🤦",
+        "🏆",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "昨天我捡到一盏神灯，许愿让你以后再也吵不过我。\n\n灯神说这个愿望太难，直接钻回灯里装死。\n\n算了，希望你这辈子除了跟我吵架，其他事情也都能赢。",
+        "en": "I found a magic lamp and wished you’d never win another argument against me.\n\nThe genie said it was impossible and hid inside.\n\nFine, I hope you win at everything else in life, too.",
+        "ja": "魔法のランプを拾って、君に口ゲンカで勝てますようにと願った。\n\n魔人は「無理」と言って、ランプに引きこもった。\n\nまあいいや、私とのケンカ以外でも、人生の勝負に全部勝てますように。",
+        "es": "Encontré una lámpara mágica y pedí ganarte todas las discusiones.\n\nEl genio dijo que era imposible y volvió a esconderse.\n\nEn fin, ojalá también ganes en todo lo demás."
+      },
+      "title": {
+        "en": "The genie gave up",
+        "zh-CN": "罢工的灯神",
+        "ja": "引きこもった魔人",
+        "es": "El genio se rindió"
+      }
     }
   ],
   "family": [
@@ -1005,6 +1348,31 @@
         "en": "I formally propose that this year’s Christmas dinner be reclassified from an annual life performance review to a food appreciation festival. All questions about age, income, and marriage shall be replaced with “Is the chicken ready?”, “Enough soup?” and “Would you like seconds?” Family gatherings are reunions, not performance evaluations.",
         "ja": "今年の親戚の集まりを「人生の進捗報告会」から「ごちそうを楽しむ会」へ変更することを正式に提案します。年齢、年収、結婚についての質問はすべて「チキン焼けた？」「スープ足りてる？」「おかわりする？」に変更します。家族の集まりは面接ではありませんから。",
         "es": "Propongo oficialmente convertir la cena familiar de Navidad en un festival gastronómico, en lugar de una evaluación anual de nuestras vidas. Las preguntas sobre edad, sueldo y matrimonio serán sustituidas por «¿Está listo el pollo?», «¿Hay suficiente sopa?» y «¿Quieres repetir?». La familia se reúne para compartir, no para pasar una auditoría."
+      }
+    },
+    {
+      "id": "6-family",
+      "emojis": [
+        "🎅",
+        "📜",
+        "🍲",
+        "😴",
+        "💪",
+        "🏠",
+        "🫂",
+        "🍀"
+      ],
+      "message": {
+        "zh-CN": "经圣诞老人批准，本年度家庭成员的成功标准统一调整为：吃得香、睡得好、身体健康、回家有人等。其他考核指标暂时取消，解释权归快乐所有。",
+        "en": "With Santa’s approval, the family’s official definition of success has been updated: eating well, sleeping soundly, staying healthy, and having someone waiting for you at home. All other performance metrics are suspended. Happiness has the final say.",
+        "ja": "サンタさんの承認により、今年の家族の成功基準は「おいしく食べる、ぐっすり眠る、元気でいる、帰る場所に待ってくれる人がいる」に変更されました。その他の評価項目は一時廃止。最終決定権は幸せにあります。",
+        "es": "Con la aprobación de Papá Noel, se actualizan los criterios oficiales de éxito familiar: comer bien, dormir a gusto, tener salud y contar con alguien que te espere en casa. Los demás indicadores quedan suspendidos. La felicidad tiene la última palabra."
+      },
+      "title": {
+        "en": "Happiness has the final say",
+        "zh-CN": "解释权归快乐",
+        "ja": "最終決定権は幸せに",
+        "es": "La felicidad tiene la última palabra"
       }
     }
   ]

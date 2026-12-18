@@ -294,7 +294,7 @@ for(const [role,pool] of Object.entries(secretWishCards)){
 }
 const presetIds=new Set();
 for(const [role,choices] of Object.entries(recipientWishPresets)){
- assert.equal(choices.length,5);
+ assert.equal(choices.length,role==='family'?6:7);
  for(const {id,title,message,emojis} of choices){
   assert(!presetIds.has(id)&&id.endsWith('-'+role));
   presetIds.add(id);
