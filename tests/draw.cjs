@@ -35,7 +35,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
      scratch:true,voice:true,v:2,to:'小兔',f:'Santa',e:['🎄','💌','✨'],m:'I hope your Christmas wish comes true.',r:'For the holidays'};
    const added=require('../src/recipient-wish-presets.json');
    const seg=new Intl.Segmenter();
-   assert.equal(Object.values(added).flat().length,55);
+   assert.equal(Object.values(added).flat().length,63);
    const locales=['en','zh-CN','ja','es'];
    const localeScript=portion('const templatesFor=role=>{','const uiOriginals=');
    for(const [roleKey,entries] of Object.entries(added)){
@@ -49,8 +49,8 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
        assert.deepEqual([...list.slice(1)].map(t=>t.message),expected);
        assert.equal(role.templates.length,1);
        for(const [i,t] of entries.entries()){
-         assert.equal(t.emojis.length,i===0?7:i===3&&roleKey==='lover'?9:i===6?({lover:8,coworker:6}[roleKey]??7):8);
-         if(i===6)assert(t.message[activeLanguage].includes('\n\n'),'Preserve paragraph breaks');
+         assert.equal(t.emojis.length,t.id.startsWith('8-')?(roleKey==='crush'?5:6):i===0?7:i===3&&roleKey==='lover'?9:i===6?({lover:8,coworker:6}[roleKey]??7):8);
+         if(t.id.startsWith('7-'))assert(t.message[activeLanguage].includes('\n\n'),'Preserve paragraph breaks');
          assert.deepEqual(t.emojis,[...seg.segment(t.emojis.join(''))].map(x=>x.segment));
          assert(t.message[activeLanguage].length<=350);
          const roundtrip=saved({...sample,e:t.emojis,m:t.message[activeLanguage]});

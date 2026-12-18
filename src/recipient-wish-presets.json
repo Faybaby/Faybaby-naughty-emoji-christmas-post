@@ -172,6 +172,28 @@
         "ja": "どんな魔法よりも",
         "es": "Más que cualquier magia"
       }
+    },
+    {
+      "id": "8-crush",
+      "title": {
+        "en": "Short · Santa’s cat spell",
+        "zh-CN": "短句版 · 圣诞老人的猫魔法",
+        "ja": "短文 · サンタの猫の魔法",
+        "es": "Versión corta · El hechizo felino de Papá Noel"
+      },
+      "emojis": [
+        "🎅",
+        "🪄",
+        "🐈",
+        "😱",
+        "💘"
+      ],
+      "message": {
+        "zh-CN": "我求圣诞老人把我变成猫，好赖在你身边，他却说我可能会忘记你。\n\n算了，记得喜欢你比任何魔法都重要。",
+        "en": "I asked Santa to turn me into a cat, but he said I might forget you.\n\nI’d rather remember my crush than have magic.",
+        "ja": "君のそばにいたくて猫になろうとしたら、サンタさんに君を忘れるかもと言われた。\n\n君を好きでいることのほうが、魔法より大切だ。",
+        "es": "Le pedí a Papá Noel ser un gato, pero podría olvidarte.\n\nPrefiero seguir recordando cuánto me gustas."
+      }
     }
   ],
   "bestie": [
@@ -346,6 +368,29 @@
         "zh-CN": "下辈子同一个厨房",
         "ja": "来世も同じ台所",
         "es": "La misma cocina"
+      }
+    },
+    {
+      "id": "8-bestie",
+      "title": {
+        "en": "Short · A mansion on Mars",
+        "zh-CN": "短句版 · 火星别墅",
+        "ja": "短文 · 火星の豪邸",
+        "es": "Versión corta · Una mansión en Marte"
+      },
+      "emojis": [
+        "👽",
+        "🚀",
+        "🪐",
+        "🏡",
+        "🤭",
+        "👯"
+      ],
+      "message": {
+        "zh-CN": "外星人邀请我移民火星，还送我一栋别墅。\n\n我问能不能带上你，毕竟没有你，连骂人都少了一半乐趣。",
+        "en": "Aliens offered me a mansion on Mars.\n\nI asked if you could come, because gossiping alone sounds miserable.",
+        "ja": "宇宙人に火星の豪邸をプレゼントされた。\n\nでも君がいないと愚痴もつまらないから、二人分お願いした。",
+        "es": "Unos extraterrestres me ofrecieron una mansión en Marte.\n\nPregunté si podías venir, porque cotillear sin ti no tiene gracia."
       }
     }
   ],
@@ -524,6 +569,29 @@
         "ja": "もう一度、君に恋をする",
         "es": "Volver a enamorarme de ti"
       }
+    },
+    {
+      "id": "8-lover",
+      "title": {
+        "en": "Short · A broken time machine",
+        "zh-CN": "短句版 · 坏掉的时间机器",
+        "ja": "短文 · 壊れたタイムマシン",
+        "es": "Versión corta · La máquina del tiempo averiada"
+      },
+      "emojis": [
+        "⏳",
+        "👵",
+        "⚡",
+        "💑",
+        "🦋",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "我买了台时间机器，想看看八十岁的我们，却回到了初次见面的那天。\n\n我没有修好它，因为我想再慢慢爱上你一次。",
+        "en": "My time machine took me to our first date instead of our eighties.\n\nI left it broken, just to fall for you all over again.",
+        "ja": "80歳の二人を見に行くはずが、タイムマシンで初めて会った日に戻った。\n\n直すのはやめた、もう一度君に恋をしたいから。",
+        "es": "Mi máquina del tiempo me llevó a nuestro primer encuentro, no a nuestros ochenta años.\n\nNo la arreglé, quiero volver a enamorarme de ti."
+      }
     }
   ],
   "coworker": [
@@ -697,6 +765,29 @@
         "zh-CN": "偷走周一",
         "ja": "月曜日を盗んだサンタ",
         "es": "Los lunes robados"
+      }
+    },
+    {
+      "id": "8-coworker",
+      "title": {
+        "en": "Short · Stolen Mondays",
+        "zh-CN": "短句版 · 被偷走的周一",
+        "ja": "短文 · 盗まれた月曜日",
+        "es": "Versión corta · Los lunes robados"
+      },
+      "emojis": [
+        "🎅",
+        "💵",
+        "📅",
+        "🤫",
+        "🎁",
+        "🏖️"
+      ],
+      "message": {
+        "zh-CN": "我贿赂了圣诞老人，让他偷走你明年的周一。\n\n希望他手一抖，顺便把周二也偷了。",
+        "en": "I bribed Santa to steal all your Mondays next year.\n\nHopefully, he’ll accidentally take Tuesdays too.",
+        "ja": "サンタさんに賄賂を渡して、来年の月曜日を盗んでもらった。\n\nうっかり火曜日も盗んでくれますように。",
+        "es": "Soborné a Papá Noel para que robara tus lunes del próximo año.\n\nOjalá se lleve también los martes por despiste."
       }
     }
   ],
@@ -873,6 +964,29 @@
         "ja": "今度は私が願う番",
         "es": "Un deseo para mamá"
       }
+    },
+    {
+      "id": "8-mom",
+      "title": {
+        "en": "Short · Eighteen forever",
+        "zh-CN": "短句版 · 永远十八岁",
+        "ja": "短文 · ずっと18歳",
+        "es": "Versión corta · Dieciocho para siempre"
+      },
+      "emojis": [
+        "🌙",
+        "🌠",
+        "🤲",
+        "✨",
+        "👧",
+        "💗"
+      ],
+      "message": {
+        "zh-CN": "我向流星许愿，希望妈妈永远十八岁。",
+        "en": "I wished upon a shooting star that you’d stay eighteen forever, Mom.",
+        "ja": "流れ星に、お母さんがずっと18歳でいられますようにと願った。",
+        "es": "Le pedí a una estrella fugaz que tuvieras dieciocho años para siempre, mamá."
+      }
     }
   ],
   "dad": [
@@ -1047,6 +1161,29 @@
         "zh-CN": "玩弹珠的小男孩",
         "ja": "ビー玉で遊ぶお父さん",
         "es": "Papá y las canicas"
+      }
+    },
+    {
+      "id": "8-dad",
+      "title": {
+        "en": "Short · A superhero vacation",
+        "zh-CN": "短句版 · 超级英雄放假",
+        "ja": "短文 · ヒーローの休暇",
+        "es": "Versión corta · Vacaciones de superhéroe"
+      },
+      "emojis": [
+        "📸",
+        "☁️",
+        "🦸",
+        "🏖️",
+        "🍽️",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "我给上帝寄了张你的照片，请他给这个超级英雄放个长假。\n\n爸，拯救世界的事先放放，陪我吃顿饭吧。",
+        "en": "I sent God your photo and requested a superhero vacation.\n\nDad, forget saving the world and have dinner with me.",
+        "ja": "神様にお父さんの写真を送って、ヒーローに長い休暇をお願いした。\n\n世界を救うのはお休みして、一緒にごはんを食べようよ。",
+        "es": "Le envié a Dios tu foto y pedí vacaciones para este superhéroe.\n\nPapá, deja de salvar el mundo y ven a cenar conmigo."
       }
     }
   ],
@@ -1223,6 +1360,29 @@
         "ja": "引きこもった魔人",
         "es": "El genio se rindió"
       }
+    },
+    {
+      "id": "8-sibling",
+      "title": {
+        "en": "Short · Heroic suffering",
+        "zh-CN": "短句版 · 忍辱负重好多年",
+        "ja": "短文 · 長年のご苦労",
+        "es": "Versión corta · Años de heroico sufrimiento"
+      },
+      "emojis": [
+        "☁️",
+        "👼",
+        "👶",
+        "🤦",
+        "😂",
+        "🫂"
+      ],
+      "message": {
+        "zh-CN": "我问上帝为什么偏偏安排你做我的家人，他说其他人受不了我。\n\n好吧，感谢你这么多年忍辱负重。",
+        "en": "I asked God why he made us siblings, and he said nobody else could tolerate me.\n\nThanks for your years of heroic suffering.",
+        "ja": "なぜ君ときょうだいなのか神様に聞いたら、ほかの人には私の相手は無理だって。\n\n長年のご苦労に感謝します。",
+        "es": "Le pregunté a Dios por qué somos familia y dijo que nadie más me aguantaría.\n\nGracias por tantos años de heroico sufrimiento."
+      }
     }
   ],
   "family": [
@@ -1373,6 +1533,29 @@
         "zh-CN": "解释权归快乐",
         "ja": "最終決定権は幸せに",
         "es": "La felicidad tiene la última palabra"
+      }
+    },
+    {
+      "id": "8-family",
+      "title": {
+        "en": "Short · Luck at your door",
+        "zh-CN": "短句版 · 好运送到家",
+        "ja": "短文 · 幸運を玄関まで",
+        "es": "Versión corta · Suerte a tu puerta"
+      },
+      "emojis": [
+        "🎅",
+        "📸",
+        "🍀",
+        "🎁",
+        "🏠",
+        "🚪"
+      ],
+      "message": {
+        "zh-CN": "我偷偷给圣诞老人塞了张你的照片，让他把好运送到你家。\n\n如果礼物太多堵住了烟囱，那就麻烦你开一下门。",
+        "en": "I slipped Santa your photo so he’d deliver extra luck to your home.\n\nIf the gifts clog your chimney, please open the door.",
+        "ja": "サンタさんにこっそりあなたの写真を渡して、幸運を届けてねと頼んだ。\n\nプレゼントが煙突につまったら、玄関を開けてあげてね。",
+        "es": "Le di tu foto a Papá Noel para que llenara tu casa de buena suerte.\n\nSi los regalos atascan la chimenea, ábrele la puerta."
       }
     }
   ]
