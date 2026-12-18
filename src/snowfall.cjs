@@ -119,9 +119,10 @@ ${meta()}
    <p class="lead">Scratch the gold foil to read your wish.</p></div>
   <p id="invalid" role="alert" hidden>This card link is incomplete. Ask for the full link, including everything after #. Here’s a sample instead.</p>
  </div>
- <article class="postcard" aria-label="Snowy Christmas greeting">
+ <div class="snow-stage" id="snow-stage">
+ <article class="postcard" id="snow-card" aria-label="Snowy Christmas greeting">
   <div class="scene">
-   <img width="1122" height="1402" fetchpriority="high" src="${image}" alt="Snow falls over a pink carousel, twinkling Christmas tree and lamplit city street.">
+   <img id="snow-art" width="1122" height="1402" fetchpriority="high" draggable="false" src="${image}" alt="Snow falls over a pink carousel, twinkling Christmas tree and lamplit city street.">
    <canvas id="flakes" aria-hidden="true"></canvas>
   </div>
   <div class="inscription">
@@ -132,6 +133,12 @@ ${meta()}
   </div>
   </div>
  </article>
+ <div class="snow-rack" id="snow-rack" aria-label="Browse snowy wish cards" role="group" hidden>
+  <button id="snow-prev" type="button" aria-label="Previous snowy wish card">${svg('<path d="m14.5 5-7 7 7 7"/>')}</button>
+  <div class="snow-rack-label"><span class="snow-swipe-note">Swipe for another wish</span><span id="snow-choice" role="status" aria-live="polite">01 / 04 · Carousel Post</span></div>
+  <button id="snow-next" type="button" aria-label="Next snowy wish card">${svg('<path d="m9.5 5 7 7-7 7"/>')}</button>
+ </div>
+ </div>
  <div class="actions">
   ${controls}
   <button id="make" class="primary"><span>Make this card</span> ${arrow}</button>
@@ -162,6 +169,7 @@ ${meta()}
 </div>
 <div class="paper">
  ${weatherPost(weatherArt,weatherIssue)}
+ ${wallpapers()}
  <section id="steps">
   <h2>Send a snowy Christmas card with music</h2>
   <ol>
@@ -170,7 +178,6 @@ ${meta()}
    <li>${icon('send')}<h3>Share your card</h3><p>Preview your snowy Christmas ecard, copy the link and send it by text or WhatsApp. Your friend gets the same snowy scene with your wish hidden under fresh foil.</p></li>
   </ol>
  </section>
- ${wallpapers()}
  <section id="questions"><h2>Common questions</h2><div>
  ${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
  </div></section>
@@ -181,7 +188,17 @@ ${renderFooter()}
 function build(output,{writeHash,hostedMusic,guideFont}){
  const dir=output+path.slice(1);
  fs.mkdirSync(dir,{recursive:true});
- const source=['card-foil','card-packing','snowfall-audio','snowfall'].map(name=>read(name+'.js')).join('\n');
+ const image=writeHash('snow-city','webp',fs.readFileSync(__dirname+'/art/snowfall-city.webp'));
+ const snowDesigns=[
+  {name:'Carousel Post',file:image,alt:'Snow falls over a pink carousel, twinkling Christmas tree and lamplit city street.',wish:'A little white Christmas, from my window to yours. Wish you were here!',width:1122,height:1402},
+  ...prints.map((p,i)=>{
+   const slug=p.path.split('christmas-')[1];
+   return {name:p.name,file:writeHash('snow-card-'+slug,'webp',fs.readFileSync(__dirname+'/art/snow-card-'+slug+'.webp')),alt:p.alt,
+    wish:['I wish we could take the long way home, with snow in our hair and hot cocoa waiting.','If I could wrap up a snow day for you, I would. No alarm, just warm socks and a little magic.','I’m sending you the kind of snowfall that makes you stop in the middle of a sentence and look up.'][i],
+    width:852,height:i===1?1846:1847};
+  })
+ ];
+ const source='const snowDesigns='+JSON.stringify(snowDesigns)+';\n'+['card-foil','card-packing','snowfall-audio','snowfall'].map(name=>read(name+'.js')).join('\n');
  const script="(()=>{\n'use strict';\n"+source+'\n})();';
  new vm.Script(script);
  const type=[[600,'normal'],[500,'italic']].map(([weight,style])=>{
@@ -192,7 +209,6 @@ function build(output,{writeHash,hostedMusic,guideFont}){
  fs.copyFileSync(__dirname+'/fonts/cormorant/OFL.txt',dir+'cormorant-license.txt');
  const css=writeHash('snowfall','css',type+guideFont+read('site-footer.css')+read('snowfall.css')+read('christmas-weather.css'));
  const js=writeHash('snowfall','js',script);
- const image=writeHash('snow-city','webp',fs.readFileSync(__dirname+'/art/snowfall-city.webp'));
  const weatherScript="(()=>{'use strict';\n"+read('christmas-weather-core.cjs')+'\n'+read('christmas-weather.js')+'\n})();';
  new vm.Script(weatherScript);
  const weatherJs=writeHash('christmas-weather','js',weatherScript);

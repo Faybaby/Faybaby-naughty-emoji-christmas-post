@@ -1,6 +1,7 @@
-// Version 1 travels entirely in the URL fragment. Never load art or audio from a link.
-function encodeSnowCard({to,wish,from,music}){
- const raw=new TextEncoder().encode(JSON.stringify([1,to,wish,from,music]));
+// The URL fragment may choose a local scene by index. Never load remote art or audio from a link.
+function encodeSnowCard({to,wish,from,music,design=0}){
+ const fields=design>0?[2,to,wish,from,music,design]:[1,to,wish,from,music];
+ const raw=new TextEncoder().encode(JSON.stringify(fields));
  const packed=packShareCard(raw);
  return btoa(String.fromCharCode(...(packed.length<raw.length?packed:raw)))
   .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -11,15 +12,18 @@ function decodeSnowCard(value,limits){
   const bytes=Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const raw=bytes[0]===1?unpackShareCard(bytes):bytes;
   const fields=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
-  if(!Array.isArray(fields)||fields.length!==5||fields[0]!==1)return null;
-  const [,to,wish,from,music]=fields;
+  if(!Array.isArray(fields))return null;
+  const [,to,wish,from,music,design=0]=fields;
+  const classic=fields[0]===1&&fields.length===5;
+  const alternate=fields[0]===2&&fields.length===6&&Number.isInteger(design)&&design>0&&design<snowDesigns.length;
+  if(!classic&&!alternate)return null;
   if(![to,wish,from].every((v,i)=>typeof v==='string'&&v.length<=limits[i]))return null;
   if(!wish.trim()||typeof music!=='boolean')return null;
-  return {to,wish,from,music};
+  return {to,wish,from,music,design};
  }catch{return null}
 }
 
-function snowfall(canvas,toggle){
+function snowfall(canvas,toggle,showBulbs){
  const ctx=canvas.getContext('2d');
  if(!ctx){toggle.hidden=true;return}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,7 +49,7 @@ function snowfall(canvas,toggle){
   ctx.clearRect(0,0,width,height);
   time+=dt;
   const scale=Math.max(width/560,height/700);
-  bulbs.forEach(([x,y,r],i)=>{
+  if(showBulbs())bulbs.forEach(([x,y,r],i)=>{
    const glow=(.5+.5*Math.cos(time*(1.45+i%4*.41)+i*2.4))**2;
    const size=(r||13)*scale*(1+.32*glow);
    const cx=x*scale+(width-560*scale)*.5,cy=y*scale+(height-700*scale)*.43;
@@ -112,10 +116,21 @@ function snowfall(canvas,toggle){
 const byId=id=>document.getElementById(id);
 const studio=byId('studio'),foil=byId('foil'),message=byId('message');
 const fields=['to','wish','from'].map(byId),include=byId('include-music');
-const sample={to:'',wish:byId('words').textContent,from:'',music:true};
+const sample={to:'',wish:byId('words').textContent,from:'',music:true,design:0};
+let sampleDesign=0,editingDesign=0,shownDesign=0;
 const personal=location.hash.startsWith('#card=');
 const received=personal?decodeSnowCard(location.hash.slice(6),fields.map(input=>input.maxLength)):null;
 const original=received||sample;
+function sampleAt(i){return i===0?sample:{...sample,wish:snowDesigns[i].wish,design:i}}
+function showArt(design=0){
+ if(design===shownDesign)return;
+ shownDesign=design;
+ const source=snowDesigns[design],art=byId('snow-art');
+ art.alt=source.alt;
+ art.width=source.width;art.height=source.height;
+ art.src=source.file;
+ byId('snow-card').dataset.design=String(design);
+}
 const base=new URL(location.pathname,location.origin);
 const music=createSnowMusic({play:byId('play'),mute:byId('mute'),status:byId('sound-status'),src:studio.dataset.track});
 
@@ -193,11 +208,14 @@ function showWords(card){
  byId('words').textContent=card.wish;
  byId('signed').textContent=card.from?'— '+card.from:'';
 }
-function scene(view,card){
- music.stop();
+function scene(view,card,keepMusic=false){
+ if(!keepMusic)music.stop();
  studio.dataset.view=view;
  for(const id of ['sample','received','editor','sharing'])byId(id).hidden=id!==view;
  byId('make').hidden=view==='sharing'||view==='editor';
+ byId('snow-rack').hidden=view!=='sample'||personal;
+ byId('snow-card').tabIndex=view==='sample'&&!personal?0:-1;
+ showArt(card.design);
  byId('make').querySelector('span').textContent=received?'Make your own card':'Make this card';
  for(const id of ['play','mute','track'])byId(id).hidden=!card.music;
  showWords(card);
@@ -210,10 +228,10 @@ function scene(view,card){
 }
 function home(){
  byId('invalid').hidden=!personal||!!received;
- scene(received?'received':'sample',original);
+ scene(received?'received':'sample',received||sampleAt(sampleDesign));
 }
 function current(){
- return {to:fields[0].value.trim(),wish:fields[1].value.trim(),from:fields[2].value.trim(),music:include.checked};
+ return {to:fields[0].value.trim(),wish:fields[1].value.trim(),from:fields[2].value.trim(),music:include.checked,design:editingDesign};
 }
 function startEditing(){
  byId('invalid').hidden=true;
@@ -226,7 +244,9 @@ byId('make').onclick=()=>{
  measure('snow_make_start');
  // A recipient starts fresh, without automatically forwarding the sender's text.
  fields[0].value=fields[2].value='';
- fields[1].value=sample.wish;
+ const chosen=received?sampleAt(received.design):sampleAt(sampleDesign);
+ editingDesign=chosen.design;
+ fields[1].value=chosen.wish;
  fields[1].setCustomValidity('');
  include.checked=original.music;
  startEditing();
@@ -277,4 +297,38 @@ window.addEventListener('hashchange',()=>{
 });
 home();
 opened();
-snowfall(byId('flakes'),byId('snow'));
+snowfall(byId('flakes'),byId('snow'),()=>shownDesign===0);
+
+function moveSnowRack(delta){
+ if(personal||studio.dataset.view!=='sample')return;
+ sampleDesign=(sampleDesign+delta+snowDesigns.length)%snowDesigns.length;
+ const card=byId('snow-card');
+ scene('sample',sampleAt(sampleDesign),true);
+ byId('snow-choice').textContent=String(sampleDesign+1).padStart(2,'0')+' / '+String(snowDesigns.length).padStart(2,'0')+' · '+snowDesigns[sampleDesign].name;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  card.getAnimations?.().forEach(a=>a.cancel());
+  card.animate?.([{transform:'translateX('+(delta*17)+'px)',opacity:.68},{transform:'translateX(0)',opacity:1}],{duration:235,easing:'cubic-bezier(.2,.73,.24,1)'});
+ }
+}
+if(!personal){
+ const card=byId('snow-card');
+ byId('snow-prev').onclick=()=>moveSnowRack(-1);
+ byId('snow-next').onclick=()=>moveSnowRack(1);
+ card.addEventListener('keydown',e=>{
+  if(e.target!==card||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();moveSnowRack(e.key==='ArrowRight'?1:-1);
+ });
+ let swipe=null;
+ card.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||studio.dataset.view!=='sample'||e.target.closest('.secret'))return;
+  swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+  card.setPointerCapture?.(e.pointerId);
+ });
+ card.addEventListener('pointerup',e=>{
+  if(!swipe||swipe.id!==e.pointerId)return;
+  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  swipe=null;
+  if(Math.abs(dx)>=44&&Math.abs(dx)>1.35*Math.abs(dy))moveSnowRack(dx<0?1:-1);
+ });
+ for(const name of ['pointercancel','lostpointercapture'])card.addEventListener(name,e=>{if(swipe?.id===e.pointerId)swipe=null});
+}

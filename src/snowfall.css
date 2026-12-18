@@ -51,6 +51,7 @@ header nav a:hover,#back:hover,#edit:hover{color:var(--berry);text-decoration:un
 .primary:hover{background:#0f372e}
 .primary:active{transform:translateY(1px)}
 #make{margin-top:30px;min-width:235px}
+.snow-stage{width:min(100%,max(430px,61vh))}
 .postcard{
  grid-column:2;grid-row:1/3;justify-self:center;width:min(100%,max(430px,61vh));position:relative;
  isolation:isolate;container-type:inline-size;color:#593842;
@@ -127,7 +128,8 @@ details p{padding-bottom:20px}
  #studio h1,#received h2{max-width:none;font-size:clamp(25px,7.65vw,44px);letter-spacing:-.04em;line-height:1.05}
  #studio h1 em,#received em{font-size:1.1em}
  .lead{display:none}
- .postcard{align-self:center;width:min(100%,max(312px,48svh));border-width:6px}
+ .snow-stage{align-self:center;width:min(100%,max(312px,48svh))}
+ .postcard{border-width:6px}
  .actions,#studio[data-view=sharing] .actions{margin-top:21px}
  #track,.effects,.channels{justify-content:center}
  #make{margin:17px auto 0;width:100%;min-height:51px}
@@ -167,7 +169,7 @@ details p{padding-bottom:20px}
  #studio{padding-top:10px}
  .intro{margin-bottom:11px}
  .actions{margin-top:15px}
- .postcard{width:min(100%,max(233px,calc(80svh - 248px)))}
+ .snow-stage{width:min(100%,max(233px,calc(80svh - 248px)))}
  #message{min-height:52px;padding:5px 9px;font-size:17px}
  #make{margin-top:11px;min-height:47px}
 }
@@ -184,12 +186,12 @@ details p{padding-bottom:20px}
 }
 @media(min-width:481px) and (max-width:835px) and (max-height:890px){
  #studio h1,#received h2{font-size:34px}
- .postcard{width:min(100%,max(250px,calc(78svh - 290px)))}
+ .snow-stage{width:min(100%,max(250px,calc(78svh - 290px)))}
 }
 @media(min-width:836px) and (max-height:725px){
  #studio{padding-block:20px 36px}
  #studio h1,#received h2{font-size:min(5.6vw,9.6vh)}
- .postcard{width:min(100%,max(370px,60vh))}
+ .snow-stage{width:min(100%,max(370px,60vh))}
 }
 #wallpapers{text-align:center;border-top:1px solid #d4c5b1;margin-top:56px;padding-top:56px}
 #wallpapers p{margin:14px auto 0;text-wrap:pretty}
@@ -227,3 +229,24 @@ details p{padding-bottom:20px}
  #wallpapers p{font-size:15px}
  #clock+label{margin:6px 0}
 }
+.snow-stage{grid-column:2;grid-row:1/3;justify-self:center;min-width:0}
+.snow-stage .postcard{width:100%;margin:0;user-select:none}
+#studio[data-view=sample] .postcard{touch-action:pan-y;cursor:grab}
+#studio[data-view=sample] .postcard:active{cursor:grabbing}
+.snow-stage .postcard:focus-visible{outline:3px solid #9b4b60;outline-offset:4px}
+.snow-stage .postcard[data-design]:not([data-design="0"]) .scene img{object-position:center 26%}
+.snow-stage .postcard[data-design="1"] .greeting{color:#36556c}
+.snow-stage .postcard[data-design="2"] .greeting{color:#964b54}
+.snow-stage .postcard[data-design="3"] .greeting{color:#81562d}
+.snow-rack{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:11px auto 0;width:min(100%,345px);color:#303f39;user-select:none}
+.snow-rack button{display:grid;place-items:center;border:1px solid #34524a65;border-radius:50%;width:44px;height:44px;background:#fffcf7;transition:background .18s,color .18s;touch-action:manipulation}
+.snow-rack button:hover{background:#234f45;color:white}
+.snow-rack-label{text-align:center;min-width:0}
+.snow-swipe-note{display:block;font:italic 600 1.05rem/1.15 var(--serif);color:#7b4652}
+#snow-choice{display:block;font-size:.78rem;font-weight:650;line-height:1.25;margin-top:3px}
+.paper #wallpapers+#steps{margin-top:clamp(42px,7vw,90px);padding-top:clamp(28px,4vw,50px);border-top:1px solid #d4c5b1}
+@media(max-width:835px){
+ #studio[data-view=editor] .snow-stage{order:2;margin-top:36px}
+ #studio[data-view=editor] .snow-stage .postcard{margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){.snow-rack button{transition:none}}

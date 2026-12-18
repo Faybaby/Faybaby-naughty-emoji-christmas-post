@@ -26,7 +26,7 @@ function openCard(hash='',prefs={}){
    setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
    addEventListener(k,fn){(listeners[k]??=new Set()).add(fn)},
    removeEventListener(k,fn){listeners[k]?.delete(fn)},
-   fire(k,isTrusted=true){listeners[k]?.forEach(fn=>fn({isTrusted}))},
+   fire(k,payload=true){listeners[k]?.forEach(fn=>fn(typeof payload==='object'?payload:{isTrusted:payload}))},
    focus(){},scrollIntoView(){},setCustomValidity(){},select(){},setSelectionRange(){}
   };
  }
@@ -99,6 +99,31 @@ async function check(){
   assert.equal(el('studio').dataset.view,'sample');
   assert.deepEqual(events,[]);assert.deepEqual(audio,[]);
  }
+
+ const carousel=openCard();
+ const cardEl=carousel.el('snow-card');
+ const pointer=(x,y,secret=false)=>({isPrimary:true,button:0,pointerId:6,clientX:x,clientY:y,target:{closest:()=>secret?{}:null}});
+ function drag(dx,dy,secret=false){cardEl.fire('pointerdown',pointer(150,90,secret));cardEl.fire('pointerup',pointer(150+dx,90+dy,secret));}
+ assert.equal(carousel.el('snow-rack').hidden,false);
+ drag(-65,7,true);assert.equal(carousel.el('snow-art').src,undefined,'gold foil does not navigate');
+ drag(-65,90);assert.equal(carousel.el('snow-art').src,undefined,'vertical page scroll does not navigate');
+ drag(-65,7);assert.match(carousel.el('snow-art').src,/snow-card-blue-hour/);
+ carousel.el('foil').onclick({detail:1});assert.equal(carousel.el('foil').hidden,true);
+ carousel.el('snow-next').onclick();assert.equal(carousel.el('foil').hidden,false);
+ assert.match(carousel.el('snow-art').src,/snow-card-rose-ribbon/);
+ cardEl.fire('keydown',{target:cardEl,key:'ArrowRight',preventDefault(){}});
+ assert.match(carousel.el('snow-art').src,/snow-card-golden-wish/);
+ const swiped=carousel.preview(['A friend','Happy holidays!','Me'],false);
+ const friend=openCard(new URL(swiped).hash);
+ assert.equal(friend.el('snow-rack').hidden,true);
+ assert.match(friend.el('snow-art').src,/snow-card-golden-wish/);
+ friend.el('foil').onclick({detail:1});
+ assert.equal(friend.el('words').textContent,'Happy holidays!');
+ assert(html.indexOf('id="snow-card"')<html.indexOf('id="weather-post"'));
+ assert(html.indexOf('id="weather-post"')<html.indexOf('id="wallpapers"'));
+ assert(html.indexOf('id="wallpapers"')<html.indexOf('id="steps"'));
+ assert.equal(openCard('#card='+raw([2,'','Hi','',true,'2'])).el('invalid').hidden,false);
+ assert.equal(openCard('#card='+raw([2,'','Hi','',true,99])).el('invalid').hidden,false);
 
  const {el,document,audio,events,preview,navigator,copies}=openCard();
  el('play').fire('click',false);assert.equal(audio.length,0);
