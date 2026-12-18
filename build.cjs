@@ -146,6 +146,15 @@ const schema={
 };
 site=site.replace('<title>Animated Xmas Cards · Christmas Post</title>', '<title>'+seoTitle+'</title>');
 site=site.replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+seoDescription+'">');
+const iconHead=[
+ '<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">',
+ '<link rel="icon" href="/favicon.ico" sizes="48x48">',
+ '<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">',
+ '<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">',
+ '<link rel="manifest" href="/site.webmanifest">',
+ '<meta name="robots" content="index, follow, max-image-preview:large">'
+].join('\n');
+site=site.replace(/<link rel="icon" href="data:[^"]*">/,iconHead);
 site=site.replace('</head>',[
  '<link rel="canonical" href="'+homepage+'">',
  '<meta property="og:type" content="website">',
@@ -162,7 +171,7 @@ site=site.replace('</head>',[
  '<meta name="twitter:description" content="'+seoDescription+'">',
  '<meta name="twitter:image" content="'+ogImage+'">',
  '<meta name="twitter:image:alt" content="Two illustrated Christmas cards in a red envelope">',
- '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Animated Xmas Cards',alternateName:'AnimatedXmasCards.com',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Animated Xmas Cards',url:homepage,logo:homepage+'favicon.svg',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
+ '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Animated Xmas Cards',alternateName:'AnimatedXmasCards.com',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Animated Xmas Cards',url:homepage,logo:homepage+'icon-512.png',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
  '<script>if(/^#card=[A-Za-z0-9_-]+$/.test(location.hash))document.documentElement.setAttribute("data-ax-unwrapping","");</script>',
@@ -242,10 +251,15 @@ const initialScreen="showScreen('hero');";
 const finalHero=site.lastIndexOf(initialScreen);
 assert(finalHero>=0);
 site=site.slice(0,finalHero+initialScreen.length)+'\n'+fromUrl+site.slice(finalHero+initialScreen.length);
+const firstCoverAlt={
+ 127:'Sleeping puppy curled up in a red Christmas stocking',
+ 134:'Fluffy sheep wrapped in colorful Christmas lights',
+ 131:'White rabbit with a red bow in a snowy Christmas forest'
+};
 let coverSlot=0;
 site=site.replace(/<img class="mini" alt="" draggable="false">/g,()=>{
  const i=heroCoverGroups[0][coverSlot++],p=pairs[i];
- return '<img class="mini" alt="'+seo.e(p.name+' Christmas card cover')+'" draggable="false" src="art/'+p.image+'.webp" width="540" height="720" fetchpriority="high" decoding="async">';
+ return '<img class="mini" alt="'+seo.e(firstCoverAlt[p.image]||p.name+' Christmas card cover')+'" draggable="false" src="/art/'+p.image+'.webp" width="540" height="720" fetchpriority="high" decoding="async">';
 });
 site=site.replace(/(<header class="hero-header">\s*)<strong>([\s\S]*?)<\/strong>/,(_,head,logo)=>head+'<strong><a href="/">'+logo+'</a></strong>');
 site=site.replace(/<meta name="gift" content="">/,'').replace("const includedCard=gift.content;gift.content='';","const includedCard=gift?.content||'';if(gift)gift.content='';");
@@ -368,9 +382,11 @@ const writeHash=(name,ext,data)=>{
  const file='assets/'+name+'.'+hash+'.'+ext;fs.mkdirSync(output+'assets',{recursive:true});
  fs.writeFileSync(output+file,data);return '/'+file;
 };
-const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#18423b"/><path fill="#bc3835" d="M6 15h36v23H6z"/><path fill="#efbd79" d="m7 16 17 12 17-12-1-2-16 10L8 14z"/><circle cx="24" cy="28" r="4" fill="#e8b869"/></svg>';
-fs.writeFileSync(output+'favicon.svg',icon);
-fs.writeFileSync(output+'site.webmanifest',JSON.stringify({name:'Animated Xmas Cards',short_name:'Animated Xmas Cards',start_url:'/',display:'standalone',theme_color:'#102d27',background_color:'#102d27',icons:[{src:'/favicon.svg',sizes:'any',type:'image/svg+xml'}]}));
+fs.writeFileSync(output+'site.webmanifest',JSON.stringify({
+ name:'Animated Xmas Cards',short_name:'Animated Xmas Cards',start_url:'/',display:'standalone',
+ theme_color:'#102d27',background_color:'#102d27',
+ icons:[192,512].map(size=>({src:'/icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))
+}));
 const legal={
  privacy:'Learn how Animated Xmas Cards card links work, why photos stay out of links, and how to share a PNG instead when you want to include a photo.',
  terms:'Read the terms for making and sharing Animated Xmas Cards Christmas Post cards, including personal use, respectful sharing, and external services.',
@@ -434,7 +450,7 @@ const indexed=[
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+indexed.map(({path,images})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+'</url>').join('\n')+'\n</urlset>');
 fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues have a three-second auto-pick countdown. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
-site=site.replace('</head>','<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest"><style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
+site=site.replace('</head>','<style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
 site=rewriteHomeTheme(site);
 site=site.replace('</head>','<meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA"></head>');
 const hostedMusic=writeHash('christmas-box','mp3',fs.readFileSync('src/christmas-box.mp3'));

@@ -18,10 +18,18 @@ const films=[
  {id:'envelope',title:'A burst of confetti',duration:'4.9 s',
   story:'The seal pops and confetti flies. A card rises from the envelope and turns in a halo of stars.'}
 ];
+const posterAlt={
+ 'spring-illustrated':'Four Christmas cards fanned across a dark green background',
+ 'spring-classic':'Pink, gold, blue and red Christmas cards tumbling vertically',
+ 'ring-illustrated':'A circle of colorful Christmas cards around a gold compass rose',
+ 'ring-classic':'A green Christmas card rising at the center of a ring of cards',
+ 'envelope-illustrated':'A teal card rising from a blue envelope amid confetti',
+ 'envelope-classic':'A red Christmas card rising from a red envelope amid confetti'
+};
 function recording({id,duration},edition,label,width,height){
  const name=id+'-'+edition,file='/gameplay/'+name;
  return `<a class="ax-film ax-film--${edition}" href="${file}.mp4" draggable="false" data-recording aria-labelledby="film-play film-title-${id} film-${name}" aria-describedby="film-story-${id}">
-  <img loading="lazy" decoding="async" draggable="false" width="${width}" height="${height}" src="${file}.webp" alt="">
+  <img loading="lazy" decoding="async" draggable="false" width="${width}" height="${height}" src="${file}.webp" alt="${posterAlt[name]}">
   <span class="ax-film-duration" aria-hidden="true">${duration}</span>
   <span class="ax-film-label"><span class="ax-film-play">${play}</span><span data-film-name id="film-${name}">${label}</span></span>
  </a>`;

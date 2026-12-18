@@ -21,6 +21,30 @@ for(const url of ['privacy','contact','terms','about']){
 
 }
 a.equal(JSON.parse(fs.readFileSync('dist/site.webmanifest','utf8')).name,'Animated Xmas Cards');
+const head=web.split('</head>')[0];
+a(!/<link rel="icon" href="data:/.test(head));
+a.equal((head.match(/<meta name="robots"/g)||[]).length,1);
+a(head.includes('max-image-preview:large'));
+a(head.includes('rel="apple-touch-icon" href="/apple-touch-icon.png"'));
+a(head.includes('rel="icon" href="/favicon-96x96.png"'));
+const ico=fs.readFileSync('dist/favicon.ico');
+a.equal(ico.readUInt16LE(2),1);
+a.equal(ico[6],48);a.equal(ico[7],48);
+const icons={'favicon-96x96.png':96,'apple-touch-icon.png':180,'icon-192.png':192,'icon-512.png':512};
+for(const [file,size] of Object.entries(icons)){
+ const data=fs.readFileSync('dist/'+file);
+ a.equal(data.toString('ascii',12,16),'IHDR');
+ a.equal(data.readUInt32BE(16),size);a.equal(data.readUInt32BE(20),size);
+}
+const manifest=JSON.parse(fs.readFileSync('dist/site.webmanifest','utf8'));
+a.deepEqual(manifest.icons.map(x=>[x.src,x.sizes]),[['/icon-192.png','192x192'],['/icon-512.png','512x512']]);
+a(head.includes('"logo":"'+origin+'/icon-512.png"'));
+const imgs=[...web.matchAll(/<img\b[^>]*>/g)].map(x=>x[0]);
+for(const image of imgs.filter(s=>/class="(?:ax-rack-img|mini)"|src="\/gameplay\//.test(s))){
+ a(/alt="[^"]+"/.test(image),image);
+ a(/src="\//.test(image),image);
+}
+a(imgs.some(s=>s.includes('class="forest"')&&s.includes('alt=""')),'Keep decorative images silent');
 a.equal((web.match(/<h1\b/g)||[]).length,1);
 a(!web.includes('name="gift"'));
 for(const asset of web.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g))a(fs.existsSync('dist'+asset[1]),asset[1]);
