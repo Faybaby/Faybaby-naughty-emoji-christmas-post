@@ -354,7 +354,7 @@ site=site.replace(' const html=originalDocument.replace(',` const payload=encode
    try{
     const control=document.querySelector('.offlineGift');
     if(control){control.disabled=true;control.textContent='Preparing…'}
-    const response=await fetch('card-source.txt',{credentials:'same-origin'});
+    const response=await fetch('/card-source.txt',{credentials:'same-origin'});
     if(!response.ok)throw new Error('Unavailable');
     const source=await response.text();
     if(!source.startsWith('<!DOCTYPE html>')||!source.includes('<meta name="gift" content="">'))throw new Error('Invalid template');
@@ -473,6 +473,8 @@ site=site.replace(/<svg class="forest"[\s\S]*?<\/svg>/,tree=>{
  return '<img class="forest" src="'+file+'" alt="" aria-hidden="true" width="1500" height="250" decoding="async">';
 });
 site=site.replace('<h3>✦ SPELLBOUND POST ✦</h3>','');
+// Root-relative hosted art works on the homepage and both recipient paths.
+site=site.replace(/(["'])(art\/\d+\.webp)\1/g,(_tag,quote,file)=>quote+'/'+file+quote);
 let nScript=0;
 site=site.replace(/<script>([\s\S]*?)<\/script>/g,(tag,js)=>js.length<900?tag:'<script defer src="'+writeHash('card-'+ ++nScript,'js',js)+'"></script>');
 site=site.replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');

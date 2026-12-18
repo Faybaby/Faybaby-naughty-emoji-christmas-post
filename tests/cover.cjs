@@ -39,7 +39,7 @@ for(const src of [main,raw]){
    assert(!element('jacket').hidden&&ctx.isUnboxing);
    assert.equal(element('img').src,ctx.urls[i]);
    const foldStyle=element('outside').style;
-   const foldURL=src===main?'/'+ctx.urls[i]:ctx.urls[i];
+   const foldURL=ctx.urls[i];
    assert.equal(foldStyle.backgroundImage,'url("'+foldURL+'")');
    assert.equal(foldStyle['--fold-cover-art'],undefined,'only one copy of the cover is painted');
    const print=require('../src/covers.json')[i];

@@ -270,3 +270,17 @@ a(share.includes('<meta name="robots" content="noindex, follow">'));
 a(share.includes('<link rel="canonical" href="https://animatedxmascards.com/">'));
 a(fs.readFileSync('dist/animated-xmas-ballet-preview.jpg').equals(fs.readFileSync('dist/animated-xmas-share.jpg')));
 a(!fs.readFileSync('dist/sitemap.xml','utf8').includes('<loc>https://animatedxmascards.com/c/</loc>'));
+
+// The recipient-cover JS and offline download must resolve at every share URL.
+for (const route of ['/', '/c/', '/share/rabbit/']) {
+ const html = fs.readFileSync('dist' + route + 'index.html','utf8');
+ const js = [...html.matchAll(/<script defer src="(\/assets\/card-[^"]+\.js)"/g)]
+  .map(m => fs.readFileSync('dist' + m[1], 'utf8')).join('\n') + html;
+ const covers = [...js.matchAll(/["'](\/?art\/\d+\.webp)["']/g)].map(m=>m[1]);
+ a(covers.includes('/art/114.webp'), 'Ballet artwork must work for ' + route);
+ for (const asset of covers) {
+  const resolved = new URL(asset, origin + route).pathname;
+  a(resolved.startsWith('/art/') && fs.existsSync('dist'+resolved), 'Missing '+resolved);
+ }
+ a(js.includes("fetch('/card-source.txt'"),'Offline download must also work for '+route);
+}
