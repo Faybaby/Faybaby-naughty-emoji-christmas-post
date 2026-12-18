@@ -63,6 +63,15 @@ Done|完成|完了|Listo
 Done · View card|完成 · 查看贺卡|完了・カードを見る|Listo · Ver tarjeta
 Copy link|复制链接|リンクをコピー|Copiar enlace
 Preview this opening|预览这个开场|このオープニングを試す|Previsualizar esta apertura
+Use 5 to 10 emoji|请使用 5 到 10 个 Emoji|絵文字を5〜10個入力してください|Usa de 5 a 10 emojis
+Download animation|下载动画|アニメーションをダウンロード|Descargar animación
+Save MP4|保存 MP4|MP4 を保存|Guardar MP4
+Save WebM|保存 WebM|WebM を保存|Guardar WebM
+Creating animation… Keep this tab open.|正在生成动画，请留在这个页面。|動画を作成中です。このタブを開いたままにしてください。|Creando la animación. Mantén abierta esta pestaña.
+Animation ready. This video has no sound.|动画已生成，此视频无声。|動画ができました。音声はありません。|La animación está lista. El video no tiene sonido.
+Video export is not available in this browser. Try Chrome or Safari.|此浏览器无法导出视频，请试试 Chrome 或 Safari。|このブラウザでは動画を書き出せません。Chrome または Safari をお試しください。|Este navegador no puede exportar video. Prueba Chrome o Safari.
+Keep this tab open and try again.|请留在这个页面，再试一次。|このタブを開いたまま、もう一度お試しください。|Mantén abierta esta pestaña e inténtalo de nuevo.
+Could not create the animation. Try again.|没能生成动画，请再试一次。|動画を作成できませんでした。もう一度お試しください。|No se pudo crear la animación. Inténtalo de nuevo.
 Choose an opening|选择开场动画|オープニングを選ぶ|Elige una apertura
 Classic envelope|经典信封|いつもの封筒|Sobre clásico
 Your card slips out and turns over.|贺卡滑出信封，缓缓翻面。|封筒からカードが出て、ゆっくり裏返ります。|La tarjeta sale del sobre y se da la vuelta.

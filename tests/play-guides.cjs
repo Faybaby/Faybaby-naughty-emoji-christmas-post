@@ -210,9 +210,9 @@ a(appFiles.includes('const showcaseSamples='+JSON.stringify(showcaseSamples)+';'
 const showcaseStart=appFiles.indexOf('const showcaseSamples='), showcaseEnd=appFiles.indexOf("byId('ax-home-guide').addEventListener",showcaseStart);
 for(const [key,[deck,index]] of Object.entries(showcaseSamples)){
  const ctx={state:{},guidePresets:{[key]:{message:'old',emojis:[]}},ROLES:{[key]:{}},drawStationery(){ctx.state.classic=true},loadRoleTemplate(){},pairArtwork(id,i){ctx.design=id;ctx.index=i},localNote:x=>x,sceneNotes:new Map([[deck,[{message:'pet wish',emojis:['🎁']}]]]),matchedMessages:new Map(),showScreen(){},beginCard(){}};
- vm.runInNewContext(appFiles.slice(showcaseStart,showcaseEnd)+'openGuidePreset('+JSON.stringify(key)+',"sample")',ctx);
+ vm.runInNewContext('const KEYWORD_MAP=[];'+fs.readFileSync('src/wish-emoji.js','utf8')+appFiles.slice(showcaseStart,showcaseEnd)+'openGuidePreset('+JSON.stringify(key)+',"sample")',ctx);
  a.equal(ctx.design,deck);a.equal(ctx.index,index);a.equal(ctx.state.classic,false);
- a.equal(ctx.state.message,'pet wish');a.equal(ctx.matchedMessages.get('pet wish'),deck);
+ a.equal(ctx.state.message,'pet wish');a.equal(ctx.state.emojis.length,5);a.equal(ctx.matchedMessages.get('pet wish'),deck);
 }
 a(covers.some(x=>x.image===108&&x.id===28));
 

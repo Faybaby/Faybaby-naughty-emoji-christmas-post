@@ -592,6 +592,23 @@ function setDesign(index){
  updateArtwork();
  lift();
 }
+// Centered nowrap content can spill left without increasing scrollWidth.
+function fitEmojiLine(node){
+ if(!node)return;
+ node.style.removeProperty('font-size');
+ if(!node.clientWidth||!node.textContent.trim())return;
+ const range=document.createRange();
+ range.selectNodeContents(node);
+ for(let step=0;step<5;step++){
+  const style=getComputedStyle(node);
+  const inset=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+  const available=node.clientWidth-inset-3;
+  const used=range.getBoundingClientRect().width;
+  const size=parseFloat(style.fontSize);
+  if(available<=0||!used||used<=available||!size)break;
+  node.style.fontSize=(size*Math.min(.98,available/used*.975))+'px';
+ }
+}
 function fitText(card){
  if(!card.clientWidth)return;
  const name=card.querySelector('.post-name'),emojis=card.querySelector('.post-emoji');
@@ -609,14 +626,7 @@ function fitText(card){
  if(wide&&!card.classList.contains('asking')&&frame.clientHeight>frame.clientWidth*.89){
    card.classList.add('long-note');
  }
- emojis.style.removeProperty('font-size');
- if(!emojis.isContentEditable&&emojis.clientWidth){
-   const style=getComputedStyle(emojis),pad=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
-   for(let step=0;step<4 && emojis.scrollWidth>emojis.clientWidth;step++){
-     const factor=(emojis.clientWidth-pad)/(emojis.scrollWidth-pad);
-     emojis.style.fontSize=(parseFloat(style.fontSize)*Math.max(.45,factor*.97))+'px';
-   }
- }
+ fitEmojiLine(emojis);
  if(wide&&(isTrio(design)||isSquarePrint(design))){
   const illustration=card.querySelector('.village');
   const maxScale=isSquarePrint(design)?1.02:design===24?1.035:1.065;
@@ -1334,7 +1344,7 @@ function renderResult(opening=false) {
             btnRemoveSlot.classList.add('hidden');
           } else {
             pickerLabel.textContent = `Swap slot #${state.activeSlotIndex + 1} (${state.emojis[state.activeSlotIndex]}):`;
-            btnRemoveSlot.classList.toggle('hidden', state.emojis.length <= 2);
+            btnRemoveSlot.classList.toggle('hidden', state.emojis.length <= 5);
           }
         } else {
           pickerPanel.classList.add('hidden');
@@ -1429,8 +1439,45 @@ function previewCard(from,event,data=cardData()){
       // =========================================================
       const popup=document.querySelector('#picture'), photo=popup.querySelector('img'), save=popup.querySelector('a'), send=popup.querySelector('#sendPNG'), note=popup.querySelector('.picture-note');
 const saveCardFile=popup.querySelector('#savePictureCard'),pictureStatus=popup.querySelector('#picture-status');
+const animateButton=popup.querySelector('#makeCardVideo'),clipPlayer=popup.querySelector('#cardVideoPreview'),
+ clipSave=popup.querySelector('#saveCardVideo'),clipProgress=popup.querySelector('#cardVideoProgress');
+let videoJob=null,clipUrl=null;
+function releaseCardVideo(){
+ videoJob?.abort();videoJob=null;
+ clipPlayer.pause();clipPlayer.removeAttribute('src');clipPlayer.load();clipPlayer.hidden=true;
+ if(clipUrl)URL.revokeObjectURL(clipUrl);
+ clipUrl=null;clipSave.removeAttribute('href');clipSave.hidden=true;
+ clipProgress.hidden=true;photo.hidden=false;animateButton.disabled=false;
+}
+/* @embed download-animation.js */
+animateButton.onclick=async()=>{
+ const data=pictureData;
+ if(!data||videoJob)return;
+ releaseCardVideo();
+ const job=videoJob=new AbortController();
+ animateButton.disabled=true;clipProgress.hidden=false;clipProgress.value=0;
+ quizLabel(pictureStatus,'Creating animation… Keep this tab open.');
+ try{
+  const blob=await renderCardVideo(data,job.signal,value=>{if(videoJob===job)clipProgress.value=value});
+  if(videoJob!==job||!popup.open)return;
+  const ext=blob.type==='video/mp4'?'MP4':'WebM';
+  clipUrl=URL.createObjectURL(blob);
+  clipPlayer.src=clipUrl;clipPlayer.hidden=false;photo.hidden=true;
+  clipSave.href=clipUrl;clipSave.download='Christmas-Card.'+ext.toLowerCase();clipSave.hidden=false;
+  quizLabel(clipSave,ext==='MP4'?'Save MP4':'Save WebM');
+  quizLabel(pictureStatus,'Animation ready. This video has no sound.');
+  clipSave.focus({preventScroll:true});
+ }catch(e){
+  if(videoJob===job&&e.name!=='AbortError')quizLabel(pictureStatus,
+    e.message==='unsupported'?'Video export is not available in this browser. Try Chrome or Safari.':
+    e.message==='background'?'Keep this tab open and try again.':'Could not create the animation. Try again.');
+ }finally{
+  if(videoJob===job){videoJob=null;animateButton.disabled=false;clipProgress.hidden=true}
+ }
+};
 let file,pictureData;
 popup.onclose=()=>{
+ releaseCardVideo();
  if(save.href)URL.revokeObjectURL(save.href);
  save.removeAttribute('href');photo.removeAttribute('src');file=null;pictureData=null;pictureStatus.textContent='';
 };
@@ -1712,7 +1759,7 @@ function printPaperGutters(g,image,box,x,y,w,h){
  fillGap(foot,true,false,0,ih-1,iw,1,x,y+h,w,foot,indices.map(i=>[i,23]));
 }
 
-async function makePicture(data,live=false,portrait=false){
+async function makePicture(data,live=false,portrait=false,video=false){
  await Promise.all([document.fonts.load('100px Pen'),document.fonts.load('48px Kalam')]);
  const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,foldWide,artFactor,blend,front}=measureCard(data,portrait);
  const artId=design;
@@ -1758,7 +1805,7 @@ async function makePicture(data,live=false,portrait=false){
  base.imageSmoothingQuality='high';
  const dy=art.y+(art.h-dh)/2;
  if(front==='print'&&!applied&&blend!=='multiply')printPaperGutters(base,image,art,dx,dy,dw,dh);
- const animateArt=live&&front==='print'&&!!inkPlans[artId]&&!reduced.matches;
+ const animateArt=live&&front==='print'&&!!inkPlans[artId]&&(video||!reduced.matches);
  if(animateArt){
   base.fillStyle=sketchPaper(artId);
   base.fillRect(dx,dy,dw,dh);
@@ -2493,13 +2540,13 @@ editable.forEach((el,i)=>{
 /* @embed writing-desk.js */
 const directEmoji=resultEmojiDisplay;
 directEmoji.dataset.hint='Add emoji';
-directEmoji.onpaste=e=>{if(snapshot){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}};
+directEmoji.onpaste=e=>{if(snapshot){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/[\r\n]+/g,' '))}};
 directEmoji.addEventListener('input',()=>{if(snapshot)state.emojiManual=true});
 function updateWishEmoji(text,force=false){
  if(!force&&(state.emojiManual||clueEnabled.checked))return;
  const next=suggestWishEmojis(text);
  if(!next&&!force)return;
- state.emojis=next||textToEmojis(text);
+ state.emojis=next||fillCardEmojis(textToEmojis(text));
  state.activeSlotIndex=null;
  renderBuilder();
  fitText(resultCard);
@@ -2541,7 +2588,7 @@ function syncDraft(){
   }
   const str=directEmoji.innerText.replace(/\s/g,'');
   const icons=graphemes(str);
-  if(icons.length>10){showToast('Use up to 10 emoji');directEmoji.focus();return false}
+  if(icons.length<5||icons.length>10){showToast(uiPhrase('Use 5 to 10 emoji'));directEmoji.focus();return false}
   const clue=clueEnabled.checked?cleanCardClue(clueFields.map(input=>input.value)):null;
   if(clueEnabled.checked&&(!clue||!icons.length)){
    toolRow.children[4].click();if(clueEditor.closest('[hidden]'))toolRow.children[4].click();
@@ -2660,7 +2707,7 @@ friendRow.append(friendVoice,friendCopy,btnRoastBack,friendActions);
       });
 
       btnRemoveSlot.addEventListener('click', () => {
-        if (typeof state.activeSlotIndex === 'number' && state.emojis.length > 2) {
+        if (typeof state.activeSlotIndex === 'number' && state.emojis.length > 5) {
           state.emojiManual=true;
           state.emojis.splice(state.activeSlotIndex, 1);
           state.activeSlotIndex = null;

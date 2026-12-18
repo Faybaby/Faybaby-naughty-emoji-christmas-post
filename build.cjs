@@ -218,7 +218,7 @@ site=site.replace(initCTA,()=>initCTA+`
         else if(edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}
         else pairArtwork(presetArt[key]);
         matchedMessages.set(choice.message,design);
-        state.message=choice.message; state.emojis=[...choice.emojis]; state.ref='';
+        state.message=choice.message; state.emojis=fillCardEmojis(choice.emojis,choice.message); state.ref='';
         showScreen('result');
         beginCard();
       }

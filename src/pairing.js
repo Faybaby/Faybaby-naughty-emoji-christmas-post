@@ -88,7 +88,7 @@ function applyTemplate(role,t,updateSign){
  state.rich=null;
  state.role=role.key;
  state.templateIdx=Math.max(0,templatesFor(role).findIndex(item=>item.message===t.message));
- state.emojis=[...t.emojis];state.message=t.message;state.ref=t.ref||'';
+ state.emojis=fillCardEmojis(t.emojis,t.message);state.message=t.message;state.ref=t.ref||'';
  if(updateSign)state.sender=role.defaultSign;
  state.activeSlotIndex=null;
  pairArtwork(t.deck);

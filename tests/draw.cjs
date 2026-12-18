@@ -218,10 +218,23 @@ console.log('All 60 illustrated backs and envelopes match across eight recipient
 const wishEmoji=vm.runInNewContext(portion('const KEYWORD_MAP =','// 2. APP STATE').split('// =========================================================')[0]
  +fs.readFileSync('src/wish-emoji.js','utf8')+';suggestWishEmojis');
 const pop=wishEmoji('You go, Glen Coco! My favorite popomart.');
-assert(pop.includes('🧸')&&pop.includes('📦'));
+assert(pop.includes('🧸')&&pop.includes('📦')&&pop.length>=5);
 const wizard=wishEmoji('Dear Santa, I want the POP MART Harry Potter Hirono.');
 assert(wizard.includes('⚡')&&wizard.includes('🪄')&&wizard.includes('🎅')&&!wizard.includes('🚫'));
+const winter=wishEmoji('I wish you the hush of a snowy ridge and the wonder of a stag.');
+assert(winter.includes('🏔️')&&winter.includes('❄️')&&winter.includes('🦌')&&winter.length>=5);
 assert(wishEmoji('A ski trip in the snow with my family.').includes('🎿'));
 assert(wishEmoji('A Nintendo Switch, please.').includes('🎮'));
 assert.equal(wishEmoji('圣诞快乐'),null);
 assert.equal(wishEmoji(''),null);
+
+const liveApp=require('./hosted.cjs')('dist/index.html');
+const fn=liveApp.slice(liveApp.indexOf('function fitEmojiLine('),liveApp.indexOf('function fitText(card)'));
+for(const [width,padding,glyphs] of [[102,18,10],[162,30,10],[225,34,5],[110,25,6]]){
+ let current=26;
+ const node={clientWidth:width,textContent:'🎄'.repeat(glyphs),style:{removeProperty(){current=26},set fontSize(px){current=parseFloat(px)}}};
+ const r={selectNodeContents(){},getBoundingClientRect(){return {width:glyphs*1.11*current}}};
+ vm.runInNewContext(fn+';fitEmojiLine(node)',{node,document:{createRange:()=>r},getComputedStyle:()=>({paddingLeft:padding/2+'px',paddingRight:padding/2+'px',fontSize:current+'px'})});
+ assert(r.getBoundingClientRect().width<=width-padding-3);
+ if(glyphs*1.11*26<=width-padding-3)assert.equal(current,26);
+}

@@ -13,6 +13,9 @@ const wishSubjects=[
  [/\b(?:dinner|feast|turkey)\b/i,['🍽️']],
  [/\b(?:skiing|snowboard(?:ing)?|ski\s+trip)\b/i,['🎿','🏔️']],
  [/\b(?:snow(?:y|fall|flakes)?|white\s+christmas)\b/i,['❄️']],
+ [/\b(?:ridge|summit|mountains?)\b/i,['🏔️']],
+ [/\b(?:stag|deer|reindeer)\b/i,['🦌']],
+ [/\b(?:forest|woods|evergreens?|pines?)\b/i,['🌲']],
  [/\b(?:concert|music|guitar)\b/i,['🎶']],
  [/\b(?:trip|travel|flight|vacation)\b/i,['✈️']],
  [/\b(?:sleep|sleeping\s+in|nap|rest)\b/i,['😴']],
@@ -26,6 +29,16 @@ function suggestWishEmojis(value){
  const matched=wishSubjects.flatMap(([pattern,icons])=>pattern.test(text)?icons:[]);
  const theme=KEYWORD_MAP.flatMap(([pattern,emoji])=>new RegExp('\\b(?:'+pattern.source+')(?:s|es)?\\b','i').test(text)?[emoji]:[]);
  const explicit=text.match(/\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*/gu)||[];
- const icons=[...new Set([...explicit,...matched,...theme])];
- return icons.length?icons.slice(0,6):['🎄','✨'];
+ return fillCardEmojis([...explicit,...matched,...theme]).slice(0,6);
+}
+
+// Keep a creator's existing clue order and only fill the missing positions.
+function fillCardEmojis(icons,context=''){
+ const exact=icons.slice(0,10);
+ const extras=context?suggestWishEmojis(context)||[]:[];
+ for(const icon of [...extras,'✨','🎄','💌','🎁','⭐','🕯️']){
+  if(exact.length>=5)break;
+  if(!exact.includes(icon))exact.push(icon);
+ }
+ return exact;
 }
