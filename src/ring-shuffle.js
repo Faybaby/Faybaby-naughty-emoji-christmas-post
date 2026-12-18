@@ -91,9 +91,9 @@ function paintRingLight(ctx,ms,{cx,cy,r}){
  ctx.restore();
 }
 
-function setBlindDrawRing(key){
+function setBlindDrawRing(key,exportFrame=null){
  const stage=document.createElement('canvas'),ctx=stage.getContext('2d');
- const style=shuffleBackFor(key),ink=backInk(key),pickedBack=revealBack(key,ink);
+ const style=shuffleBackFor(key),ink=exportFrame?.ink??backInk(key),pickedBack=exportFrame?accordionBack({...style,color:ink}):revealBack(key,ink);
  if(!ctx||!pickedBack)return null;
  // Any position may supply the winning leaf. This draw only places
  // the saved card and cannot change the gift in a received link.
@@ -105,16 +105,17 @@ function setBlindDrawRing(key){
  }));
  if(cards.some(card=>!card.back))return null;
  stage.setAttribute('aria-hidden','true');
- drawStack.append(stage);
+ if(!exportFrame)drawStack.append(stage);
  let job,layout,width,height;
  const began=performance.now();
  function frame(now){
   const ms=Math.max(0,now-began);
-  if(ms<BLIND_SHUFFLE_MS)job=requestAnimationFrame(frame);
-  if(document.hidden)return;
-  if(width!==innerWidth||height!==innerHeight){
-   width=innerWidth;height=innerHeight;layout=ringLayout(width,height);
-   const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(2600000/(width*height)));
+  if(!exportFrame&&ms<BLIND_SHUFFLE_MS)job=requestAnimationFrame(frame);
+  if(!exportFrame&&document.hidden)return;
+  const w=exportFrame?.width??innerWidth,h=exportFrame?.height??innerHeight;
+  if(width!==w||height!==h){
+   width=w;height=h;layout=ringLayout(width,height);
+   const ratio=exportFrame?1:Math.min(devicePixelRatio||1,2,Math.sqrt(2600000/(width*height)));
    stage.width=Math.round(width*ratio);stage.height=Math.round(height*ratio);
    ctx.setTransform(ratio,0,0,ratio,0,0);
   }
@@ -145,8 +146,9 @@ function setBlindDrawRing(key){
    ctx.restore();
   }
  }
- frame(began);
+ if(!exportFrame)frame(began);
  const stop=()=>{cancelAnimationFrame(job);stage.remove()};
  stop.back=pickedBack;
+ if(exportFrame){stop.canvas=stage;stop.paint=ms=>frame(began+ms)}
  return stop;
 }

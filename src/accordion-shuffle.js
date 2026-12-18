@@ -241,7 +241,7 @@ function shuffleTextures(style,shades,winner,pickedBack,width){
   return cache.get(color);
  });
 }
-function playAccordionDeck(host,draw,style,winnerInk=null){
+function playAccordionDeck(host,draw,style,winnerInk=null,exportFrame=null){
  const board=document.createElement('canvas');
  board.className='accordion-card-stage';
  board.setAttribute('aria-hidden','true');
@@ -258,7 +258,7 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
  const shade=castShadow.getContext('2d');
  shade.shadowColor='#08050ac9';shade.shadowBlur=16;
  shade.shadowOffsetX=256;shade.fillStyle='#110301d0';shade.fillRect(24-256,24,150,200);
- host.append(board);
+ if(!exportFrame)host.append(board);
  // Cache the soft light texture. A scaled sprite is cheaper than shading the
  // whole viewport with several independent radial gradients on every frame.
  function lightTexture(color){
@@ -274,10 +274,10 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
  let width=0,height=0,job=0,lastAge=-1;
  let pixelBudget=2200000,slowFrames=0;
  function measure(){
-  const w=host.clientWidth,h=host.clientHeight;
+  const w=exportFrame?.width??host.clientWidth,h=exportFrame?.height??host.clientHeight;
   if(!w||!h||w===width&&h===height)return;
   width=w;height=h;
-  const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(pixelBudget/(w*h)));
+  const dpr=exportFrame?1:Math.min(2,window.devicePixelRatio||1,Math.sqrt(pixelBudget/(w*h)));
   board.width=Math.round(w*dpr);board.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
  }
@@ -378,7 +378,7 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
    pixelBudget=650000;width=0;
   }
   measure();
-  if(age<ACCORDION_DURATION)job=requestAnimationFrame(paint);
+  if(!exportFrame&&age<ACCORDION_DURATION)job=requestAnimationFrame(paint);
   if(!width||!height)return;
   const tiles=accordionLayout(width,height,count);
   const camera=accordionCamera(age,tiles,width,height);
@@ -431,11 +431,12 @@ function playAccordionDeck(host,draw,style,winnerInk=null){
     {lean:pose.lean*(1-pull),rise,edge:pose.edge*(1-pull),impact:0},arch,backs[winner]);
    glint(x+w/2,cy-rise/2,size*.053*accordionRamp(liftAge,490,620)*(1-accordionRamp(liftAge,700,870)));
   }
-  foley(age);
+  if(!exportFrame)foley(age);
  }
- paint(began);
+ if(!exportFrame)paint(began);
  const stop=()=>{cancelAnimationFrame(job);board.remove()};
  stop.back=backs[winner];
+ if(exportFrame){stop.canvas=board;stop.paint=ms=>paint(began+ms)}
  stop.color=style.image?null:shades[winner];
  return stop;
 }

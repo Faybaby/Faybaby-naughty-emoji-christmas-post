@@ -229,12 +229,12 @@ assert.equal(wishEmoji('圣诞快乐'),null);
 assert.equal(wishEmoji(''),null);
 
 const liveApp=require('./hosted.cjs')('dist/index.html');
-const fn=liveApp.slice(liveApp.indexOf('function fitEmojiLine('),liveApp.indexOf('function fitText(card)'));
+const fn=liveApp.slice(liveApp.indexOf('function tapeInset('),liveApp.indexOf('function fitText(card)'));
 for(const [width,padding,glyphs] of [[102,18,10],[162,30,10],[225,34,5],[110,25,6]]){
  let current=26;
- const node={clientWidth:width,textContent:'🎄'.repeat(glyphs),style:{removeProperty(){current=26},set fontSize(px){current=parseFloat(px)}}};
- const r={selectNodeContents(){},getBoundingClientRect(){return {width:glyphs*1.11*current}}};
+ const node={clientWidth:width,getBoundingClientRect:()=>({width,left:0,right:width}),textContent:'🎄'.repeat(glyphs),style:{removeProperty(){current=26},set fontSize(px){current=parseFloat(px)}}};
+ const r={selectNodeContents(){},getBoundingClientRect(){const ink=glyphs*1.11*current;return {width:ink,left:(width-ink)/2,right:(width+ink)/2}}};
  vm.runInNewContext(fn+';fitEmojiLine(node)',{node,document:{createRange:()=>r},getComputedStyle:()=>({paddingLeft:padding/2+'px',paddingRight:padding/2+'px',fontSize:current+'px'})});
- assert(r.getBoundingClientRect().width<=width-padding-3);
- if(glyphs*1.11*26<=width-padding-3)assert.equal(current,26);
+ assert(r.getBoundingClientRect().width<=width-padding-6);
+ if(glyphs*1.11*26<=width-padding-6)assert.equal(current,26);
 }

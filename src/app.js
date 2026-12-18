@@ -593,21 +593,27 @@ function setDesign(index){
  lift();
 }
 // Centered nowrap content can spill left without increasing scrollWidth.
+function tapeInset(style){
+ return Math.max(parseFloat(style.paddingLeft)||0,parseFloat(style.paddingRight)||0)+3;
+}
 function fitEmojiLine(node){
- if(!node)return;
+ if(!node?.clientWidth||!node.textContent.trim())return;
+ const oldTransform=node.style.transform;
  node.style.removeProperty('font-size');
- if(!node.clientWidth||!node.textContent.trim())return;
+ node.style.transform='none';
  const range=document.createRange();
  range.selectNodeContents(node);
- for(let step=0;step<5;step++){
-  const style=getComputedStyle(node);
-  const inset=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
-  const available=node.clientWidth-inset-3;
-  const used=range.getBoundingClientRect().width;
-  const size=parseFloat(style.fontSize);
-  if(available<=0||!used||used<=available||!size)break;
-  node.style.fontSize=(size*Math.min(.98,available/used*.975))+'px';
- }
+ try{
+  for(let step=0;step<9;step++){
+   const style=getComputedStyle(node);
+   const inset=tapeInset(style);
+   const box=node.getBoundingClientRect(),ink=range.getBoundingClientRect();
+   const available=box.width-2*inset,used=ink.width,size=parseFloat(style.fontSize);
+   if(available<=0||!used||!size)break;
+   if(ink.left>=box.left+inset-.25&&ink.right<=box.right-inset+.25)break;
+   node.style.fontSize=(size*Math.min(.96,available/used*.965))+'px';
+  }
+ }finally{node.style.transform=oldTransform}
 }
 function fitText(card){
  if(!card.clientWidth)return;
@@ -1451,8 +1457,9 @@ function releaseCardVideo(){
 }
 /* @embed download-animation.js */
 animateButton.onclick=async()=>{
- const data=pictureData;
- if(!data||videoJob)return;
+ const saved=pictureData;
+ if(!saved||videoJob)return;
+ const data=pictureIsRecipient?saved:{...saved,opening:state.opening??saved.opening??'envelope'};
  releaseCardVideo();
  const job=videoJob=new AbortController();
  animateButton.disabled=true;clipProgress.hidden=false;clipProgress.value=0;
@@ -1475,11 +1482,11 @@ animateButton.onclick=async()=>{
   if(videoJob===job){videoJob=null;animateButton.disabled=false;clipProgress.hidden=true}
  }
 };
-let file,pictureData;
+let file,pictureData,pictureIsRecipient=false;
 popup.onclose=()=>{
  releaseCardVideo();
  if(save.href)URL.revokeObjectURL(save.href);
- save.removeAttribute('href');photo.removeAttribute('src');file=null;pictureData=null;pictureStatus.textContent='';
+ save.removeAttribute('href');photo.removeAttribute('src');file=null;pictureData=null;pictureIsRecipient=false;pictureStatus.textContent='';
 };
 send.onclick=async()=>{
  if(!file)return;
@@ -1602,7 +1609,8 @@ function measureCardLayout(data,portrait){
   stamp.src=getComputedStyle(find('.postage-stamp')).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
   stamp.cancel=getComputedStyle(find('.postage-stamp'),'::after').backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
   const centerImage=document.body.dataset.front==='print'&&centeredArt(design);
-  const divider=box(find('.post-divider')),tape=box(find('.post-emoji')),note=box(find('.scratch-wrap'));
+  const divider=box(find('.post-divider')),tapeNode=find('.post-emoji'),tape=box(tapeNode),note=box(find('.scratch-wrap'));
+  tape.inset=tapeInset(getComputedStyle(tapeNode))*scale;
   const lines=[],range=document.createRange();
   for(const key of ['post-date','post-greeting','post-name','post-emoji','post-message','post-sign']){
    const root=find('.'+key);
@@ -1839,20 +1847,37 @@ async function makePicture(data,live=false,portrait=false,video=false){
  base.restore();
  base.save();base.globalCompositeOperation='overlay';base.globalAlpha=.22;
  base.fillStyle=getNoisePattern(base,38);base.fillRect(0,0,W,H);base.restore();
+ // Browser emoji ink metrics can differ from DOM selection advances. Fit the
+ // final glyph row to the tape's own inset and preserve that scale in live paint.
+ const emojiRuns=lines.filter(run=>run.isEmoji&&run.text.trim());
+ if(tape.w&&emojiRuns.length){
+  let left=Infinity,right=-Infinity;
+  for(const run of emojiRuns){
+   pen.font=run.font;
+   const m=pen.measureText(run.text),w=m.width||1;
+   const start=run.x+(run.width-w)/2;
+   run.drawX=start;run.advance=w;
+   left=Math.min(left,start-Math.max(0,m.actualBoundingBoxLeft||0));
+   right=Math.max(right,start+Math.max(w,m.actualBoundingBoxRight||0));
+  }
+  const factor=Math.min(1,Math.max(1,tape.w-2*tape.inset)/(right-left||1));
+  const mid=(left+right)/2,center=tape.x+tape.w/2;
+  for(const run of emojiRuns){run.drawX=center+(run.drawX-mid)*factor;run.fit=factor}
+ }
  for(const run of lines){
   const {text,x,y,width,font,color,size,phase,under,isEmoji,letters}=run;
   if(!text.trim())continue;
   pen.font=font;pen.textBaseline='middle';pen.textAlign='left';pen.fillStyle=color;
   const measured=pen.measureText(text).width||1;
-  pen.save();pen.translate(x,y);
-  if(!isEmoji)pen.scale(width/measured,1);
-  pen.fillText(text,isEmoji?(width-measured)/2:0,0);
+  pen.save();pen.translate(isEmoji?(run.drawX??x):x,y);
+  pen.scale(isEmoji?(run.fit??1):width/measured,1);
+  pen.fillText(text,0,0);
   if(under)pen.fillRect(0,size*.52,measured,Math.max(1,size*.045));
   pen.restore();
   if(live)for(const letter of letters){
    const rawW=pen.measureText(letter.ch).width||1;
-   glyphs.push({...letter,h:size*1.35,font,color,phase,space:!letter.ch.trim(),under,isEmoji,rawW,
-      sx:isEmoji?1:letter.w/rawW,sy:1});
+   glyphs.push({...letter,...(isEmoji?{x:run.drawX??letter.x,w:rawW*(run.fit??1)}:{}),h:size*1.35,font,color,phase,space:!letter.ch.trim(),under,isEmoji,rawW,
+      sx:isEmoji?(run.fit??1):letter.w/rawW,sy:1});
   }
  }
  const secretBox={minY:note.y,maxY:note.y+note.h,center:(note.x+note.w/2)/W,width:note.w/W};
@@ -1874,7 +1899,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
     if(section.classList.contains('hidden'))return;
     file=new File([blob],'Christmas-Card.png',{type:'image/png'});
     photo.src=save.href=URL.createObjectURL(blob);
-    pictureData=data;pictureStatus.removeAttribute('data-quiz-label');pictureStatus.textContent='';
+    pictureData=data;pictureIsRecipient=section===screenUnwrap;pictureStatus.removeAttribute('data-quiz-label');pictureStatus.textContent='';
     quizLabel(note,'The PNG is a still image. The card file keeps the interactive card.');
     popup.showModal();
   }catch(e){console.error(e);showToast('Could not create your image. Please try again.')}
