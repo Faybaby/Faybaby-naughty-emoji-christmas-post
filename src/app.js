@@ -615,10 +615,33 @@ function fitEmojiLine(node){
   }
  }finally{node.style.transform=oldTransform}
 }
+// Fit the writing itself, not the paper or artwork. Once the minimum is
+// reached, the note can grow vertically instead of cropping words.
+function fitGreetingMessage(message,frameWidth,landscape){
+ if(!message)return;
+ message.style.removeProperty('font-size');
+ if(!message.clientWidth||!frameWidth||!message.textContent.trim())return;
+ const base=parseFloat(getComputedStyle(message).fontSize);
+ if(!base)return;
+ const target=landscape?Math.min(frameWidth*.36,message.clientWidth*.82):frameWidth*.33;
+ const min=Math.min(base,landscape?Math.max(13,base*.86):Math.max(15,base*.86));
+ const max=Math.max(base,Math.min(base*1.2,landscape?29:26));
+ let low=min,high=max;
+ for(let step=0;step<7;step++){
+  const mid=(low+high)/2;
+  message.style.fontSize=mid+'px';
+  if(message.getBoundingClientRect().height<=target+.5)low=mid;
+  else high=mid;
+ }
+ // Rounding down preserves the constraint at fractional CSS widths.
+ message.style.fontSize=Math.max(min,Math.floor(low*10)/10)+'px';
+}
 function fitText(card){
  if(!card.clientWidth)return;
  const name=card.querySelector('.post-name'),emojis=card.querySelector('.post-emoji');
  card.classList.remove('long-note');
+ const message=card.querySelector('.post-message');
+ message?.style.removeProperty('font-size');
  const print=!wide&&document.body.dataset.front==='print';
  const frame=card.querySelector('.post-frame'),stamp=card.querySelector('.postage-stamp');
  name.style.removeProperty('font-size');
@@ -632,6 +655,7 @@ function fitText(card){
  if(wide&&!card.classList.contains('asking')&&frame.clientHeight>frame.clientWidth*.89){
    card.classList.add('long-note');
  }
+ fitGreetingMessage(message,frame.clientWidth,wide);
  fitEmojiLine(emojis);
  if(wide&&(isTrio(design)||isSquarePrint(design))){
   const illustration=card.querySelector('.village');
@@ -1587,7 +1611,8 @@ function measureCardLayout(data,portrait){
  const card=resultCard.cloneNode(true);
  card.classList.remove('asking','solved');
  card.querySelectorAll('canvas,.riddle,#inlinePhoto').forEach(el=>el.remove());
- const activeWidth=portrait?Math.max(240,Math.min(innerWidth-32,448)):(resultCard.clientWidth||unwrapCard.clientWidth||Math.min(innerWidth-32,wide?750:448));
+ const insets=innerWidth<=480&&innerHeight>innerWidth?16:32;
+ const activeWidth=portrait?Math.max(240,Math.min(innerWidth-insets,448)):(resultCard.clientWidth||unwrapCard.clientWidth||Math.min(innerWidth-insets,wide?750:448));
  card.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;transition:none;width:'+activeWidth+'px';
  card.setAttribute('aria-hidden','true');card.inert=true;
  const find=sel=>card.querySelector(sel);
@@ -1610,6 +1635,11 @@ function measureCardLayout(data,portrait){
   stamp.cancel=getComputedStyle(find('.postage-stamp'),'::after').backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
   const centerImage=document.body.dataset.front==='print'&&centeredArt(design);
   const divider=box(find('.post-divider')),tapeNode=find('.post-emoji'),tape=box(tapeNode),note=box(find('.scratch-wrap'));
+  const messageNode=find('.post-message'),messageStyle=getComputedStyle(messageNode);
+  const messageFont=parseFloat(messageStyle.fontSize)||0;
+  const messageLineHeight=parseFloat(messageStyle.lineHeight)||messageFont*1.38||1;
+  const messageLines=Math.round(messageNode.getBoundingClientRect().height/messageLineHeight);
+  const readingMetrics={font:messageFont*scale,lines:messageLines};
   tape.inset=tapeInset(getComputedStyle(tapeNode))*scale;
   const lines=[],range=document.createRange();
   for(const key of ['post-date','post-greeting','post-name','post-emoji','post-message','post-sign']){
@@ -1642,7 +1672,7 @@ function measureCardLayout(data,portrait){
   }
   const artStyle=getComputedStyle(find('.village'));
   const src=artStyle.backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
-  return {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,foldWide:wide,
+  return {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,readingMetrics,foldWide:wide,
    artFactor:parseFloat(artStyle.backgroundSize)/100||1,blend:artStyle.mixBlendMode,
    front:document.body.dataset.front};
  }finally{card.remove()}
@@ -1769,7 +1799,7 @@ function printPaperGutters(g,image,box,x,y,w,h){
 
 async function makePicture(data,live=false,portrait=false,video=false){
  await Promise.all([document.fonts.load('100px Pen'),document.fonts.load('48px Kalam')]);
- const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,foldWide,artFactor,blend,front}=measureCard(data,portrait);
+ const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,readingMetrics,foldWide,artFactor,blend,front}=measureCard(data,portrait);
  const artId=design;
  const image=new Image(),postage=new Image();image.src=src;
  const cancellation=new Image();
@@ -1881,7 +1911,7 @@ async function makePicture(data,live=false,portrait=false,video=false){
   }
  }
  const secretBox={minY:note.y,maxY:note.y+note.h,center:(note.x+note.w/2)/W,width:note.w/W};
- if(live)return {base:c,ink,glyphs,secretBox,foldWide,seal,
+ if(live)return {base:c,ink,glyphs,secretBox,readingMetrics,foldWide,seal,
     sketch:animateArt?sketchOnCard(base,image,art,dx,dy,dw,dh,artId,blend,frame):null};
 
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('PNG')),'image/png'));
@@ -2964,7 +2994,7 @@ function celebrateLandedCard(card,sec,colors=['#f76f76','#f7c963','#87dabb','#ff
   });
  });
 }
-function finishFold({forVoice=false}={}){
+function finishFold({forVoice=false,readFull=false}={}){
  xmasSfx.stop();
  const ctx=folioContext;
  if(!ctx)return;
@@ -2989,7 +3019,10 @@ function finishFold({forVoice=false}={}){
  autoReveal(ctx.friend);
  if(wide!==(manualLayout??desktopLayout.matches))fitDevice();
  syncSnow();
- ctx.opener?.focus?.({preventScroll:true});
+ if(readFull){
+  const message=card.querySelector('.post-message');
+  message?.setAttribute('tabindex','-1');message?.focus({preventScroll:true});
+ }else ctx.opener?.focus?.({preventScroll:true});
  if(!forVoice)christmasMusic.openedAfter(celebrateLandedCard(card,sec));
  else christmasMusic.opened();
 }
@@ -3034,6 +3067,10 @@ function autoReveal(friend){
   try{foil.forceReveal()}finally{silentOpen=false}
  }
 }
+function needsFullSizeCard(metrics,displayWidth,canvasWidth,viewportWidth){
+ return !!metrics&&metrics.lines>=6&&viewportWidth<=680
+  &&canvasWidth>0&&displayWidth>0&&metrics.font*displayWidth/canvasWidth<14;
+}
 async function unfold(friend=false,prePicture=null){
  if(snapshot||folio.open)return;
  stopPencilPreview?.();
@@ -3068,7 +3105,8 @@ async function unfold(friend=false,prePicture=null){
   const coverColor=backInk(data.k);
   sheet.style.setProperty('--cover',coverColor);
   folio.style.setProperty('--folio-lo',cast[roleIdx]?cast[roleIdx][3]:'#3b2f45');
-  let halfHeight;
+  let halfHeight,previewWidth=0;
+  const useFullSize=()=>needsFullSizeCard(pic.readingMetrics,previewWidth,W,innerWidth);
   function portraitTransform(open){
    // Orthographic across the hinge: the flap narrows vertically only.
    // Move the closed half up to centre, then settle the unfolded page.
@@ -3085,7 +3123,7 @@ async function unfold(friend=false,prePicture=null){
    const fitWidth=foldWide?dw*.98:Math.max(1,dw-12);
    const w=Math.min(fitWidth,dh*.96*ratio,foldWide?920:490);
    const h=w/ratio;
-   halfHeight=h/2;
+   halfHeight=h/2;previewWidth=w;
    Object.assign(sheet.style,{width:w+'px',height:h+'px',left:(dw-w)/2+'px',top:(dh-h)/2+'px'});
   }
   const viewport=window.visualViewport;
@@ -3096,6 +3134,7 @@ async function unfold(friend=false,prePicture=null){
    folio.style.height=keyboard?viewport.height+'px':'';
    folio.style.top=keyboard?viewport.offsetTop+'px':'';
    size();
+   if(!folioRevealBtn.hidden)quizLabel(folioRevealBtn,useFullSize()?'Read full card':'Reveal message');
   }
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(size):null;
   observer?.observe(folioDesk);
@@ -3200,6 +3239,7 @@ async function unfold(friend=false,prePicture=null){
   function revealSecretGlyphs(){
    if(run!==foldRun)return;
 
+   if(useFullSize()){finishFold({readFull:true});return}
    folioFoil.classList.add('cleared');
    folioRevealBtn.hidden=true;
    folioHint.textContent='✒️ Writing your message…';
@@ -3269,6 +3309,7 @@ async function unfold(friend=false,prePicture=null){
     revealSecretGlyphs();
    }
    folioRevealBtn.onclick=finishReveal;
+   quizLabel(folioRevealBtn,useFullSize()?'Read full card':'Reveal message');
    folioRevealBtn.hidden=false;
    function pt(e){
     const r=folioFoil.getBoundingClientRect();

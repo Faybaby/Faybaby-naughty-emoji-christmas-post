@@ -255,7 +255,7 @@ assert.equal(wishEmoji('圣诞快乐'),null);
 assert.equal(wishEmoji(''),null);
 
 const liveApp=require('./hosted.cjs')('dist/index.html');
-const fn=liveApp.slice(liveApp.indexOf('function tapeInset('),liveApp.indexOf('function fitText(card)'));
+const fn=liveApp.slice(liveApp.indexOf('function tapeInset('),liveApp.indexOf('function fitGreetingMessage('));
 for(const [width,padding,glyphs] of [[102,18,10],[162,30,10],[225,34,5],[110,25,6]]){
  let current=26;
  const node={clientWidth:width,getBoundingClientRect:()=>({width,left:0,right:width}),textContent:'🎄'.repeat(glyphs),style:{removeProperty(){current=26},set fontSize(px){current=parseFloat(px)}}};
@@ -263,4 +263,25 @@ for(const [width,padding,glyphs] of [[102,18,10],[162,30,10],[225,34,5],[110,25,
  vm.runInNewContext(fn+';fitEmojiLine(node)',{node,document:{createRange:()=>r},getComputedStyle:()=>({paddingLeft:padding/2+'px',paddingRight:padding/2+'px',fontSize:current+'px'})});
  assert(r.getBoundingClientRect().width<=width-padding-6);
  if(glyphs*1.11*26<=width-padding-6)assert.equal(current,26);
+}
+
+const fullCardSizing=portion('function needsFullSizeCard(', 'async function unfold(');
+const full=vm.runInNewContext(fullCardSizing+';needsFullSizeCard');
+assert(full({font:60,lines:13},255,1200,390));
+assert(!full({font:60,lines:4},255,1200,390));
+assert(!full({font:60,lines:13},360,1200,390));
+assert(!full({font:60,lines:13},255,1200,900));
+assert(liveApp.includes("if(useFullSize()){finishFold({readFull:true});return}"));
+assert(liveApp.includes("quizLabel(folioRevealBtn,useFullSize()?'Read full card':'Reveal message')"));
+
+const messageFit=portion('function fitGreetingMessage(', 'function fitText(card)');
+for(const [chars,direction] of [[24,'up'],[100,'down'],[330,'floor']]){
+ let font=18;
+ const message={textContent:'x'.repeat(chars),clientWidth:240,
+  style:{removeProperty(){font=18},set fontSize(px){font=parseFloat(px)}},
+  getBoundingClientRect(){return {height:Math.ceil(chars*font*.58/240)*font*1.38}}};
+ vm.runInNewContext(messageFit+';fitGreetingMessage(message,300,false)',{message,getComputedStyle:()=>({fontSize:font+'px'})});
+ if(direction==='up')assert(font>18&&font<=21.6);
+ if(direction==='down')assert(font<18&&font>=15);
+ if(direction==='floor')assert(font>=15&&font<16);
 }

@@ -67,6 +67,7 @@ Use 5 to 10 emoji|请使用 5 到 10 个 Emoji|絵文字を5〜10個入力して
 Christmas presets|圣诞贺词预设|クリスマスの定型文|Mensajes de Navidad
 Choose a preset|选一条贺词|メッセージを選ぶ|Elige un mensaje
 Use this wish|用这条贺词|このメッセージを使う|Usar este mensaje
+Read full card|阅读完整贺卡|カード全文を読む|Leer la tarjeta completa
 Download animation|下载动画|アニメーションをダウンロード|Descargar animación
 Save MP4|保存 MP4|MP4 を保存|Guardar MP4
 Save WebM|保存 WebM|WebM を保存|Guardar WebM
