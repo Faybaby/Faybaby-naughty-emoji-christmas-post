@@ -48,6 +48,56 @@
         "es": "Le pregunté a Papá Noel cómo escribirle a la persona que me gusta sin levantar sospechas. Me sugirió fingir que enviaba una felicitación navideña a todo el mundo. Envío masivo completado. Total de destinatarios: 1.",
         "zh-CN": "我问圣诞老人，怎样才能自然地给喜欢的人发消息。他说，先假装群发一条圣诞祝福。好了，群发结束，本次群发人数：1。"
       }
+    },
+    {
+      "id": "3-crush",
+      "title": {
+        "en": "Pending approval",
+        "zh-CN": "恋爱申请待批准",
+        "ja": "返事待ち",
+        "es": "Pendiente de aprobación"
+      },
+      "emojis": [
+        "🎄",
+        "🌌",
+        "📝",
+        "💌",
+        "⏳",
+        "👀",
+        "💘",
+        "✨"
+      ],
+      "message": {
+        "zh-CN": "听说圣诞节适合许愿，我就向宇宙提交了一份恋爱申请。目前万事俱备，只差另一位当事人点击同意。",
+        "en": "I put a relationship on my Christmas wish list. Santa says the application is pending approval from the other party. Conveniently, that person is reading this card.",
+        "ja": "クリスマスに好きな人とイルミネーションを見に行きたいって、サンタさんにお願いした。あとは相手の返事待ち。ちなみに、その相手は今このカードを読んでいます。",
+        "es": "Esta Navidad le pedí al universo una cita contigo. La solicitud está tramitada, las estrellas están alineadas y solo falta tu aprobación. ¿Aceptas?"
+      }
+    },
+    {
+      "id": "4-crush",
+      "title": {
+        "en": "A tiny snowy lie",
+        "zh-CN": "下雪时的小谎",
+        "ja": "雪の日の小さな嘘",
+        "es": "Una pequeña mentira en la nieve"
+      },
+      "emojis": [
+        "🎅",
+        "❄️",
+        "🌙",
+        "🚶",
+        "🧣",
+        "🤫",
+        "🫣",
+        "💓"
+      ],
+      "message": {
+        "zh-CN": "我拜托圣诞老人今晚把雪下得大一点。这样如果我们恰好走在一起，我就有理由靠你近一点。如果你问我冷不冷，我可能会撒一个很小的谎。",
+        "en": "I asked Santa for a little extra snow tonight. If we happen to walk home together, I’ll have an excuse to stand a little closer. And if you ask whether I’m cold, I might tell a tiny lie.",
+        "ja": "今夜は雪がたくさん降りますようにって、サンタさんにお願いした。もし一緒に帰れたら、寒さを理由に少しだけ君に近づけるから。「寒い？」って聞かれたら、ちょっとだけ嘘をつくかもしれない。",
+        "es": "Le pedí a Papá Noel que esta noche nevara un poquito más. Si por casualidad volvemos juntos a casa, tendré una excusa para acercarme a ti. Y si me preguntas si tengo frío, quizá te cuente una pequeña mentira."
+      }
     }
   ],
   "bestie": [
@@ -98,6 +148,56 @@
         "ja": "サンタさんに「ちょっとヤバい友達とは距離を置いたほうがいいよ」と言われた。真剣に考えた結果、君と一緒にほかの人たちから距離を置くことにした。",
         "es": "Papá Noel me aconsejó alejarme de las amistades que están un poco locas. Tras pensarlo detenidamente, he decidido que tú y yo nos alejaremos del resto del mundo.",
         "zh-CN": "圣诞老人建议我远离精神状态不稳定的朋友。我认真考虑了一下，决定带你一起远离其他人。"
+      }
+    },
+    {
+      "id": "3-bestie",
+      "title": {
+        "en": "Terrible ideas, great memories",
+        "zh-CN": "最佳共犯",
+        "ja": "最高の共犯者",
+        "es": "Locuras y buenos recuerdos"
+      },
+      "emojis": [
+        "🧠",
+        "💡",
+        "🤝",
+        "🤡",
+        "🏃",
+        "📸",
+        "😂",
+        "🎉"
+      ],
+      "message": {
+        "zh-CN": "别人家的友情是互相治愈，我们的友情是一个负责产生离谱想法，另一个负责说走就走。感谢你又陪我安全地胡闹了一年。",
+        "en": "Some friendships are built on emotional support. Ours is built on terrible ideas and the phrase “I’m in.” Cheers to another year of questionable decisions and excellent memories.",
+        "ja": "普通の友達は「それ、やめたほうがいいよ」って止めてくれる。君は「面白そう、何時集合？」って聞いてくる。今年も最高の共犯者でいてくれてありがとう。",
+        "es": "Hay amistades que te aconsejan pensar antes de actuar. Luego estás tú, que preguntas a qué hora empieza el plan. Gracias por otro año de locuras y anécdotas inolvidables."
+      }
+    },
+    {
+      "id": "4-bestie",
+      "title": {
+        "en": "Half the galaxy",
+        "zh-CN": "半个银河系",
+        "ja": "銀河の半分",
+        "es": "Media galaxia"
+      },
+      "emojis": [
+        "🌌",
+        "📦",
+        "📸",
+        "😂",
+        "🤣",
+        "💫",
+        "🤝",
+        "🫂"
+      ],
+      "message": {
+        "zh-CN": "如果有一天宇宙决定回收我所有的快乐回忆，我希望它提前通知我。因为关于你的那部分太多了，光是打包我们俩笑到缺氧的瞬间，估计就得用掉半个银河系。",
+        "en": "If the universe ever decides to collect all my happy memories, I hope it gives me plenty of notice. Packing up all the moments we laughed until we couldn’t breathe would probably take half the galaxy.",
+        "ja": "もし宇宙が私の楽しかった思い出を全部回収する日が来るなら、早めに連絡してほしい。君と笑いすぎて息ができなくなった思い出だけで、銀河の半分くらい埋まりそうだから。",
+        "es": "Si algún día el universo decide recoger todos mis recuerdos felices, espero que me avise con tiempo. Solo empaquetar las veces que nos hemos reído hasta quedarnos sin aire ocuparía media galaxia."
       }
     }
   ],
@@ -150,6 +250,57 @@
         "es": "Quería regalarte toda la Vía Láctea, pero el repartidor dijo que estaba fuera de su zona de reparto. Así que, de momento, me regalo a ti. Las estrellas que faltan las iremos contemplando juntos.",
         "zh-CN": "我本来想送你整个银河系，但快递员说超出了配送范围。没办法，只好先把自己送给你，剩下的星星以后陪你慢慢看。"
       }
+    },
+    {
+      "id": "3-lover",
+      "title": {
+        "en": "Auto-renewed love",
+        "zh-CN": "喜欢你自动续费",
+        "ja": "好きの自動更新",
+        "es": "Amor con renovación automática"
+      },
+      "emojis": [
+        "💳",
+        "🔄",
+        "📅",
+        "♾️",
+        "💋",
+        "🫂",
+        "❤️",
+        "🎄"
+      ],
+      "message": {
+        "zh-CN": "我查了一下宇宙的保质期，大概还有很久。于是决定把喜欢你这件事设置成自动续费，取消按钮已经被我拆了。",
+        "en": "My subscription to loving you has been renewed for another year. No hidden fees, unlimited hugs, and absolutely no plans to cancel. Merry Christmas, my favorite person.",
+        "ja": "君を好きでいるサービスは、今年も自動更新されました。ハグは無制限、追加料金なし。ちなみに、解約する予定は一生ありません。",
+        "es": "Tu suscripción a mis besos, abrazos y tonterías se ha renovado automáticamente. Sin gastos adicionales y con ganas de seguir compartiendo todas las Navidades contigo."
+      }
+    },
+    {
+      "id": "4-lover",
+      "title": {
+        "en": "A hundred winters",
+        "zh-CN": "借来一百个冬天",
+        "ja": "借りた百の冬",
+        "es": "Cien inviernos prestados"
+      },
+      "emojis": [
+        "⏳",
+        "🤫",
+        "❄️",
+        "🌸",
+        "☀️",
+        "🍂",
+        "🫂",
+        "♾️",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "我偷偷向时间借了一百个冬天，打算每一个都和你过。时间问我拿什么偿还。我说，就用我们一起变老的那些春天、夏天和秋天吧。",
+        "en": "I secretly borrowed a hundred winters from Time, planning to spend every one of them with you. Time asked how I intended to pay it back. I offered all the springs, summers, and autumns we’ll spend growing old together.",
+        "ja": "時間に内緒で、冬を100回分借りてきた。全部、君と過ごすつもり。何で返すのかと聞かれたから、これから二人で歳を重ねていく春と夏と秋で返します、と答えた。",
+        "es": "Le pedí prestados al tiempo cien inviernos para pasar cada uno de ellos contigo. Me preguntó cómo pensaba devolverlos. Le ofrecí todas las primaveras, veranos y otoños en los que iremos envejeciendo juntos."
+      }
     }
   ],
   "coworker": [
@@ -200,6 +351,56 @@
         "ja": "来年は給料アップ、会議半減、休暇倍増をお願いします、とサンタさんに願った。願い事リストを読んだサンタさんは、無言で転職サイトを開いた。",
         "es": "Le pedí a Papá Noel un aumento de sueldo, menos reuniones y el doble de vacaciones para el próximo año. Leyó mi lista de deseos y abrió LinkedIn en silencio.",
         "zh-CN": "我向圣诞老人许愿，希望明年工资上涨、会议减少、假期翻倍。他看完我的愿望清单，默默打开了招聘软件。"
+      }
+    },
+    {
+      "id": "3-coworker",
+      "title": {
+        "en": "Out of office",
+        "zh-CN": "假期免打扰",
+        "ja": "退勤後は連絡ゼロ",
+        "es": "Fuera de la oficina"
+      },
+      "emojis": [
+        "🎅",
+        "💰",
+        "☕",
+        "💻",
+        "🔕",
+        "🏖️",
+        "😎",
+        "🎄"
+      ],
+      "message": {
+        "zh-CN": "圣诞节到了，祝你拥有圣诞老人的工作频率、老板的收入水平、退休人员的精神状态，以及永远不会响起的工作群。",
+        "en": "May your Christmas be merry, your coffee be strong, your meetings be canceled, and your out-of-office reply be respected as a legally binding document.",
+        "ja": "クリスマスの願い事は、残業ゼロ、有給取り放題、ボーナス増額、そして退勤後の業務連絡ゼロ。サンタさん、今年こそよろしくお願いします。",
+        "es": "Que esta Navidad te traiga un buen sueldo, vacaciones de verdad, café gratis y un jefe que entienda que «fuera de la oficina» significa exactamente eso."
+      }
+    },
+    {
+      "id": "4-coworker",
+      "title": {
+        "en": "The 3 p.m. sigh",
+        "zh-CN": "下午三点的叹气",
+        "ja": "午後のため息",
+        "es": "El suspiro de media tarde"
+      },
+      "emojis": [
+        "💻",
+        "💰",
+        "☕",
+        "🕒",
+        "😮‍💨",
+        "🤝",
+        "🌷",
+        "✨"
+      ],
+      "message": {
+        "zh-CN": "我原本以为上班最大的意义是赚钱，后来发现还有一个隐藏福利：在那些想辞职的下午，有人能听懂我叹气的标点符号。谢谢你，让谋生的日子偶尔也像生活。",
+        "en": "I thought the best thing about work was getting paid. Turns out there’s another perk: having someone who understands the exact meaning of my 3 p.m. sigh. Thanks for making the days we spend earning a living feel a little more like actually living.",
+        "ja": "仕事の一番のメリットは給料だと思っていた。でも、辞めたくなる午後に、ため息ひとつで気持ちを分かってくれる人がいるのも、隠れた福利厚生かもしれない。働く毎日を少し楽しくしてくれて、ありがとう。",
+        "es": "Pensaba que lo mejor del trabajo era cobrar. Luego descubrí otro beneficio: tener a alguien que entiende perfectamente mis suspiros de media tarde. Gracias por hacer que ganarse la vida también se parezca un poquito a vivir."
       }
     }
   ],
@@ -252,6 +453,56 @@
         "es": "Le pedí al universo que mamá dejara de cumplir años. Atención al cliente me dijo que no podían detener el tiempo. Pues entonces, borren todas sus preocupaciones y copien y peguen su felicidad diez mil veces.",
         "zh-CN": "我向宇宙申请暂停妈妈的年龄增长，工作人员说时间无法停止。那就麻烦把她的烦恼删掉，把快乐复制粘贴一万遍。"
       }
+    },
+    {
+      "id": "3-mom",
+      "title": {
+        "en": "A whole day off",
+        "zh-CN": "妈妈今天休息",
+        "ja": "お母さんの休日",
+        "es": "Un día solo para mamá"
+      },
+      "emojis": [
+        "👩",
+        "🎁",
+        "🛏️",
+        "☕",
+        "🍽️",
+        "🛋️",
+        "💐",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "妈妈总说自己什么都不缺，所以今年我决定送你一份特别的礼物：不用操心的早晨、不用忙碌的晚餐，以及可以理直气壮偷懒的一整天。",
+        "en": "Mom, you always say you don’t need anything. So this Christmas, I wish you breakfast in bed, dinner you didn’t have to cook, and an entire day where someone else handles everything.",
+        "ja": "お母さんはいつも「何もいらないよ」って言うから、今年のプレゼントは家事のお休み。温かいお茶を飲んで、好きなテレビを見て、今日は思いっきりのんびりしてね。",
+        "es": "Mamá, como siempre dices que no necesitas nada, esta Navidad te deseo una sobremesa sin prisas, una cena que no tengas que preparar y un día entero dedicado solo a ti."
+      }
+    },
+    {
+      "id": "4-mom",
+      "title": {
+        "en": "The biggest strawberry",
+        "zh-CN": "最大的那颗草莓",
+        "ja": "一番大きないちご",
+        "es": "La fresa más grande"
+      },
+      "emojis": [
+        "👩",
+        "🍓",
+        "🍽️",
+        "🧸",
+        "🏠",
+        "🌍",
+        "🥹",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "小时候，你总把最大的那颗草莓留给我。后来我走过很多地方，吃过很多甜的东西，却发现世界上最甜的那一口，早就在童年的餐桌上被你偷偷预订了。",
+        "en": "When I was little, you always saved the biggest strawberry for me. I’ve traveled far and tasted so many sweet things since then. But the sweetest bite in the world was already waiting for me at our kitchen table, saved by you.",
+        "ja": "子どもの頃、お母さんはいつも一番大きないちごを私にくれた。大人になって、いろんな場所でおいしいものを食べたけれど、世界で一番甘いひと口は、あの頃の食卓にあったんだね。",
+        "es": "Cuando era peque, siempre me guardabas la fresa más grande. Desde entonces he recorrido muchos lugares y probado muchas cosas dulces. Pero el bocado más dulce del mundo ya me lo habías reservado tú, en la mesa de nuestra casa."
+      }
     }
   ],
   "dad": [
@@ -302,6 +553,56 @@
         "ja": "長年の観察で、お父さんの超能力が判明しました。「無駄遣いするなよ」と言いながら、こっそり一番いいものを私に残してくれること。愛情表現がちょっと苦手な、わが家のスーパーヒーローへ。メリークリスマス。",
         "es": "Tras años de observación, he descubierto el superpoder de papá: decirme que no malgaste el dinero mientras guarda discretamente lo mejor para mí. Feliz Navidad al superhéroe de la familia que peor sabe expresar sus sentimientos.",
         "zh-CN": "经过多年观察，我发现爸爸拥有一种超能力：嘴上说着别乱花钱，转身就偷偷把最好的东西留给我。圣诞快乐，我家最不擅长表白的超级英雄。"
+      }
+    },
+    {
+      "id": "3-dad",
+      "title": {
+        "en": "Drive safe",
+        "zh-CN": "到家发个消息",
+        "ja": "着いたら連絡して",
+        "es": "Avísame cuando llegues"
+      },
+      "emojis": [
+        "👨",
+        "📱",
+        "💬",
+        "🚗",
+        "🏠",
+        "📍",
+        "🛡️",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "爸爸的手机里没有多少表情包，聊天记录也没有多少甜言蜜语。但每次问我到家没有，都像是在给我的人生安装一个安全定位系统。",
+        "en": "Dad may not send heart emojis or write long emotional texts, but every “Drive safe” and “Text me when you get home” is basically a love letter in Dad language.",
+        "ja": "お父さんのLINEは短い。「気をつけて」「着いたら連絡して」。昔はそっけないと思っていたけど、今ではそれがお父さんなりの愛情表現だと分かる。",
+        "es": "Papá no suele mandar corazones ni mensajes demasiado sentimentales. Pero cada «avísame cuando llegues» y cada «ten cuidado» es su manera particular de decir «te quiero»."
+      }
+    },
+    {
+      "id": "4-dad",
+      "title": {
+        "en": "Dad could fix anything",
+        "zh-CN": "爸爸总有办法",
+        "ja": "お父さんなら直せる",
+        "es": "Papá lo arreglaba todo"
+      },
+      "emojis": [
+        "👨",
+        "🔧",
+        "🧸",
+        "💡",
+        "😢",
+        "🩹",
+        "🦸",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "小时候总觉得爸爸什么都能修好，坏掉的玩具、不亮的灯，还有我哭得乱七八糟的下午。现在才知道，你也不是无所不能，只是每次轮到我，你都舍不得说自己不会。",
+        "en": "As a kid, I thought Dad could fix anything: broken toys, flickering lights, and afternoons ruined by tears. Now I know you weren’t actually a superhero. You just never wanted to say “I can’t” when it came to me.",
+        "ja": "子どもの頃、お父さんは何でも直せると思っていた。壊れたおもちゃも、つかなくなった電気も、泣いてばかりいた私の午後も。今なら分かるよ。何でもできたんじゃなくて、私のために何とかしようとしてくれていたんだね。",
+        "es": "De peque pensaba que papá podía arreglarlo todo: los juguetes rotos, las luces estropeadas y hasta mis tardes llenas de lágrimas. Ahora sé que no podías hacerlo todo. Simplemente, cuando se trataba de mí, nunca querías decir «no puedo»."
       }
     }
   ],
@@ -354,6 +655,56 @@
         "es": "Si existe otra vida, espero que volvamos a ser hermanos. No es que vaya a echarte tanto de menos. Es que recopilar los secretos vergonzosos de otra persona desde cero da demasiada pereza.",
         "zh-CN": "如果有下辈子，我希望我们还能做兄弟姐妹。倒不是因为有多舍不得你，主要是换个人还得重新收集黑历史，太麻烦了。"
       }
+    },
+    {
+      "id": "3-sibling",
+      "title": {
+        "en": "Shared childhood",
+        "zh-CN": "同一份童年存档",
+        "ja": "同じ子ども時代",
+        "es": "La misma infancia"
+      },
+      "emojis": [
+        "👫",
+        "📺",
+        "🍪",
+        "⚔️",
+        "📸",
+        "🧸",
+        "🫂",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "小时候我们争遥控器、争零食、争谁才是爸妈最喜欢的小孩。长大以后才发现，原来你是唯一一个和我拥有同一份童年存档的人。",
+        "en": "We fought over the remote, the last cookie, and who was Mom’s favorite. Now I realize you’re the only person who remembers the same childhood I do. That’s pretty special. Still taking the last cookie, though.",
+        "ja": "子どもの頃はテレビのリモコンも、おやつも、親の隣の席も取り合ったよね。大人になって気づいた。同じ子ども時代を覚えているって、すごく特別なことなんだね。でも最後のおやつは譲りません。",
+        "es": "De pequeños discutíamos por el mando de la tele, el último dulce y quién era el favorito de nuestros padres. Ahora entiendo que compartir los mismos recuerdos de infancia es un regalo. Eso sí, el último dulce sigue siendo mío."
+      }
+    },
+    {
+      "id": "4-sibling",
+      "title": {
+        "en": "The seat beside me",
+        "zh-CN": "旁边的位置留给你",
+        "ja": "隣の席は君のもの",
+        "es": "El asiento de al lado"
+      },
+      "emojis": [
+        "🎬",
+        "🎞️",
+        "🧸",
+        "🍿",
+        "🎟️",
+        "💺",
+        "🥹",
+        "🫂"
+      ],
+      "message": {
+        "zh-CN": "如果童年是一家已经停业的电影院，那你就是唯一一个和我看过所有场次的人。虽然当年你总抢我的爆米花，但以后如果有机会重映，旁边的位置还是留给你。",
+        "en": "If childhood were a movie theater that had closed down, you’d be the only person who watched every screening with me. You always stole my popcorn, but if those movies ever come back, the seat beside me is still yours.",
+        "ja": "子ども時代が閉館した映画館だとしたら、君はすべての上映を一緒に見た唯一の人。いつも私のポップコーンを横取りしてたけど、もし再上映があるなら、隣の席はやっぱり君のために取っておくよ。",
+        "es": "Si la infancia fuera un cine que ya cerró sus puertas, tú serías la única persona que vio conmigo todas las películas. Siempre me robabas las palomitas, pero si algún día vuelven a proyectarlas, el asiento de al lado seguirá siendo tuyo."
+      }
     }
   ],
   "family": [
@@ -404,6 +755,56 @@
         "ja": "サンタさんが家族の集まりに新しいルールを発表しました。カロリー計算禁止、プライベートの詮索禁止、プレゼントの遠慮禁止、幸せの上限設定禁止。違反者は皿洗い担当です。",
         "es": "Papá Noel ha publicado las nuevas normas para las reuniones familiares: prohibido contar calorías, interrogar sobre la vida privada, rechazar regalos y poner límites a la felicidad. Quien incumpla las normas tendrá que lavar los platos.",
         "zh-CN": "圣诞老人发布了最新家庭聚会守则：吃饭不许算热量，聊天不许查户口，红包不许客气，快乐不许限量。违反规定者负责洗碗。"
+      }
+    },
+    {
+      "id": "3-family",
+      "title": {
+        "en": "Forward to the North Pole",
+        "zh-CN": "转发给北极",
+        "ja": "サンタさんに転送",
+        "es": "Derivado al Polo Norte"
+      },
+      "emojis": [
+        "🏠",
+        "🍽️",
+        "🍰",
+        "👨‍👩‍👧‍👦",
+        "😂",
+        "💬",
+        "📮",
+        "🎅"
+      ],
+      "message": {
+        "zh-CN": "愿我们家的餐桌永远坐得满满当当，饭菜永远热气腾腾。至于那些让人尴尬的人生问题，建议统一打包送给圣诞老人处理。",
+        "en": "May our holiday table always be full of good food, loud laughter, and people we love. Any awkward questions about our life choices can be forwarded directly to the North Pole.",
+        "ja": "今年もみんなでおいしいご飯を囲んで、たくさん笑えますように。クリスマスケーキは大歓迎ですが、結婚や仕事についての質問はサンタさんに転送させていただきます。",
+        "es": "Que nunca falten las risas, la buena comida y las largas sobremesas en familia. Las preguntas incómodas sobre bodas, hijos y trabajo quedan oficialmente derivadas al Polo Norte."
+      }
+    },
+    {
+      "id": "4-family",
+      "title": {
+        "en": "Everyone at the table",
+        "zh-CN": "桌旁一个都不少",
+        "ja": "食卓を囲むみんな",
+        "es": "Que no falte nadie"
+      },
+      "emojis": [
+        "🎄",
+        "🧸",
+        "🍽️",
+        "🍰",
+        "🏠",
+        "🕯️",
+        "🫂",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "小时候总盼着过节，因为桌上有吃不完的好东西。长大以后还是盼着过节，只不过最想要的已经不是桌上的东西，而是坐在桌子旁边的那些人，一个都不少。",
+        "en": "As a kid, I looked forward to Christmas because the table was filled with wonderful things to eat. I still look forward to it now. Only this time, what matters most isn’t what’s on the table, but who’s sitting around it. Every single one of you.",
+        "ja": "子どもの頃は、ごちそうがたくさん並ぶから、みんなで集まる日が楽しみだった。大人になった今も楽しみだけど、一番楽しみにしているのは料理じゃなくて、食卓を囲むみんなの顔。これからも、一人も欠けることなく集まれますように。",
+        "es": "De peque esperaba las fiestas por todas las cosas deliciosas que habría en la mesa. Hoy sigo esperándolas con ilusión, pero lo que más deseo ya no es lo que hay sobre la mesa, sino ver a todas las personas que se sientan alrededor. Que no falte nadie."
       }
     }
   ]

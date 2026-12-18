@@ -280,19 +280,27 @@ for(let i=0;i<3;i++)assert.equal(new Set(allAnswers.map(a=>translatedClues[a][i]
 const guideDictionary=Object.fromEntries(read("guide-translations.txt").trim().split(/\r?\n/).map(line=>{const [key,...labels]=line.split("|");return [key,labels]}));
 const recipientWishPresets=require('./src/recipient-wish-presets.json');
 const wishLocales=['en','zh-CN','ja','es'];
+const secretWishCards=require('./src/secret-wish-cards.json');
+assert.deepEqual(Object.keys(secretWishCards).sort(),['crush','lover']);
+for(const card of Object.values(secretWishCards)){
+ assert(wishLocales.every(lang=>card.message[lang]?.length<=260&&card.message[lang].trim()));
+ assert(card.emojis.length>=5&&card.emojis.length<=10&&sceneIds.includes(card.deck));
+ assert(/^SECRET CARD · 0(?:09|10)$/.test(card.ref));
+}
 assert.deepEqual(new Set(Object.keys(recipientWishPresets)),roleKeys);
 const presetIds=new Set();
 for(const [role,choices] of Object.entries(recipientWishPresets)){
- assert.equal(choices.length,2);
+ assert.equal(choices.length,4);
  for(const {id,title,message,emojis} of choices){
   assert(!presetIds.has(id)&&id.endsWith('-'+role));
   presetIds.add(id);
-  assert(wishLocales.every(lang=>title[lang]&&message[lang]?.length<=240&&message[lang].trim()));
+  assert(wishLocales.every(lang=>title[lang]&&message[lang]?.length<=260&&message[lang].trim()));
   assert(emojis.length>=5&&emojis.length<=10);
  }
 }
 const localeData=[
  'const recipientWishPresets='+json(recipientWishPresets)+';',
+ 'const secretWishCards='+json(secretWishCards)+';',
  'const uiLocaleIndex='+JSON.stringify({en:-1,'zh-CN':0,ja:1,es:2})+';',
  'const uiDictionary='+JSON.stringify({...languageMode.dict,...guideDictionary,...translatedClues}).replaceAll('<','\\u003c')+';',
  'const localizedWishes='+JSON.stringify(languageMode.localized).replaceAll('<','\\u003c')+';'

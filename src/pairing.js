@@ -58,6 +58,11 @@ for(const pack of Object.values(localizedWishes))for(const [key,lines] of Object
 for(const [key,choices] of Object.entries(recipientWishPresets)){
  for(const {message} of choices)for(const line of Object.values(message))matchedMessages.set(line,presetArt[key]);
 }
+// These authored messages keep their matching illustration when a drawn card
+// is shared, but are deliberately excluded from the normal template list.
+for(const {message,deck} of Object.values(secretWishCards)){
+ for(const line of Object.values(message))matchedMessages.set(line,deck);
+}
 const printIds=[...sceneNotes.keys()];
 const nextPlainScene=stationeryBag(printIds.length);
 function chooseAnother(items,previous){
@@ -74,12 +79,19 @@ function pairArtwork(id,preferred=state.coverIndex){
  setCoverIndex(matchingCover(id,preferred));
  setDesign(id);
 }
-function newDelivery(key){
+const secretDrawChance=.02;
+function secretWishFor(key,fromBlindBox,random=Math.random){
+ if(!fromBlindBox||!Object.hasOwn(secretWishCards,key)||random()>=secretDrawChance)return null;
+ const card=secretWishCards[key];
+ return {message:card.message[activeLanguage]||card.message.en,emojis:[...card.emojis],deck:card.deck,ref:card.ref};
+}
+function newDelivery(key,fromBlindBox=false){
  state.clue=null;state.opening='envelope';state.emojiManual=false;
  const role=ROLES[key], list=templatesFor(role);
  // A classic jacket has no printed subject. Give it its own independent rotation.
  // Half of classic cards use a recipient-specific pick, including localized presets.
- let t;
+ let t=secretWishFor(key,fromBlindBox);
+ if(t){applyTemplate(role,t,true);return}
  if(state.classic&&Math.random()<.5)t=chooseAnother(list,state.message);
  else {
   const deck=state.classic?printIds[nextPlainScene(printIds.indexOf(design))]:pairedIllustration(state.coverIndex);

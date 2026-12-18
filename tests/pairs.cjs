@@ -13,8 +13,8 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  const code=part('const ROLES = {','const uiOriginals=')+
   part('const postmarkCount=18','function textToEmojis(')+part('const deckNames=','let applied=null')+
   part('const specials=','function showClue(');
- vm.runInContext(code+';this.catalog={sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor};',api);
- const {sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor}=api.catalog;
+ vm.runInContext(code+';this.catalog={sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor,secretWishFor};',api);
+ const {sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor,secretWishFor}=api.catalog;
  const seen=new Set(),art=new Set(pairs.map(p=>p.id));
  assert.equal(art.size,58);assert.equal(pairs.length,60);
  assert.deepEqual(art,new Set(sceneNotes.keys()));
@@ -30,6 +30,35 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
   vm.runInContext('activeLanguage='+JSON.stringify(lang),api);
   for(const role of Object.values(ROLES)){
    for(const t of templatesFor(role))assert.equal(matchedMessages.get(t.message),t.deck);
+  }
+  const hidden=require('../src/secret-wish-cards.json');
+  for(const role of Object.values(ROLES)){
+   const k=role.key,card=hidden[k];
+   assert.equal(secretWishFor(k,false,()=>0),null);
+   assert.equal(secretWishFor(k,true,()=>.02),null);
+   const won=secretWishFor(k,true,()=>0);
+   if(!card){assert.equal(won,null);continue}
+   assert.equal(won.message,card.message[lang]);
+   assert.equal(won.ref,card.ref);
+   assert.equal(won.deck,card.deck);
+   assert.deepEqual([...won.emojis],card.emojis);
+   assert(!templatesFor(role).some(t=>t.message===won.message||t.ref===won.ref));
+   const payload=api.decodePayload(api.encodePayload({deck:won.deck,k,coverIndex:0,m:won.message,e:won.emojis,r:won.ref}));
+   assert.equal(payload.m,card.message[lang]);
+   assert.equal(payload.r,card.ref);
+   api.restorePair(payload);
+   assert.equal(payload.deck,card.deck);
+   vm.runInContext('var saveRandomForSecret=Math.random; Math.random=()=>0;',api);
+   try{
+    api.state.classic=false;
+    api.newDelivery(k);
+    assert.notEqual(api.state.message,card.message[lang]);
+    api.newDelivery(k,true);
+    assert.equal(api.state.message,card.message[lang]);
+    assert.equal(api.state.ref,card.ref);
+    assert.equal(api.design,card.deck);
+   }finally{vm.runInContext('Math.random=saveRandomForSecret;',api)}
+
   }
   pairs.forEach(({id},i)=>{
    api.state.classic=false;api.state.coverIndex=i;

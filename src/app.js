@@ -1206,7 +1206,7 @@ function openBlindBox(avoidCurrentRole,event){
  const key=(!avoidCurrentRole&&select.value)||pool[Math.floor(Math.random()*pool.length)],role=ROLES[key];
  const draw=shuffleDraws==='accordion'?accordionDraw():null;
  drawStationery(draw?.roll);
- newDelivery(key);
+ newDelivery(key,true);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
   unfold(false,prePic);
@@ -2496,7 +2496,7 @@ const talking=screenResult.querySelector('.voiceBtn');
 talking.before(row);row.append(btnResultCustomize,talking);
 btnResultCustomize.textContent='Edit card';
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
-const titles=['Recipient','Message','Signature'], limits=[28,240,32];
+const titles=['Recipient','Message','Signature'], limits=[28,260,32];
 const cover=resultCard.querySelector('.village');
 const palette=['#9d3024','#193f38','#30578c','#905b15'];
 let snapshot=null,activeText,storedRange;
