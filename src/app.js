@@ -1894,7 +1894,7 @@ const wandIcon='<svg class="voice-wand-icon" width="21" height="21" viewBox="0 0
 const voicePortrait=document.createElement('img');
 voicePortrait.className='voice-portrait';voicePortrait.alt='';voicePortrait.hidden=true;
 let voicePortraitUrl=null,voicePortraitRun=0,voicePortraitRevision=0,voiceCardData=null,voiceCardOwner=false;
-let voicePortraitReady=Promise.resolve(false),voicePlayRequest=0;
+let voiceEndedDuringEntrance=null,voiceStartTimer,preferVoiceDevice=false;
 function clearVoicePortrait(){
  voicePortraitRun++;voicePortraitRevision++;voicePortrait.onload=null;voicePortrait.onerror=null;
  if(voicePortraitUrl)URL.revokeObjectURL(voicePortraitUrl);
@@ -1904,19 +1904,17 @@ function drawVoicePortrait(data){
  clearVoicePortrait();
  const run=voicePortraitRun;
  stage.hidden=true;fallback.hidden=false;
- voicePortraitReady=makePicture(data,false,true).then(blob=>new Promise(resolve=>{
-  if(run!==voicePortraitRun||!spell.open){resolve(false);return}
+ makePicture(data,false,true).then(blob=>{
+  if(run!==voicePortraitRun||!spell.open)return;
   voicePortraitUrl=URL.createObjectURL(blob);
   voicePortrait.onload=()=>{
-   if(run!==voicePortraitRun||!spell.open){resolve(false);return}
+   if(run!==voicePortraitRun||!spell.open)return;
    voicePortraitRevision++;
    if(!spell.classList.contains('live')&&!voiceEntrance&&!voiceSpent)showVoiceRest();
    else if(letterUnavailable&&!voiceSpent)showPaperCard();
-   resolve(true);
   };
-  voicePortrait.onerror=()=>resolve(false);
   voicePortrait.src=voicePortraitUrl;
- })).catch(()=>false);
+ }).catch(()=>{});
 }
 function voiceSharePayload(data,style){
  return {...data,voice:true,v:[0,1,2].includes(style)?style:0};
@@ -2001,7 +1999,7 @@ function drawSpellSnow(ms){
 }
 addEventListener('resize',()=>{if(spell.open)resizeSpellSnow()});
 spell.append(spellSnow,paper,rig);rig.append(stage,fallback,voicePortrait);fallback.hidden=true;
-let originCard,flightRect,paperFlight,turning=false,progress=0,waitSpeak;
+let originCard,flightRect,paperFlight,turning=false,progress=0;
 let voiceEntrance=false,pendingFolioVoice=null;
 /* @embed voice-interaction.js */
 function voiceSwallowPose(t){
@@ -2044,7 +2042,8 @@ function fly(to){
   voiceEntrance=false;
   if(to){
    paper.style.visibility='hidden';
-   if(spell.open&&!turning)speakLetter();
+   if(voiceEndedDuringEntrance===voiceRun)endHowler(voiceRun);
+   else if(!spell.classList.contains('live'))showVoiceRest();
   }else{
    originCard.style.visibility='';paper.replaceChildren();spell.close();turning=false;
   }
@@ -2055,7 +2054,7 @@ function home(){
  if(turning||!spell.open)return;
  if(voiceSpent){originCard.style.visibility='';spell.close();return}
  clearHowlerShards();releaseLook();
- turning=true;voiceEntrance=true;clearTimeout(waitSpeak);halt(true);
+ turning=true;voiceEntrance=true;halt(true);
  const landing=originCard.getBoundingClientRect();if(!voiceReturnFolio&&landing.width>0&&landing.height>0)flightRect=landing;
  paper.style.visibility='';fly(0);
 }
@@ -2078,7 +2077,7 @@ function startFoldVoice(el){
  }
  progress=0;voiceEntrance=true;restingVoice=true;
  paper.inert=true;spell._opener=document.activeElement;spell.showModal();drawVoicePortrait(voiceCardData);resizeSpellSnow();syncSnow();el.style.visibility='hidden';mouth(0);fly(1);
- play.textContent='Stop';
+ speakLetter();
 }
 
 let renderLetter,level=0,letterFrame=0,letterRendering=false,letterUnavailable=false,restingVoice=true;
@@ -2234,7 +2233,7 @@ function buildLetter(){
  }
 }
 function halt(keepHowler=false){
- voiceRun++;cancelAnimationFrame(frame);disconnectNarration?.();disconnectNarration=null;if(source){source.onended=null;source.pause();source.removeAttribute("src");source=null}
+ voiceRun++;clearTimeout(voiceStartTimer);voiceEndedDuringEntrance=null;cancelAnimationFrame(frame);disconnectNarration?.();disconnectNarration=null;if(source){source.onended=source.onerror=null;source.pause();source.removeAttribute("src");source=null}
  if(utter){utter=null;speechSynthesis.cancel()}
  spell.classList.remove('live');if(!keepHowler){showVoiceRest();mouth(0)}play.textContent='Play again';info.textContent='Choose a reading style';
 }
@@ -2259,48 +2258,57 @@ window.addEventListener('pagehide',()=>{_audioUrls.forEach(u=>URL.revokeObjectUR
 let disconnectNarration;
 const synth=window.speechSynthesis;
 synth?.getVoices();
+// Start playback inside the user's tap. Waiting for the illustration or
+// entrance animation here loses the media gesture on iOS.
 function speakLetter(){
- const request=++voicePlayRequest,run=voiceRun;
- if(voicePortrait.complete&&voicePortrait.naturalWidth)return speakLetterNow();
- info.textContent='Preparing voice card…';
- let deadline;
- const fallbackWait=new Promise(resolve=>{deadline=setTimeout(resolve,3000)});
- Promise.race([voicePortraitReady,fallbackWait]).then(()=>{
-  clearTimeout(deadline);
-  if(request===voicePlayRequest&&run===voiceRun&&spell.open&&!turning)speakLetterNow();
- });
-}
-function speakLetterNow(){
  const language=/\p{Script=Hiragana}|\p{Script=Katakana}/u.test(voiceText)?'ja-JP':/\p{Script=Han}/u.test(voiceText)?'zh-CN':activeLanguage==='es'?'es-ES':'en-US';
- halt(!restingVoice);delete info.dataset.error;const id=voiceRun;
- const fail=()=>{if(id===voiceRun){halt();info.dataset.error='1';info.textContent='No voice available for this text. Check your device speech settings.'}};
- spell.classList.add('live');play.textContent='Stop';info.textContent='Preparing voice…';
- const style=narrationStyles[tone]||narrationStyles[0];
- function device(){
- if(id!==voiceRun)return;
- if(!synth)return fail();
- try{
- const u=utter=new SpeechSynthesisUtterance(voiceText);
- const best=chooseNarrator(synth.getVoices(),language,style);
- if(best)u.voice=best;
- u.lang=best?.lang||language;styleDeviceReading(u,style);
- u.onstart=()=>{if(id!==voiceRun)return;info.textContent='Reading aloud';showVoiceHowler();const tick=()=>{mouth(.51+.34*Math.sin(performance.now()/65));frame=requestAnimationFrame(tick)};tick()};
- u.onerror=fail;u.onend=()=>{if(id===voiceRun){utter=null;endHowler(id)}};
- synth.speak(u)
- }catch{fail()}
+ halt(voiceEntrance||!restingVoice);delete info.dataset.error;const id=voiceRun;
+ const fail=message=>{if(id===voiceRun){halt(voiceEntrance);info.dataset.error='1';info.textContent=message}};
+ const blocked=()=>fail('Voice could not start. Tap Play again to retry.');
+ function started(){
+  if(id!==voiceRun)return false;
+  clearTimeout(voiceStartTimer);info.textContent='Reading aloud';
+  if(!voiceEntrance)showVoiceHowler();
+  return true;
  }
- if(!Object.hasOwn(readings,voiceText))return device();
+ function finished(){
+  if(id!==voiceRun)return;
+  clearTimeout(voiceStartTimer);
+  if(voiceEntrance){voiceEndedDuringEntrance=id;return}
+  endHowler(id);
+ }
+ spell.classList.add('live');play.textContent='Stop';info.textContent='Preparing voice…';
+ voiceStartTimer=setTimeout(blocked,5200);
+ const style=narrationStyles[tone]||narrationStyles[0];
+ if(preferVoiceDevice||!Object.hasOwn(readings,voiceText)){
+  if(!synth||!window.SpeechSynthesisUtterance)return fail('No voice available for this text. Check your device speech settings.');
+  try{
+   const u=utter=new SpeechSynthesisUtterance(voiceText);
+   const best=chooseNarrator(synth.getVoices(),language,style);
+   if(best)u.voice=best;
+   u.lang=best?.lang||language;styleDeviceReading(u,style);
+   u.onstart=()=>{if(!started())return;const tick=()=>{if(id!==voiceRun)return;mouth(.51+.34*Math.sin(performance.now()/65));frame=requestAnimationFrame(tick)};tick()};
+   u.onerror=blocked;u.onend=()=>{if(id===voiceRun){utter=null;finished()}};
+   synth.speak(u);
+  }catch{blocked()}
+  return;
+ }
  const [clip,levels]=readings[voiceText];
- const sound=source=new Audio(getAudioUrl(voiceText,clip));
- styleRecording(sound,style);disconnectNarration=connectNarration(sound,style);
- sound.onended=()=>{if(id===voiceRun){source=null;endHowler(id)}};
- sound.play().then(()=>{
- if(id!==voiceRun)return;
- info.textContent='Reading aloud';showVoiceHowler();
- function tick(){if(id!==voiceRun)return;mouth(Math.min(1,1.26*(levels[Math.floor(sound.currentTime*25)]||0)/100));frame=requestAnimationFrame(tick)}tick()
- }).catch(device)
+ try{
+  const sound=source=new Audio(getAudioUrl(voiceText,clip));
+  styleRecording(sound,style);
+  const appleTouch=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!appleTouch)disconnectNarration=connectNarration(sound,style);
+  const failedClip=()=>{if(id===voiceRun){preferVoiceDevice=Boolean(synth&&window.SpeechSynthesisUtterance);blocked()}};
+  sound.onerror=failedClip;
+  sound.onended=()=>{if(id===voiceRun){source=null;finished()}};
+  Promise.resolve(sound.play()).then(()=>{
+   if(!started())return;
+   function tick(){if(id!==voiceRun)return;mouth(Math.min(1,1.26*(levels[Math.floor(sound.currentTime*25)]||0)/100));frame=requestAnimationFrame(tick)}tick();
+  },failedClip);
+ }catch{blocked()}
 }
-modes.forEach((b,i)=>b.onclick=()=>{if(turning||voiceEntrance)return;prepareNarrator();clearHowlerShards();clearTimeout(waitSpeak);selection=i;styleVoice(i);speakLetter()});
+modes.forEach((b,i)=>b.onclick=()=>{if(turning||voiceEntrance)return;prepareNarrator();clearHowlerShards();selection=i;styleVoice(i);speakLetter()});
 play.onclick=()=>{if(progress<1||turning||voiceEntrance)return;if(spell.classList.contains('live'))halt();else{prepareNarrator();clearHowlerShards();speakLetter()}};
 spell.onclose=()=>{
  cancelAnimationFrame(paperFlight);voiceEntrance=false;clearHowlerShards();releaseLook();halt();clearVoicePortrait();voiceCardData=null;
@@ -2316,7 +2324,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  (section===screenResult?exportRow:section.querySelector('.photoAction')).before(b);
  b.onclick=()=>{
  const d=section===screenUnwrap?state.unwrapData:null;
- voiceCardOwner=!d;voiceCardData=d||cardData();
+ voiceCardOwner=!d;voiceCardData=d||cardData();preferVoiceDevice=false;
  voiceText=voiceCardData.m.slice(0,380);
  pick('blockquote').textContent=voiceText;
  styleVoice([0,1,2].includes(d?.v)?d.v:selection);

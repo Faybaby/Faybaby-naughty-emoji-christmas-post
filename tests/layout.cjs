@@ -150,7 +150,8 @@ for(const page of [html,offline]){
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('paintHowlerPostcard(ctx,voicePortrait,page.width,page.height)'));
  a(page.includes('lastPortrait!==voicePortraitRevision'));
- a(page.includes('Promise.race([voicePortraitReady,fallbackWait])'));
+ a(!page.includes('Promise.race([voicePortraitReady,fallbackWait])'));
+ a.match(page,/function startFoldVoice\(el\)[\s\S]*?fly\(1\);\s*speakLetter\(\);/);
  const portraitCode=page.slice(page.indexOf('function paintHowlerPostcard('),page.indexOf('function buildLetter('));
  const paintPortrait=vm.runInNewContext(portraitCode+';paintHowlerPostcard');
  let drawn;
@@ -204,7 +205,7 @@ for(const page of [html,offline]){
 
  a(page.includes('christmasMusic.voice(true)'));
  a(page.includes('christmasMusic.voice(false)'));
- a(page.includes('source=null;endHowler(id)'));
+ a(page.includes('source=null;finished()'));
  a(page.includes('document.body.append(btnResultHome)'));
  a(/body > #btn-result-home\{[\s\n]*position:fixed;top:var\(--lang-top/.test(page));
  a(page.includes('body:not(:has(#screen-result:not(.hidden,.writing))) > #btn-result-home{display:none}'));
@@ -361,7 +362,7 @@ for(const page of [html,offline]){
   a(pieces.some(i=>flight(i,.42).y<.1),'reach the top of the scene');
   a(pieces.some(i=>flight(i,.95).y>.9),'fall below the letter');
  }
- a.equal((page.match(/'Reading aloud';showVoiceHowler\(\)/g)||[]).length,2);
+ a(page.includes("if(!voiceEntrance)showVoiceHowler();"));
  a(page.includes("spell.classList.remove('live');if(!keepHowler){showVoiceRest();mouth(0)}"));
  a(!page.includes('for(let n=0;n<48;n++)'));
  a(page.includes('if(back)unboxInsert.append(back)'));
@@ -703,3 +704,45 @@ for(const page of [html,offline]){
  a.match(page,/folioDesk\.classList\.remove\('portrait-fold-desk'\)/);
 }
 console.log('PASS portrait unfolding on four narrow stage sizes, preserving aspect ratio and desktop perspective.');
+
+// Real shipped voice handlers, with a media policy that rejects off-tap playback.
+(async()=>{
+ for(const page of [html,offline]){
+  const program=page.slice(page.indexOf('function speakLetter(){'),page.indexOf('modes.forEach((b,i)=>b.onclick',page.indexOf('function speakLetter(){')));
+  const fixture=({preset=false,blocked=false,apple=true}={})=>{
+   let tap=false,connections=0;
+   const calls=[],timers=new Map(),present=new Set();
+   let serial=0,media,utterance;
+   class DeviceSpeech{constructor(text){this.text=text}}
+   const ctx={
+    activeLanguage:'en',tone:0,voiceText:preset?'Preset greeting':'A custom message',voiceEntrance:true,voiceRun:0,
+    preferVoiceDevice:false,restingVoice:true,voiceEndedDuringEntrance:null,voiceStartTimer:0,
+    info:{dataset:{}},play:{},spell:{classList:{add(k){present.add(k)},remove(k){present.delete(k)}}},
+    halt(){ctx.voiceRun++;ctx.clearTimeout(ctx.voiceStartTimer);present.delete('live');ctx.play.textContent='Play again'},
+    window:{SpeechSynthesisUtterance:DeviceSpeech},SpeechSynthesisUtterance:DeviceSpeech,
+    navigator:{userAgent:apple?'iPhone':'Desktop',platform:'',maxTouchPoints:0},
+    setTimeout(fn){timers.set(++serial,fn);return serial},clearTimeout(id){timers.delete(id)},
+    synth:{getVoices:()=>[],speak(u){a(tap,'device voice must start directly in the tap');calls.push('speech');utterance=u}},
+    Audio:class{constructor(){media=this;this.currentTime=0}play(){a(tap,'recording must start directly in the tap');calls.push('audio');return blocked?Promise.reject(new Error('NotAllowedError')):Promise.resolve()}},
+    narrationStyles:[{}],readings:{'Preset greeting':['base64',[20]]},getAudioUrl:()=>'',styleRecording(){},
+    chooseNarrator(){},styleDeviceReading(){},connectNarration(){connections++},showVoiceHowler(){calls.push('howler')},
+    mouth(){},requestAnimationFrame(){return 1},performance:{now:()=>0},endHowler(){calls.push('end')}
+   };
+   vm.runInNewContext(program,ctx);
+   return {ctx,calls,timers,connections:()=>connections,media:()=>media,utterance:()=>utterance,click(){tap=true;try{ctx.speakLetter()}finally{tap=false}}};
+  };
+  const custom=fixture();custom.click();a.deepEqual(custom.calls,['speech']);
+  custom.utterance().onstart();a.equal(custom.ctx.info.textContent,'Reading aloud');
+  custom.utterance().onend();a.equal(custom.ctx.voiceEndedDuringEntrance,custom.ctx.voiceRun);a.deepEqual(custom.calls,['speech']);
+  const recorded=fixture({preset:true});recorded.click();await new Promise(resolve=>setImmediate(resolve));
+  a.deepEqual(recorded.calls,['audio']);a.equal(recorded.connections(),0);
+  recorded.ctx.voiceEntrance=false;recorded.media().onended();a.deepEqual(recorded.calls,['audio','end']);
+  const desktop=fixture({preset:true,apple:false});desktop.click();await new Promise(resolve=>setImmediate(resolve));a.equal(desktop.connections(),1);
+  const rejected=fixture({preset:true,blocked:true});rejected.click();await new Promise(resolve=>setImmediate(resolve));
+  a.match(rejected.ctx.info.textContent,/Tap Play again/);a.deepEqual(rejected.calls,['audio']);
+  rejected.click();a.deepEqual(rejected.calls,['audio','speech']);
+  const silent=fixture();silent.click();for(const fn of [...silent.timers.values()])fn();
+  a.match(silent.ctx.info.textContent,/Tap Play again/);
+ }
+ console.log('PASS shared voice starts on tap; Apple native audio, speech fallback, silent-start timeout and early finish.');
+})().catch(error=>{console.error(error);process.exitCode=1});
