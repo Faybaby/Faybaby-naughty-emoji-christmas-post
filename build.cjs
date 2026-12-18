@@ -502,4 +502,11 @@ for(const item of fs.readdirSync(output,{withFileTypes:true})){
  fs.writeFileSync(file,html.replace('</head>',tags+'</head>'));
 }
 
+// Social preview variants are not indexable and are omitted from the sitemap.
+const rabbitOutput = output + 'share/rabbit/';
+fs.mkdirSync(rabbitOutput, { recursive: true });
+fs.writeFileSync(rabbitOutput + 'index.html', require('./share/rabbit.cjs')(
+ fs.readFileSync(output + 'index.html', 'utf8'), seo.origin
+));
+
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');
