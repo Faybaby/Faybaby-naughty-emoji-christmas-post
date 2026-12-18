@@ -2882,6 +2882,7 @@ function finishFold({forVoice=false}={}){
  folioHint.textContent='';
  if(folio.open)folio.close();
  folio.style.removeProperty('height');folio.style.removeProperty('top');
+ folioDesk.classList.remove('portrait-fold-desk');
  const card=ctx.friend?unwrapCard:resultCard,sec=ctx.friend?screenUnwrap:screenResult;
  card.classList.remove('asking','solved');card.querySelector('.riddle')?.remove();
  sec.classList.remove('locked');
@@ -2953,6 +2954,7 @@ async function unfold(friend=false,prePicture=null){
   const W=base.width,H=base.height,half=H/2;
   const foldWide=pic.foldWide;
   sheet.classList.toggle('vertical-fold',!foldWide);
+  folioDesk.classList.toggle('portrait-fold-desk',!foldWide);
   const pieces=['upper','lower'].map((key,i)=>{
    const canvas=byId(key).querySelector('canvas');canvas.width=foldWide?W/2:W;canvas.height=foldWide?H:half;
    const g=canvas.getContext('2d');
@@ -2967,14 +2969,11 @@ async function unfold(friend=false,prePicture=null){
   sheet.style.setProperty('--cover',coverColor);
   folio.style.setProperty('--folio-lo',cast[roleIdx]?cast[roleIdx][3]:'#3b2f45');
   let halfHeight;
-  const perspective=parseFloat(getComputedStyle(folioDesk).perspective)||1250;
   function portraitTransform(open){
-   // The hinge is fixed at the seam. Pull the camera back as the near edge
-   // approaches it, then centre the whole sheet as the second panel opens.
-   const angle=179.8*open*Math.PI/180;
-   const scale=perspective/(perspective+halfHeight*Math.sin(angle)+4);
-   const y=-.5*halfHeight*scale*open*open*(3-2*open);
-   return 'translateY('+y+'px) scale3d('+scale+','+scale+','+scale+')';
+   // Orthographic across the hinge: the flap narrows vertically only.
+   // Move the closed half up to centre, then settle the unfolded page.
+   const y=-.5*halfHeight*open*open*(3-2*open);
+   return 'translateY('+y+'px)';
   }
   // Reserve the actual controls height. Keep all answers reachable, including
   // when rotation or the virtual keyboard makes the available area shorter.
@@ -2983,7 +2982,8 @@ async function unfold(friend=false,prePicture=null){
    const dw=folioDesk.clientWidth,dh=folioDesk.clientHeight;
    if(!dw||!dh)return;
    const ratio=W/H;
-   const w=Math.min(dw*.98,dh*.96*ratio,foldWide?920:490);
+   const fitWidth=foldWide?dw*.98:Math.max(1,dw-12);
+   const w=Math.min(fitWidth,dh*.96*ratio,foldWide?920:490);
    const h=w/ratio;
    halfHeight=h/2;
    Object.assign(sheet.style,{width:w+'px',height:h+'px',left:(dw-w)/2+'px',top:(dh-h)/2+'px'});

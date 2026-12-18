@@ -46,3 +46,6 @@ html:has(#share-opening[open]){overflow:hidden}
  #share-opening h2,#share-opening form>div{grid-column:1/-1}
  #share-opening h2{font-size:22px}
 }
+
+/* The portrait flap foreshortens vertically without flaring across the phone. */
+#folio #desk.portrait-fold-desk { perspective: none }

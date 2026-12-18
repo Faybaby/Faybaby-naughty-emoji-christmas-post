@@ -422,7 +422,7 @@ let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,670],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){
  for(const foldWide of [true,false]){
  const dw=width-24,dh=height-(width===390&&height===670?148:102);
- const x={halfHeight:0,perspective:1250,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},run:1,foldRun:1,foldWide};
+ const x={halfHeight:0,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},run:1,foldRun:1,foldWide};
  const project=vm.runInNewContext(portrait+resizer+';size();portraitTransform',x);
  const style=x.sheet.style;
  a(Math.abs(parseFloat(style.left)*2+parseFloat(style.width)-dw)<.001);
@@ -434,12 +434,10 @@ for(const [width,height] of [[320,568],[375,667],[390,670],[390,844],[430,932],[
   // Both faces use exactly the same hinge and reach throughout the X-axis turn.
   for(let i=0;i<=100;i++){
    const open=i/100,angle=179.8*Math.PI/180*open;
-   const [,shift,scale]=project(open).match(/translateY\(([^p]+)px\) scale3d\(([^,]+)/).map(Number);
+   const [,shift]=project(open).match(/translateY\(([^p]+)px\)/).map(Number);
    for(const reach of [0,x.halfHeight]){
-    const depth=(2+Math.sin(angle)*reach)*scale;
-    const zoom=x.perspective/(x.perspective-depth);
-    a(parseFloat(style.width)*scale*zoom<dw,'portrait cover stays within the available width');
-    a(Math.abs(shift-reach*Math.cos(angle)*scale)*zoom<dh/2,'art stays clear of the fold controls');
+    a(parseFloat(style.width)<=dw-12,'portrait cover retains a six-pixel inset on both sides');
+    a(Math.abs(shift-reach*Math.cos(angle))<dh/2,'art stays clear of the fold controls');
    }
   }
  }
@@ -683,3 +681,25 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  tap(0);tap(2);a.equal(opened,1,'zombie cannot swap out of the center');
  tap(1);a.equal(opened,2,'the two side covers can still swap');
 }
+
+// Orthographic portrait fold stays within the desk; desktop and card payloads are unchanged.
+for(const page of [html,offline]){
+ const a0=page.indexOf('function portraitTransform(open){'),a1=page.indexOf('// Reserve the actual controls height.',a0);
+ a(a0>0&&a1>a0);
+ const size=page.slice(page.indexOf('  function size(){',a1),page.indexOf('  const viewport=',a1));
+ for(const [dw,dh] of [[296,460],[366,548],[404,690],[318,380]])for(const ratio of [0.55,0.78,1.25]){
+  const sheet={style:{}};
+  const fit=vm.runInNewContext('let halfHeight;'+page.slice(a0,a1)+size+';size();portraitTransform',
+   {run:1,foldRun:1,folioDesk:{clientWidth:dw,clientHeight:dh},W:ratio,H:1,foldWide:false,sheet});
+  const w=parseFloat(sheet.style.width),h=parseFloat(sheet.style.height);
+  a(w<=dw-12);
+  a(h<=dh*.96+0.01);
+  a.equal(fit(0),'translateY(0px)');
+  a.equal(fit(1),'translateY('+(-h/4)+'px)');
+  for(let i=1;i<10;i++)a(parseFloat(fit(i/10).slice(11))>=-h/4);
+ }
+ a.match(page,/#folio #desk\.portrait-fold-desk\s*\{ perspective: none \}/);
+ a.match(page,/folioDesk\.classList\.toggle\('portrait-fold-desk',!foldWide\)/);
+ a.match(page,/folioDesk\.classList\.remove\('portrait-fold-desk'\)/);
+}
+console.log('PASS portrait unfolding on four narrow stage sizes, preserving aspect ratio and desktop perspective.');
