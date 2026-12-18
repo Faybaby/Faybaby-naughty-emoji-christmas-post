@@ -44,3 +44,66 @@ a(gooseArt,'the newspaper has its own responsive goose art');
 for(const href of gooseArt.slice(1)) a(fs.statSync('dist'+href).size<400000,'weather illustration is compressed for its viewport');
 a.match(html,/A giant goose glares into the lens/);
 a.match(snow,/Snow falls over a pink carousel, twinkling Christmas tree and lamplit city street/);
+
+const {isChristmasForecastSeason,validForecastPeriod}=require('../src/christmas-weather-core.cjs');
+const seattle=weatherCities.find(city=>city[0]==='seattle');
+const pacific=seattle[2];
+const endOfEast=Date.parse('2026-12-26T05:01:00Z');
+a.equal(isChristmasForecastSeason(endOfEast,east),false);
+a.equal(isChristmasForecastSeason(endOfEast,pacific),true);
+a.equal(isChristmasForecastSeason(Date.parse('2026-12-26T08:00:00Z'),pacific),false);
+const issueCreated=Date.parse('2026-12-18T05:51:07Z');
+const afterMidnight=Date.parse('2026-12-18T08:01:00Z');
+const localPeriod=(end)=>period('2026-12-17T18:00:00-08:00',end,'Light Rain');
+const ended=normalizeNws(seattle,{updateTime:iso(issueCreated),periods:[localPeriod('2026-12-18T00:00:00-08:00')]},issueCreated);
+const overnight=normalizeNws(seattle,{updateTime:iso(issueCreated),periods:[localPeriod('2026-12-18T06:00:00-08:00')]},issueCreated);
+a.equal(validForecastPeriod(ended.today,afterMidnight,pacific),false);
+a.equal(validForecastPeriod(overnight.today,afterMidnight,pacific),true);
+a.equal(validForecastPeriod({description:'Legacy snapshot'},afterMidnight,pacific),false);
+
+(async()=>{
+ const vm=require('node:vm');
+ const {startTime,endTime,...undated}=overnight.today;
+ const verifiedIssue={version:1,edition:'2026-12-18',publishedAt:iso(issueCreated),
+  heading:'Fixture issue',lead:'Fixture report',briefs:[],
+  cities:{seattle:{...overnight,today:undated}}};
+ const core=fs.readFileSync('src/christmas-weather-core.cjs','utf8');
+ async function desk({now,issues,livePeriods=[],fail=false}){
+  const calls=[],before=[],handlers={},els=new Map();
+  const elem=()=>({children:[],dataset:{},querySelectorAll:()=>[],replaceChildren(){this.children=[]},append(...args){this.children.push(...args)},addEventListener(name,fn){handlers[name]=fn}});
+  const get=id=>{if(!els.has(id))els.set(id,elem());return els.get(id)};
+  get('wx-city').value='seattle';
+  const Clock=class extends Date{static now(){return now}};
+  vm.runInNewContext(core+'\n'+fs.readFileSync('src/christmas-weather.js','utf8'),{
+   document:{querySelector:()=>get('weather'),getElementById:get,createElement:elem,addEventListener(){},hidden:false},
+   Date:Clock,location:{hash:''},window:{},AbortSignal,URL,setInterval(fn,ms){before.push([fn,ms])},
+   async fetch(input){const url=String(input);calls.push(url);
+    if(url.includes('latest.json'))return {ok:true,json:()=>issues};
+    if(fail)return {ok:false};
+    if(url.includes('/points/'))return {ok:true,json:()=>({properties:{forecast:'https://api.weather.gov/gridpoints/SEW/124,68/forecast'}})};
+    return {ok:true,json:()=>({properties:{updateTime:iso(now),periods:livePeriods}})};
+   }
+  });
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  await flush();
+  return {calls,get,async advance(at){now=at;before.find(([,ms])=>ms===15000)[0]();await flush()}};
+ }
+ const p0=period('2026-12-18T00:00:00-08:00','2026-12-18T06:00:00-08:00','Clear');
+ p0.probabilityOfPrecipitation.value=0;
+ const current=await desk({now:afterMidnight,issues:verifiedIssue,livePeriods:[p0,period('2026-12-18T06:00:00-08:00','2026-12-18T18:00:00-08:00','Partly Sunny')]});
+ a(current.calls.some(url=>url.includes('/points/')),'untimed editions must use NWS fallback');
+ a.match(current.get('wx-today').textContent,/Clear.*0% chance.*Dec 18/);
+ a.doesNotMatch(current.get('wx-today').textContent,/Light Rain|Today:/);
+ await current.advance(Date.parse('2026-12-18T14:01:00Z'));
+ a.match(current.get('wx-today').textContent,/Partly Sunny/);
+ const unavailable=await desk({now:afterMidnight,issues:verifiedIssue,fail:true});
+ a.match(unavailable.get('wx-today').textContent,/unavailable/);
+ a.match(unavailable.get('wx-christmas').textContent,/isn’t in the forecast yet/);
+ const holiday=await desk({now:endOfEast,issues:null,livePeriods:[period('2026-12-25T18:00:00-08:00','2026-12-26T00:00:00-08:00','Snow')]});
+ a.match(holiday.get('wx-christmas').textContent,/Snow appears/);
+ a.equal(holiday.get('wx-holiday').hidden,false);
+ await holiday.advance(Date.parse('2026-12-26T08:01:00Z'));
+ a.match(holiday.get('wx-christmas').textContent,/December 1–25/);
+ a.equal(holiday.get('wx-holiday').hidden,true);
+ console.log('Weather desk UI: legacy/expired periods, fallback and failure, zero precipitation, and Seattle’s local holiday rollover.');
+})().catch(err=>{console.error(err);process.exitCode=1});

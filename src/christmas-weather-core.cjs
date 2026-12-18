@@ -21,6 +21,15 @@ function christmasClock(ms,zone){
  const next=year+(day>'1225'?1:0);
  return {year:next,christmas:false,seconds:Math.max(0,Math.ceil((midnight(next,12,25,zone)-ms)/1000))};
 }
+function isChristmasForecastSeason(ms,zone){
+ const day=localDay(ms,zone).slice(5);
+ return day>='12-01'&&day<='12-25';
+}
+function validForecastPeriod(period,now,zone){
+ const start=Date.parse(period?.startTime),end=Date.parse(period?.endTime);
+ return Number.isFinite(start)&&end>start&&end>now&&
+  (start<=now||localDay(start,zone)===localDay(now,zone));
+}
 function normalizeNws(city,properties,now){
  const [,name,zone,lat,lon]=city;
  const issued=Date.parse(properties?.updateTime||properties?.generatedAt||'');
@@ -41,7 +50,7 @@ function normalizeNws(city,properties,now){
  const christmas=snow.length?'snow':continuous&&!ambiguous?'no-snow':candidates.length?'partial':'not-yet';
  const today=ps.find(p=>p.start<=now&&p.end>now)||ps.find(p=>p.end>now&&localDay(p.start,zone)===localDay(now,zone));
  return {name,issued:new Date(issued).toISOString(),source:'https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon,
-  today:today?{description:today.shortForecast,temp:Number.isFinite(today.temperature)?today.temperature:null,unit:['F','C'].includes(today.temperatureUnit)?today.temperatureUnit:null,pop:today.probabilityOfPrecipitation?.value??null}:null,
+  today:today?{startTime:new Date(today.start).toISOString(),endTime:new Date(today.end).toISOString(),description:today.shortForecast,temp:Number.isFinite(today.temperature)?today.temperature:null,unit:['F','C'].includes(today.temperatureUnit)?today.temperatureUnit:null,pop:today.probabilityOfPrecipitation?.value??null}:null,
   christmas,year:target,coverage:candidates.length?{from:new Date(Math.max(start,candidates[0].start)).toISOString(),to:new Date(Math.min(end,Math.max(...candidates.map(p=>p.end)))).toISOString()}:null};
 }
 const weatherText={snow:'Snow appears in a Christmas Day forecast period.', 'no-snow':'No snow signal in the current full-day forecast.',partial:'Only part of the Christmas outlook is clear. Check the official forecast for timing.', 'not-yet':'Christmas Day isn’t in the forecast yet.'};
@@ -53,4 +62,4 @@ function weatherWink(issue){
  if(statuses.length)return 'Clouds refuse to RSVP for Christmas.';
  return 'Santa’s weather desk would like a word with the clouds.';
 }
-if(typeof module!=='undefined')module.exports={weatherCities,localParts,localDay,midnight,christmasClock,normalizeNws,weatherText,weatherWink};
+if(typeof module!=='undefined')module.exports={weatherCities,localParts,localDay,midnight,christmasClock,isChristmasForecastSeason,validForecastPeriod,normalizeNws,weatherText,weatherWink};

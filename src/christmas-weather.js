@@ -21,16 +21,17 @@ const select=get('city'), paperCity=()=>weatherCities.find(c=>c[0]===select.valu
 const fresh=ms=>Number.isFinite(ms)&&ms<=Date.now()+600000&&Date.now()-ms<36*3600000;
 const seen=new Map();let currentIssue=null,revision=0;
 const longDate=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
-const season=(ms)=>{const day=localDay(ms,'America/New_York').slice(5);return day>='12-01'&&day<='12-25'};
+const editorialZone='America/New_York';
+let displayedPeriod=null,displayedDay=null;
 const source=city=>'https://forecast.weather.gov/MapClick.php?lat='+city[3]+'&lon='+city[4];
 function paintIssue(issue){
  if(!issue||issue.version!==1||!/^\d{4}-12-\d{2}$/.test(issue.edition)||!Number.isFinite(Date.parse(issue.publishedAt))||
-   Date.parse(issue.publishedAt)>Date.now()+600000||issue.edition!==localDay(Date.parse(issue.publishedAt),'America/New_York')||
+   Date.parse(issue.publishedAt)>Date.now()+600000||issue.edition!==localDay(Date.parse(issue.publishedAt),editorialZone)||
    typeof issue.heading!=='string'||typeof issue.lead!=='string'||!Array.isArray(issue.briefs))return false;
  const dated=Date.parse(issue.edition+'T12:00:00Z');
  if(currentIssue&&issue.edition<currentIssue.edition)return false;
  currentIssue=issue;
- const latest=issue.edition===localDay(Date.now(),'America/New_York')&&fresh(Date.parse(issue.publishedAt));
+ const latest=issue.edition===localDay(Date.now(),editorialZone)&&fresh(Date.parse(issue.publishedAt));
  get('date').dateTime=issue.edition;
  get('date').textContent=longDate.format(dated);
  get('edition-label').textContent=latest?'Today’s edition':'Last verified edition';
@@ -51,22 +52,35 @@ async function json(url){
  if(!res.ok)throw Error('Data unavailable');
  return res.json();
 }
-function live(city){
+async function live(city){
  const key=city[0];
- if(!seen.has(key))seen.set(key,(async()=>{
+ const cached=seen.get(key);
+ if(cached&&Date.now()-cached.at<300000){
+  const data=await cached.pending;
+  if(!data?.today||validForecastPeriod(data.today,Date.now(),city[2]))return data;
+ }
+ const pending=(async()=>{
   const point=await json('https://api.weather.gov/points/'+city[3]+','+city[4]);
   const url=new URL(point.properties.forecast);
   if(url.origin!=='https://api.weather.gov')throw Error('Unrecognized forecast source');
   const data=await json(url);return normalizeNws(city,data.properties,Date.now());
- })().catch(()=>null));
- return seen.get(key);
+ })().catch(()=>null);
+ seen.set(key,{at:Date.now(),pending});
+ return pending;
 }
 function paintCity(city,row){
- const local=christmasClock(Date.now(),city[2]);
- const t=row?.today; const pop=t&&Number.isFinite(t.pop)&&t.pop>=0&&t.pop<=100?' · '+t.pop+'% chance of precipitation':'';
- get('today').textContent=t?'Today: '+t.description+(t.temp!=null&&t.unit?' · '+t.temp+'°'+t.unit:'')+pop:row?'No usable forecast period for today.':'Today: forecast temporarily unavailable.';
- const dated=season(Date.now())&&row?.year===local.year, weather=dated?weatherText[row.christmas]:null;
- get('christmas').textContent=weather||(season(Date.now())?'Christmas Day forecast unavailable.':'Daily Christmas coverage runs December 1–25.');
+ const now=Date.now(),zone=city[2];
+ displayedDay=localDay(now,zone);
+ const local=christmasClock(now,zone);
+ const t=validForecastPeriod(row?.today,now,zone)?row.today:null;
+ displayedPeriod=t;
+ const pop=t&&Number.isFinite(t.pop)&&t.pop>=0&&t.pop<=100?' · '+t.pop+'% chance of precipitation':'';
+ const time=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:zone});
+ get('today').textContent=t?'Forecast: '+t.description+(t.temp!=null&&t.unit?' · '+t.temp+'°'+t.unit:'')+pop+
+  ' · '+time.formatRange(Date.parse(t.startTime),Date.parse(t.endTime))+' local time.':'Current forecast period unavailable.';
+ const inSeason=isChristmasForecastSeason(now,zone);
+ const dated=inSeason&&row?.year===local.year, weather=dated?weatherText[row.christmas]:null;
+ get('christmas').textContent=weather||(inSeason?'Christmas Day forecast unavailable.':'Daily Christmas coverage runs December 1–25.');
  get('stamp').textContent=row?'NWS update: '+new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:city[2]}).format(Date.parse(row.issued)):'No forecast figures verified. Use the official forecast link.';
  const partial=dated&&row.coverage&&row.christmas==='partial';
  get('coverage').hidden=!partial;
@@ -80,10 +94,12 @@ async function showCity(){
  tick();
  get('source').href=source(city);
  const row=currentIssue?.cities?.[city[0]];
- if(row&&fresh(Date.parse(row.issued))){paintCity(city,row);return;}
- get('today').textContent='Checking today’s forecast…';get('christmas').textContent='';get('stamp').textContent='';get('coverage').hidden=true;
+ const snapshot=row&&fresh(Date.parse(row.issued))?row:null;
+ if(snapshot&&validForecastPeriod(snapshot.today,Date.now(),city[2])){paintCity(city,snapshot);return;}
+ paintCity(city,snapshot);
+ get('today').textContent='Checking the current forecast period…';
  const data=await live(city);
- if(token===revision)paintCity(city,data);
+ if(token===revision)paintCity(city,data||snapshot);
 }
 function tick(){
  const city=paperCity(), target=christmasClock(Date.now(),city[2]),s=target.seconds;
@@ -93,7 +109,15 @@ function tick(){
  const units=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];
  Array.from(get('clock').querySelectorAll('b')).forEach((b,i)=>b.textContent=String(units[i]).padStart(2,'0'));
 }
-select.addEventListener('change',showCity);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+function refreshIfChanged(){
+ const city=paperCity(),now=Date.now();
+ if(displayedDay&&(displayedDay!==localDay(now,city[2])||
+  (displayedPeriod&&!validForecastPeriod(displayedPeriod,now,city[2]))))showCity();
+}
+select.addEventListener('change',showCity);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();refreshIfChanged()}});
+setInterval(()=>{if(!document.hidden)refreshIfChanged()},15000);
+setInterval(()=>{if(!document.hidden&&displayedDay&&!displayedPeriod)showCity()},300000);
 setInterval(()=>{if(!document.hidden)tick()},1000);tick();
 let started=false;
 async function loadDesk(){
@@ -102,7 +126,7 @@ async function loadDesk(){
  // The schedule writes a small public forecast issue; it never receives card data.
  const remote=json('https://raw.githubusercontent.com/Faybaby/Faybaby-naughty-emoji-christmas-post/main/public/weather/latest.json?slot='+Math.floor(Date.now()/900000)).catch(()=>null);
  const [backup,latest]=await Promise.all([local,remote]);paintIssue(backup);paintIssue(latest);
- if(!currentIssue)get('edition-label').textContent=season(Date.now())?'Awaiting a verified edition':'Seasonal weather desk';
+ if(!currentIssue)get('edition-label').textContent=isChristmasForecastSeason(Date.now(),editorialZone)?'Awaiting a verified edition':'Seasonal weather desk';
  showCity();
 }
 if('IntersectionObserver' in window){
