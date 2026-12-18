@@ -31,7 +31,7 @@ function meta(){
 <link rel="canonical" href="${url}">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#fbf7f3">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Animated Xmas Cards">
 <meta property="og:title" content="A snowy Christmas card for you">
@@ -110,7 +110,7 @@ function renderWeather(css,js,art){
 <link rel="canonical" href="${url}"><meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Animated Xmas Cards"><meta property="og:url" content="${url}">
 <meta property="og:title" content="${e(weatherTitle)}"><meta property="og:description" content="${e(weatherDescription)}"><meta property="og:image" content="${origin+art.large}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${css}">
+<link rel="stylesheet" href="${css}">
 <script type="application/ld+json">${JSON.stringify(graph)}</script><script defer src="${js}"></script></head>
 <body class="wx-tool-page">
 <a class="wx-skip" href="#weather-post">Skip to city weather</a>

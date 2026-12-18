@@ -29,7 +29,8 @@ a(head.includes('rel="apple-touch-icon" href="/apple-touch-icon.png"'));
 a(head.includes('rel="icon" href="/favicon-96x96.png"'));
 const ico=fs.readFileSync('dist/favicon.ico');
 a.equal(ico.readUInt16LE(2),1);
-a.equal(ico[6],48);a.equal(ico[7],48);
+a.equal(ico.readUInt16LE(4),3);
+a.deepEqual([6,22,38].map(i=>[ico[i],ico[i+1]]),[[16,16],[32,32],[48,48]]);
 const icons={'favicon-96x96.png':96,'apple-touch-icon.png':180,'icon-192.png':192,'icon-512.png':512};
 for(const [file,size] of Object.entries(icons)){
  const data=fs.readFileSync('dist/'+file);
@@ -37,7 +38,7 @@ for(const [file,size] of Object.entries(icons)){
  a.equal(data.readUInt32BE(16),size);a.equal(data.readUInt32BE(20),size);
 }
 const manifest=JSON.parse(fs.readFileSync('dist/site.webmanifest','utf8'));
-a.deepEqual(manifest.icons.map(x=>[x.src,x.sizes]),[['/icon-192.png','192x192'],['/icon-512.png','512x512']]);
+a.deepEqual(manifest.icons.map(x=>[x.src,x.sizes]),[['/icon-192.png','192x192'],['/icon-512.png','512x512'],['/favicon.svg','any']]);
 a(head.includes('"logo":"'+origin+'/icon-512.png"'));
 const imgs=[...web.matchAll(/<img\b[^>]*>/g)].map(x=>x[0]);
 for(const image of imgs.filter(s=>/class="(?:ax-rack-img|mini)"|src="\/gameplay\//.test(s))){
@@ -53,6 +54,23 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 a.equal((sitemap.match(/<loc>/g)||[]).length,22);
+const publishedPaths=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,link])=>new URL(link).pathname);
+for(const path of publishedPaths){
+ const pageHead=fs.readFileSync('dist'+path+'index.html','utf8').split('</head>')[0];
+ a.equal((pageHead.match(/name="robots"/g)||[]).length,1,path);
+ a(pageHead.includes('max-image-preview:large')&&pageHead.includes('href="/favicon-96x96.png"'),path);
+}
+a(!missing.includes('max-image-preview:large'));
+const homepageImages=[...sitemap.split('</url>')[0].matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([,link])=>link);
+a.equal(new Set(homepageImages).size,9);
+for(const link of homepageImages){
+ const asset=new URL(link);
+ a.equal(asset.origin,origin);
+ a(fs.existsSync('dist'+asset.pathname),link);
+ if(asset.pathname.endsWith('.webp'))a(web.includes('src="'+asset.pathname+'"'),link);
+}
+for(const id of [127,134,131])a(web.includes('src="/art/'+id+'.webp" width="537" height="716"'));
+
 const snowPath='/snowfall-christmas-cards/',snowCover='/snowfall-share.jpg';
 const ideas=web.match(/<section id="card-ideas"[^>]*>[\s\S]*?<\/section>/)?.[0];
 a.equal(web.split('href="'+snowPath+'"').length-1,1,'Keep a single homepage link to the snow card');

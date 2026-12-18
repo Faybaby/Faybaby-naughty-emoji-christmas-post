@@ -151,10 +151,9 @@ const iconHead=[
  '<link rel="icon" href="/favicon.ico" sizes="48x48">',
  '<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">',
  '<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">',
- '<link rel="manifest" href="/site.webmanifest">',
- '<meta name="robots" content="index, follow, max-image-preview:large">'
+ '<link rel="manifest" href="/site.webmanifest">'
 ].join('\n');
-site=site.replace(/<link rel="icon" href="data:[^"]*">/,iconHead);
+site=site.replace(/<link rel="icon" href="data:[^"]*">/,'');
 site=site.replace('</head>',[
  '<link rel="canonical" href="'+homepage+'">',
  '<meta property="og:type" content="website">',
@@ -259,7 +258,7 @@ const firstCoverAlt={
 let coverSlot=0;
 site=site.replace(/<img class="mini" alt="" draggable="false">/g,()=>{
  const i=heroCoverGroups[0][coverSlot++],p=pairs[i];
- return '<img class="mini" alt="'+seo.e(firstCoverAlt[p.image]||p.name+' Christmas card cover')+'" draggable="false" src="/art/'+p.image+'.webp" width="540" height="720" fetchpriority="high" decoding="async">';
+ return '<img class="mini" alt="'+seo.e(firstCoverAlt[p.image]||p.name+' Christmas card cover')+'" draggable="false" src="/art/'+p.image+'.webp" width="537" height="716" fetchpriority="high" decoding="async">';
 });
 site=site.replace(/(<header class="hero-header">\s*)<strong>([\s\S]*?)<\/strong>/,(_,head,logo)=>head+'<strong><a href="/">'+logo+'</a></strong>');
 site=site.replace(/<meta name="gift" content="">/,'').replace("const includedCard=gift.content;gift.content='';","const includedCard=gift?.content||'';if(gift)gift.content='';");
@@ -385,7 +384,7 @@ const writeHash=(name,ext,data)=>{
 fs.writeFileSync(output+'site.webmanifest',JSON.stringify({
  name:'Animated Xmas Cards',short_name:'Animated Xmas Cards',start_url:'/',display:'standalone',
  theme_color:'#102d27',background_color:'#102d27',
- icons:[192,512].map(size=>({src:'/icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))
+ icons:[...[192,512].map(size=>({src:'/icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'})),{src:'/favicon.svg',sizes:'any',type:'image/svg+xml'}]
 }));
 const legal={
  privacy:'Learn how Animated Xmas Cards card links work, why photos stay out of links, and how to share a PNG instead when you want to include a photo.',
@@ -441,7 +440,7 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
 }
 const snowfall=require('./src/snowfall.cjs');
 const indexed=[
- {path:'/',images:heroCoverGroups[0].map(i=>pairs[i].image)},
+ {path:'/',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,116,119]},
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
@@ -480,6 +479,16 @@ site=site.replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');
 assert(Buffer.byteLength(site)<100*1024,'Hosted HTML size: '+Buffer.byteLength(site));
 fs.writeFileSync(output+'index.html',site);
 snowfall.build(output,{writeHash,hostedMusic,guideFont});
+// Only indexable landing pages get preview permission. Preserve the real 404's noindex.
+for(const file of [...indexed.map(({path:route})=>output+route.slice(1)+'index.html'),errorFile]){
+ const html=fs.readFileSync(file,'utf8');
+ const preview=file===errorFile?'':'<meta name="robots" content="index, follow, max-image-preview:large">';
+ assert(!/<link rel="(?:icon|manifest|apple-touch-icon)"/.test(html),file);
+ assert.equal(/<meta name="robots"/.test(html),!preview,file);
+ const withIcons=html.replace(/(<meta charset=[^>]+>)/i,'$1'+iconHead+preview);
+ assert.notEqual(withIcons,html,file);
+ fs.writeFileSync(file,withIcons);
+}
 
 const analyticsSrc=writeHash('site-analytics','js',read('site-analytics.js'));
 const analyticsCss=writeHash('site-analytics','css',read('site-analytics.css'));
