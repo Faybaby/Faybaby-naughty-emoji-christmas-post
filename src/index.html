@@ -2475,15 +2475,9 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="btn-roast-back" type="button"
-          class="btn-primary py-3 px-4 rounded-2xl text-xs sm:text-sm font-semibold cursor-pointer">
-          Open a Blind Box Back 🎁
-        </button>
-        <button id="btn-copy-result" type="button"
-          class="py-3 px-4 rounded-2xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-[#fbf7ef] border border-white/15 transition-colors cursor-pointer">
-          Copy Result 📋
-        </button>
+      <div id="recipient-actions" class="editRow">
+        <button id="btn-roast-back" type="button">Draw a card back</button>
+        <button id="btn-copy-result" type="button">Copy message</button>
       </div>
 
       <div id="unwrap-back-edit-wrap" class="mt-3 text-center hidden">

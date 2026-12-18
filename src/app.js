@@ -496,6 +496,7 @@
         }
       }
 
+/* @embed wish-emoji.js */
       function textToEmojis(text) {
         const found = [];
         const clean = text.trim();
@@ -670,7 +671,7 @@ async function previewIllustration(v,editing){
  }
  stopPencilPreview=cancel;
  v.style.backgroundPosition='-10000px center';
- v.style.backgroundColor=artPaper(id);
+ v.style.backgroundColor=sketchPaper(id);
  v.style.overflow='hidden';
  try{
   const img=new Image();img.src=src;await img.decode();
@@ -1351,6 +1352,7 @@ function renderResult(opening=false) {
           b.textContent = em;
           b.className = 'w-9 h-9 rounded-xl bg-white/90 hover:bg-[#fff3dc] border border-black/10 text-xl flex items-center justify-center cursor-pointer transition-transform hover:scale-110';
           b.addEventListener('click', () => {
+            if(state.activeSlotIndex!==null)state.emojiManual=true;
             if (state.activeSlotIndex === 'add') {
               if (state.emojis.length < 10) state.emojis.push(em);
               state.activeSlotIndex = null;
@@ -1591,6 +1593,8 @@ function measureCardLayout(data,portrait){
  }finally{card.remove()}
 }
 /* @embed pencils.js */
+/* @embed pencils-extra.js */
+const sketchPaper=id=>id===66?'#f8dfad':artPaper(id);
 // Position the paper first, press the cancellation second. Once the handstamp
 // lifts, commit both impressions to the sheet so later replays of the ink can't double-print them.
 function postOffice(box,stamp,cancel){
@@ -1756,7 +1760,7 @@ async function makePicture(data,live=false,portrait=false){
  if(front==='print'&&!applied&&blend!=='multiply')printPaperGutters(base,image,art,dx,dy,dw,dh);
  const animateArt=live&&front==='print'&&!!inkPlans[artId]&&!reduced.matches;
  if(animateArt){
-  base.fillStyle=artPaper(artId);
+  base.fillStyle=sketchPaper(artId);
   base.fillRect(dx,dy,dw,dh);
  }
  if(!animateArt)base.drawImage(image,dx,dy,dw,dh);
@@ -2490,6 +2494,18 @@ editable.forEach((el,i)=>{
 const directEmoji=resultEmojiDisplay;
 directEmoji.dataset.hint='Add emoji';
 directEmoji.onpaste=e=>{if(snapshot){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}};
+directEmoji.addEventListener('input',()=>{if(snapshot)state.emojiManual=true});
+function updateWishEmoji(text,force=false){
+ if(!force&&(state.emojiManual||clueEnabled.checked))return;
+ const next=suggestWishEmojis(text);
+ if(!next&&!force)return;
+ state.emojis=next||textToEmojis(text);
+ state.activeSlotIndex=null;
+ renderBuilder();
+ fitText(resultCard);
+}
+resultMessageDisplay.addEventListener('input',e=>{if(snapshot&&!e.isComposing)updateWishEmoji(resultMessageDisplay.innerText)});
+resultMessageDisplay.addEventListener('compositionend',()=>{if(snapshot)updateWishEmoji(resultMessageDisplay.innerText)});
 directEmoji.ondrop=e=>{if(snapshot)e.preventDefault()};
 directEmoji.onkeydown=e=>{if(snapshot&&e.key==='Enter'){e.preventDefault();directEmoji.blur()}};
 function beginCard(){
@@ -2510,6 +2526,7 @@ function beginCard(){
  resetClueEditor();
  renderBuilder();
  paintDraft(values);
+ lift();
 }
 function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('To:', 'To'),state.message,state.sender]){
  paintRich(editable,state.rich,values,true);
@@ -2560,28 +2577,64 @@ cancel.onclick=()=>endCard(false);
 
       btnResultPreview.addEventListener('click',event=>previewCard('result',event));
 
+// Both screens use the same action-menu component; only the actions differ.
+function makeCardActions(groups){
+ const cardActions=document.createElement('details'),moreActions=document.createElement('summary'),actionPanel=document.createElement('div');
+ cardActions.className='result-more';
+ const label=document.createElement('span');label.className='result-action-label';quizLabel(label,'More actions');
+ moreActions.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
+ moreActions.append(label);
+ actionPanel.id=groups.id;actionPanel.className='result-menu-panel';
+ moreActions.setAttribute('aria-controls',actionPanel.id);
+ for(const actions of groups.items){
+  const group=document.createElement('div');group.className='result-action-group';
+  group.append(...actions);actionPanel.append(group);
+ }
+ cardActions.append(moreActions,actionPanel);
+ const close=(focus=false)=>{if(!cardActions.open)return;cardActions.open=false;if(focus)moreActions.focus()};
+ actionPanel.addEventListener('click',e=>{if(e.target.closest('button'))close(actionPanel.contains(document.activeElement))});
+ document.addEventListener('pointerdown',e=>{if(!cardActions.contains(e.target))close()});
+ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open){e.preventDefault();close(true)}});
+ return cardActions;
+}
+function styleGiftAction(button,text){
+ button.className='draw-again';
+ button.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffedca" stroke-width="1.55" stroke-linejoin="round"><path fill="#f46670" d="M4 10h16v11H4z"/><path fill="#ff7b79" d="M2.5 7h19v4h-19z"/><path d="M12 7v14m0-14C7.2 7 5.8 5.4 6.7 3.6c1.1-2.2 4-.5 5.3 3.4Zm0 0c4.8 0 6.2-1.6 5.3-3.4-1.1-2.2-4-.5-5.3 3.4Z"/></svg><span></span>';
+ quizLabel(button.lastElementChild,text);
+}
 const previousActions=btnResultRedraw.parentElement;
-const cardActions=document.createElement('details'),moreActions=document.createElement('summary'),actionPanel=document.createElement('div');
-cardActions.className='result-more';
-moreActions.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg><span class="result-action-label">More actions</span>';
-moreActions.setAttribute('aria-controls','result-action-panel');
-actionPanel.id='result-action-panel';actionPanel.className='result-menu-panel';
+const cardActions=makeCardActions({id:'result-action-panel',items:[[btnResultPreview,replay,btnResultPeek],[...exportRow.children].filter(b=>b!==btnResultCopy)]});
 row.append(btnResultCopy,cardActions);
 btnResultCopy.classList.add('send-primary');
-const actionGroups=[[btnResultPreview,replay,btnResultPeek],[...exportRow.children]];
-btnResultRedraw.className='draw-again';
-btnResultRedraw.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffedca" stroke-width="1.55" stroke-linejoin="round"><path fill="#f46670" d="M4 10h16v11H4z"/><path fill="#ff7b79" d="M2.5 7h19v4h-19z"/><path d="M12 7v14m0-14C7.2 7 5.8 5.4 6.7 3.6c1.1-2.2 4-.5 5.3 3.4Zm0 0c4.8 0 6.2-1.6 5.3-3.4-1.1-2.2-4-.5-5.3 3.4Z"/></svg><span>Draw again</span>';
+styleGiftAction(btnResultRedraw,'Draw again');
 cardActions.before(btnResultRedraw);
-for(const actions of actionGroups){
- const group=document.createElement('div');group.className='result-action-group';
- group.append(...actions);actionPanel.append(group);
-}
-cardActions.append(moreActions,actionPanel);
 previousActions.remove();exportRow.remove();
-const closeCardActions=(focus=false)=>{if(!cardActions.open)return;cardActions.open=false;if(focus)moreActions.focus()};
-actionPanel.addEventListener('click',e=>{if(e.target.closest('button'))closeCardActions(actionPanel.contains(document.activeElement))});
-document.addEventListener('pointerdown',e=>{if(!cardActions.contains(e.target))closeCardActions()});
-cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open){e.preventDefault();closeCardActions(true)}});
+
+function receivedCardLink(data,path,hash,preview){
+ // Forward an existing card intact, including its original framing and share art.
+ if(!preview&&['/','/c/','/share/rabbit/'].includes(path)&&/^#card=[A-Za-z0-9_-]+$/.test(hash))
+  return 'https://animatedxmascards.com'+path+hash;
+ return getCurrentCardUrl(data);
+}
+const friendRow=byId('recipient-actions');
+const friendVoice=screenUnwrap.querySelector('.voice-wand');
+const friendImage=byId('friendImage');
+const friendCopy=makeClueButton('Copy link',()=>{
+ if(!state.unwrapData)return;
+ if(state.cameFromBuilder&&applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
+ copyText(receivedCardLink(state.unwrapData,location.pathname,location.hash,state.cameFromBuilder),
+  'Card link copied!',friendCopy,()=>window.xmasMeasure?.('card_link_copied'));
+},'send-primary');
+const friendReplay=makeClueButton('Replay opening',event=>{
+ if(!state.unwrapData||isUnboxing||folio.open)return;
+ christmasMusic.open(event,true);
+ playRecipientOpening(state.unwrapData);
+});
+quizLabel(friendImage,'Save or share');
+quizLabel(btnCopyResult,'Copy message');
+styleGiftAction(btnRoastBack,'Draw a card back');
+const friendActions=makeCardActions({id:'recipient-action-panel',items:[[friendReplay],[friendImage,btnCopyResult]]});
+friendRow.append(friendVoice,friendCopy,btnRoastBack,friendActions);
 
       btnBackHero.addEventListener('click', () => showScreen('result'));
 
@@ -2601,14 +2654,14 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
       });
 
       btnAutoEncode.addEventListener('click', () => {
-        state.emojis = textToEmojis(resultMessageDisplay.innerText);
-        state.activeSlotIndex = null;
-        renderBuilder();
+        state.emojiManual=false;
+        updateWishEmoji(resultMessageDisplay.innerText,true);
         showToast('Matched emojis to your message ✨');
       });
 
       btnRemoveSlot.addEventListener('click', () => {
         if (typeof state.activeSlotIndex === 'number' && state.emojis.length > 2) {
+          state.emojiManual=true;
           state.emojis.splice(state.activeSlotIndex, 1);
           state.activeSlotIndex = null;
           renderBuilder();
@@ -2622,6 +2675,7 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
 
       wishInput.addEventListener('input', (e) => {
         state.message = e.target.value;
+        updateWishEmoji(state.message);
         const fixed=matchedMessages.get(state.message.trim());
         if(fixed&&fixed!==design)pairArtwork(fixed);
         state.ref = '';
@@ -2647,12 +2701,8 @@ cardActions.addEventListener('keydown',e=>{if(e.key==='Escape'&&cardActions.open
       });
 
       btnCopyResult.addEventListener('click', () => {
-        const data = state.unwrapData || { k: state.role, e: state.emojis, m: state.message, f: state.sender };
-        const role = ROLES[data.k] || ROLES.bestie;
-        const lines = [`🎁 ${role.icon} ${role.name} — Scratch-Off Card`, `Code: ${data.e.join(' ')}`];
-        if (state.lastGuess) lines.push(`My guess: "${state.lastGuess}"`);
-        lines.push(`Message: "${data.m}" — ${data.f}`);
-        copyText(lines.join('\n'), 'Result copied — ready to paste in chat 📋');
+        const data=state.unwrapData;
+        if(data)copyText(data.m+'\n— '+data.f,'Message copied',friendActions.querySelector('summary'));
       });
 
       btnBackToBuilder.addEventListener('click', () => {showScreen('result');if(snapshot)paintDraft()});

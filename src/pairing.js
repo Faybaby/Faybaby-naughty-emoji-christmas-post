@@ -72,7 +72,7 @@ function pairArtwork(id,preferred=state.coverIndex){
  setDesign(id);
 }
 function newDelivery(key){
- state.clue=null;state.opening='envelope';
+ state.clue=null;state.opening='envelope';state.emojiManual=false;
  const role=ROLES[key], list=templatesFor(role);
  // A classic jacket has no printed subject. Give it its own independent rotation.
  // Half of classic cards use a recipient-specific pick, including localized presets.

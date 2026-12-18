@@ -91,6 +91,10 @@ Friend preview|预览收件人页面|受け取る側のプレビュー|Vista del
 More templates & emoji →|更多模板及表情 →|その他のテンプレート・絵文字 →|Más plantillas y emojis →
 Cancel changes|取消修改|変更を取り消す|Cancelar cambios
 Open a Blind Box Back 🎁|回赠一张盲盒贺卡 🎁|福袋カードをお返しする 🎁|Enviar una caja sorpresa de vuelta 🎁
+Draw a card back|回赠一张|カードでお返し|Enviar una tarjeta de vuelta
+Replay opening|重播开场|もう一度再生|Repetir la apertura
+Copy message|复制祝福|メッセージをコピー|Copiar mensaje
+Message copied|祝福已复制|メッセージをコピーしました|Mensaje copiado
 Copy Result 📋|复制结果 📋|結果をコピー 📋|Copiar resultado 📋
 Reveal|揭晓|メッセージを開く|Revelar
 Reveal message|揭晓祝福|メッセージを開く|Revelar el mensaje

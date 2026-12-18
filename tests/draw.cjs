@@ -214,3 +214,14 @@ for(const key of mail.ROLE_KEYS){
  assert.equal(seen.size,pairs.length,key+' must have access to every illustration');
 }
 console.log('All 60 illustrated backs and envelopes match across eight recipients. Saved classic inks and older designs passed.');
+
+const wishEmoji=vm.runInNewContext(portion('const KEYWORD_MAP =','// 2. APP STATE').split('// =========================================================')[0]
+ +fs.readFileSync('src/wish-emoji.js','utf8')+';suggestWishEmojis');
+const pop=wishEmoji('You go, Glen Coco! My favorite popomart.');
+assert(pop.includes('🧸')&&pop.includes('📦'));
+const wizard=wishEmoji('Dear Santa, I want the POP MART Harry Potter Hirono.');
+assert(wizard.includes('⚡')&&wizard.includes('🪄')&&wizard.includes('🎅')&&!wizard.includes('🚫'));
+assert(wishEmoji('A ski trip in the snow with my family.').includes('🎿'));
+assert(wishEmoji('A Nintendo Switch, please.').includes('🎮'));
+assert.equal(wishEmoji('圣诞快乐'),null);
+assert.equal(wishEmoji(''),null);
