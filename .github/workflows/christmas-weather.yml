@@ -1,0 +1,28 @@
+name: Publish Christmas weather edition
+on:
+  workflow_dispatch:
+  schedule:
+    # 08:07 Eastern Standard Time in December, off the crowded top of the hour.
+    - cron: '7 13 1-25 12 *'
+permissions:
+  contents: write
+concurrency:
+  group: christmas-weather-edition
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify forecasts and write issue
+        run: node scripts/update-christmas-weather.cjs
+      - name: Publish only the public issue
+        run: |
+          test -f public/weather/latest.json || exit 0
+          git add public/weather/latest.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish verified Christmas weather edition'
+          git push

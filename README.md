@@ -51,3 +51,7 @@ npm test
 | `tests/` | 概率边界、分享还原、动画时序、问答与布局测试 |
 
 要调整抽取比例，请修改 `src/app.js` 中的 `drawStationery` 及相应测试，重新构建后再提交。请修改 `src/` 下的源文件，不要把根目录的旧快照当作当前版本。
+
+### North Pole Weather Post
+
+The snow-card page keeps its original canonical and title. It contains a static English weather section plus a city selector and city-local Christmas countdown. It does not load weather on private card links. The `Publish Christmas weather edition` GitHub Actions workflow runs December 1–25 at 08:07 Eastern (13:07 UTC), verifies National Weather Service point forecasts, and commits only `public/weather/latest.json`. It can also be dispatched manually. The public site reads that small same-repository public issue on demand with no referrer; no visitor location or card content is sent. The built copy is a backup. When no issue exists, the selected city can request its official forecast directly and always offers the official link. Failed collections leave the last verified issue and original date intact. No forecast for a date is not the same as a zero snow chance.

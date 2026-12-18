@@ -3,6 +3,8 @@ const vm=require('node:vm');
 const {origin,e}=require('./seo-pages.cjs');
 const {renderFooter}=require('./site-footer.cjs');
 const icon=require('./guide-icons.cjs');
+const weatherPost=require('./christmas-weather-post.cjs');
+const weatherIssue=require('../public/weather/latest.json');
 const read=file=>fs.readFileSync(__dirname+'/'+file,'utf8');
 const path='/snowfall-christmas-cards/';
 const title='Animated Christmas Cards with Falling Snow & Music | Animated Xmas Cards';
@@ -93,13 +95,14 @@ function stars(){
  const random=()=>((seed=seed*16807%2147483647)/2147483647);
  return Array.from({length:58},(_,i)=>`<i style="left:${(random()*100).toFixed(1)}%;top:${(random()*100).toFixed(1)}%;width:${i%5?2+i%4:9+i%12}px"></i>`).join('');
 }
-function render(css,js,image,track){
+function render(css,js,image,track,weatherJs){
  return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${meta()}
 <link rel="stylesheet" href="${css}">
-<script defer src="${js}"></script></head>
+<script defer src="${js}"></script>
+<script defer src="${weatherJs}"></script></head>
 <body>
 <div class="winter">
 <div class="stars" aria-hidden="true">${stars()}</div>
@@ -158,6 +161,7 @@ ${meta()}
 </main>
 </div>
 <div class="paper">
+ ${weatherPost(image,weatherIssue)}
  <section id="steps">
   <h2>Send a snowy Christmas card with music</h2>
   <ol>
@@ -186,10 +190,13 @@ function build(output,{writeHash,hostedMusic,guideFont}){
   return '@font-face{font-family:Cormorant;font-display:swap;font-weight:'+weight+';font-style:'+style+';src:url('+url+')}';
  }).join('');
  fs.copyFileSync(__dirname+'/fonts/cormorant/OFL.txt',dir+'cormorant-license.txt');
- const css=writeHash('snowfall','css',type+guideFont+read('site-footer.css')+read('snowfall.css'));
+ const css=writeHash('snowfall','css',type+guideFont+read('site-footer.css')+read('snowfall.css')+read('christmas-weather.css'));
  const js=writeHash('snowfall','js',script);
  const image=writeHash('snow-city','webp',fs.readFileSync(__dirname+'/art/snowfall-city.webp'));
- fs.writeFileSync(dir+'index.html',render(css,js,image,hostedMusic));
+ const weatherScript="(()=>{'use strict';\n"+read('christmas-weather-core.cjs')+'\n'+read('christmas-weather.js')+'\n})();';
+ new vm.Script(weatherScript);
+ const weatherJs=writeHash('christmas-weather','js',weatherScript);
+ fs.writeFileSync(dir+'index.html',render(css,js,image,hostedMusic,weatherJs));
  for(const id of ['snow_sample_open','snow_make_start','snow_link_copied'])fs.writeFileSync(dir+id+'.txt','ok');
 }
 module.exports={build,path,images:['/snowfall-share.jpg',...prints.map(print=>print.path+'.jpg')]};
