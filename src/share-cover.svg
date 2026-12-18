@@ -1,4 +1,4 @@
-<!-- Layout source: replace __FIRST__ and __SECOND__ with data URIs of art/115.webp and art/120.webp before raster export. -->
+<!-- Layout source: replace __DOG__, __SHEEP__ and __RABBIT__ with data URIs of art/127.webp, art/134.webp and art/131.webp before raster export. -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
  <defs>
   <radialGradient id="pine" cx=".76" cy=".5" r=".8"><stop stop-color="#27564a"/><stop offset="1" stop-color="#091a17"/></radialGradient>
@@ -9,7 +9,7 @@
  <rect x="30" y="30" width="1140" height="570" rx="25" fill="none" stroke="#ac8652" stroke-opacity=".65"/>
  <path d="M89 102h44m331 0h38" stroke="#d9b371" stroke-opacity=".8"/>
  <text x="154" y="108" fill="#edd098" font-family="DejaVu Sans" font-weight="bold" font-size="19" letter-spacing="2">ANIMATED XMAS CARDS</text>
- <g fill="#fff3de" font-family="DejaVu Serif" font-size="67" font-weight="bold">
+ <g fill="#fff3de" font-family="DejaVu Serif" font-size="62" font-weight="bold">
   <text x="86" y="226">Open a surprise</text>
   <text x="86" y="310">Christmas card</text>
  </g>
@@ -18,8 +18,19 @@
  <text x="222" y="479" text-anchor="middle" fill="#152520" font-family="DejaVu Sans" font-weight="bold" font-size="20">Free · No sign-up</text>
  <ellipse cx="905" cy="530" rx="225" ry="24" fill="#071612" opacity=".52"/>
  <path d="M690 355 896 166l226 198 3 159-428-3z" fill="#872e2c"/>
- <g transform="rotate(-11 794 274)"><rect x="710" y="139" width="180" height="244" rx="6" fill="#f2dbaa"/><image x="715" y="144" width="170" height="234" xlink:href="__FIRST__" preserveAspectRatio="xMidYMid slice"/></g>
- <g transform="rotate(10 963 266)"><rect x="865" y="118" width="198" height="268" rx="6" fill="#f2dbaa"/><image x="870" y="123" width="188" height="258" xlink:href="__SECOND__" preserveAspectRatio="xMidYMid slice"/></g>
+ <g transform="rotate(-12 774 285)">
+  <rect x="697" y="155" width="154" height="260" rx="5" fill="#e9c78b"/>
+  <image x="701" y="159" width="146" height="252" xlink:href="__DOG__" preserveAspectRatio="xMidYMid slice"/>
+ </g>
+ <g transform="rotate(12 1040 285)">
+  <rect x="963" y="155" width="154" height="260" rx="5" fill="#e9c78b"/>
+  <image x="967" y="159" width="146" height="252" xlink:href="__SHEEP__" preserveAspectRatio="xMidYMid slice"/>
+ </g>
+ <g>
+  <rect x="822" y="103" width="167" height="282" rx="7" fill="#071610" opacity=".38"/>
+  <rect x="816" y="101" width="179" height="302" rx="6" fill="#f2dbaa"/>
+  <image x="820" y="105" width="171" height="294" xlink:href="__RABBIT__" preserveAspectRatio="xMidYMid slice"/>
+ </g>
  <path d="M690 352 895 435l228-91 2 173q0 10-11 10l-409 2q-11 0-11-10z" fill="url(#wax)" stroke="#e67c64" stroke-width="2"/>
  <path d="M697 523 891 398 1121 521l-20 6-390 1z" fill="#d35c47" opacity=".75"/>
  <circle cx="901" cy="429" r="40" fill="#7a262a"/><circle cx="901" cy="426" r="33" fill="#b43d35" stroke="#ecb27a" stroke-width="2"/>
