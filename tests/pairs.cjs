@@ -12,7 +12,7 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
   state:{},design:7,renderBuilder(){},setDesign(id){api.design=id}});
  const code=part('const ROLES = {','const uiOriginals=')+
   part('const postmarkCount=18','function textToEmojis(')+part('const deckNames=','let applied=null')+
-  part('const specials=','const scratchQuiz=');
+  part('const specials=','function showClue(');
  vm.runInContext(code+';this.catalog={sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor};',api);
  const {sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor}=api.catalog;
  const seen=new Set(),art=new Set(pairs.map(p=>p.id));

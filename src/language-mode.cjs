@@ -1,5 +1,14 @@
 const names={en:'English','zh-CN':'简体中文',ja:'日本語',es:'Español'};
-const rows=`Language|语言|言語|Idioma
+const rows=`Guess the emoji clue|猜猜 Emoji 暗号|絵文字のヒントを当てる|Adivina la pista de emojis
+Read the card|直接看贺卡|カードを読む|Leer la tarjeta
+There’s an emoji clue on this card.|这张贺卡藏了一个 Emoji 暗号。|このカードには絵文字のヒントがあります。|Esta tarjeta tiene una pista de emojis.
+Add an emoji clue|添加 Emoji 暗号|絵文字のヒントを追加|Añadir pista de emojis
+Correct answer|正确答案|正解|Respuesta correcta
+Other answer 1|干扰选项 1|別の選択肢 1|Otra respuesta 1
+Other answer 2|干扰选项 2|別の選択肢 2|Otra respuesta 2
+Friends can guess or read the card right away.|朋友可以猜，也可以直接看贺卡。|友達は答えを考えても、すぐ読んでもかまいません。|Tus amigos pueden adivinar o leer la tarjeta enseguida.
+Add emoji and three different answers, or turn the clue off.|请加上 Emoji 和三个不同的答案，或者关闭暗号。|絵文字と異なる3つの答えを入力するか、ヒントを無効にしてください。|Añade emojis y tres respuestas distintas, o desactiva la pista.
+Language|语言|言語|Idioma
 Choose cover|选择封面|表紙を選ぶ|Elegir portada
 Choose stamp|选择邮票|切手を選ぶ|Elegir sello
 Choose a cover|选择封面|表紙を選ぶ|Elegir portada
@@ -18,6 +27,7 @@ Christmas Blind Box · North Pole Post|圣诞盲盒 · 北极邮局|クリスマ
 Free Animated|免费的动画|無料の|Tarjetas animadas
 Christmas Cards|圣诞贺卡|クリスマスカード|de Navidad gratis
 Make a free animated Christmas card, then send the link by text.|免费制作动画圣诞贺卡，再把链接发给朋友。|無料のクリスマスカードを作って、リンクをメッセージで送りましょう。|Crea una tarjeta de Navidad animada gratis y envía el enlace por mensaje.
+Open a surprise envelope and read the greeting, with an optional emoji clue.|拆开惊喜信封读贺卡，也可以猜 Emoji 暗号。|サプライズ封筒を開けてメッセージを読みましょう。絵文字のヒントにも挑戦できます。|Abre un sobre sorpresa y lee el saludo, con una pista de emojis opcional.
 Open a surprise envelope and solve an emoji clue to reveal the message.|打开惊喜信封，猜表情线索，揭晓祝福。|サプライズの封筒を開き、絵文字のヒントからメッセージを当てましょう。|Abre el sobre sorpresa y descifra la pista de emojis para descubrir el mensaje.
 How It Works|玩法|遊び方|Cómo funciona
 Card Ideas|贺卡灵感|カードのアイデア|Ideas de tarjetas

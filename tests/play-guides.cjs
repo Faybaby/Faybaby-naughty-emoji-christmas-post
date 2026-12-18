@@ -54,6 +54,11 @@ for(const page of [home,hub]){
 for(const p of guides.pages.slice(1)){
  const card=cards.match(new RegExp('<a class="post-folio[^"]*" href="'+p.path+'"[^>]+>([\\s\\S]*?)</a>'))?.[1];
  a(card?.includes('<h3'),'Heading must remain inside each functional link');
+ if(p.key==='emoji'){
+  a(card.includes('data-demo-motion="emoji"'));
+  a(!/<video\b/.test(htmlFor(p.path)),'Remove the retired timed demo');
+  continue;
+ }
  a.equal(fs.readFileSync('dist'+shotPath(p.key)).readUInt16BE(0),0xffd8);
  const mp4=fs.readFileSync('dist'+clipPath(p.key));
  a.equal(mp4.toString('ascii',4,8),'ftyp');
@@ -89,12 +94,13 @@ const events={},pending=new Map();let clock=0;
 const document={hidden:false,get activeElement(){return focused},getElementById:key=>nodes[key],createElement:element,addEventListener:(k,fn)=>events[k]=fn};
 vm.runInNewContext(fs.readFileSync('dist'+src,'utf8'),{document,window:{addEventListener(){}},setTimeout(fn,ms){pending.set(++clock,[fn,ms]);return clock},clearTimeout:i=>pending.delete(i)});
 const start=nodes['practice-start'],skip=nodes['practice-skip'],choices=nodes['practice-choices'],status=nodes['practice-status'];
-for(const sample of guides.practice){start.click();a.equal(choices.children.length,3);a.equal(new Set(sample.answers).size,3);a.equal(pending.size,1);a.equal([...pending.values()][0][1],3000);choices.children[(sample.correct+1)%3].click();a(status.textContent.includes('Not quite'));a.equal(pending.size,1);choices.children[sample.correct].click();a(status.textContent.includes(sample.answers[sample.correct]));a.equal(pending.size,0);}
-start.click();document.hidden=true;events.visibilitychange();a.equal(pending.size,0);
-document.hidden=false;events.visibilitychange();a.equal([...pending.values()][0][1],3000);
-[...pending.values()][0][0]();a(status.textContent.startsWith('Auto-picked'));
+for(const sample of guides.practice){
+ start.click();a.equal(choices.children.length,3);a.equal(new Set(sample.answers).size,3);
+ a.equal(pending.size,0,'The practice round has no timer');
+ choices.children[(sample.correct+1)%3].click();a(status.textContent.includes('Not quite'));a.equal(pending.size,0);
+ choices.children[sample.correct].click();a(status.textContent.includes(sample.answers[sample.correct]));
+}
 start.click();skip.click();a(status.textContent.startsWith('Answer'));a.equal(focused,start);
-start.click();const unrelated=element();unrelated.focus();[...pending.values()][0][0]();a.equal(focused,unrelated);a(status.textContent.startsWith('Auto-picked'));
 const tourScript=home.match(/src="(\/assets\/post-office-motion[^"]+)"/)[1];
 function tab(id){return {id,attrs:{},events:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this.events[k]=f},focus(){focused=this}};}
 const tabs=Array.from({length:3},(_,i)=>tab('tab'+i)),panels=Array.from({length:3},(_,i)=>tab('panel'+i));
@@ -113,7 +119,7 @@ tabs[1].events.click();a.deepEqual(panels.map(p=>p.hidden),[true,false,true]);a.
 tabs[1].events.keydown({key:'End',preventDefault(){}});a.deepEqual(panels.map(p=>p.hidden),[true,true,false]);
 tabs[2].events.keydown({key:'ArrowRight',preventDefault(){}});a.equal(tabs[0].attrs['aria-selected'],'true');a.equal(focused,tabs[0]);
 a(home.includes('data-ax-start')&&home.includes('/guides/sharing-help/'));
-console.log('Verified 5 gameplay guides, real sample payloads, three-choice practice, retry, 3-second auto-pick, tab pause and skip.');
+console.log('Verified 5 gameplay guides, real sample payloads, three-choice practice, untimed retry and skip.');
 
 
 const loader=home.match(/src="(\/assets\/guide-motion[^"]+)"/)[1];

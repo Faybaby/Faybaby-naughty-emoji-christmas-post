@@ -166,7 +166,7 @@ for(const [width,height] of [[390,844],[1200,800]]){
 a(app.includes("if(k==='coworker'){playWorkSnow();return}"));
 const draw=app.slice(app.indexOf('function openBlindBox'),app.indexOf('let heroInterval'));
 a(draw.includes('christmasMusic.open(event,true)'));
-a(draw.includes('else unfold(false,prePic)'));
+a(draw.includes('unfold(false,prePic)')&&!draw.includes('quiz(false)'));
 a(!/christmasMusic\.opened\(\);\s*if\(scratchMode\)/.test(draw));
 a(!/christmasMusic\.opened\(\);\s*mountFolioQuiz\(\)/.test(app));
 a(app.includes('christmasMusic.openedAfter(celebrateLandedCard(card,sec))'));

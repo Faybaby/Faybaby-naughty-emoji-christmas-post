@@ -432,6 +432,7 @@
       const classicInk=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:null;
       // Bits 7–8 are the opening, zero for all legacy links. The optional
       // final colour is omitted when the card still uses the role's default.
+      /* @embed optional-clue.js */
       const shareOpenings=['envelope','shuffle','ring','direct'];
       function compactCard(obj){
         const flags=(obj.wide===true?1:0)|(obj.auto===true?2:0)|(obj.scratch===true?4:0)
@@ -440,18 +441,18 @@
         const role=Math.max(0,ROLE_KEYS.indexOf(obj.k));
         const signed=typeof obj.f==='string'&&obj.f!==ROLES[ROLE_KEYS[role]]?.defaultSign?obj.f:'';
         const fields=[2,role,flags,obj.deck??null,obj.postmark??0,obj.coverIndex??0,obj.e,obj.m,
-          obj.to||'',signed,obj.r||'',obj.v||0,obj.rich||null,obj.classic===true?classicInk(obj.classicColor):null];
+          obj.to||'',signed,obj.r||'',obj.v||0,obj.rich||null,obj.classic===true?classicInk(obj.classicColor):null,cleanCardClue(obj.clue)];
         while(fields.length>8&&['',0,null].includes(fields.at(-1)))fields.pop();
         return fields;
       }
       function expandCard(fields){
-        if(![2,3].includes(fields[0])||fields.length<8||fields.length>14)return null;
-        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor]=fields;
+        if(![2,3].includes(fields[0])||fields.length<8||fields.length>15)return null;
+        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor,clue]=fields;
         if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>511)return null;
         return {k:ROLE_KEYS[role],wide:flags&32?!!(flags&1):undefined,auto:!!(flags&2),scratch:!!(flags&4),
           classic:!!(flags&8),voice:!!(flags&16),cardStyle:flags&64?'editorial':undefined,
           deck,postmark,coverIndex,e,m:fields[0]===3?(Number.isInteger(m)&&m>=0?sharePresets[m]:undefined):m,
-          to,f,r,v:v??0,rich:rich??undefined,classicColor,opening:shareOpenings[flags>>7]};
+          to,f,r,v:v??0,rich:rich??undefined,classicColor,clue,opening:shareOpenings[flags>>7]};
       }
       function encodePayload(obj) {
         const encoder=new TextEncoder(),fields=compactCard(obj);
@@ -488,7 +489,7 @@
           const checkedIndex=(value,count)=>Number.isInteger(value)&&value>=0&&value<count?value:0;
           const postmark=checkedIndex(parsed.postmark,postmarkCount);
           const coverIndex=checkedIndex(parsed.coverIndex,coverCount);
-          return {...parsed,k,postmark,coverIndex,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
+          return {...parsed,k,postmark,coverIndex,clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
             classicColor:parsed.classic===true?classicInk(parsed.classicColor):null,to:field('to',56),f:field('f',64)||ROLES[k].defaultSign,r:field('r',100)};
         } catch (e) {
           return null;
@@ -863,68 +864,18 @@ const meanings=[
 ].join('|').split('|');
 /* @embed meaning-quiz.js */
 /* @embed pairing.js */
-const scratchQuiz=document.getElementById('scratchQuiz');
-function clearScratchQuiz(){
- scratchQuiz.oncancel=null;
- if(scratchQuiz.open)scratchQuiz.close();
- scratchQuiz.replaceChildren();
-}
 function showClue(box,icons){
  const clue=document.createElement('div');
  clue.className='clue';clue.textContent=icons.join(' ');
  box.prepend(clue);
 }
-let stopChoice=null;
 const soundButton=/* @embed soundButton */[];
-/* @embed quiz-countdown.js */
-function quiz(friend){
- const card=friend?unwrapCard:resultCard,sec=friend?screenUnwrap:screenResult;
- const msg=friend?state.unwrapData.m:state.message,icons=friend?state.unwrapData.e:state.emojis;
- const foil=friend?unwrapScratch:resultScratch,wrap=card.querySelector('.scratch-wrap');
- card.querySelector('.riddle')?.remove();card.classList.remove('asking','solved');
- sec.classList.add('locked');state.lastGuess='';state.lastScore=null;
- if(!icons.length){card.classList.add('solved');foil.paintFoil((ROLES[friend?state.unwrapData.k:state.role]||ROLES.bestie).foilColors);return}
- const box=document.createElement('div');box.className='riddle';box.tabIndex=-1;
- showClue(box,icons);
- scratchQuiz.replaceChildren(box);
- card.classList.add('asking');sec.classList.add('locked');
- const {question,answer,answers}=questionFor(msg,icons);
- const title=document.createElement('strong');quizLabel(title,question);box.append(title);
- const status=document.createElement('div');status.setAttribute('role','status');status.className='response';
- function button(text,fn,cls='pick'){
- const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=fn;box.append(b);return b
- }
- function reveal(note,guess=''){
- if(!card.classList.contains('asking'))return;
- stopChoice?.();
- clearScratchQuiz();
- card.classList.remove('asking');card.classList.add('solved');
- wrap.before(box);box.removeAttribute('tabindex');
- box.replaceChildren(status);status.textContent=note;fitText(card);
- if(!scratchMode){autoReveal(friend);sec.classList.remove('locked')}
- else{
-  foil.paintFoil((ROLES[friend?state.unwrapData.k:state.role]||ROLES.bestie).foilColors);
-  const drawing=card.querySelector('.village');
-  if(drawing)previewIllustration(drawing,false);
- }
- state.lastGuess=guess;
- if(!scratchMode&&!reduced.matches)wrap.animate([{clipPath:'inset(0 0 100% 0)',opacity:0},{clipPath:'inset(0)',opacity:1}],{duration:950,easing:'ease-out'});
- }
- let tries=0;
- answers.forEach((a,j)=>{
- const b=button(uiPhrase(a),e=>{
- if(a!==answer){b.disabled=true;tries++;status.textContent=tries===1?uiPhrase('Not quite. Try again!'):uiPhrase('One left. Give it a tap!');
- if(!reduced.matches)b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:210});return}
- xmasSfx.play('correct',e);
- reveal(uiPhrase(b.dataset.autoPicked?'Auto-selected':tries?'You got it!':'First try!')+'  ✦  '+uiPhrase(a),uiPhrase(a));
- if(!reduced.matches)celebrateLandedCard(card,sec,undefined,true);
- });quizLabel(b,a);b.dataset.letter='ABC'[j];b.style.setProperty('--idx',j);
- });
- box.append(status);box.insertAdjacentHTML("beforeend",soundButton);xmasSfx.refresh();paintLocalizedInterface();quizLabel(button('',()=>reveal(''),'skipQ'),scratchMode?'Skip to scratch':'Reveal message');
- scratchQuiz.oncancel=e=>{e.preventDefault();reveal('')};
- scratchQuiz.showModal();
- startQuizCountdown(box,scratchQuiz,box.querySelectorAll('button.pick')[answers.indexOf(answer)]);
- box.focus({preventScroll:true});scratchQuiz.scrollTop=0;
+function addInlineClue(card,data){
+ const panel=document.createElement('div');panel.className='optional-card-clue riddle';
+ const reveal=guess=>{if(typeof guess==='string'&&guess)state.lastGuess=guess;panel.remove();autoReveal(true)};
+ panel.append(makeClueButton('Guess the emoji clue',()=>showOptionalChoices(panel,data,reveal),'skipQ'),
+  makeClueButton('Read the card',()=>reveal(),'skipQ'));
+ card.querySelector('.scratch-wrap').before(panel);
 }
 /* @embed album.js */
 const coverNames=/* @embed coverNames */[];
@@ -1222,7 +1173,7 @@ function openScene(key,label,done,shuffle=false,draw=null){
  timer=setTimeout(reveal,reduced.matches?60:ENVELOPE_MS);
 }
 replay.textContent='Unfold card';
-replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic.open(event,true);stopChoice?.();showCover(()=>unfold(false),true,revealBack(state.role))};
+replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic.open(event,true);showCover(()=>unfold(false),true,revealBack(state.role))};
 
 function openBlindBox(avoidCurrentRole,event){
  if(isUnboxing)return;
@@ -1241,8 +1192,7 @@ function openBlindBox(avoidCurrentRole,event){
  newDelivery(key);
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
-  if(scratchMode)quiz(false);
-  else unfold(false,prePic);
+  unfold(false,prePic);
  },shuffleDraws,draw);
  showScreen('result',true);
  if(!scratchMode&&!reduced.matches)prePic=makePicture(cardData(),true).catch(()=>null);
@@ -1285,7 +1235,7 @@ function renderResult(opening=false) {
  restartHeroAuto();
  if(heroCoversActive)prepareHeroCoverGroup();
  else {clearPickedHeroCard();resetCenterCardLayer(document.querySelector("#screen-hero .mail"));}
- stopPencilPreview?.();stopChoice?.();clearScratchQuiz();
+ stopPencilPreview?.();
  window.scrollTo(0,0);
         screenHero.classList.add('hidden');
         screenResult.classList.add('hidden');
@@ -1419,7 +1369,7 @@ function cardData(){
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
-   rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
+   clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
    e:[...state.emojis],m:state.message.trim()||'Merry Christmas, you chaotic legend!',
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
@@ -1435,6 +1385,7 @@ function updateShareLabels(){
 }
 function shareCard(event){
  const trigger=event.currentTarget;
+ if(snapshot&&!syncDraft())return;
  if(!localFile&&applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
  chooseOpening(cardData(),localFile?'Save card file':'Copy link',async data=>{
   if(!localFile){
@@ -2358,20 +2309,22 @@ function renderUnwrap() {
         }
 
         friendGuessInput.value = '';
-        unwrapGuessWrap.classList.remove('hidden');
+        unwrapGuessWrap.classList.add('hidden');
         unwrapScratchHelper.classList.remove('hidden');
         unwrapRevealedArea.classList.add('hidden');
         unwrapBackEditWrap.classList.toggle('hidden', !state.cameFromBuilder);
         btnBackToBuilder.querySelector('[data-back-label]').textContent=uiPhrase(state.previewFrom==='builder'?'Back to editor':'Back to card');
 
         unwrapCard.classList.remove('asking','solved');
-        unwrapCard.querySelector('.riddle')?.remove();
+        unwrapCard.querySelectorAll('.riddle,.optional-card-clue').forEach(n=>n.remove());
         screenUnwrap.classList.add('locked');
         state.lastGuess='';state.lastScore=null;
         fitText(unwrapCard);
         unwrapScratch.paintFoil(role.foilColors);
-        if(scratchMode){quiz(true);screenUnwrap.classList.add('locked')}
-        else unfold(true);
+        if(scratchMode||reduced.matches&&cardClueOrder(data)){
+          if(cardClueOrder(data))addInlineClue(unwrapCard,data);
+          christmasMusic.opened();
+        }else unfold(true);
       }
 
       function finishUnwrapReveal() {
@@ -2544,6 +2497,7 @@ function beginCard(){
  screenResult.classList.add('writing');
  editorHeader.append(btnResultCustomize);
  btnResultCustomize.textContent='Done';
+ resetClueEditor();
  renderBuilder();
  paintDraft(values);
 }
@@ -2561,6 +2515,14 @@ function syncDraft(){
   const str=directEmoji.innerText.replace(/\s/g,'');
   const icons=graphemes(str);
   if(icons.length>10){showToast('Use up to 10 emoji');directEmoji.focus();return false}
+  const clue=clueEnabled.checked?cleanCardClue(clueFields.map(input=>input.value)):null;
+  if(clueEnabled.checked&&(!clue||!icons.length)){
+   toolRow.children[4].click();if(clueEditor.closest('[hidden]'))toolRow.children[4].click();
+   showToast(uiPhrase('Add emoji and three different answers, or turn the clue off.'));
+   (icons.length?clueFields.find(input=>!input.value.trim())||clueFields[0]:directEmoji).focus();
+   return false;
+  }
+  state.clue=clue;
   if(state.message!==texts[1])state.ref='';
   [state.recipient,state.message,state.sender]=texts;
   if(state.recipient===ROLES[state.role].toLabel.replace('To:', 'To'))state.recipient='';
@@ -2874,7 +2836,7 @@ function finishFold({forVoice=false}={}){
  xmasSfx.stop();
  const ctx=folioContext;
  if(!ctx)return;
- stopChoice?.();
+
  ++foldRun;
  folioContext=null;
  clearTimeout(ctx.timer);
@@ -2882,9 +2844,9 @@ function finishFold({forVoice=false}={}){
  ctx.stopFoil?.();
  folioFoil.hidden=true;folioFoil.classList.remove('cleared');
  folioFoil.width=folioFoil.height=1;
- folioQuiz.hidden=true;folioQuiz.classList.remove('fade-out');folioQuiz.replaceChildren();
+ folioQuiz.hidden=true;folioQuiz.classList.remove('fade-out');folioQuiz.replaceChildren();byId('folioTryClue').hidden=true;byId('folioTryClue').onclick=null;
  folioRevealBtn.hidden=true;folioRevealBtn.onclick=null;folioRead.hidden=true;
- skipFold.classList.remove('done-ready');skipFold.textContent='Skip';
+ skipFold.hidden=false;skipFold.classList.remove('done-ready');quizLabel(skipFold,'Skip');
  folioHint.textContent='';
  if(folio.open)folio.close();
  folio.style.removeProperty('height');folio.style.removeProperty('top');
@@ -2942,7 +2904,7 @@ function autoReveal(friend){
 }
 async function unfold(friend=false,prePicture=null){
  if(snapshot||folio.open)return;
- stopPencilPreview?.();stopChoice?.();
+ stopPencilPreview?.();
  syncFoldFace();
  const run=++foldRun;
  const data=friend?state.unwrapData:{k:state.role,to:state.recipient,m:state.message.trim()||'Merry Christmas, you chaotic legend!',f:state.sender.trim()||ROLES[state.role].defaultSign,e:state.emojis,rich:state.rich};
@@ -3345,58 +3307,21 @@ async function unfold(friend=false,prePicture=null){
 
   function mountFolioQuiz(){
    if(run!==foldRun)return;
-   const icons=data.e||[],msg=data.m||'';
-   if(!icons.length){mountFolioFoil();return;}
-   let submitted=false;
-   folioQuiz.classList.remove('fade-out');
-   folioQuiz.replaceChildren();
-   const box=document.createElement('div');box.className='riddle';
-   showClue(box,icons);
-   const {question,answer,answers}=questionFor(msg,icons);
-   const title=document.createElement('strong');quizLabel(title,question);box.append(title);
-
-   function proceed(guess=''){
-    if(submitted||run!==foldRun)return;
-    stopChoice?.();submitted=true;
-    if(guess)state.lastGuess=guess;
-    folioQuiz.classList.add('fade-out');
-    ctx.timer=setTimeout(()=>{
+   if(!cardClueOrder(data)){mountFolioFoil();return}
+   const play=byId('folioTryClue');
+   play.hidden=false;
+   folioHint.textContent=uiPhrase('There’s an emoji clue on this card.');
+   quizLabel(skipFold,'Read the card');
+   play.onclick=()=>{
+    if(run!==foldRun)return;
+    play.hidden=true;skipFold.hidden=true;
+    showOptionalChoices(folioQuiz,data,guess=>{
      if(run!==foldRun)return;
-     folioQuiz.hidden=true;folioQuiz.replaceChildren();
-     skipFold.focus({preventScroll:true});
-     mountFolioFoil();
-    },320);
-   }
-
-    let picked=false;
-    answers.forEach((a,j)=>{
-     const b=document.createElement('button');b.type='button';b.className='pick';quizLabel(b,a);b.dataset.letter='ABC'[j];
-     b.style.setProperty('--idx',j);
-     b.onclick=e=>{
-      if(picked||run!==foldRun)return;
-      picked=true;
-      if(a===answer){
-       xmasSfx.play('correct',e);
-       b.classList.add('correct');
-       stopChoice?.();quizLabel(title,b.dataset.autoPicked?'Auto-selected. Opening your card…':'Spot on! Opening your card…');
-       celebrateLandedCard(folioQuiz,folio,undefined,true);
-       ctx.timer=setTimeout(()=>proceed(uiPhrase(a)),620);
-      }else{
-       b.disabled=true;
-       quizLabel(title,'Not quite. Try again!');
-       b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:200});
-       picked=false;
-      }
-     };
-     box.append(b);
+     if(guess)state.lastGuess=guess;
+     finishFold();
     });
-   const skip=document.createElement('button');skip.type='button';skip.className='skipQ';quizLabel(skip,'Skip to the card');skip.onclick=()=>proceed();box.append(skip);
-   folioQuiz.append(box);
-   folioQuiz.hidden=false;
-   folioQuiz.focus({preventScroll:true});
-   startQuizCountdown(box,folio,box.querySelectorAll('button.pick')[answers.indexOf(answer)]);
-   folioHint.textContent=uiPhrase('Guess what the emojis mean, or skip to the card');
-   folioQuiz.scrollTop=0;
+    size();
+   };
    size();
   }
 

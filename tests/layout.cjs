@@ -473,32 +473,28 @@ class Node{
  getBoundingClientRect(){const top=this.name==='button'?305-this.parent.parent.scrollTop:100;return {top,bottom:top+(this.name==='button'?41:180),left:50,right:370,width:320,height:41}}
  click(){this.parent.evt.click?.({target:this});this.onclick?.()}
 }
-const quizStart="const scratchQuiz=document.getElementById('scratchQuiz');";
-const quizEnd='const useNote=document.createElement';
-const testLogic=offline.slice(offline.indexOf(quizStart),offline.indexOf(quizEnd));
-const liveQuiz=part(quizStart,quizEnd);
-for(const [format,logic] of [['web',liveQuiz],['download',testLogic]]) for(const authored of [true,false]){
- const dialog=new Node('dialog'),card=new Node('card'),screen=new Node('screen');
- card.append(new Node('.scratch-wrap'));
- let reveals=0,correctSounds=0;const timers=[];
- const c=vm.createContext({document:{getElementById:()=>dialog,createElement:n=>new Node(n)},resultCard:card,screenResult:screen,window:{},state:{role:'bestie',message:'Test',emojis:['🎅','🎄']},
-   setTimeout:fn=>timers.push(fn),startQuizCountdown:(_,host,target)=>{a(host.open);a(target);a.equal(target.textContent,authored?'ok':'winter')},quizLabel:(n,t)=>{n.textContent=t},xmasSfx:{refresh(){},play(kind){a.equal(kind,'correct');correctSounds++}},paintLocalizedInterface(){},uiPhrase:x=>x,questionFor:()=>({question:'What do these emojis mean?',answer:authored?'ok':'winter',answers:authored?['x','y','ok']:['x','winter','z']}),
-   reduced:{matches:true},scratchMode:true,fitText(){},resultScratch:{paintFoil(){reveals++}},ROLES:{bestie:{foilColors:[]}}});
- vm.runInContext(logic.replace(segment(logic,"function startQuizCountdown(","function quiz(friend){"),""),c);
- c.quiz(false);
- const box=dialog.list[0];
- a(dialog.open);
- a.equal(reveals,0);
+for(const page of [html,offline]){
+ const logic=segment(page,'function cleanCardClue(values){','const shareOpenings=');
+ const panel=new Node('section');let revealed=null,sounds=0;
+ const c=vm.createContext({document:{createElement:n=>new Node(n)},showClue(){},quizLabel(n,t){n.textContent=t},xmasSfx:{play(){sounds++}}});
+ vm.runInContext(logic,c);
+ a.equal(c.cardClueOrder({e:['🎅']}),null,'Legacy cards do not show a clue');
+ a.equal(c.cardClueOrder({e:[],clue:['A','B','C']}),null);
+ a.equal(c.cleanCardClue(['Same','same','other']),null);
+ const data={e:['🎅','⚡','🎁'],clue:['Harry Potter Hirono','A new Switch','A snowy weekend']};
+ const run=()=>c.showOptionalChoices(panel,data,value=>{revealed=value});
+ run();
+ const box=panel.list[0];
  a.equal(box.list.filter(n=>n.className==='pick').length,3);
- a.equal(timers.length,0);
- box.list.find(n=>n.textContent==='x').click();
- a(dialog.open);a.equal(reveals,0);
- const action=box.list.find(n=>n.textContent===(authored?'ok':'winter'));
- a(action);
- action.click();
- a(!dialog.open);
- a.equal(reveals,1);
- a.equal(correctSounds,1);
+ a.equal(revealed,null,'No answer or reveal before a click');
+ box.list.find(n=>n.textContent==='A new Switch').click();
+ a.equal(revealed,null,'Wrong guesses do not advance');
+ box.list.find(n=>n.textContent==='Harry Potter Hirono').click();
+ a.equal(revealed,'Harry Potter Hirono');a.equal(sounds,1);
+ run();panel.list[0].list.find(n=>n.textContent==='Read the card').click();
+ a.equal(revealed,undefined);a.equal(sounds,1);
+ a(page.includes('if(!cardClueOrder(data)){mountFolioFoil();return}'));
+ a(!page.includes('startQuizCountdown('));
 }
 a(!html.includes('Which emoji comes first?')&&!html.includes('animateQuestion('));
 a(html.includes('authoredMeanings.get(meaningKey(msg,icons))'));
@@ -519,7 +515,7 @@ function segment(page,start,end){
 }
 let previous;
 for(const page of [html,offline]){
- a(page.includes('startQuizCountdown(box,folio,')&&!page.includes('Which emoji comes first?'));
+ a(page.includes('showOptionalChoices(folioQuiz,data,')&&!page.includes('Which emoji comes first?'));
  a(!page.includes('ctx.timer=setTimeout(()=>proceed(a),860)'));
  const dictionaries=vm.runInNewContext(segment(page,'const uiLocaleIndex=','const localizedWishes=')+';uiDictionary');
  const seasonal=vm.runInNewContext(segment(page,'const seasonalMessages=','for(const {keys,emojis,message} of seasonalMessages)')+';seasonalMessages');
@@ -544,7 +540,7 @@ for(const page of [html,offline]){
  a.equal(dictionaries['A lag spike ate your gift'][0],'网络太卡，礼物没送出去');
  if(previous)a.deepEqual(fingerprints,previous);else previous=fingerprints;
 }
-console.log('PASS web and download quizzes: 50 curated cards × four languages, matching choices, one correct answer, same countdown targets.');
+console.log('PASS web and download quizzes: 50 curated cards × four languages, matching choices, one correct answer, canonical answers.');
 
 // Exercise the hosted sound engine without browser-specific audio hardware.
 {
@@ -579,41 +575,11 @@ console.log('PASS web and download quizzes: 50 curated cards × four languages, 
  sound.play('correct',{isTrusted:true});a.equal(hits.length,6);
  sound=run();sound.refresh();a.equal(button.dataset.enabled,'false');
  a.equal(opens,1);
- a.equal((html.match(/xmasSfx\.play\('correct',e\)/g)||[]).length,2);
+ a(html.includes("xmasSfx.play('correct',event)"));
  a.equal((html.match(/xmasSfx\.play\('scratch',e\)/g)||[]).length,2);
  a(offline.includes('xmas-sound-effects'));
  console.log('Trusted gestures, sound switch, noise rate limit, and three sound cues verified.');
 }
-
-// The hosted and downloaded builds share a countdown that never chooses early.
-for(const page of [html,offline]){
- const fn=segment(page,'function startQuizCountdown(box,host,target){','function quiz(friend){');
- for(const mode of ['auto','cancel','hidden','wrong','language']){
-  let pending,clicked=0,shown,stopCalls=0;
-  const box={isConnected:true,querySelector:()=>({after(){}}),getClientRects:()=>[{}],addEventListener(k,f){this[k]=f},removeEventListener(){}};
-  const target={isConnected:true,dataset:{},click(){clicked++}};
-  const document={hidden:false,createElement:()=>({setAttribute(){},append(){},remove(){stopCalls++},style:{setProperty(){}}}),addEventListener(k,f){this[k]=f},removeEventListener(){}};
-  const c=vm.createContext({stopChoice:null,document,requestAnimationFrame:f=>(pending=f,1),cancelAnimationFrame(){pending=null},quizLabel:(_,label)=>shown=label});
-  vm.runInContext(fn,c);
-  c.startQuizCountdown(box,{open:true},target);
-  const tick=now=>{const f=pending;pending=null;f?.(now)};
-  a.equal(shown,'Auto-pick in 3s');
-  tick(0);tick(1000);a.equal(shown,'Auto-pick in 2s');
-  if(mode==='cancel'){c.stopChoice();tick(4000);a.equal(clicked,0);a.equal(stopCalls,1);continue}
-  if(mode==='hidden'){
-   document.hidden=true;tick(1500);tick(9000);a.equal(clicked,0);
-   document.hidden=false;tick(9100);tick(11099);a.equal(clicked,0);tick(11100);
-  }else if(mode==='wrong'||mode==='language'){
-   if(mode==='wrong')box.click({target:{closest:()=>({})}});
-   else document['xmas-language-change']();
-   tick(1200);tick(4199);a.equal(clicked,0);tick(4200);
-  }else{
-   tick(2999);a.equal(clicked,0);a.equal(shown,'Auto-pick in 1s');tick(3000);
-  }
-  a.equal(clicked,1);a.equal(target.dataset.autoPicked,'true');a.equal(stopCalls,1);
- }
-}
-console.log('PASS countdown, manual cancel, background pause and restarts on wrong answer or language change.');
 
 const touchEvents={},docEvents={},windowEvents={};
 const mailFixture={clientWidth:390,

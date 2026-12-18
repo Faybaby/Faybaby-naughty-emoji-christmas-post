@@ -34,6 +34,10 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    const sample={k:'bestie',classic:true,deck:7,cardStyle:'editorial',postmark:14,coverIndex:12,wide:true,auto:false,
      scratch:true,voice:true,v:2,to:'小兔',f:'Santa',e:['🎄','💌','✨'],m:'I hope your Christmas wish comes true.',r:'For the holidays'};
    const old=Buffer.from(JSON.stringify(sample)).toString('base64url');
+   const withClue={...sample,clue:['Harry Potter Hirono','A Switch','A cozy blanket']};
+   assert.deepEqual([...saved(withClue).clue],withClue.clue);
+   assert.equal(decodePayload(old).clue,null);
+   assert.equal(saved({...sample,clue:['Same','same','Something else']}).clue,null);
    const now=encodePayload(sample);
    assert(now.length<old.length*.72);
    for(const key of Object.keys(sample)){
