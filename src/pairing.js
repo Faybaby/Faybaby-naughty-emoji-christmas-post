@@ -60,7 +60,7 @@ for(const [key,choices] of Object.entries(recipientWishPresets)){
 }
 // These authored messages keep their matching illustration when a drawn card
 // is shared, but are deliberately excluded from the normal template list.
-for(const {message,deck} of Object.values(secretWishCards)){
+for(const {message,deck} of Object.values(secretWishCards).flat()){
  for(const line of Object.values(message))matchedMessages.set(line,deck);
 }
 const printIds=[...sceneNotes.keys()];
@@ -82,7 +82,8 @@ function pairArtwork(id,preferred=state.coverIndex){
 const secretDrawChance=.02;
 function secretWishFor(key,fromBlindBox,random=Math.random){
  if(!fromBlindBox||!Object.hasOwn(secretWishCards,key)||random()>=secretDrawChance)return null;
- const card=secretWishCards[key];
+ const pool=secretWishCards[key];
+ const card=pool[Math.floor(random()*pool.length)];
  return {message:card.message[activeLanguage]||card.message.en,emojis:[...card.emojis],deck:card.deck,ref:card.ref};
 }
 function newDelivery(key,fromBlindBox=false){

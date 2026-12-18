@@ -33,21 +33,25 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
   }
   const hidden=require('../src/secret-wish-cards.json');
   for(const role of Object.values(ROLES)){
-   const k=role.key,card=hidden[k];
+   const k=role.key,pool=hidden[k];
    assert.equal(secretWishFor(k,false,()=>0),null);
    assert.equal(secretWishFor(k,true,()=>.02),null);
-   const won=secretWishFor(k,true,()=>0);
-   if(!card){assert.equal(won,null);continue}
-   assert.equal(won.message,card.message[lang]);
-   assert.equal(won.ref,card.ref);
-   assert.equal(won.deck,card.deck);
-   assert.deepEqual([...won.emojis],card.emojis);
-   assert(!templatesFor(role).some(t=>t.message===won.message||t.ref===won.ref));
-   const payload=api.decodePayload(api.encodePayload({deck:won.deck,k,coverIndex:0,m:won.message,e:won.emojis,r:won.ref}));
-   assert.equal(payload.m,card.message[lang]);
-   assert.equal(payload.r,card.ref);
-   api.restorePair(payload);
-   assert.equal(payload.deck,card.deck);
+   if(!pool){assert.equal(secretWishFor(k,true,()=>0),null);continue}
+   for(const [i,card] of pool.entries()){
+    const rolls=[.01999,(i+.5)/pool.length];
+    const won=secretWishFor(k,true,()=>rolls.shift());
+    assert.equal(won.message,card.message[lang]);
+    assert.equal(won.ref,card.ref);
+    assert.equal(won.deck,card.deck);
+    assert.deepEqual([...won.emojis],card.emojis);
+    assert(!templatesFor(role).some(t=>t.message===won.message||t.ref===won.ref));
+    const payload=api.decodePayload(api.encodePayload({deck:won.deck,k,coverIndex:0,m:won.message,e:won.emojis,r:won.ref}));
+    assert.equal(payload.m,card.message[lang]);
+    assert.equal(payload.r,card.ref);
+    api.restorePair(payload);
+    assert.equal(payload.deck,card.deck);
+   }
+   const card=pool[0];
    vm.runInContext('var saveRandomForSecret=Math.random; Math.random=()=>0;',api);
    try{
     api.state.classic=false;

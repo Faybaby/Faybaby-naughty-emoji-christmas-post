@@ -2496,7 +2496,7 @@ const talking=screenResult.querySelector('.voiceBtn');
 talking.before(row);row.append(btnResultCustomize,talking);
 btnResultCustomize.textContent='Edit card';
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
-const titles=['Recipient','Message','Signature'], limits=[28,260,32];
+const titles=['Recipient','Message','Signature'], limits=[28,350,32];
 const cover=resultCard.querySelector('.village');
 const palette=['#9d3024','#193f38','#30578c','#905b15'];
 let snapshot=null,activeText,storedRange;

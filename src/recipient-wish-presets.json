@@ -98,6 +98,31 @@
         "ja": "今夜は雪がたくさん降りますようにって、サンタさんにお願いした。もし一緒に帰れたら、寒さを理由に少しだけ君に近づけるから。「寒い？」って聞かれたら、ちょっとだけ嘘をつくかもしれない。",
         "es": "Le pedí a Papá Noel que esta noche nevara un poquito más. Si por casualidad volvemos juntos a casa, tendré una excusa para acercarme a ti. Y si me preguntas si tengo frío, quizá te cuente una pequeña mentira."
       }
+    },
+    {
+      "id": "5-crush",
+      "title": {
+        "en": "Unfair competition",
+        "zh-CN": "不公平竞争",
+        "ja": "不公平も大歓迎",
+        "es": "Competencia desleal"
+      },
+      "emojis": [
+        "🎅",
+        "🎁",
+        "🎁",
+        "🪞",
+        "💘",
+        "⚖️",
+        "🤔",
+        "🫣"
+      ],
+      "message": {
+        "zh-CN": "圣诞老人说，长得好看的人应该得到两份礼物。我觉得这个规定很不公平，因为你已经拥有了自己的美貌，凭什么还要拥有我的心？算了，我这个人最大的优点就是支持不公平竞争。",
+        "en": "Santa says attractive people deserve twice as many presents. That seems unfair. You already have your good looks, and now you get my heart too? Fine. I’ve always been a generous supporter of unfair competition.",
+        "ja": "サンタさんが、魅力的な人にはプレゼントを2倍あげるべきだって。それは不公平だと思う。そんなに素敵なのに、私の心まで持っていくなんて。まあ、君に限っては不公平も大歓迎です。",
+        "es": "Papá Noel dice que la gente guapa merece el doble de regalos. Me parece injusto. Ya tienes ese encanto, ¿y encima te quedas con mi corazón? En fin, cuando se trata de ti, estoy a favor de la competencia desleal."
+      }
     }
   ],
   "bestie": [
@@ -198,6 +223,31 @@
         "en": "If the universe ever decides to collect all my happy memories, I hope it gives me plenty of notice. Packing up all the moments we laughed until we couldn’t breathe would probably take half the galaxy.",
         "ja": "もし宇宙が私の楽しかった思い出を全部回収する日が来るなら、早めに連絡してほしい。君と笑いすぎて息ができなくなった思い出だけで、銀河の半分くらい埋まりそうだから。",
         "es": "Si algún día el universo decide recoger todos mis recuerdos felices, espero que me avise con tiempo. Solo empaquetar las veces que nos hemos reído hasta quedarnos sin aire ocuparía media galaxia."
+      }
+    },
+    {
+      "id": "5-bestie",
+      "title": {
+        "en": "Dinner, now a heritage site",
+        "zh-CN": "饭局非遗申报",
+        "ja": "ご飯会は無形文化遺産",
+        "es": "Comidas patrimonio cultural"
+      },
+      "emojis": [
+        "🍽️",
+        "👭",
+        "💬",
+        "🏘️",
+        "🏛️",
+        "📜",
+        "💰",
+        "😂"
+      ],
+      "message": {
+        "zh-CN": "经过慎重考虑，我决定把和你一起吃饭这件事列入非物质文化遗产。毕竟我们每次只点两个人的菜，却能聊完一屯子的故事。希望明年继续保护这项传统，保护经费由我们轮流承担。",
+        "en": "After careful consideration, I’ve decided our dinner dates deserve UNESCO heritage status. Somehow, a table for two produces enough conversation for an entire town. Let’s preserve this tradition next year. We’ll take turns funding the project.",
+        "ja": "慎重に検討した結果、君とのご飯会を無形文化遺産に登録することにしました。二人分の料理で、町内会一年分くらいの話ができるからです。来年もこの伝統を守りましょう。保存費用は交代で負担します。",
+        "es": "Tras una profunda reflexión, he decidido declarar nuestras comidas patrimonio cultural inmaterial. Pedimos comida para dos, pero tenemos conversación para todo un pueblo. El próximo año seguiremos protegiendo esta tradición. La financiación será por turnos."
       }
     }
   ],
@@ -301,6 +351,31 @@
         "ja": "時間に内緒で、冬を100回分借りてきた。全部、君と過ごすつもり。何で返すのかと聞かれたから、これから二人で歳を重ねていく春と夏と秋で返します、と答えた。",
         "es": "Le pedí prestados al tiempo cien inviernos para pasar cada uno de ellos contigo. Me preguntó cómo pensaba devolverlos. Le ofrecí todas las primaveras, veranos y otoños en los que iremos envejeciendo juntos."
       }
+    },
+    {
+      "id": "5-lover",
+      "title": {
+        "en": "International Hug Day",
+        "zh-CN": "第一次拥抱纪念日",
+        "ja": "初めてのハグ記念日",
+        "es": "Día del primer abrazo"
+      },
+      "emojis": [
+        "🫂",
+        "🌍",
+        "📅",
+        "🏛️",
+        "📜",
+        "🎉",
+        "🏖️",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "我建议把我们的第一次拥抱设立为国际纪念日。虽然这件事对人类文明没有任何实质性贡献，但它成功结束了我一个人的时代。如此重大的历史转折，放一天假不过分吧？最好每年都放，陪你。",
+        "en": "I’d like our first hug to be declared an international holiday. Admittedly, it contributed nothing to human civilization, but it did mark the end of my era of being alone. Surely such a historic event deserves a day off. Every year, preferably spent with you.",
+        "ja": "初めて抱きしめ合った日を、国際記念日にするべきだと思う。人類の文明には何も貢献していないけど、私のひとりぼっち時代を終わらせた歴史的な日だから。毎年祝日にして、君と過ごしてもいいよね。",
+        "es": "Propongo declarar el día de nuestro primer abrazo fiesta internacional. Puede que no haya aportado nada a la civilización humana, pero puso fin a mi época de soledad. Un acontecimiento histórico así merece un día festivo. Cada año, para pasarlo contigo."
+      }
     }
   ],
   "coworker": [
@@ -401,6 +476,31 @@
         "en": "I thought the best thing about work was getting paid. Turns out there’s another perk: having someone who understands the exact meaning of my 3 p.m. sigh. Thanks for making the days we spend earning a living feel a little more like actually living.",
         "ja": "仕事の一番のメリットは給料だと思っていた。でも、辞めたくなる午後に、ため息ひとつで気持ちを分かってくれる人がいるのも、隠れた福利厚生かもしれない。働く毎日を少し楽しくしてくれて、ありがとう。",
         "es": "Pensaba que lo mejor del trabajo era cobrar. Luego descubrí otro beneficio: tener a alguien que entiende perfectamente mis suspiros de media tarde. Gracias por hacer que ganarse la vida también se parezca un poquito a vivir."
+      }
+    },
+    {
+      "id": "5-coworker",
+      "title": {
+        "en": "Reindeer labor rights",
+        "zh-CN": "驯鹿的劳动权益",
+        "ja": "トナカイの労働条件",
+        "es": "Los derechos de los renos"
+      },
+      "emojis": [
+        "🦌",
+        "🛷",
+        "💻",
+        "📊",
+        "📋",
+        "🚫",
+        "☕",
+        "🎄"
+      ],
+      "message": {
+        "zh-CN": "圣诞节最值得学习的不是圣诞老人，而是他的驯鹿。它们负责拉车，从来不负责做汇报，也不需要向任何人证明自己为什么在拉车。祝你明年成为一只拥有完整劳动权益的驯鹿。",
+        "en": "The real workplace role models aren’t Santa, but his reindeer. They pull the sleigh without making PowerPoint decks explaining why the sleigh needs pulling. May your new year be filled with meaningful work, fewer meetings, and the employment rights of a well-unionized reindeer.",
+        "ja": "クリスマスで見習うべきなのは、サンタさんではなくトナカイです。ソリを引くだけで、ソリを引く理由について会議も報告書も必要ありません。来年はトナカイ並みに無駄のない働き方ができますように。",
+        "es": "El verdadero ejemplo laboral de la Navidad no es Papá Noel, sino sus renos. Tiran del trineo sin convocar reuniones para explicar por qué hay que tirar del trineo. Que el próximo año tengas menos burocracia y los derechos laborales que todo reno merece."
       }
     }
   ],
@@ -503,6 +603,31 @@
         "ja": "子どもの頃、お母さんはいつも一番大きないちごを私にくれた。大人になって、いろんな場所でおいしいものを食べたけれど、世界で一番甘いひと口は、あの頃の食卓にあったんだね。",
         "es": "Cuando era peque, siempre me guardabas la fresa más grande. Desde entonces he recorrido muchos lugares y probado muchas cosas dulces. Pero el bocado más dulce del mundo ya me lo habías reservado tú, en la mesa de nuestra casa."
       }
+    },
+    {
+      "id": "5-mom",
+      "title": {
+        "en": "Santa owes royalties",
+        "zh-CN": "圣诞老人欠妈妈版权费",
+        "ja": "サンタからの著作権料",
+        "es": "Los derechos de autor de mamá"
+      },
+      "emojis": [
+        "🎅",
+        "👩",
+        "🎁",
+        "🌍",
+        "©️",
+        "💰",
+        "📅",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "我认为圣诞老人有必要向妈妈支付版权费。毕竟他一年只给小朋友制造一次惊喜，就获得了全球知名度，而你偷偷做了那么多年，却连个官方节日都没有。鉴于有关部门迟迟没有行动，我决定先用余生慢慢补偿你。",
+        "en": "I believe Santa owes you royalties, Mom. He surprises children once a year and gets worldwide recognition. You’ve been doing it quietly for years without even getting your own public holiday. Since the authorities have failed to act, I’ll spend the rest of my life making it up to you.",
+        "ja": "サンタさんはお母さんに著作権料を払うべきだと思う。年に一度子どもを喜ばせるだけで世界的な有名人なのに、お母さんは何年もそれを続けて、祝日すらもらっていない。関係機関が動かないので、私がこれからの人生をかけて少しずつ恩返しします。",
+        "es": "Creo que Papá Noel debería pagarte derechos de autor, mamá. Él sorprende a los niños una vez al año y tiene fama mundial. Tú llevas años haciéndolo en silencio y ni siquiera tienes un día festivo propio. Como las autoridades no hacen nada, dedicaré el resto de mi vida a devolverte un poquito de todo ese cariño."
+      }
     }
   ],
   "dad": [
@@ -603,6 +728,31 @@
         "en": "As a kid, I thought Dad could fix anything: broken toys, flickering lights, and afternoons ruined by tears. Now I know you weren’t actually a superhero. You just never wanted to say “I can’t” when it came to me.",
         "ja": "子どもの頃、お父さんは何でも直せると思っていた。壊れたおもちゃも、つかなくなった電気も、泣いてばかりいた私の午後も。今なら分かるよ。何でもできたんじゃなくて、私のために何とかしようとしてくれていたんだね。",
         "es": "De peque pensaba que papá podía arreglarlo todo: los juguetes rotos, las luces estropeadas y hasta mis tardes llenas de lágrimas. Ahora sé que no podías hacerlo todo. Simplemente, cuando se trataba de mí, nunca querías decir «no puedo»."
+      }
+    },
+    {
+      "id": "5-dad",
+      "title": {
+        "en": "Lifelong tech support",
+        "zh-CN": "终身技术顾问",
+        "ja": "一生頼れる相談役",
+        "es": "Servicio técnico de por vida"
+      },
+      "emojis": [
+        "👨",
+        "🧑",
+        "🔧",
+        "📱",
+        "🤔",
+        "⏱️",
+        "☎️",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "经过多年努力，我终于成为了一个独立、成熟、有主见的成年人。具体表现为：东西坏了找爸爸，遇到麻烦找爸爸，实在不知道怎么办的时候，独立思考三分钟，然后找爸爸。圣诞快乐，我永远的技术顾问。",
+        "en": "After years of hard work, I’ve finally become an independent, mature adult. When something breaks, I call Dad. When there’s a problem, I call Dad. When I’m completely lost, I think independently for three minutes and then call Dad. Merry Christmas to my lifelong technical support.",
+        "ja": "長年の努力の結果、立派に自立した大人になりました。物が壊れたらお父さんに相談。困ったらお父さんに相談。どうしたらいいか分からないときは、自分で3分間考えてからお父さんに相談。一生頼れる相談役へ、メリークリスマス。",
+        "es": "Tras años de esfuerzo, por fin soy una persona adulta, madura e independiente. Si algo se rompe, llamo a papá. Si tengo un problema, llamo a papá. Y si no sé qué hacer, reflexiono por mi cuenta durante tres minutos y luego llamo a papá. Feliz Navidad a mi servicio técnico de por vida."
       }
     }
   ],
@@ -705,6 +855,31 @@
         "ja": "子ども時代が閉館した映画館だとしたら、君はすべての上映を一緒に見た唯一の人。いつも私のポップコーンを横取りしてたけど、もし再上映があるなら、隣の席はやっぱり君のために取っておくよ。",
         "es": "Si la infancia fuera un cine que ya cerró sus puertas, tú serías la única persona que vio conmigo todas las películas. Siempre me robabas las palomitas, pero si algún día vuelven a proyectarlas, el asiento de al lado seguirá siendo tuyo."
       }
+    },
+    {
+      "id": "5-sibling",
+      "title": {
+        "en": "Same raw materials",
+        "zh-CN": "同一批原材料",
+        "ja": "同じ原材料",
+        "es": "La misma materia prima"
+      },
+      "emojis": [
+        "👫",
+        "🧬",
+        "⚔️",
+        "🏳️",
+        "🏭",
+        "🏷️",
+        "🎁",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "关于我们俩谁更优秀的问题，我决定在圣诞节期间暂时停止争论。毕竟我们使用的是同一批原材料，贬低你的品质，多少也会影响我自己的品牌形象。祝我们家的两件限量版产品永远快乐。",
+        "en": "In the spirit of Christmas, I’m suspending our debate over which sibling is superior. We were made from the same raw materials, after all. Criticizing your quality could damage my own brand reputation. Merry Christmas to our family’s two limited-edition products.",
+        "ja": "どちらが優秀なきょうだいかという議論は、クリスマス期間中だけ休戦とします。何しろ同じ原材料から作られているので、君の品質を批判すると私のブランド価値にも影響が出ます。わが家の限定品2点に、幸せなクリスマスを。",
+        "es": "Por Navidad, suspenderé temporalmente el debate sobre quién es el mejor de los dos. Al fin y al cabo, estamos hechos de la misma materia prima. Criticar tu calidad podría perjudicar la reputación de mi propia marca. Feliz Navidad a las dos ediciones limitadas de nuestra familia."
+      }
     }
   ],
   "family": [
@@ -805,6 +980,31 @@
         "en": "As a kid, I looked forward to Christmas because the table was filled with wonderful things to eat. I still look forward to it now. Only this time, what matters most isn’t what’s on the table, but who’s sitting around it. Every single one of you.",
         "ja": "子どもの頃は、ごちそうがたくさん並ぶから、みんなで集まる日が楽しみだった。大人になった今も楽しみだけど、一番楽しみにしているのは料理じゃなくて、食卓を囲むみんなの顔。これからも、一人も欠けることなく集まれますように。",
         "es": "De peque esperaba las fiestas por todas las cosas deliciosas que habría en la mesa. Hoy sigo esperándolas con ilusión, pero lo que más deseo ya no es lo que hay sobre la mesa, sino ver a todas las personas que se sientan alrededor. Que no falte nadie."
+      }
+    },
+    {
+      "id": "5-family",
+      "title": {
+        "en": "Reunion, not a review",
+        "zh-CN": "团圆，不是验收",
+        "ja": "家族の集まりは面接じゃない",
+        "es": "Una cena, no una auditoría"
+      },
+      "emojis": [
+        "🏠",
+        "📋",
+        "👨‍👩‍👧‍👦",
+        "🚫",
+        "🍗",
+        "🥣",
+        "🍽️",
+        "❤️"
+      ],
+      "message": {
+        "zh-CN": "本人郑重提议，将今年的家庭聚会从人生进度汇报大会改为美食鉴赏大会。所有关于年龄、收入和婚姻的问题，统一改成鸡肉熟了没有、汤够不够喝、还要不要再来一碗。毕竟一家人最重要的是团圆，不是验收。",
+        "en": "I formally propose that this year’s Christmas dinner be reclassified from an annual life performance review to a food appreciation festival. All questions about age, income, and marriage shall be replaced with “Is the chicken ready?”, “Enough soup?” and “Would you like seconds?” Family gatherings are reunions, not performance evaluations.",
+        "ja": "今年の親戚の集まりを「人生の進捗報告会」から「ごちそうを楽しむ会」へ変更することを正式に提案します。年齢、年収、結婚についての質問はすべて「チキン焼けた？」「スープ足りてる？」「おかわりする？」に変更します。家族の集まりは面接ではありませんから。",
+        "es": "Propongo oficialmente convertir la cena familiar de Navidad en un festival gastronómico, en lugar de una evaluación anual de nuestras vidas. Las preguntas sobre edad, sueldo y matrimonio serán sustituidas por «¿Está listo el pollo?», «¿Hay suficiente sopa?» y «¿Quieres repetir?». La familia se reúne para compartir, no para pasar una auditoría."
       }
     }
   ]
