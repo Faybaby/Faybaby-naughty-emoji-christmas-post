@@ -195,3 +195,10 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
 @media(max-width:800px) and (max-height:710px){
  #screen-hero .mail{margin-top:calc(1.45em + 6px)}
 }
+
+/* Share the envelope seal's existing wax fill with the mobile draw action. */
+@media(max-width:800px){
+ #screen-hero{--hero-envelope-wax:radial-gradient(at 35% 27%,#d34e32,#a01c13 72%)}
+ #screen-hero #hero-wax-shuffle,
+ html body .app-layer #screen-hero:not(.hidden) #btn-start{background-image:var(--hero-envelope-wax)}
+}
