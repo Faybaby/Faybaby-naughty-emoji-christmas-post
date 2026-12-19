@@ -129,7 +129,7 @@ function installLanguageControls(){
      if(type!=='attributes')continue;
      const i=stack.indexOf(target);
      if(i>=0)stack.splice(i,1);
-     if(target.open)stack.push(target);
+     if(target.open&&!target.matches('#picture.creator-share'))stack.push(target);
    }
    const layer=stack.at(-1)||sharedControlsHome();
    if(control.parentElement!==layer){

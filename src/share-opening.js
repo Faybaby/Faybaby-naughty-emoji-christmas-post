@@ -78,7 +78,7 @@ function chooseOpening(data,action,send,{onSelect,onFormat,preview,note,creator=
  const foldSelect=document.createElement('select');foldSelect.id='opening-fold-format';
  const label=document.createElement('span');label.id='opening-fold-label';label.textContent=uiPhrase('Card fold');
  foldSelect.setAttribute('aria-labelledby',label.id);
- for(const [value,name] of [['','B · Original fold'],['portrait','A · Full portrait fold']]){
+ for(const [value,name] of [['',creator?'Original fold':'B · Original fold'],['portrait',creator?'Full portrait fold':'A · Full portrait fold']]){
   const opt=document.createElement('option');opt.value=value;opt.textContent=uiPhrase(name);foldSelect.append(opt);
  }
  foldSelect.value=data.foldFormat==='portrait'&&!data.scratch?'portrait':'';

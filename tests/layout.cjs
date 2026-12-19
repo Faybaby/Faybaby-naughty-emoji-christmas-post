@@ -516,7 +516,12 @@ for(const page of [html,offline]){
  a.equal(revealed,'Harry Potter Hirono');a.equal(sounds,1);
  run();panel.list[0].list.find(n=>n.textContent==='Read the card').click();
  a.equal(revealed,undefined);a.equal(sounds,1);
- a(page.includes('if(!cardClueOrder(data)){mountFolioFoil();return}'));
+ a(page.includes('if(friend&&state.cameFromBuilder&&data.scratch!==true)revealSecretGlyphs();'));
+ a(page.includes('else mountFolioFoil();'));
+ a(page.includes("target.open&&!target.matches('#picture.creator-share')"));
+ a(page.includes("if(wide||matchMedia('(prefers-reduced-motion:reduce)').matches)return;"));
+ a(page.includes('#screen-unwrap.friend-preview[data-no-foil]'));
+ a(page.includes("creator?'Original fold':'B · Original fold'"));
  a(!page.includes('startQuizCountdown('));
 }
 a(!html.includes('Which emoji comes first?')&&!html.includes('animateQuestion('));

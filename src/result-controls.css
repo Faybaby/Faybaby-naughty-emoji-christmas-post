@@ -228,3 +228,52 @@ html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{backg
  min-height:44px;background:linear-gradient(#f8e5b5,#e6c782);color:#122920;border-color:transparent
 }
 html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{background:#f7efdc;color:#183629}
+
+/* The creator and simulated recipient sit on the pine stage in either homepage theme. */
+html[data-xmas-theme=day] body.card-result-stage{background:radial-gradient(ellipse at 50% 28%,#123428,#0a2018 78%)}
+#screen-result .result-toolbar,
+#screen-result.writing .result-toolbar,
+html[data-xmas-theme=day] #screen-result .result-toolbar{
+ box-sizing:border-box;position:sticky;top:0;z-index:20;
+ width:min(100vw,1120px);margin-inline:calc((100% - min(100vw,1120px))/2);
+ margin-bottom:9px;padding:12px max(18px,env(safe-area-inset-right)) 13px max(18px,env(safe-area-inset-left));
+ background:linear-gradient(180deg,rgba(10,32,24,.94),rgba(10,32,24,0));
+}
+#screen-result .result-toolbar #result-preferences #globalLanguage{z-index:auto}
+#screen-result .result-toolbar #btn-result-home,
+html[data-xmas-theme=day] #screen-result .result-toolbar #btn-result-home{
+ color:#f4e5be;background:rgba(244,229,190,.08);border:1px solid rgba(244,229,190,.24);border-radius:999px;
+}
+html[data-xmas-theme=day] #screen-result .result-toolbar :is(#undoCard,#result-edit-title){color:#f4e5be}
+#screen-result:not(.writing) #layoutSwitch,
+html[data-xmas-theme=day] #screen-result:not(.writing) #layoutSwitch{
+ box-sizing:content-box;height:32px;padding:3px;
+ background:rgba(244,229,190,.08);border:1px solid rgba(244,229,190,.14)
+}
+#screen-result #layoutSwitch button,
+html[data-xmas-theme=day] #screen-result #layoutSwitch button{color:rgba(244,229,190,.72)}
+#screen-result #layoutSwitch [aria-pressed=true],
+html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{
+ color:#faf0d4;background:rgba(244,229,190,.22);font-weight:600
+}
+#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary{
+ --action-icon:#f6dfaa;color:#f6dfaa;background:transparent;box-shadow:none
+}
+@media(hover:hover){
+ #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f8e5b524}
+}
+body:has(#picture.creator-share[open]) #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary{background:#f8e5b524}
+#screen-unwrap.friend-preview .friend-preview-header,
+html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{
+ box-sizing:border-box;padding:8px 16px;
+ background:linear-gradient(180deg,rgba(10,32,24,.91),rgba(10,32,24,0));color:#f4e5be
+}
+#screen-unwrap.friend-preview[data-no-foil] :is(#unwrap-scratch-canvas,#unwrap-scratch-helper),
+#screen-unwrap.friend-preview:not(.locked) #unwrap-scratch-canvas{display:none!important}
+#screen-unwrap.friend-preview:not(.locked) #recipient-actions{
+ box-sizing:border-box;min-width:0;width:fit-content;max-width:100%;
+ grid-template-columns:repeat(4,minmax(0,76px));margin-inline:auto
+}
+@media(max-width:380px){
+ #screen-unwrap.friend-preview:not(.locked) #recipient-actions{grid-template-columns:repeat(4,minmax(0,68px))}
+}
