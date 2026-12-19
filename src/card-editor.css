@@ -28,6 +28,12 @@
 #screen-result.writing #editorDock #styles{display:grid;grid-template-columns:1fr 1fr;margin:0;gap:8px}
 #editorDock #emoji-slots,#editorDock .edit-clues,#editorDock #coverTools{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
 #editorDock #emoji-slots{justify-content:center}
+/* Compact editing controls; card artwork and the resulting emoji tape are separate. */
+#editorDock #emoji-slots>.emoji-chip{
+ box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+ padding:0;font-size:22px;line-height:1;border-radius:9px
+}
+#editorDock #emoji-slots>.emoji-chip.border-dashed{font-size:17px}
 #editorDock #coverTools button{flex:1}
 #editorDock #miniCover{max-height:95px;object-fit:contain}
 #editorDock:has(.desk-tray>div:not([hidden])) .desk-hint{display:none}
