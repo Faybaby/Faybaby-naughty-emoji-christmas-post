@@ -83,7 +83,14 @@ html #screen-hero .hero-header :is(#btn-hero-create,.hero-sound,.xmas-theme-togg
 main.app-layer:has(> #screen-hero:not(.hidden)){--hero-safe-top:max(10px,env(safe-area-inset-top));padding-top:var(--hero-safe-top)}
 main.app-layer #screen-hero:not(.hidden){min-height:calc(100dvh - var(--hero-safe-top,10px))}
 body:has(#screen-hero:not(.hidden))>.forest{position:absolute;top:calc(100dvh - 26vh);bottom:auto}
-@media(max-width:800px){body:has(#screen-hero:not(.hidden))>.forest{top:calc(100dvh - 130px)}}
+/* After changing the forest from fixed to absolute, its old 1000px
+   mobile width must not expand the iOS page's horizontal layout area. */
+@media(max-width:800px){
+ body:has(#screen-hero:not(.hidden))>.forest{
+  top:calc(100dvh - 130px);left:0;width:100%;max-width:100%;
+  transform:none;object-fit:cover;object-position:center bottom
+ }
+}
 /* Use CSS pixels here: this width must not depend on a font's zero advance. */
 main.app-layer #screen-hero .intro p{width:100%;max-width:450px;text-wrap:pretty}
 @media(min-width:801px){
