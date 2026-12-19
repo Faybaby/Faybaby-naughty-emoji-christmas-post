@@ -127,6 +127,8 @@ Talking Letter|有声贺卡|音声付きカード|Carta sonora
 Stop|停止|停止|Detener
 More actions|更多操作|その他の操作|Más acciones
 Save or share|保存图片|画像を保存|Guardar imagen
+More|更多|その他|Más
+Save & share|保存／分享|保存・共有|Guardar y compartir
 Voice card|语音贺卡|音声カード|Tarjeta con voz
 Read letter|读信|手紙を読む|Leer carta
 Play voice card|播放语音贺卡|音声カードを再生|Reproducir tarjeta

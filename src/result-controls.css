@@ -77,3 +77,43 @@ body:not(:has(#screen-result:not(.hidden,.writing))) > #btn-result-home{display:
 
 #screen-unwrap .editRow{--card-action-count:4}
 #screen-unwrap.locked .editRow{display:none}
+
+/* The creator's five result actions share the editor's stationery tray.
+   The recipient's controls, editor dock, and existing action handlers are unchanged. */
+#screen-result:not(.writing) .editRow{
+ box-sizing:border-box;width:100%;max-width:600px;margin:14px auto max(12px,env(safe-area-inset-bottom));
+ grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px;
+ background:#173831;border:1px solid #e9ce9666;border-radius:18px;
+ box-shadow:inset 0 1px #fff4d00a,0 8px 20px #05171343;align-items:stretch;
+}
+#screen-result:not(.writing) .editRow>button,
+#screen-result:not(.writing) .editRow>.result-more>summary{
+ position:relative;display:grid;align-content:start;justify-items:center;gap:0;
+ box-sizing:border-box;width:100%;min-width:0;height:100%;min-height:61px;
+ border:0;border-radius:12px;background:transparent;padding:30px 2px 7px;margin:0;
+ color:#f7e7cb;font:600 clamp(11px,2.8vw,13px)/1.12 system-ui;
+ text-align:center;white-space:normal;overflow-wrap:normal;text-wrap:balance;
+}
+#screen-result:not(.writing) .editRow>button::before{content:none}
+#screen-result:not(.writing) .editRow>button svg,
+#screen-result:not(.writing) .editRow>button:is(#btn-result-customize,.send-primary)::after,
+#screen-result:not(.writing) .editRow>.result-more>summary>svg{
+ position:absolute;left:50%;top:16px;transform:translate(-50%,-50%);
+ width:20px;height:20px;color:var(--action-icon,#efcd8d);pointer-events:none
+}
+#screen-result:not(.writing) .editRow>.result-more .result-action-label{
+ position:static;width:auto;height:auto;padding:0;overflow:visible;clip-path:none;white-space:normal
+}
+#screen-result:not(.writing) .editRow>.send-primary{
+ color:#3d281a;background:linear-gradient(180deg,#f9e9bf,#f1d79e);
+ box-shadow:inset 0 1px 0 #fff4d4
+}
+#screen-result:not(.writing) .editRow>.draw-again svg{color:#ffaca1}
+#screen-result:not(.writing) .editRow>.draw-again svg path{fill:none;stroke:currentColor}
+#screen-result:not(.writing) .editRow>.result-more[open]>summary{background:#295046}
+@media(hover:hover){
+ #screen-result:not(.writing) .editRow>button:not(.send-primary):hover,
+ #screen-result:not(.writing) .editRow>.result-more>summary:hover{background:#295046}
+ #screen-result:not(.writing) .editRow>.send-primary:hover{filter:brightness(1.05)}
+}
+#screen-result:not(.writing) .editRow :is(button,summary):focus-visible{outline-offset:-2px}

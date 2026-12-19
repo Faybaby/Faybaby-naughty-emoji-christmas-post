@@ -2064,7 +2064,7 @@ const exportRow=document.createElement('div');
 exportRow.className='exportRow';
 btnResultCopy.before(exportRow);
 const imageButton=screenResult.querySelector('.photoAction');
-imageButton.textContent='Save or share';
+quizLabel(imageButton,'Save & share');
 btnResultCopy.textContent='Copy link';
 exportRow.append(imageButton,btnResultCopy);
 /* @embed christmas-music.js */
@@ -2845,7 +2845,7 @@ cancel.onclick=()=>endCard(false);
 function makeCardActions(groups){
  const cardActions=document.createElement('details'),moreActions=document.createElement('summary'),actionPanel=document.createElement('div');
  cardActions.className='result-more';
- const label=document.createElement('span');label.className='result-action-label';quizLabel(label,'More actions');
+ const label=document.createElement('span');label.className='result-action-label';quizLabel(label,groups.label??'More actions');
  moreActions.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
  moreActions.append(label);
  actionPanel.id=groups.id;actionPanel.className='result-menu-panel';
@@ -2867,7 +2867,7 @@ function styleGiftAction(button,text){
  quizLabel(button.lastElementChild,text);
 }
 const previousActions=btnResultRedraw.parentElement;
-const cardActions=makeCardActions({id:'result-action-panel',items:[[btnResultPreview,replay,btnResultPeek],[btnResultCopy]]});
+const cardActions=makeCardActions({id:'result-action-panel',label:'More',items:[[btnResultPreview,replay,btnResultPeek],[btnResultCopy]]});
 row.append(imageButton,cardActions);
 imageButton.classList.add('send-primary');
 styleGiftAction(btnResultRedraw,'Draw again');
