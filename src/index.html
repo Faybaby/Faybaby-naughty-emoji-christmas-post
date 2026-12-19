@@ -1912,9 +1912,19 @@ body:has(#screen-hero:not(.hidden)){
 #screen-hero .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:27px}
 #screen-hero #chooseRole,#screen-hero #btn-start{margin:0;display:inline-flex;min-height:54px;align-items:center;justify-content:center;border-radius:9px}
 #screen-hero #chooseRole{font-size:16px;font-weight:500;color:#fff5e3;padding-left:20px;padding-right:46px;border-color:transparent!important;background-color:#051b181a!important;background-size:6px 6px!important;background-position:calc(100% - 23px) 52%,calc(100% - 17px) 52%!important}
-#screen-hero #btn-start{background:linear-gradient(176deg,#df493c,#c8362a);color:#fff7e8;padding:14px 24px;font:600 17px/1.2 system-ui;gap:11px;box-shadow:0 6px 14px #04121336,0 2px 0 #8e2019,inset 0 1px #ffb99b88}
+#screen-hero #btn-start{border-radius:16px;background:linear-gradient(176deg,#df493c,#c8362a);color:#fff7e8;padding:14px 24px;font:600 17px/1.2 system-ui;gap:11px;box-shadow:0 6px 14px #04121336,0 2px 0 #8e2019,inset 0 1px #ffb99b88}
 #screen-hero #btn-start:hover{background:#e94a3b}
 #screen-hero #btn-start:active{transform:translateY(1px)}
+#role-draw{width:min(calc(100% - 32px),360px);margin:12px auto 18px;color:#f0dbb9;text-align:center}
+#role-draw summary{display:list-item;width:max-content;max-width:100%;margin:auto;padding:11px 10px;cursor:pointer;font:500 13px/1.4 system-ui;text-underline-offset:3px}
+#role-draw summary:hover{text-decoration:underline}
+#role-draw[open]>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:6px}
+#role-draw button{font:500 13px/1.25 system-ui;min-height:44px;min-width:0;padding:7px 9px;border:1px solid #efd7ad40;border-radius:8px;background:transparent;color:inherit;overflow-wrap:anywhere}
+#role-draw button:hover{background:#fff4df16}
+#role-draw :is(summary,button):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+html[data-xmas-theme=day] #role-draw{color:#25503a}
+html[data-xmas-theme=day] #role-draw button{border-color:#25503a55}
+html[data-xmas-theme=day] #role-draw button:hover{background:#25503a12}
 #screen-hero .mail{
  grid-area:1/2/3/3;justify-self:end;align-self:center;position:relative;isolation:isolate;transform:rotate(4deg);width:22em;height:23em;
  font-size:min(1.74vw,24px);margin:.3em 1.1em 0 0;animation:none;filter:drop-shadow(.1em 1em 1em #03151060)!important;
@@ -1986,7 +1996,7 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
  #screen-hero .mail{font-size:min(3.22vw,1.63svh,17px);align-self:center;margin:2.15em 0 0}
  #screen-hero .actions{width:min(100%,415px);margin-top:30px;justify-content:center;flex-wrap:wrap;gap:9px}
  #screen-hero #btn-start,#screen-hero #chooseRole{font-size:15px;min-height:50px}
- #screen-hero #btn-start{padding:14px 15px;gap:8px;flex:1}
+ #screen-hero #btn-start{padding:12px 18px;gap:8px;flex:0 1 auto;width:min(100%,228px);min-height:46px}
  #screen-hero #chooseRole{padding-left:13px;padding-right:34px;background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%!important}
 }
 @media(max-width:370px){#btn-hero-create svg,#screen-hero #btn-start svg{display:none}#screen-hero #btn-start{padding-inline:7px}#screen-hero #chooseRole{padding-left:10px;font-size:14px}#screen-hero header strong{font-size:16px}}

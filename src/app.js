@@ -758,8 +758,6 @@ const cast=[
  ['Sibling','ϟ','#ffda67','#956906',5,'Mischief inside','translateX(90vw) rotate(112deg)','translateX(-12vw) rotate(-22deg)','translateX(10vw) rotate(17deg)','translateX(-6vw) rotate(-9deg)'],
  ['Family','❄','#528ed0','#223b82',3,'Home for the holidays','scale(.16) rotate(-50deg)','scale(.6) rotate(-23deg)','scale(.92) rotate(9deg)','scale(1.04)']
 ];
-const select=document.createElement('select');select.id='chooseRole';select.setAttribute('aria-label','Choose a recipient');
-select.add(new Option('Surprise me',''));cast.forEach((r,i)=>select.add(new Option('For '+r[0],ROLE_KEYS[i])));btnStart.before(select);
 const mailbox=unboxOverlay.querySelector('.delivery'),flight=document.createElement('div');
 mailbox.before(flight);flight.className='flight';flight.append(mailbox);
 const motes=document.createElement('div');motes.className='motes';unboxOverlay.append(motes);
@@ -1216,7 +1214,12 @@ function openScene(key,label,done,shuffle=false,draw=null){
 replay.textContent='Unfold card';
 replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic.open(event,true);showCover(()=>unfold(false),true,revealBack(state.role))};
 
-function openBlindBox(avoidCurrentRole,event){
+function blindBoxRole(avoidCurrentRole,preferredRole,currentRole,random=Math.random){
+ if(!avoidCurrentRole&&ROLE_KEYS.includes(preferredRole))return preferredRole;
+ const pool=avoidCurrentRole?ROLE_KEYS.filter(k=>k!==currentRole):ROLE_KEYS;
+ return pool[Math.floor(random()*pool.length)];
+}
+function openBlindBox(avoidCurrentRole,event,preferredRole){
  if(isUnboxing)return;
  window.xmasMeasure?.('card_start');
  christmasMusic.open(event,true);
@@ -1226,8 +1229,7 @@ function openBlindBox(avoidCurrentRole,event){
  applied=null;state.recipient='';recipient.value='';
  state.unwrapData=null;state.cameFromBuilder=false;
  refreshPhoto();
- const pool=avoidCurrentRole?ROLE_KEYS.filter(k=>k!==state.role):ROLE_KEYS;
- const key=(!avoidCurrentRole&&select.value)||pool[Math.floor(Math.random()*pool.length)],role=ROLES[key];
+ const key=blindBoxRole(avoidCurrentRole,preferredRole,state.role),role=ROLES[key];
  const draw=shuffleDraws==='accordion'?accordionDraw():null;
  drawStationery(draw?.roll);
  newDelivery(key,true);
@@ -2602,6 +2604,13 @@ function renderUnwrap() {
       // 10. EVENT LISTENERS
       // =========================================================
       btnStart.addEventListener('click', event => openBlindBox(false,event));
+      const roleDraw=document.getElementById('role-draw');
+      roleDraw?.addEventListener('click',event=>{
+        const target=event.target.closest('button[data-draw-role]');
+        if(!target||isUnboxing||!ROLE_KEYS.includes(target.dataset.drawRole))return;
+        roleDraw.open=false;
+        openBlindBox(false,event,target.dataset.drawRole);
+      });
       const heroMail = document.querySelector('#screen-hero .mail');
       if (heroMail) {
         installHeroCoverGesture(heroMail);
@@ -2734,7 +2743,7 @@ function beginCard(){
  stopPencilPreview?.();
  if(!screenHero.classList.contains('hidden')){
   drawStationery();
-  newDelivery(select.value||state.role);
+  newDelivery(state.role);
   showScreen('result');
  }
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);

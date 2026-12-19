@@ -201,7 +201,7 @@ Object.assign(mail,{
  mailbox:{querySelector:()=>({})},workSnowflake:"",MOTE_SVGS:[],unboxMark:{},motes:{replaceChildren(){}},
  matchMedia:()=>({matches:true})
 });
-vm.runInContext(portion('const cast=[',"const select=document.createElement('select')")+
+vm.runInContext(portion('const cast=[','const mailbox=')+
  portion('const shuffleBacks=','// Start decoding configured artwork')+
  portion('function coverHue(','function syncFoldFace(')+
  portion('function backInk(','const MOTE_SVGS=')+
@@ -285,3 +285,18 @@ for(const [chars,direction] of [[24,'up'],[100,'down'],[330,'floor']]){
  if(direction==='down')assert(font<18&&font>=15);
  if(direction==='floor')assert(font>=15&&font<16);
 }
+
+const blindBoxRole=vm.runInNewContext(portion('function blindBoxRole(', 'function openBlindBox(')+';blindBoxRole',{ROLE_KEYS:mail.ROLE_KEYS});
+for(const [i,role] of mail.ROLE_KEYS.entries()){
+ assert.equal(blindBoxRole(false,undefined,undefined,()=> (i+.5)/8),role);
+ assert.equal(blindBoxRole(false,role,undefined,()=>.5),role);
+ assert.notEqual(blindBoxRole(true,role,role,()=> i/8),role);
+}
+assert.equal(blindBoxRole(false,'invalid','dad',()=>0),'crush');
+const liveHome=fs.readFileSync('dist/index.html','utf8');
+const heroMarkup=liveHome.slice(liveHome.indexOf('<section id="screen-hero"'),liveHome.indexOf('<section id="screen-result"'));
+assert.equal((heroMarkup.match(/id="btn-start"/g)||[]).length,1);
+assert(!heroMarkup.includes('chooseRole')&&!heroMarkup.includes('role-draw'));
+assert.equal((liveHome.match(/data-draw-role="/g)||[]).length,8);
+assert(liveHome.includes('<details id="role-draw"><summary>Draw for someone</summary>'));
+console.log('One primary random draw, eight inline recipient draws, and different-role redraw passed.');

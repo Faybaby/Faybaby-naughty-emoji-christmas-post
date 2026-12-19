@@ -39,6 +39,7 @@ Play Christmas music|播放圣诞音乐|クリスマス音楽を再生|Reproduci
 Stop Christmas music|停止圣诞音乐|クリスマス音楽を停止|Detener música navideña
 Envelope seal|信封火漆章|封ろう|Sello del sobre
 Choose a recipient|选择收件人|相手を選ぶ|Elige a quién va dirigida
+Draw for someone|按对象抽卡|相手を選んで引く|Saca una tarjeta para alguien
 Surprise me|随机选择|おまかせ|Sorpréndeme
 For Crush|送给心动的人|気になる人へ|Para alguien que te gusta
 For Bestie|送给好友|親友へ|Para tu mejor amistad

@@ -27,7 +27,7 @@ const practice=[
 ];
 const play={
  box:[
-  ['Choose a recipient or leave it random','On the homepage, use the recipient selector if you want a particular person. Leave it on Surprise me for a random choice. Press Open blind box to draw a cover. The cover reveals what you drew; it is not a purchase.'],
+  ['Choose a recipient or leave it random','On the homepage, press Open blind box for a random card. For a particular person, scroll below the main card and open Draw for someone, then choose a recipient. The cover reveals what you drew; it is not a purchase.'],
   ['Open the cover','Tap the cover to open it sooner, or let the opening animation finish. In the next view you can read the greeting as it appears. Use Skip if you want to go straight to the card.'],
   ['Reveal the wish','If the sender added a clue, choose Guess the emoji clue or Read the card. If a candle or gold foil covers the wish, swipe or use the visible reveal control.'],
   ['Finish or draw again','After the message is visible, continue to the static card. Use the red gift button to draw again. If you received a card, Open a Blind Box Back starts a separate card you can send back yourself.']
