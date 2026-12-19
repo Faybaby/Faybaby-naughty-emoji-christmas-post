@@ -1,5 +1,4 @@
-// Only a click on a recording may fetch a movie. The links also work
-// directly if native dialogs or JavaScript are unavailable.
+// The gallery plays only when visible. Direct recording links still work without JS.
 (()=>{
  const section=document.querySelector('#card-films');
  if(!section)return;
@@ -9,6 +8,73 @@
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const number=n=>String(n).padStart(2,'0');
  let active=-1;
+ const illustrated=sets.map(set=>set.querySelector('.ax-film--illustrated'));
+ const inline=document.createElement('video');
+ inline.className='ax-film-inline';
+ inline.muted=inline.defaultMuted=true;
+ inline.playsInline=true;
+ inline.preload='none';
+ inline.setAttribute('aria-hidden','true');
+ inline.hidden=true;
+ const toggle=document.createElement('button');
+ toggle.type='button';
+ toggle.className='ax-film-auto';
+ const toggleIcon=document.createElement('span');
+ toggleIcon.setAttribute('aria-hidden','true');
+ toggle.append(toggleIcon);
+ const syncButton=()=>{
+  toggleIcon.textContent=finished?'↻':running?'Ⅱ':'▶';
+  toggle.setAttribute('aria-label',finished?'Replay animations':running?'Pause automatic playback':'Play animations');
+  toggle.title=toggle.getAttribute('aria-label');
+ };
+ let enabled=!reduce.matches&&!navigator.connection?.saveData;
+ let visible=false,finished=false,running=false,inlineIndex=-1,request=0,wanted=null;
+ let cinematic=false;
+ const pauseInline=()=>{request++;running=false;inline.pause();syncButton()};
+ function resumeInline(){
+  if(!enabled||!visible||finished||cinematic||document.hidden||active<0||wanted!==null&&wanted!==active){
+   pauseInline();return;
+  }
+  if(inlineIndex!==active){
+   inlineIndex=active;
+   const link=illustrated[active];
+   const poster=link.querySelector('img');
+   poster.after(inline);
+   inline.poster=poster.src;
+   inline.hidden=false;
+   inline.src=link.href;
+  }
+  if(running)return;
+  running=true;syncButton();
+  const current=++request;
+  inline.play()?.catch(()=>{
+   if(current!==request)return;
+   enabled=false;running=false;syncButton();
+  });
+ }
+ inline.addEventListener('error',()=>{
+  enabled=false;inline.hidden=true;pauseInline();
+ });
+ inline.addEventListener('ended',()=>{
+  if(!enabled||!visible||cinematic||inlineIndex!==active||!inline.ended)return;
+  if(active===sets.length-1){finished=true;pauseInline();return}
+  show(active+1,true,true);
+ });
+ toggle.addEventListener('click',()=>{
+  if(running&&!finished){enabled=false;pauseInline();return}
+  enabled=true;
+  if(finished){finished=false;inlineIndex=-1;show(0,true,true)}
+  resumeInline();
+ });
+ section.querySelector('.ax-films-controls').prepend(toggle);
+ syncButton();
+ if(typeof IntersectionObserver==='function'){
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&entry.intersectionRatio>=.18;resumeInline()},
+   {threshold:.18,rootMargin:'0px'}).observe(track);
+ }else{enabled=false;visible=true;syncButton()}
+ reduce.addEventListener('change',()=>{if(reduce.matches){enabled=false;pauseInline()}});
+ document.addEventListener('visibilitychange',resumeInline);
+
  function update(){
   const step=sets[1].offsetLeft-sets[0].offsetLeft;
   if(!step)return;
@@ -20,11 +86,18 @@
   count.textContent=number(index+1)+' / '+number(sets.length);
   prev.setAttribute('aria-disabled',String(index===0));
   next.setAttribute('aria-disabled',String(index===sets.length-1));
+  if(wanted===index)wanted=null;
+  resumeInline();
  }
- function show(index){
+ function show(index,automatic=false,instant=false){
   if(!sets[index])return;
-  track.scrollTo({left:sets[index].offsetLeft-sets[0].offsetLeft,behavior:reduce.matches?'instant':'smooth'});
+  if(!automatic){finished=false;wanted=null}
+  if(index!==active){wanted=index;pauseInline()}
+  track.scrollTo({left:sets[index].offsetLeft-sets[0].offsetLeft,behavior:instant||reduce.matches?'instant':'smooth'});
+  if(instant)update();
  }
+ track.addEventListener('pointerdown',()=>{wanted=null},{passive:true});
+ track.addEventListener('wheel',()=>{wanted=null},{passive:true});
  prev.addEventListener('click',()=>show(active-1));
  next.addEventListener('click',()=>show(active+1));
  track.addEventListener('keydown',event=>{
@@ -43,23 +116,36 @@
  const player=section.querySelector('dialog');
  if(!player?.showModal)return;
  const video=player.querySelector('video'),fallback=player.querySelector('[data-film-fallback]');
+ let cinemaIndex=-1,edition='';
+ function loadCinema(link){
+  const title=link.closest('.ax-film-set').getAttribute('aria-labelledby')+' '+link.querySelector('[data-film-name]').id;
+  video.setAttribute('aria-describedby',link.getAttribute('aria-describedby'));
+  player.setAttribute('aria-labelledby',title);
+  video.setAttribute('aria-labelledby',title);
+  fallback.href=link.href;
+  fallback.hidden=true;
+  video.poster=link.querySelector('img').src;
+  video.src=link.href;
+  // Native controls stay available if the platform requires another tap.
+  video.play()?.catch(()=>{});
+ }
+ video.addEventListener('ended',()=>{
+  if(!player.open||!video.ended||cinemaIndex>=sets.length-1)return;
+  cinemaIndex++;
+  show(cinemaIndex,true,true);
+  loadCinema(sets[cinemaIndex].querySelector('.ax-film--'+edition));
+ });
  for(const link of section.querySelectorAll('[data-recording]')){
   link.setAttribute('aria-haspopup','dialog');
   link.addEventListener('click',event=>{
    if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    event.preventDefault();
-   const title=link.closest('.ax-film-set').getAttribute('aria-labelledby')+' '+link.querySelector('[data-film-name]').id;
-   video.setAttribute('aria-describedby',link.getAttribute('aria-describedby'));
-   player.setAttribute('aria-labelledby',title);
-   video.setAttribute('aria-labelledby',title);
-   fallback.href=link.href;
-   fallback.hidden=true;
-   video.poster=link.querySelector('img').src;
-   video.src=link.href;
+   cinemaIndex=sets.indexOf(link.closest('.ax-film-set'));
+   edition=link.classList.contains('ax-film--classic')?'classic':'illustrated';
+   cinematic=true;pauseInline();
    video.muted=document.querySelector('.xmas-sfx')?.getAttribute('aria-pressed')==='false';
    player.showModal();
-   // On platforms that require another gesture the native controls remain.
-   video.play()?.catch(()=>{});
+   loadCinema(link);
   });
  }
  video.addEventListener('error',()=>{if(player.open)fallback.hidden=false});
@@ -68,6 +154,7 @@
   video.pause();
   video.removeAttribute('src');
   video.load();
+  cinematic=false;resumeInline();
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&player.open)video.pause()});
 })();

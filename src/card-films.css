@@ -113,3 +113,10 @@ html:has(.ax-cinema[open]){overflow:hidden}
 @media(max-height:520px) and (orientation:landscape){
  .ax-cinema video{max-height:calc(100dvh - 24px);max-width:calc(100vw - 290px)}
 }
+
+/* The selected preview sits above the poster without changing the layout. */
+.ax-films .ax-film-inline{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
+}
+.ax-films .ax-film-inline[hidden]{display:none}
+.ax-films-controls .ax-film-auto{width:36px;height:36px;font:700 14px/1 system-ui}
