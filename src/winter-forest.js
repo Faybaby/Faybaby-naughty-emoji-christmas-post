@@ -10,8 +10,8 @@ const homeScreen=location.pathname==='/'?document.getElementById('screen-hero'):
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
 const palette={
- night:{far:'rgba(43,87,75,.33)',mid:'rgba(28,70,57,.72)',midTop:'rgba(63,111,94,.70)',near:'rgba(13,42,32,.88)',ridge:'rgba(40,87,68,.93)',detail:'rgba(106,154,131,.18)',snow:'rgba(250,245,232,.78)',flake:'rgb(247,244,228)',glow:'#fff0bf',fog:'rgba(9,30,22,.88)',mist:'rgba(72,125,108,.09)'},
- day:{far:'rgba(200,216,204,.42)',mid:'rgba(174,197,182,.66)',midTop:'rgba(181,201,185,.78)',near:'rgba(156,178,163,.72)',ridge:'rgba(172,195,181,.88)',detail:'rgba(101,139,120,.23)',snow:'rgba(255,255,255,.92)',flake:'rgb(101,143,124)',glow:'#ffffff',fog:'rgba(244,236,220,.88)',mist:'rgba(245,244,224,.26)'}
+ night:{far:'rgba(18,52,43,.48)',mid:'rgba(11,37,30,.79)',midTop:'rgba(24,64,50,.85)',near:'rgba(8,28,22,.94)',ridge:'rgba(22,56,43,.94)',detail:'rgba(94,144,118,.17)',snow:'rgba(250,245,232,.78)',flake:'rgb(247,244,228)',glow:'#fff0bf',fog:'rgba(9,30,22,.88)',mist:'rgba(63,111,96,.055)'},
+ day:{far:'rgba(164,189,173,.44)',mid:'rgba(138,167,152,.64)',midTop:'rgba(149,175,158,.73)',near:'rgba(156,178,163,.72)',ridge:'rgba(172,195,181,.88)',detail:'rgba(101,139,120,.23)',snow:'rgba(255,255,255,.92)',flake:'rgb(101,143,124)',glow:'#ffffff',fog:'rgba(244,236,220,.88)',mist:'rgba(245,244,224,.26)'}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const bleed=18, band=222, cap=5.8;
@@ -74,6 +74,12 @@ function layer(level){
  if(isNear){
   // Foreground groups are composed as frames, not distributed as a repeating border.
   const groups=[[-.018,173],[.035,198],[.092,124],[.153,110],[.232,91],[.315,61],[.431,44],[.572,47],[.676,67],[.752,85],[.842,109],[.907,142],[.957,180],[1.014,151]];
+  const undergrowth=[[.014,102],[.066,136],[.117,75],[.177,76],[.198,64],[.263,74],[.291,44],[.352,48],[.391,52],[.461,37],[.488,45],[.523,35],[.548,47],[.609,54],[.64,47],[.709,55],[.779,64],[.81,94],[.872,87],[.929,114],[.983,98]];
+  for(const [u,baseH] of undergrowth.filter((_,i)=>!mobile||i%2===0||i===11)){
+   const x=bleed+u*W+(rng()-.5)*3;
+   const h=Math.min(baseH*scale,H*.18);
+   trees.push(makeTree(x,h,band+4+rng()*7,.35+rng()*.55));
+  }
   const selected=mobile?groups.filter((_,i)=>![2,4,9,11].includes(i)):groups;
   for(const [u,baseH] of selected){
    const x=bleed+u*W+(rng()-.5)*Math.min(10,W*.012);
