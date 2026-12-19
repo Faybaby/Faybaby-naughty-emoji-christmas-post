@@ -4,7 +4,8 @@
 #undoCard{color:#fff0cd;padding-left:4px}
 #screen-result.writing #btn-result-customize{background:linear-gradient(#ffebbd,#edc47e);color:#23352c;box-shadow:inset 0 1px #fff9}
 #screen-result.writing #result-card :is(.village,.postage-stamp){pointer-events:auto;cursor:pointer}
-#editorDock{position:sticky;bottom:max(8px,env(safe-area-inset-bottom));z-index:24;color:#fff4d9;margin:12px auto 0;font:500 14px system-ui;max-width:600px}
+/* Keep the linked tools in flow under the card, even when the phone keyboard reduces the viewport. */
+#editorDock{position:static;color:#fff4d9;margin:12px auto 0;font:500 14px system-ui;max-width:600px}
 .desk-hint{display:flex;justify-content:center;align-items:center;gap:12px;font:italic 15px Georgia;color:#f1dcb1;margin-bottom:12px}
 .desk-hint:before,.desk-hint:after{content:'';width:13%;height:1px;background:#e6c59065}
 .desk-tools,.desk-tray>div{display:grid;background:linear-gradient(155deg,#234a40,#102e28);border:1px solid #e6c59069;border-radius:18px;box-shadow:0 8px 22px #00191542}
@@ -12,7 +13,7 @@
 .desk-tools button{display:grid;justify-items:center;gap:6px;padding:7px 0;border-radius:12px;font-size:clamp(10px,2.8vw,13px);min-width:0}
 .desk-tools svg{width:24px;color:#f2d497}
 .desk-tools button:hover,.desk-tools button[aria-expanded=true]{background:#f1d59524}
-.desk-tray>div{grid-template-columns:1fr 1fr;gap:8px;padding:12px;margin-bottom:8px;max-height:36dvh;overflow:auto}
+.desk-tray>div{grid-template-columns:1fr 1fr;gap:8px;padding:12px;margin-bottom:8px}
 .desk-tray>div>*{grid-column:1/-1;min-width:0}
 #editorDock .desk-tray :is(button,select){background:#ffffff0c;color:#fff1d2;border-radius:10px;min-height:40px;border:1px solid #edcd935e;padding:5px;display:flex;align-items:center;justify-content:center;gap:5px}
 #editorDock .desk-tray :is(.hidden,[hidden]){display:none!important}
