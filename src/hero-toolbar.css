@@ -106,3 +106,18 @@ main.app-layer #screen-hero .intro p{width:100%;max-width:450px;text-wrap:pretty
   padding-bottom:calc(18px + max(0px,100dvh - var(--hero-safe-top,10px) - 96svh))
  }
 }
+/* Home-only mobile backdrop. Its bottom follows the content, even when an
+   embedded browser changes the visual viewport or the role list is opened. */
+#screen-hero>.hero-floor-forest{display:none}
+@media(max-width:800px){
+ body:has(#screen-hero:not(.hidden)>.hero-floor-forest)>.forest{display:none}
+ main.app-layer #screen-hero:not(.hidden):has(>.hero-floor-forest){
+  padding-bottom:max(66px,calc(18px + max(0px,100dvh - var(--hero-safe-top,10px) - 96svh)))
+ }
+ #screen-hero:not(.hidden)>.hero-floor-forest{
+  display:block;position:absolute;z-index:-1;bottom:0;top:auto;
+  left:calc(0px - max(16px,env(safe-area-inset-left)));transform:none;
+  width:calc(100% + max(16px,env(safe-area-inset-left)) + max(16px,env(safe-area-inset-right)));
+  max-width:none;height:56px;object-fit:cover;object-position:center bottom
+ }
+}
