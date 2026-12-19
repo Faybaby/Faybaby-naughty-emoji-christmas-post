@@ -2942,7 +2942,10 @@ function receivedCardLink(data,path,hash,preview){
 const friendRow=byId('recipient-actions');
 const friendHeader=document.createElement('div');friendHeader.className='friend-preview-header';
 const friendCaption=document.createElement('p');friendCaption.className='friend-preview-caption';
-friendHeader.append(friendCaption);screenUnwrap.prepend(friendHeader);
+const friendPreferences=document.createElement('div');friendPreferences.className='friend-preview-controls';
+const previewSfx=screenResult.querySelector('#result-preferences .hero-sound');
+if(previewSfx)friendPreferences.append(previewSfx.cloneNode(true));
+friendHeader.append(friendCaption,friendPreferences);screenUnwrap.prepend(friendHeader);
 function updateFriendPreviewHeading(){friendCaption.textContent=uiPhrase('Friend view')+' · '+uiPhrase(openingName(state.unwrapData))}
 const friendVoice=screenUnwrap.querySelector('.voice-wand');
 const friendImage=byId('friendImage');

@@ -146,6 +146,8 @@ for(const page of [html,offline]){
  a(page.includes("screenResult.querySelector('.result-toolbar').after(switcher)"));
  a(page.includes("pictureIsRecipient||popup.classList.contains('creator-share')"));
  a(page.includes("classList.toggle('friend-preview',state.cameFromBuilder)"));
+ a(page.includes("friendPreferences.append(previewSfx.cloneNode(true))"));
+ a(page.includes("#screen-unwrap.friend-preview>.xmas-settings{display:none}"));
  a(page.includes("endCard(false)&&fromHero)showScreen('hero')"));
  a(page.includes("friendRow.append(friendVoice,friendImage,btnRoastBack,friendActions)"));
  a(page.includes("items:[[friendReplay],[friendCopy,btnCopyResult]]"));

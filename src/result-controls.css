@@ -279,3 +279,26 @@ html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{
 }
 #screen-unwrap.friend-preview:not(.locked) #recipient-actions>.photoAction[aria-haspopup]{display:grid}
 body:has(#picture.creator-share[open]) #screen-unwrap.friend-preview .editRow>.send-primary{background:#f8e5b524}
+
+/* Sound and music are peer controls, not a separate toolbar or a primary action. */
+#screen-unwrap.friend-preview>.xmas-settings{display:none}
+#screen-unwrap.friend-preview .friend-preview-header{
+ flex-wrap:nowrap;gap:6px;
+}
+#screen-unwrap.friend-preview .friend-preview-caption{
+ flex:1 1 auto;min-width:0;overflow-wrap:anywhere
+}
+#screen-unwrap.friend-preview .friend-preview-controls{
+ display:flex;align-items:center;gap:5px;flex:none
+}
+#screen-unwrap.friend-preview .friend-preview-controls #globalLanguage{margin:0}
+#screen-unwrap.friend-preview .friend-preview-controls :is(.hero-sound,.christmas-music){
+ box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;min-height:44px;
+ padding:0;margin:0;border-radius:50%;border:1px solid #e9ce9688;background:#132e2a;color:#efd5a5
+}
+#screen-unwrap.friend-preview .friend-preview-controls .hero-sound::before{content:none}
+#screen-unwrap.friend-preview .friend-preview-controls :is(.hero-sound,.christmas-music) svg{
+ width:18px;height:18px;color:#efd5a5
+}
+#screen-unwrap.friend-preview .friend-preview-controls :is(.hero-sound,.christmas-music):hover{background:#22473f}
+#screen-unwrap.friend-preview .friend-preview-controls .hero-sound:focus-visible{outline:2px solid #f3ce87;outline-offset:1px}
