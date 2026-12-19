@@ -156,6 +156,9 @@ for(const page of [html,offline]){
  a(page.includes("friendLeft.replaceChildren(btnBackToBuilder)"));
  a(page.includes("friendLeft.replaceChildren(friendReplay)"));
  a(page.includes("styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax')"));
+ a(page.includes("const header=document.createElement('div');header.className='full-fold-heading'"));
+ a(page.includes("control.prepend(foldSound)"));
+ a(page.includes("祝福已展卷，慢慢读吧"));
  a(page.includes("friendVoice.innerHTML=dockMicIcon"));
  a(page.includes("#screen-unwrap.recipient-redesign>.xmas-settings{display:none}"));
  a(page.includes("#screen-unwrap.locked .editRow{display:none}"));

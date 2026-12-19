@@ -117,6 +117,8 @@ Skip|跳过|スキップ|Omitir
 Tap to open|轻触打开|タップして開く|Toca para abrir
 Skip animation|跳过动画|アニメーションを飛ばす|Saltar animación
 Continue to card →|查看贺卡 →|カードへ進む →|Ir a la tarjeta →
+✦ All revealed ✦|✦ 祝福已展卷，慢慢读吧 ✦|✦ メッセージが開きました。ゆっくり読んでね ✦|✦ Ya puedes leer el mensaje con calma ✦
+✦ Every word revealed — take a moment to enjoy ✦|✦ 祝福已展卷，慢慢读吧 ✦|✦ メッセージが開きました。ゆっくり読んでね ✦|✦ Ya puedes leer el mensaje con calma ✦
 Light all 🔥|全部点亮 🔥|すべてに火を灯す 🔥|Encender todo 🔥
 ✨ Scratch the foil to reveal the message|✨ 刮开金箔查看祝福|✨ ホイルを削ってメッセージを読む|✨ Rasca la lámina para revelar el mensaje
 Create your own free card →|制作你的免费贺卡 →|自分のカードを無料で作る →|Crea tu propia tarjeta gratis →

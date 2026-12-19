@@ -3347,9 +3347,10 @@ async function unfold(friend=false,prePicture=null){
  sheet.style.visibility='hidden';
  folioHint.textContent='Unfolding your card…';
  try{
+  const fullFold=data.foldFormat==='portrait'&&!data.scratch;
+  folio.classList.toggle('full-fold-audio',fullFold);
   folio.showModal();
   syncSnow();
-  const fullFold=data.foldFormat==='portrait'&&!data.scratch;
   const pic=(fullFold?null:(prePicture?await prePicture:null))||await makePicture(data,true,fullFold,false,fullFold);
   const {base,glyphs,secretBox}=pic;
   if(run!==foldRun)return;
@@ -3367,9 +3368,9 @@ async function unfold(friend=false,prePicture=null){
    fullFoldPage.className='full-fold-upper';
    fullFoldPage.setAttribute('aria-hidden','true');
    const artPage=document.createElement('div');artPage.className='full-fold-inside';
-   const header=document.createElement('header');header.className='full-fold-heading';
+   const header=document.createElement('div');header.className='full-fold-heading';
    const titles=document.createElement('div');
-   const greeting=document.createElement('p');greeting.className='full-fold-greeting';greeting.textContent='Merry Christmas';
+   const greeting=document.createElement('p');greeting.className='full-fold-greeting';greeting.textContent='MERRY CHRISTMAS';
    const name=document.createElement('p');name.className='full-fold-recipient';
    paintRich([name],data.rich,[data.to||role.toLabel.replace('To:', 'To')]);
    titles.append(greeting,name);
@@ -3381,8 +3382,6 @@ async function unfold(friend=false,prePicture=null){
    header.append(titles,post);
    const well=document.createElement('div');well.className='full-fold-artwell';
    const art=pic.foldArt;art.className='full-fold-illustration';art.alt='';
-   // This 86%-wide by 68%-tall slot uses the actual aspect of the upper panel.
-   fitFoldIllustration(art,true,.75*.86/.68);
    well.append(art);artPage.append(header,well);fullFoldPage.append(artPage);
    fullFoldPage.append(portraitFront);
    folioDesk.append(fullFoldPage);

@@ -122,6 +122,16 @@ function installLanguageControls(){
 
  // Native modal dialogs make everything behind them inert. Reuse the same
  // viewport control in the top layer as a sibling of the dialog content.
+ const foldSound=document.getElementById('folio-sound'),foldSoundHome=foldSound?.parentElement;
+ const foldSoundNext=foldSound?.nextSibling;
+ function placeFoldSound(layer){
+   if(!foldSound)return;
+   if(layer?.id==='folio'&&layer.classList.contains('full-fold-audio')){
+     if(foldSound.parentElement!==control)control.prepend(foldSound);
+   }else if(foldSound.parentElement===control){
+     foldSoundHome.insertBefore(foldSound,foldSoundNext?.parentElement===foldSoundHome?foldSoundNext:null);
+   }
+ }
  const dialogs=[...document.querySelectorAll('dialog')];
  const stack=dialogs.filter(dialog=>dialog.open);
  const modalObserver=new MutationObserver(changes=>{
@@ -132,6 +142,7 @@ function installLanguageControls(){
      if(target.open&&!target.matches('#picture.creator-share'))stack.push(target);
    }
    const layer=stack.at(-1)||sharedControlsHome();
+   placeFoldSound(layer);
    if(control.parentElement!==layer){
      showLanguages(false);
      layer.append(control);
