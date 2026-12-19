@@ -2605,6 +2605,19 @@ function renderUnwrap() {
       // =========================================================
       btnStart.addEventListener('click', event => openBlindBox(false,event));
       const roleDraw=document.getElementById('role-draw');
+      if(roleDraw){
+        const guide=roleDraw.parentElement;
+        const heroActions=document.querySelector('#screen-hero .actions');
+        if(guide&&heroActions){
+          const portraitDraw=window.matchMedia('(max-width: 800px)');
+          const placeDraw=()=>{
+            if(portraitDraw.matches)heroActions.after(roleDraw);
+            else guide.prepend(roleDraw);
+          };
+          placeDraw();
+          portraitDraw.addEventListener('change',placeDraw);
+        }
+      }
       roleDraw?.addEventListener('click',event=>{
         const target=event.target.closest('button[data-draw-role]');
         if(!target||isUnboxing||!ROLE_KEYS.includes(target.dataset.drawRole))return;

@@ -2006,11 +2006,23 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
  #screen-hero .mail{font-size:min(3.22vw,1.63svh,17px);align-self:center;margin:2.15em 0 0}
  #screen-hero .actions{width:min(100%,415px);margin-top:31px;justify-content:center;flex-wrap:wrap;gap:9px}
  #screen-hero #btn-start,#screen-hero #chooseRole{font-size:15px;min-height:50px}
- #screen-hero #btn-start{top:clamp(10px,2.4svh,18px);padding:12px 18px;gap:8px;flex:0 1 auto;width:80%;min-height:46px}
+ #screen-hero #btn-start{padding:12px 14px;gap:8px;flex:0 1 auto;width:min(72%,276px);min-height:46px}
  #screen-hero #chooseRole{padding-left:13px;padding-right:34px;background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%!important}
 }
 @media(max-width:370px){#btn-hero-create svg,#screen-hero #btn-start svg{display:none}#screen-hero #btn-start{padding-inline:7px}#screen-hero #chooseRole{padding-left:10px;font-size:14px}#screen-hero header strong{font-size:16px}}
 @media(max-height:710px) and (max-width:800px){#screen-hero .intro small{display:none}#screen-hero:not(.hidden){padding-top:63px}#screen-hero .mail{margin-top:1.45em;font-size:min(3.15vw,1.48svh)}#screen-hero .actions{margin-top:31px}}
+/* Keep the two draw controls together on portrait layouts. */
+@media(max-width:800px){
+ #screen-hero .actions{margin-top:36px}
+ #screen-hero #role-draw{margin:7px auto 0}
+ #screen-hero #role-draw summary{min-height:44px}
+ html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start{box-shadow:0 3px 0 #75130d,inset 0 1px rgba(247,219,154,.18)}
+ html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start:active{box-shadow:0 2px 0 #75130d,inset 0 1px rgba(247,219,154,.18)}
+ #screen-hero #btn-start::before{border-color:rgba(247,219,154,.25)}
+ #screen-hero #btn-start::after{border-color:rgba(247,219,154,.45)}
+}
+@media(max-width:350px){#screen-hero .actions{margin-top:34px}}
+@media(min-width:600px) and (max-width:800px){#screen-hero .actions{margin-top:38px}}
 @media(prefers-reduced-motion:reduce){#jacket *,#jacket .bound:before,.mail .mini{animation:none!important;transition:none!important}}
 #bookTools{display:none}
 .writing #bookTools{display:flex;gap:8px;margin:0 0 10px}
