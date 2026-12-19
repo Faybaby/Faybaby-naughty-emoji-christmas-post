@@ -1290,6 +1290,7 @@ function renderResult(opening=false) {
 
       function showScreen(name,opening=false) {
  document.body.classList.toggle('card-result-stage',name==='result');
+ document.body.classList.toggle('card-recipient-stage',name==='unwrap');
  if(name==='hero'||name==='builder')christmasMusic.opened();
  syncLanguagePlacement(name);
  heroCoversActive=name==='hero';
@@ -1593,7 +1594,7 @@ document.addEventListener('xmas-language-change',()=>{if(popup.open&&popup.class
 popup.onclose=()=>{
  if(popup.contains(btnCopyResult)){
   btnCopyResult.classList.remove('preview-copy-text');
-  friendActions.querySelector('.result-action-group:last-child').append(btnCopyResult);
+  btnCopyResult.remove();
  }
  pictureRequest++;pictureFailed=false;
  releaseCardVideo();
@@ -2080,7 +2081,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
   const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:cardData();
   const request=++pictureRequest;
   pictureData=data;pictureIsRecipient=section===screenUnwrap;pictureFailed=false;
-  const creator=section===screenResult||section===screenUnwrap&&state.cameFromBuilder;
+  const creator=section===screenResult||section===screenUnwrap;
   popup.classList.toggle('creator-share',creator);shareSettings.hidden=!creator;
   popup.setAttribute('aria-labelledby',pictureHeading.id);
   quizLabel(pictureHeading,creator?'Share your card':'Save or share');
@@ -2097,7 +2098,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
    quizLabel(save,'Save PNG');quizLabel(send,'Share image');quizLabel(animateButton,'Download animation');quizLabel(saveCardFile,'Save card file');
   }
   changeOpening.hidden=pictureIsRecipient;
-  if(pictureIsRecipient&&state.cameFromBuilder){
+  if(pictureIsRecipient){
    btnCopyResult.classList.add('preview-copy-text');
    pictureActions.after(btnCopyResult);
   }
@@ -2619,7 +2620,7 @@ function renderUnwrap() {
         unwrapGuessWrap.classList.add('hidden');
         unwrapScratchHelper.classList.remove('hidden');
         unwrapRevealedArea.classList.add('hidden');
-        unwrapBackEditWrap.classList.toggle('hidden', !state.cameFromBuilder);
+        unwrapBackEditWrap.hidden=true;
         screenUnwrap.classList.toggle('friend-preview',state.cameFromBuilder);
         syncFriendDock(state.cameFromBuilder);
         screenUnwrap.toggleAttribute('data-no-foil',state.cameFromBuilder&&data.scratch!==true);
@@ -2952,61 +2953,43 @@ function receivedCardLink(data,path,hash,preview){
 }
 const friendRow=byId('recipient-actions');
 const friendHeader=document.createElement('div');friendHeader.className='friend-preview-header';
+const friendLeft=document.createElement('div');friendLeft.className='recipient-top-left';
+const friendStatus=document.createElement('div');friendStatus.className='friend-preview-status';
 const friendCaption=document.createElement('p');friendCaption.className='friend-preview-caption';
 const friendPreferences=document.createElement('div');friendPreferences.className='friend-preview-controls';
 const previewSfx=screenResult.querySelector('#result-preferences .hero-sound');
 if(previewSfx)friendPreferences.append(previewSfx.cloneNode(true));
-friendHeader.append(friendCaption,friendPreferences);screenUnwrap.prepend(friendHeader);
+friendHeader.append(friendLeft,friendPreferences);
+friendStatus.append(friendCaption);screenUnwrap.prepend(friendHeader,friendStatus);
+screenUnwrap.classList.add('recipient-redesign');
 function updateFriendPreviewHeading(){friendCaption.textContent=uiPhrase('Friend view')+' · '+uiPhrase(openingName(state.unwrapData))}
 const friendVoice=screenUnwrap.querySelector('.voice-wand');
 const friendImage=byId('friendImage');
-const friendCopy=makeClueButton('Copy link',()=>{
- if(!state.unwrapData)return;
- if(state.cameFromBuilder&&applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
- const url=receivedCardLink(state.unwrapData,location.pathname,location.hash,state.cameFromBuilder);
- if(localFile||needsCardFile(url)){
-  chooseOpening(state.unwrapData,'Save card file',async data=>{
-   if(await downloadInteractiveCard(data,'Holiday-Card.html'))showNearbyFeedback(friendCopy,'Card file saved. Open it in a browser.');
-  },{note:!localFile?longCardFileNote:undefined});
-  return;
- }
- copyText(url,'Card link copied!',friendCopy,()=>window.xmasMeasure?.('card_link_copied'));
-},'send-primary');
-const friendReplay=makeClueButton('Replay opening',event=>{
+const friendReplay=makeClueButton('Replay',event=>{
  if(!state.unwrapData||isUnboxing||folio.open)return;
  christmasMusic.open(event,true);
  playRecipientOpening(state.unwrapData);
-});
-quizLabel(friendImage,'Save or share');
+},'card-back recipient-replay');
+friendReplay.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.6 6.9M3 11V5m0 6h6"/><path d="m11 9 5 3-5 3z"/></svg><span></span>';
+quizLabel(friendReplay.lastElementChild,'Replay');
+friendVoice.innerHTML=dockMicIcon+'<span></span>';
+quizLabel(friendVoice.lastElementChild,'Voice');
+quizLabel(friendImage,'Share');
 quizLabel(btnCopyResult,'Copy message');
-styleGiftAction(btnRoastBack,'Draw a card back');
-const friendActions=makeCardActions({id:'recipient-action-panel',items:[[friendReplay],[friendCopy,btnCopyResult]]});
+styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax');
 friendImage.classList.add('send-primary');
-friendRow.append(friendVoice,friendImage,btnRoastBack,friendActions);
-let friendDockMode=false;
+friendImage.setAttribute('aria-haspopup','dialog');
+friendRow.replaceChildren(friendVoice,btnRoastBack,friendImage);
+btnCopyResult.remove();
+screenUnwrap.querySelector('.own-card')?.setAttribute('hidden','');
 function syncFriendDock(preview){
- if(friendDockMode===preview)return;
- friendDockMode=preview;
- friendVoice.innerHTML=(preview?dockMicIcon:wandIcon)+'<span></span>';
- quizLabel(friendVoice.lastElementChild,preview?'Voice':'Voice card');
- quizLabel(friendImage,preview?'Share':'Save or share');
- if(preview)styleWaxRedraw(btnRoastBack,'Draw a card back','previewDockWax');
- else styleGiftAction(btnRoastBack,'Draw a card back');
- quizLabel(friendActions.querySelector('.result-action-label'),preview?'More':'More actions');
- friendImage.setAttribute('aria-haspopup','dialog');
+ friendStatus.hidden=!preview;
+ btnBackToBuilder.hidden=!preview;
  if(preview){
-  friendReplay.className='result-preview-direct';
-  friendReplay.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.6 6.9M3 11V5m0 6h6"/><path d="m11 9 5 3-5 3z"/></svg><span></span>';
-  quizLabel(friendReplay.lastElementChild,'Replay opening');
-  friendRow.replaceChildren(friendVoice,btnRoastBack,friendReplay,friendImage);
- }else{
-  friendReplay.className='';
-  quizLabel(friendReplay,'Replay opening');
-  friendActions.querySelector('.result-action-group').prepend(friendReplay);
-  friendRow.replaceChildren(friendVoice,friendImage,btnRoastBack,friendActions);
- }
+  friendLeft.replaceChildren(btnBackToBuilder);
+  friendStatus.append(friendReplay);
+ }else friendLeft.replaceChildren(friendReplay);
 }
-
 
       btnBackHero.addEventListener('click', () => showScreen('result'));
 
@@ -3074,7 +3057,7 @@ function syncFriendDock(preview){
 
       btnCopyResult.addEventListener('click', () => {
         const data=state.unwrapData;
-        if(data)copyText(data.m+'\n— '+data.f,'Message copied',popup.contains(btnCopyResult)?btnCopyResult:friendActions.querySelector('summary'));
+        if(data)copyText(data.m+'\n— '+data.f,'Message copied',btnCopyResult);
       });
 
       btnBackToBuilder.addEventListener('click', () => {showScreen('result');if(snapshot)paintDraft()});

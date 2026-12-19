@@ -74,92 +74,92 @@
 
 /* Creator and friend previews use the same stationery action tray.
    The recipient's controls, editor dock, and existing action handlers are unchanged. */
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow{
  box-sizing:border-box;width:100%;max-width:600px;margin:14px auto max(12px,env(safe-area-inset-bottom));
  grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px;
  background:#173831;border:1px solid #e9ce9666;border-radius:18px;
  box-shadow:inset 0 1px #fff4d00a,0 8px 20px #05171343;align-items:stretch;
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button,
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more>summary{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>button,
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.result-more>summary{
  position:relative;display:grid;align-content:start;justify-items:center;gap:0;
  box-sizing:border-box;width:100%;min-width:0;height:100%;min-height:61px;
  border:0;border-radius:12px;background:transparent;padding:30px 2px 7px;margin:0;
  color:#f7e7cb;font:600 clamp(11px,2.8vw,13px)/1.12 system-ui;
  text-align:center;white-space:normal;overflow-wrap:normal;text-wrap:balance;
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button::before{content:none}
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button svg,
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button:is(#btn-result-customize,.send-primary)::after,
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more>summary>svg{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>button::before{content:none}
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>button svg,
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>button:is(#btn-result-customize,.send-primary)::after,
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.result-more>summary>svg{
  position:absolute;left:50%;top:16px;transform:translate(-50%,-50%);
  width:20px;height:20px;color:var(--action-icon,#efcd8d);pointer-events:none
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more .result-action-label{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.result-more .result-action-label{
  position:static;width:auto;height:auto;padding:0;overflow:visible;clip-path:none;white-space:normal
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.send-primary{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.send-primary{
  color:#3d281a;background:linear-gradient(180deg,#f9e9bf,#f1d79e);
  box-shadow:inset 0 1px 0 #fff4d4
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.draw-again svg{color:#ffaca1}
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.draw-again svg path{fill:none;stroke:currentColor}
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more[open]>summary{background:#295046}
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.draw-again svg{color:#ffaca1}
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.draw-again svg path{fill:none;stroke:currentColor}
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.result-more[open]>summary{background:#295046}
 @media(hover:hover){
- :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button:not(.send-primary):hover,
- :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more>summary:hover{background:#295046}
- :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.send-primary:hover{filter:brightness(1.05)}
+ :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>button:not(.send-primary):hover,
+ :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.result-more>summary:hover{background:#295046}
+ :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.send-primary:hover{filter:brightness(1.05)}
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow :is(button,summary):focus-visible{outline-offset:-2px}
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow :is(button,summary):focus-visible{outline-offset:-2px}
 
 /* A real button with an overhanging, hand-sculpted wax seal. DOM order matches
    what visitors see: edit, voice, redraw, preview, share. */
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot){margin-top:26px;overflow:visible}
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow:has(>.dock-wax-slot){margin-top:26px;overflow:visible}
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.dock-wax-slot{
  --dock-wax-size:clamp(46px,14vw,56px);
  padding-top:36px;overflow:visible;
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal{
  position:absolute;top:-22px;left:50%;translate:-50% 0;
  width:var(--dock-wax-size);height:var(--dock-wax-size);
  filter:drop-shadow(0 4px 6px #08100e88);
  transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s ease;
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal svg{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal svg{
  position:static;transform:none;width:100%;height:100%;display:block
 }
 .dock-wax-edge{stroke:var(--page-bg,#0b231b)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot:hover .dock-wax-seal{
+ :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.dock-wax-slot:hover .dock-wax-seal{
   transform:translateY(-2px) rotate(-3deg) scale(1.04);
   filter:drop-shadow(0 6px 8px #08100e88) brightness(1.05)
  }
 }
 @media(prefers-reduced-motion:no-preference){
- :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot:active .dock-wax-seal{
+ :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.dock-wax-slot:active .dock-wax-seal{
   transform:translateY(1px) scale(.94);
   filter:drop-shadow(0 2px 4px #08100e88)
  }
 }
 @media(prefers-reduced-motion:reduce){
- :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal{transition:none}
+ :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal{transition:none}
 }
 
 /* Follow the reference: the wax is the only red action; champagne gold marks the share exit. */
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>button{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow:has(>.dock-wax-slot)>button{
  color:#dacba8;font-weight:500
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>:is(.dock-wax-slot,.send-primary){
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow:has(>.dock-wax-slot)>:is(.dock-wax-slot,.send-primary){
  color:#f8e2aa;font-weight:700
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{
  --action-icon:#122920;
  color:#122920;
  --action-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V3m-4 4 4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E");
  background:linear-gradient(180deg,#f8e5b5,#e6c782);box-shadow:inset 0 1px #fff4d4
 }
 @media(hover:hover){
- :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f6dfaa;filter:none}
+ :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f6dfaa;filter:none}
 }
 
 #screen-result.writing .editRow>.result-preview-direct{display:none}
@@ -211,18 +211,18 @@ html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{backg
 
 /* Creator's friend-view sample: real playback, but the controls don't cover the sender. */
 .friend-preview-header{display:none}
-#screen-unwrap.friend-preview .friend-preview-header{
+#screen-unwrap.recipient-redesign .friend-preview-header{
  position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
  gap:4px 10px;margin:0 0 8px;padding:4px 0;background:#102b22;color:#f4e5be
 }
-#screen-unwrap.friend-preview .friend-preview-caption{flex:1 1 130px;margin:0;font:650 13px/1.3 system-ui}
-#screen-unwrap.friend-preview .friend-preview-header #globalLanguage{position:relative;inset:auto;margin-left:auto}
+#screen-unwrap.recipient-redesign .friend-preview-caption{flex:1 1 130px;margin:0;font:650 13px/1.3 system-ui}
+#screen-unwrap.recipient-redesign .friend-preview-header #globalLanguage{position:relative;inset:auto;margin-left:auto}
 #screen-unwrap.friend-preview #unwrap-music-tools{margin:0 0 10px}
 #screen-unwrap.friend-preview #unwrap-music-tools>span{display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #screen-unwrap.friend-preview #btn-back-to-builder{
  min-height:44px;background:linear-gradient(#f8e5b5,#e6c782);color:#122920;border-color:transparent
 }
-html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{background:#f7efdc;color:#183629}
+html[data-xmas-theme=day] #screen-unwrap.recipient-redesign .friend-preview-header{background:#f7efdc;color:#183629}
 
 /* The creator and simulated recipient sit on the pine stage in either homepage theme. */
 html[data-xmas-theme=day] body.card-result-stage{background:radial-gradient(ellipse at 50% 28%,#123428,#0a2018 78%)}
@@ -251,15 +251,15 @@ html[data-xmas-theme=day] #screen-result #layoutSwitch button{color:rgba(244,229
 html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{
  color:#faf0d4;background:rgba(244,229,190,.22);font-weight:600
 }
-:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{
+:is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{
  --action-icon:#f6dfaa;color:#f6dfaa;background:transparent;box-shadow:none
 }
 @media(hover:hover){
- :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f8e5b524}
+ :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f8e5b524}
 }
-body:has(#picture.creator-share[open]) :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{background:#f8e5b524}
-#screen-unwrap.friend-preview .friend-preview-header,
-html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{
+body:has(#picture.creator-share[open]) :is(#screen-result:not(.writing),#screen-unwrap.recipient-redesign:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{background:#f8e5b524}
+#screen-unwrap.recipient-redesign .friend-preview-header,
+html[data-xmas-theme=day] #screen-unwrap.recipient-redesign .friend-preview-header{
  box-sizing:border-box;padding:8px 16px;
  background:linear-gradient(180deg,rgba(10,32,24,.91),rgba(10,32,24,0));color:#f4e5be
 }
@@ -281,27 +281,27 @@ html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{
 body:has(#picture.creator-share[open]) #screen-unwrap.friend-preview .editRow>.send-primary{background:#f8e5b524}
 
 /* Sound and music are peer controls, not a separate toolbar or a primary action. */
-#screen-unwrap.friend-preview>.xmas-settings{display:none}
-#screen-unwrap.friend-preview .friend-preview-header{
+#screen-unwrap.recipient-redesign>.xmas-settings{display:none}
+#screen-unwrap.recipient-redesign .friend-preview-header{
  flex-wrap:nowrap;gap:6px;
 }
-#screen-unwrap.friend-preview .friend-preview-caption{
+#screen-unwrap.recipient-redesign .friend-preview-caption{
  flex:1 1 auto;min-width:0;overflow-wrap:anywhere
 }
-#screen-unwrap.friend-preview .friend-preview-controls{
+#screen-unwrap.recipient-redesign .friend-preview-controls{
  display:flex;align-items:center;gap:5px;flex:none
 }
-#screen-unwrap.friend-preview .friend-preview-controls #globalLanguage{margin:0}
-#screen-unwrap.friend-preview .friend-preview-controls :is(.hero-sound,.christmas-music){
+#screen-unwrap.recipient-redesign .friend-preview-controls #globalLanguage{margin:0}
+#screen-unwrap.recipient-redesign .friend-preview-controls :is(.hero-sound,.christmas-music){
  box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;min-height:44px;
  padding:0;margin:0;border-radius:50%;border:1px solid #e9ce9688;background:#132e2a;color:#efd5a5
 }
-#screen-unwrap.friend-preview .friend-preview-controls .hero-sound::before{content:none}
-#screen-unwrap.friend-preview .friend-preview-controls :is(.hero-sound,.christmas-music) svg{
+#screen-unwrap.recipient-redesign .friend-preview-controls .hero-sound::before{content:none}
+#screen-unwrap.recipient-redesign .friend-preview-controls :is(.hero-sound,.christmas-music) svg{
  width:18px;height:18px;color:#efd5a5
 }
-#screen-unwrap.friend-preview .friend-preview-controls :is(.hero-sound,.christmas-music):hover{background:#22473f}
-#screen-unwrap.friend-preview .friend-preview-controls .hero-sound:focus-visible{outline:2px solid #f3ce87;outline-offset:1px}
+#screen-unwrap.recipient-redesign .friend-preview-controls :is(.hero-sound,.christmas-music):hover{background:#22473f}
+#screen-unwrap.recipient-redesign .friend-preview-controls .hero-sound:focus-visible{outline:2px solid #f3ce87;outline-offset:1px}
 
 /* Separate the viewport header from the centered creator card stage. */
 html body.card-result-stage main.app-layer{
@@ -335,3 +335,39 @@ html body.card-result-stage{overflow-x:clip;overflow-y:visible}
  display:block;margin:9px auto 0;min-height:36px;padding:4px 10px;
  color:#24503e;background:transparent;border:0;border-radius:8px;font:650 13px/1.25 system-ui;
 }
+
+/* A shared recipient toolbar, with back only in author preview. */
+html:has(>body.card-recipient-stage):not(:has(dialog[open])),
+html body.card-recipient-stage{overflow-x:clip;overflow-y:visible}
+html body.card-recipient-stage main.app-layer{
+ justify-content:flex-start;align-items:center;flex-direction:column;min-height:100dvh;padding-top:0
+}
+#screen-unwrap.recipient-redesign{padding-top:0}
+#screen-unwrap.recipient-redesign .friend-preview-header,
+html[data-xmas-theme=day] #screen-unwrap.recipient-redesign .friend-preview-header{
+ position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;z-index:20;
+ padding:calc(10px + env(safe-area-inset-top)) 8px 10px;
+ background:transparent;color:#f4e5be
+}
+#screen-unwrap.recipient-redesign .friend-preview-controls #globalLanguage{z-index:auto}
+#screen-unwrap.recipient-redesign .recipient-top-left{min-width:0;display:flex;align-items:center}
+#screen-unwrap.recipient-redesign :is(#btn-back-to-builder,.recipient-replay){
+ height:44px;min-height:44px;display:inline-flex;gap:5px;align-items:center;justify-content:center;
+ padding:0 10px;color:#f4e5be;background:#f4e5be14;border:1px solid #f4e5be3d;border-radius:999px;
+ white-space:nowrap;font:650 clamp(11px,3.1vw,14px)/1.1 system-ui
+}
+#screen-unwrap.recipient-redesign .recipient-replay svg{width:17px;height:17px;flex:none}
+#screen-unwrap.recipient-redesign .friend-preview-status{
+ display:flex;align-items:center;gap:5px;justify-content:center;margin:0 auto 8px
+}
+#screen-unwrap.recipient-redesign :is(.friend-preview-status,#btn-back-to-builder,.own-card)[hidden]{display:none!important}
+#screen-unwrap.recipient-redesign .friend-preview-status .friend-preview-caption{
+ flex:none;max-width:calc(100% - 75px);box-sizing:border-box;padding:7px 10px;
+ border-radius:999px;background:#f4e5be12;border:1px solid #f4e5be24;color:#f4e5be
+}
+#screen-unwrap.recipient-redesign .friend-preview-status .recipient-replay{height:36px;min-height:36px}
+#screen-unwrap.recipient-redesign:not(.locked) #recipient-actions{
+ box-sizing:border-box;width:min(100%,440px);max-width:100%;
+ grid-template-columns:repeat(3,minmax(0,1fr));margin-inline:auto
+}
+body:has(#picture.creator-share[open]) #screen-unwrap.recipient-redesign .editRow>.send-primary{background:#f8e5b524}

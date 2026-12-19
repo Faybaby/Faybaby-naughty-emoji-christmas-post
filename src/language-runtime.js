@@ -71,7 +71,7 @@ function paintLocalizedInterface(){
 }
 let languageScreen='hero';
 function sharedControlsHome(){
- if(languageScreen==='unwrap'&&state.cameFromBuilder)return document.querySelector('.friend-preview-controls');
+ if(languageScreen==='unwrap')return document.querySelector('.friend-preview-controls');
  return (languageScreen==='hero'||languageScreen==='result'||languageScreen==='builder')?document.getElementById(languageScreen+'-preferences')||document.body:document.body;
 }
 function syncLanguagePlacement(screen){

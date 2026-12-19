@@ -145,6 +145,7 @@ Animation|动画|アニメーション|Animación
 Portrait|竖版|縦向き|Vertical
 Landscape|横版|横向き|Horizontal
 Card layout|贺卡方向|カードの向き|Orientación de la tarjeta
+Replay|重播|もう一度|Repetir
 Preview|预览|プレビュー|Vista previa
 Scratch-off gold foil|金箔刮刮乐|スクラッチ金箔|Lámina dorada para rascar
 Share|分享|共有|Compartir

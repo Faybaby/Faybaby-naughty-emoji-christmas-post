@@ -150,12 +150,14 @@ for(const page of [html,offline]){
  a(page.includes("pictureIsRecipient||popup.classList.contains('creator-share')"));
  a(page.includes("classList.toggle('friend-preview',state.cameFromBuilder)"));
  a(page.includes("friendPreferences.append(previewSfx.cloneNode(true))"));
- a(page.includes("#screen-unwrap.friend-preview>.xmas-settings{display:none}"));
  a(page.includes("endCard(false)&&fromHero)showScreen('hero')"));
- a(page.includes("friendRow.append(friendVoice,friendImage,btnRoastBack,friendActions)"));
- a(page.includes("friendRow.replaceChildren(friendVoice,btnRoastBack,friendReplay,friendImage)"));
  a(page.includes("pictureActions.after(btnCopyResult)"));
- a(page.includes("items:[[friendReplay],[friendCopy,btnCopyResult]]"));
+ a(page.includes("friendRow.replaceChildren(friendVoice,btnRoastBack,friendImage)"));
+ a(page.includes("friendLeft.replaceChildren(btnBackToBuilder)"));
+ a(page.includes("friendLeft.replaceChildren(friendReplay)"));
+ a(page.includes("styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax')"));
+ a(page.includes("friendVoice.innerHTML=dockMicIcon"));
+ a(page.includes("#screen-unwrap.recipient-redesign>.xmas-settings{display:none}"));
  a(page.includes("#screen-unwrap.locked .editRow{display:none}"));
  const forward=vm.runInNewContext(segment(page,'function receivedCardLink(','const friendRow=')+';receivedCardLink',{getCurrentCardUrl:()=> 'fresh-link'});
  a.equal(forward({},'/c/','#card=Test_01',false),'https://animatedxmascards.com/c/#card=Test_01');
@@ -168,11 +170,6 @@ for(const page of [html,offline]){
  a(page.includes("grid-template-columns:repeat(var(--card-action-count,5),minmax(0,72px))"));
  a(!page.includes(".result-more{display:none}"));
  a(!page.includes("#screen-result:not(.writing) #btn-result-customize{background:"));
- a(page.includes("styleWaxRedraw(btnResultRedraw)")&&page.includes("styleGiftAction(btnRoastBack,'Draw a card back')"));
- a(page.includes("scope='resultDockWax'")&&page.includes("styleWaxRedraw(btnRoastBack,'Draw a card back','previewDockWax')"));
- a(page.includes("friendVoice.innerHTML=(preview?dockMicIcon:wandIcon)"));
- a(page.includes("quizLabel(friendImage,preview?'Share':'Save or share')"));
- a(page.includes(":is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow"));
 
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('paintHowlerPostcard(ctx,voicePortrait,page.width,page.height)'));
@@ -418,7 +415,6 @@ for(const page of [html,offline]){
   a.equal(new URL(url).pathname,'/c/');
   a.deepEqual(JSON.parse(Buffer.from(new URL(url).hash.slice(6),'base64url')),JSON.parse(JSON.stringify(data)));
  }
- a(page.includes("cardActions.append(moreActions,actionPanel)"));
  a(page.includes('row.append(btnResultRedraw,btnResultPreview,imageButton)'));
  const styles=vm.runInNewContext(page.slice(page.indexOf('const narrationStyles='),page.indexOf('const synth=window.speechSynthesis;'))+';({narrationStyles,styleRecording,styleDeviceReading})');
  const clips=[],voices=[];
