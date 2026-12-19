@@ -2747,6 +2747,13 @@ recipient.oninput=()=>state.recipient=recipient.value.trim();
 const row=document.createElement('div');row.className='editRow';
 const talking=screenResult.querySelector('.voiceBtn');
 talking.before(row);row.append(btnResultCustomize,talking);
+if(typeof ResizeObserver==='function'){
+ new ResizeObserver(()=>{
+  if(!screenResult.matches(':not(.writing,.locked,.hidden)'))return;
+  const height=row.offsetHeight;
+  if(height>0)resultStage.style.setProperty('--result-dock-height',height+'px');
+ }).observe(row,{box:'border-box'});
+}
 btnResultCustomize.textContent=uiPhrase('Edit');
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
 const titles=['Recipient','Message','Signature'], limits=[28,null,32];

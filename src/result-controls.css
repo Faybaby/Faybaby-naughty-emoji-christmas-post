@@ -351,7 +351,7 @@ html[data-xmas-theme=day] #screen-unwrap.recipient-redesign .friend-preview-head
 }
 #screen-unwrap.recipient-redesign .friend-preview-controls #globalLanguage{z-index:auto}
 #screen-unwrap.recipient-redesign .recipient-top-left{min-width:0;display:flex;align-items:center}
-#screen-unwrap.recipient-redesign :is(#btn-back-to-builder,.recipient-replay){
+#screen-unwrap.recipient-redesign #btn-back-to-builder,#screen-unwrap.recipient-redesign .recipient-replay{
  height:44px;min-height:44px;display:inline-flex;gap:5px;align-items:center;justify-content:center;
  padding:0 10px;color:#f4e5be;background:#f4e5be14;border:1px solid #f4e5be3d;border-radius:999px;
  white-space:nowrap;font:650 clamp(11px,3.1vw,14px)/1.1 system-ui
@@ -371,3 +371,48 @@ html[data-xmas-theme=day] #screen-unwrap.recipient-redesign .friend-preview-head
  grid-template-columns:repeat(3,minmax(0,1fr));margin-inline:auto
 }
 body:has(#picture.creator-share[open]) #screen-unwrap.recipient-redesign .editRow>.send-primary{background:#f8e5b524}
+
+/* Only author preview needs an opening label; the card already says to/from. */
+#screen-unwrap.recipient-redesign #unwrap-music-tools{display:none}
+#screen-unwrap.recipient-redesign .friend-preview-status{
+ box-sizing:border-box;width:fit-content;max-width:100%;height:32px;min-height:32px;
+ align-items:stretch;gap:0;padding:0;margin:0 auto 10px;white-space:nowrap;
+ border:1px solid #f4e5be24;background:#f4e5be14;border-radius:999px
+}
+#screen-unwrap.recipient-redesign .friend-preview-status .friend-preview-caption{
+ display:block;align-self:center;min-width:0;max-width:none;margin:0;
+ padding:0 10px;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ border:0;border-radius:0;background:none;color:#eadfc2;
+ font:650 clamp(11px,3.4vw,13px)/1.2 system-ui
+}
+#screen-unwrap.recipient-redesign .friend-preview-status .recipient-replay{
+ box-sizing:border-box;position:relative;flex:none;align-self:stretch;width:auto;height:100%;min-height:0;
+ margin:0;padding:0 9px 0 10px;border:0;border-radius:0 999px 999px 0;background:none;
+ color:#f6dfaa;font:700 clamp(11px,3.4vw,13px)/1.2 system-ui
+}
+#screen-unwrap.recipient-redesign .friend-preview-status .recipient-replay::before{
+ content:'';position:absolute;inset:7px auto 7px 0;width:1px;background:#f4e5be29
+}
+#screen-unwrap.recipient-redesign .friend-preview-status .recipient-replay svg{width:14px;height:14px}
+#screen-unwrap.recipient-redesign .friend-preview-status .recipient-replay:focus-visible{outline-offset:-2px}
+@media(hover:hover){
+ #screen-unwrap.recipient-redesign .friend-preview-status .recipient-replay:hover{background:#f4e5be16}
+}
+
+/* Only the finished creator card has a viewport-pinned action tray.
+   Leave scroll room for the tray and its overhanging wax seal. */
+#screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content{
+ --result-dock-bottom:max(14px,env(safe-area-inset-bottom));
+ padding-bottom:calc(var(--result-dock-height,82px) + var(--result-dock-bottom) + 38px);
+}
+html body.card-result-stage #screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content>.editRow{
+ position:fixed;z-index:19;
+ inset:auto max(16px,env(safe-area-inset-right)) var(--result-dock-bottom) max(16px,env(safe-area-inset-left));
+ width:auto;max-width:448px;margin:0 auto;
+}
+html body.card-result-stage.wide #screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content>.editRow{
+ max-width:600px;
+}
+/* A translated ancestor traps position:fixed; keep the entrance fade instead. */
+html body.card-result-stage #screen-result.screen-enter{animation-name:resultViewportFade}
+@keyframes resultViewportFade{from{opacity:0}to{opacity:1}}
