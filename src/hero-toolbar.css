@@ -199,6 +199,6 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
 /* Restore the seal's wax colors, with the highlight centered on the mobile CTA. */
 @media(max-width:800px){
  html body .app-layer #screen-hero:not(.hidden) #btn-start{
-  background:radial-gradient(ellipse at center,#d34e32,#a01c13 72%)
+  background:radial-gradient(ellipse at center,#bb3929 0%,#bb3929 32%,#a82a20 84%)
  }
 }
