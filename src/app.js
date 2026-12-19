@@ -3198,7 +3198,10 @@ function syncFriendDock(preview){
       const folio=byId('folio'),sheet=byId('sheet'),leaf=byId('leaf'),skipFold=byId('skipFold'),folioFoil=byId('folioFoil'),folioQuiz=byId('folioQuiz'),folioHint=byId('folioHint'),folioRevealBtn=byId('folioRevealBtn'),folioRead=byId('folio-read-letter');
 const shuffleButton=byId('hero-wax-shuffle');
 let waxTurn;
-const shufflePreferenceKey='north-pole-draw-shuffle';
+// Old desktop sessions may have saved the alternate animation before ring became default.
+// Give desktop a fresh default once; subsequent explicit choices still persist.
+const shufflePreferenceKey=matchMedia('(min-width: 801px)').matches
+  ?'north-pole-draw-shuffle-desktop-v2':'north-pole-draw-shuffle';
 let shuffleDraws='on';
 try{
  const saved=localStorage.getItem(shufflePreferenceKey);

@@ -311,3 +311,18 @@ assert(heroMarkup.includes('id="btn-hero-create"'));
 assert(heroMarkup.includes('class="santa-cta-writing" aria-hidden="true"><span>Writing a letter to Santa</span><span class="santa-cta-dots">…'));
 assert(liveApp.includes("byId('btn-hero-create')?.addEventListener('click', () => beginCard('santa'));"));
 console.log('One primary random draw, direct creation, and different-role redraw passed.');
+
+
+// The new desktop default ignores legacy desktop choices, without touching
+// phone preferences or explicit choices made with the new desktop setting.
+{
+ const app=fs.readFileSync('src/app.js','utf8');
+ const start=app.indexOf('const shufflePreferenceKey=');
+ const end=app.indexOf('function renderShuffleChoice()',start);
+ const setup=app.slice(start,end)+';({key:shufflePreferenceKey, mode:shuffleDraws})';
+ const pref={'north-pole-draw-shuffle':'off'};
+ const read=(wide,values)=>vm.runInNewContext(setup,{matchMedia:q=>({matches:wide&&q==='(min-width: 801px)'}),localStorage:{getItem:key=>values[key]}});
+ assert.equal(read(true,pref).mode,'on');
+ assert.equal(read(false,pref).mode,'off');
+ assert.equal(read(true,{...pref,'north-pole-draw-shuffle-desktop-v2':'accordion'}).mode,'accordion');
+}
