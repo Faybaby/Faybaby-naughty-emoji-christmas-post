@@ -1,0 +1,5 @@
+#snow-canvas{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;z-index:0;pointer-events:none}
+body:has(>#snow-canvas){isolation:isolate}
+:is(main,header,footer):not(main *,header *,footer *){position:relative;z-index:2}
+main.app-layer{z-index:10}
+.ax-below-fold>.ax-section:first-child,#card-films.ax-section{border-top:0}

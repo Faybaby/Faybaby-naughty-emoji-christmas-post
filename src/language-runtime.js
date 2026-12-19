@@ -47,7 +47,7 @@ function paintLocalizedInterface(){
    uiOriginals.set(node,{english,rendered});
   }
  });
- document.querySelectorAll('#chooseRole, #role-bar, #screen-builder [placeholder], #editorDock #recipient, #layoutSwitch, #friend-guess-input, #folio-sound').forEach(element=>{
+ document.querySelectorAll('#btn-hero-create, #chooseRole, #role-bar, #screen-builder [placeholder], #editorDock #recipient, #layoutSwitch, #friend-guess-input, #folio-sound').forEach(element=>{
    let attrs=uiAttrOriginals.get(element);
    if(!attrs){attrs={};uiAttrOriginals.set(element,attrs)}
    for(const name of ['aria-label','placeholder']){

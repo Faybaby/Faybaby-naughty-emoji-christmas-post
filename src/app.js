@@ -2250,10 +2250,6 @@ function snowfallWeather(ms){
  const swell=(1-Math.cos(2*Math.PI*ms/20000))/2;
  return {size:.68+.74*swell,coverage:.54+.46*swell,drift:.74+.45*swell};
 }
-function homeSnowSpeed(ms){
- const gust=(1-Math.cos(2*Math.PI*ms/15600))/2;
- return .48+1.56*gust;
-}
 function snowFade(coverage,gate){
  return Math.max(0,Math.min(1,(coverage-gate)/.18));
 }
@@ -3151,87 +3147,21 @@ function syncFriendDock(preview){
       btnBackToBuilder.addEventListener('click', () => {showScreen('result');if(snapshot)paintDraft()});
 
       // =========================================================
-      // 11. SNOWFALL CANVAS (DPR + Visibility/Modal Pause + Reduced Motion)
-      // =========================================================
-      const snowCanvas = document.getElementById('snow-canvas');
-      const ctx = snowCanvas.getContext('2d');
-      let flakes = [], snowW = 0, snowH = 0, snowRaf = 0, snowResizeTimer = null, lastSnowFrame = 0;
-
-      function resizeSnow() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        snowW = window.innerWidth;
-        snowH = window.innerHeight;
-        snowCanvas.width = Math.round(snowW * dpr);
-        snowCanvas.height = Math.round(snowH * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const count = Math.min(60, Math.max(24, Math.floor(snowW / 26)));
-        flakes = Array.from({ length: count }, () => ({
-          gate: Math.random(),
-          x: Math.random() * snowW,
-          y: Math.random() * snowH,
-          r: Math.random() * 2.1 + 0.8,
-          vy: Math.random() * 0.55 + 0.22,
-          vx: (Math.random() - 0.5) * 0.35,
-          fill: `rgba(251, 247, 239, ${(Math.random() * 0.45 + 0.15).toFixed(2)})`
-        }));
-        drawSnowFrame(false);
-      }
-
-      function drawSnowFrame(advance, ms=performance.now()) {
-        const weather=snowfallWeather(ms);
-        const dt=lastSnowFrame?Math.max(0,Math.min(32,ms-lastSnowFrame))/16.667:1;
-        if(advance)lastSnowFrame=ms;
-        const speed=screenHero.classList.contains('hidden')?weather.drift:homeSnowSpeed(ms);
-        ctx.clearRect(0, 0, snowW, snowH);
-        for (const f of flakes) {
-          if (advance) {
-            f.y += f.vy * speed * dt;
-            f.x += f.vx * (.65+.35*speed) * dt;
-            if (f.y > snowH + 5) { f.y = -5; f.x = Math.random() * snowW; }
-            if (f.x > snowW + 5) f.x = -5;
-            if (f.x < -5) f.x = snowW + 5;
-          }
-          const fade=snowFade(weather.coverage,f.gate);
-          if(!fade)continue;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r*weather.size, 0, Math.PI * 2);
-          ctx.globalAlpha=fade;
-          ctx.fillStyle = f.fill;
-          ctx.fill();
+      // 11. The voice letter owns its own snow above its paper.
+      let spellSnowRaf=0;
+      function syncSnow(){
+        if(spellSnowRaf)cancelAnimationFrame(spellSnowRaf);
+        spellSnowRaf=0;
+        if(document.hidden||reduced.matches||!spell.open)return;
+        function loop(ms){
+          spellSnowRaf=0;
+          if(document.hidden||reduced.matches||!spell.open)return;
+          drawSpellSnow(ms);spellSnowRaf=requestAnimationFrame(loop);
         }
-        ctx.globalAlpha=1;
+        spellSnowRaf=requestAnimationFrame(loop);
       }
-
-      function canRunSnow() {
-        return !document.hidden && !reduced.matches && (spell.open || !byId('folio')?.open);
-      }
-
-      function syncSnow() {
-        if (canRunSnow()) {
-          if (!snowRaf) {
-            const loop = ms => {
-              if (!canRunSnow()) { snowRaf = 0; lastSnowFrame=0; return; }
-              if(spell.open)drawSpellSnow(ms);
-              else if(!unboxOverlay.classList.contains('blind-shuffling'))drawSnowFrame(true,ms);
-              snowRaf = requestAnimationFrame(loop);
-            };
-            snowRaf = requestAnimationFrame(loop);
-          }
-        } else if (snowRaf) {
-          cancelAnimationFrame(snowRaf);
-          snowRaf = 0;lastSnowFrame=0;
-        }
-      }
-
-      // =========================================================
-      // 12. INIT
-      // =========================================================
-      window.addEventListener('resize', () => {
-        clearTimeout(snowResizeTimer);
-        snowResizeTimer = setTimeout(resizeSnow, 150);
-      });
-      document.addEventListener('visibilitychange', syncSnow);
-      reduced.addEventListener('change', syncSnow);
+      document.addEventListener('visibilitychange',syncSnow);
+      reduced.addEventListener('change',syncSnow);
       const santaShortcut=byId('btn-hero-create');
       if(santaShortcut?.querySelector('.santa-cta-writing')&&'IntersectionObserver' in window){
         let visible=false,writingTimer;
@@ -3251,7 +3181,6 @@ function syncFriendDock(preview){
         document.addEventListener('visibilitychange',syncSantaShortcut);
       }
       byId('btn-hero-create')?.addEventListener('click', () => beginCard('santa'));
-      resizeSnow();
       syncSnow();
       buildPickerGrid();
 

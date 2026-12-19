@@ -365,7 +365,11 @@ return site;
 }
 const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css')+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+'</style></head>');
 site=withToolbar(withSound(site));
-const offline=withToolbar(withSound(withMeaningQuiz(withLanguages(withSeasonalPool(raw)))));
+const forestScript=read('winter-forest.js'),forestCss=read('winter-forest.css');
+new vm.Script(forestScript);
+const offline=withToolbar(withSound(withMeaningQuiz(withLanguages(withSeasonalPool(raw)))))
+ .replace('</head>','<style>'+forestCss+'</style></head>')
+ .replace('</body>','<script>'+forestScript+'</script></body>');
 for(const m of offline.matchAll(/<script(\s.*?)?>([\s\S]*?)<\/script>/g))new vm.Script(m[2]);
 fs.writeFileSync(output+'card-source.txt',offline);
 // Keep the repository-root HTML as the historical standalone snapshot.
@@ -507,10 +511,6 @@ site=site.replace(/<style>([\s\S]*?)<\/style>/g,(_,css)=>{
 const onlineReadings=Object.fromEntries(Object.entries(require('./src/readings.json')).map(([text,[b64,levels]])=>[text,[writeHash('reading','mp3',Buffer.from(b64,'base64')),levels]]));
 site=site.replace('const readings='+read('readings.json').trim()+';',()=> 'const readings='+json(onlineReadings)+';');
 site=site.replace('new Audio(getAudioUrl(voiceText,clip))','new Audio(clip)');
-site=site.replace(/<svg class="forest"[\s\S]*?<\/svg>/,tree=>{
- const file=writeHash('winter-forest','svg',tree.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/^(<svg[^>]*>)/,'$1<style>path:nth-of-type(1){fill:#163831!important}path:nth-of-type(2){fill:#0e2823!important}path:nth-of-type(3){fill:#081816!important}</style>'));
- return '<img class="forest" src="'+file+'" alt="" aria-hidden="true" width="1500" height="250" decoding="async">';
-});
 site=site.replace('<h3>✦ SPELLBOUND POST ✦</h3>','');
 // Root-relative hosted art works on the homepage and both recipient paths.
 site=site.replace(/(["'])(art\/\d+\.webp)\1/g,(_tag,quote,file)=>quote+'/'+file+quote);
@@ -561,10 +561,18 @@ for (const [route, image, alt] of [
 }
 
 // AdSense ownership metadata is homepage-only and does not load advertisements.
-const homeForest=publicHome.match(/<img class="forest"[^>]+>/)?.[0];
-assert(homeForest,'A homepage forest asset is required');
-const homeWithFloor=publicHome.replace(/<section id="screen-hero"[^>]*>/,hero=>
- hero+homeForest.replace('class="forest"','class="forest hero-floor-forest"'));
-fs.writeFileSync(output + 'index.html', homeWithFloor.replace('</head>', '<meta name="google-adsense-account" content="ca-pub-2002349468679690"></head>'));
+fs.writeFileSync(output + 'index.html', publicHome.replace('</head>', '<meta name="google-adsense-account" content="ca-pub-2002349468679690"></head>'));
+const forestTags='<link rel="stylesheet" href="'+writeHash('winter-forest','css',forestCss)+'"><script defer src="'+writeHash('winter-forest','js',forestScript)+'"></script>';
+function addForest(dir){
+ for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+  const file=path.join(dir,entry.name);
+  if(entry.isDirectory())addForest(file);
+  else if(entry.name.endsWith('.html')){
+   const html=fs.readFileSync(file,'utf8');
+   if(html.includes('</head>'))fs.writeFileSync(file,html.replace('</head>',forestTags+'</head>'));
+  }
+ }
+}
+addForest(output);
 
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');

@@ -45,7 +45,8 @@ for(const image of imgs.filter(s=>/class="(?:ax-rack-img|mini)"|src="\/gameplay\
  a(/alt="[^"]+"/.test(image),image);
  a(/src="\//.test(image),image);
 }
-a(imgs.some(s=>s.includes('class="forest"')&&s.includes('alt=""')),'Keep decorative images silent');
+a(!imgs.some(s=>s.includes('class="forest"')),'Remove the obsolete silhouette');
+a(/winter-forest\.[a-f0-9]+\.js/.test(web),'Load winter forest on the homepage');
 a.equal((web.match(/<h1\b/g)||[]).length,1);
 a(!web.includes('name="gift"'));
 for(const asset of web.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g))a(fs.existsSync('dist'+asset[1]),asset[1]);

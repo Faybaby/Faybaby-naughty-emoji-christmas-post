@@ -24,11 +24,6 @@ html[data-xmas-theme=day] body:has(#screen-hero:not(.hidden)){
  background:radial-gradient(ellipse at 78% 12%,var(--day-paper) 0%,transparent 49%),
  linear-gradient(155deg,var(--day-canvas) 34%,var(--day-wash))!important;
 }
-html[data-xmas-theme=day]:not([data-ax-unwrapping]) .forest{opacity:.30}
-html[data-xmas-theme=day]:not([data-ax-unwrapping]) .forest path:nth-of-type(1){fill:#a0b08c!important}
-html[data-xmas-theme=day]:not([data-ax-unwrapping]) .forest path:nth-of-type(2){fill:#78916f!important}
-html[data-xmas-theme=day]:not([data-ax-unwrapping]) .forest path:nth-of-type(3){fill:#537356!important}
-html[data-xmas-theme=day]:not([data-ax-unwrapping]) #snow-canvas{opacity:.46;filter:brightness(.78) sepia(.54)}
 html[data-xmas-theme=day]:not([data-ax-unwrapping]) a{color:var(--day-pine)}
 
 /* Hero and toolbar: pine reads as navigation, wax red reads as the next action. */

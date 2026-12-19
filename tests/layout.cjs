@@ -288,15 +288,11 @@ for(const page of [html,offline]){
 
 
  const snowCode=page.slice(page.indexOf('function snowfallWeather('),page.indexOf('const spellFlakes='));
- const snow=vm.runInNewContext(snowCode+';({snowfallWeather,homeSnowSpeed,snowFade})');
+ const snow=vm.runInNewContext(snowCode+';({snowfallWeather,snowFade})');
  const light=snow.snowfallWeather(0),heavy=snow.snowfallWeather(10000),again=snow.snowfallWeather(20000);
  a(heavy.size>2*light.size&&heavy.coverage>light.coverage&&heavy.drift>light.drift);
  a.deepEqual(light,again);a.equal(snow.snowFade(light.coverage,.9),0);a(snow.snowFade(heavy.coverage,.9)>0);
- a(page.includes('if(spell.open)drawSpellSnow(ms);'));
- a(snow.homeSnowSpeed(7800)>4*snow.homeSnowSpeed(0));
- a.equal(snow.homeSnowSpeed(15600),snow.homeSnowSpeed(0));
- for(let ms=0;ms<15600;ms+=100)a(Math.abs(snow.homeSnowSpeed(ms+16)-snow.homeSnowSpeed(ms))<.007);
- a(page.includes("screenHero.classList.contains('hidden')?weather.drift:homeSnowSpeed(ms)"));
+ a(page.includes('drawSpellSnow(ms);spellSnowRaf=requestAnimationFrame(loop)'));
  const poseText=page.slice(page.indexOf('function voiceSwallowPose('),page.indexOf('function pose(x)'));
  const swallow=vm.runInNewContext(poseText+';voiceSwallowPose');
  a.equal(swallow(0).paper,1);a.equal(swallow(0).howler,0);

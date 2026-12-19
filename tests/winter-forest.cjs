@@ -1,0 +1,36 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const src=fs.readFileSync('src/winter-forest.js','utf8');
+function sandbox(width,height,staticMotion=false){
+ const events=new Map(),runs=new Map(),count={arc:0};let rid=0;
+ const nop=()=>{},listeners=(n,cb)=>events.set(n,cb);
+ const c=new Proxy({}, {get:(_,k)=>k==='createLinearGradient'?()=>({addColorStop:nop}):k==='arc'?()=>count.arc++:nop,set:()=>true});
+ class Element{constructor(active=false){this.active=active;}closest(){return this.active;}};
+ const canvas={setAttribute:nop,getContext:()=>c,getBoundingClientRect:()=>({left:0,top:0,width,height})};
+ const reduced={matches:staticMotion,addEventListener:(n,cb)=>listeners('motion',cb)};
+ const document={body:{prepend:nop},documentElement:{clientHeight:height,dataset:{}},scrollingElement:{scrollHeight:height*2},querySelector:()=>null,hidden:false,
+  createElement:()=>({...canvas}),addEventListener:listeners};
+ const env={document,Element,matchMedia:()=>reduced,window:{devicePixelRatio:3,scrollY:0,addEventListener:listeners},
+  Path2D:class{lineTo(){}moveTo(){}closePath(){}addPath(){}},MutationObserver:class{observe(){}},requestAnimationFrame:cb=>{runs.set(++rid,cb);return rid;},cancelAnimationFrame:key=>runs.delete(key)};
+ vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, `globalThis.probe={get canvas(){return canvas}, get profile(){return profile},get depth(){return depth}, get dust(){return dust},get shake(){return shake},get sparks(){return sparks},get flakes(){return flakes},get shift(){return nearShift},draw,sample,surface,settle};})();`),env);
+ return {...env,events,runs,count,reduced};
+}
+for(const [w,h,n] of [[360,650,50],[1280,900,76]]){
+ const s=sandbox(w,h),f=s.probe;
+ assert.equal(f.canvas.width,2*w);assert.equal(f.flakes.length,n);
+ const edge=Math.max(...f.profile.slice(18,48).map(y=>148-y));const middle=Math.max(...f.profile.slice(w/2, w/2+36).map(y=>148-y));assert(edge>middle+25);
+ const i=f.sample(32);
+ assert(Math.abs(f.depth[i]-.8)<.001);
+ for(let j=0;j<25;j++)f.settle(i,{r:2});
+ assert(f.depth[i]>5.79&&f.depth[i]<5.81);
+ assert(f.sparks.length>0);
+ const click=active=>s.events.get('pointerdown')({isPrimary:true,button:0,clientX:32,clientY:h-25,composedPath:()=>[new s.Element(active)]});
+ click(true);assert(!f.shake);click(false);assert(f.shake&&f.depth[i]<2.3);assert.equal(f.dust.length,16);
+ s.window.scrollY=h;s.events.get('scroll')();for(let j=0;j<35;j++)f.draw(.033);assert(f.shift>7.8);assert(!f.shake);
+ s.document.hidden=true;s.events.get('visibilitychange')();assert.equal(s.runs.size,0);
+ s.document.hidden=false;s.events.get('visibilitychange')();assert.equal(s.runs.size,1);
+ s.reduced.matches=true;s.events.get('motion')();assert.equal(s.runs.size,0);assert.equal(f.shift,0);
+}
+const quiet=sandbox(360,650,true);assert.equal(quiet.runs.size,0);assert.equal(quiet.count.arc,0);
+console.log('PASS winter forest: tree profile, actual collision/depth cap, click exclusions, snow dust, parallax alignment, DPR, visibility, and reduced motion.');
