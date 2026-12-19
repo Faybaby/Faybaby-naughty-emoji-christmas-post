@@ -2560,10 +2560,11 @@ spell.onclose=()=>{
 };
 pick('.dismiss').onclick=home;
 spell.oncancel=e=>{e.preventDefault();home()};
+const dockMicIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg>';
 for(const section of [screenResult,screenBuilder,screenUnwrap]){
  const b=document.createElement('button');b.className='voiceBtn voice-wand';b.type='button';
  b.innerHTML=section===screenResult
-  ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg><span>Voice</span>'
+  ? dockMicIcon+'<span>Voice</span>'
   : wandIcon+'<span>Voice card</span>';
  (section===screenResult?exportRow:section.querySelector('.photoAction')).before(b);
  b.onclick=()=>{
@@ -2609,6 +2610,7 @@ function renderUnwrap() {
         unwrapRevealedArea.classList.add('hidden');
         unwrapBackEditWrap.classList.toggle('hidden', !state.cameFromBuilder);
         screenUnwrap.classList.toggle('friend-preview',state.cameFromBuilder);
+        syncFriendDock(state.cameFromBuilder);
         screenUnwrap.toggleAttribute('data-no-foil',state.cameFromBuilder&&data.scratch!==true);
         updateFriendPreviewHeading();
         btnBackToBuilder.querySelector('[data-back-label]').textContent=uiPhrase(state.previewFrom==='builder'?'Back to editor':'Back to card');
@@ -2967,6 +2969,19 @@ styleGiftAction(btnRoastBack,'Draw a card back');
 const friendActions=makeCardActions({id:'recipient-action-panel',items:[[friendReplay],[friendCopy,btnCopyResult]]});
 friendImage.classList.add('send-primary');
 friendRow.append(friendVoice,friendImage,btnRoastBack,friendActions);
+let friendDockMode=false;
+function syncFriendDock(preview){
+ if(friendDockMode===preview)return;
+ friendDockMode=preview;
+ friendVoice.innerHTML=(preview?dockMicIcon:wandIcon)+'<span></span>';
+ quizLabel(friendVoice.lastElementChild,preview?'Voice':'Voice card');
+ quizLabel(friendImage,preview?'Share':'Save or share');
+ if(preview)styleWaxRedraw(btnRoastBack,'Draw a card back','previewDockWax');
+ else styleGiftAction(btnRoastBack,'Draw a card back');
+ quizLabel(friendActions.querySelector('.result-action-label'),preview?'More':'More actions');
+ friendImage.setAttribute('aria-haspopup','dialog');
+}
+
 
       btnBackHero.addEventListener('click', () => showScreen('result'));
 

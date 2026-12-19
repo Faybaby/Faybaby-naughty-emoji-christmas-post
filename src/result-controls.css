@@ -72,94 +72,94 @@
 #screen-unwrap .editRow{--card-action-count:4}
 #screen-unwrap.locked .editRow{display:none}
 
-/* The creator's five result actions share the editor's stationery tray.
+/* Creator and friend previews use the same stationery action tray.
    The recipient's controls, editor dock, and existing action handlers are unchanged. */
-#screen-result:not(.writing) .editRow{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow{
  box-sizing:border-box;width:100%;max-width:600px;margin:14px auto max(12px,env(safe-area-inset-bottom));
  grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px;
  background:#173831;border:1px solid #e9ce9666;border-radius:18px;
  box-shadow:inset 0 1px #fff4d00a,0 8px 20px #05171343;align-items:stretch;
 }
-#screen-result:not(.writing) .editRow>button,
-#screen-result:not(.writing) .editRow>.result-more>summary{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button,
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more>summary{
  position:relative;display:grid;align-content:start;justify-items:center;gap:0;
  box-sizing:border-box;width:100%;min-width:0;height:100%;min-height:61px;
  border:0;border-radius:12px;background:transparent;padding:30px 2px 7px;margin:0;
  color:#f7e7cb;font:600 clamp(11px,2.8vw,13px)/1.12 system-ui;
  text-align:center;white-space:normal;overflow-wrap:normal;text-wrap:balance;
 }
-#screen-result:not(.writing) .editRow>button::before{content:none}
-#screen-result:not(.writing) .editRow>button svg,
-#screen-result:not(.writing) .editRow>button:is(#btn-result-customize,.send-primary)::after,
-#screen-result:not(.writing) .editRow>.result-more>summary>svg{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button::before{content:none}
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button svg,
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button:is(#btn-result-customize,.send-primary)::after,
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more>summary>svg{
  position:absolute;left:50%;top:16px;transform:translate(-50%,-50%);
  width:20px;height:20px;color:var(--action-icon,#efcd8d);pointer-events:none
 }
-#screen-result:not(.writing) .editRow>.result-more .result-action-label{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more .result-action-label{
  position:static;width:auto;height:auto;padding:0;overflow:visible;clip-path:none;white-space:normal
 }
-#screen-result:not(.writing) .editRow>.send-primary{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.send-primary{
  color:#3d281a;background:linear-gradient(180deg,#f9e9bf,#f1d79e);
  box-shadow:inset 0 1px 0 #fff4d4
 }
-#screen-result:not(.writing) .editRow>.draw-again svg{color:#ffaca1}
-#screen-result:not(.writing) .editRow>.draw-again svg path{fill:none;stroke:currentColor}
-#screen-result:not(.writing) .editRow>.result-more[open]>summary{background:#295046}
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.draw-again svg{color:#ffaca1}
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.draw-again svg path{fill:none;stroke:currentColor}
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more[open]>summary{background:#295046}
 @media(hover:hover){
- #screen-result:not(.writing) .editRow>button:not(.send-primary):hover,
- #screen-result:not(.writing) .editRow>.result-more>summary:hover{background:#295046}
- #screen-result:not(.writing) .editRow>.send-primary:hover{filter:brightness(1.05)}
+ :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>button:not(.send-primary):hover,
+ :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.result-more>summary:hover{background:#295046}
+ :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.send-primary:hover{filter:brightness(1.05)}
 }
-#screen-result:not(.writing) .editRow :is(button,summary):focus-visible{outline-offset:-2px}
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow :is(button,summary):focus-visible{outline-offset:-2px}
 
 /* A real button with an overhanging, hand-sculpted wax seal. DOM order matches
    what visitors see: edit, voice, redraw, preview, share. */
-#screen-result:not(.writing) .editRow:has(>.dock-wax-slot){margin-top:26px;overflow:visible}
-#screen-result:not(.writing) .editRow>.dock-wax-slot{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot){margin-top:26px;overflow:visible}
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot{
  --dock-wax-size:clamp(46px,14vw,56px);
  padding-top:36px;overflow:visible;
 }
-#screen-result:not(.writing) .editRow>.dock-wax-slot .dock-wax-seal{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal{
  position:absolute;top:-22px;left:50%;translate:-50% 0;
  width:var(--dock-wax-size);height:var(--dock-wax-size);
  filter:drop-shadow(0 4px 6px #08100e88);
  transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s ease;
 }
-#screen-result:not(.writing) .editRow>.dock-wax-slot .dock-wax-seal svg{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal svg{
  position:static;transform:none;width:100%;height:100%;display:block
 }
 .dock-wax-edge{stroke:var(--page-bg,#0b231b)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- #screen-result:not(.writing) .editRow>.dock-wax-slot:hover .dock-wax-seal{
+ :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot:hover .dock-wax-seal{
   transform:translateY(-2px) rotate(-3deg) scale(1.04);
   filter:drop-shadow(0 6px 8px #08100e88) brightness(1.05)
  }
 }
 @media(prefers-reduced-motion:no-preference){
- #screen-result:not(.writing) .editRow>.dock-wax-slot:active .dock-wax-seal{
+ :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot:active .dock-wax-seal{
   transform:translateY(1px) scale(.94);
   filter:drop-shadow(0 2px 4px #08100e88)
  }
 }
 @media(prefers-reduced-motion:reduce){
- #screen-result:not(.writing) .editRow>.dock-wax-slot .dock-wax-seal{transition:none}
+ :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow>.dock-wax-slot .dock-wax-seal{transition:none}
 }
 
 /* Follow the reference: the wax is the only red action; champagne gold marks the share exit. */
-#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>button{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>button{
  color:#dacba8;font-weight:500
 }
-#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>:is(.dock-wax-slot,.send-primary){
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>:is(.dock-wax-slot,.send-primary){
  color:#f8e2aa;font-weight:700
 }
-#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{
  --action-icon:#122920;
  color:#122920;
  --action-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V3m-4 4 4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E");
  background:linear-gradient(180deg,#f8e5b5,#e6c782);box-shadow:inset 0 1px #fff4d4
 }
 @media(hover:hover){
- #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f6dfaa;filter:none}
+ :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f6dfaa;filter:none}
 }
 
 #screen-result.writing .editRow>.result-preview-direct{display:none}
@@ -219,11 +219,6 @@ html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{backg
 #screen-unwrap.friend-preview .friend-preview-header #globalLanguage{position:relative;inset:auto;margin-left:auto}
 #screen-unwrap.friend-preview #unwrap-music-tools{margin:0 0 10px}
 #screen-unwrap.friend-preview #unwrap-music-tools>span{display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-#screen-unwrap.friend-preview:not(.locked) #recipient-actions{
- max-width:600px;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:3px;padding:5px;border-radius:18px;background:#173831;border:1px solid #e9ce9666
-}
-#screen-unwrap.friend-preview #recipient-actions>button{width:100%}
 #screen-unwrap.friend-preview #btn-back-to-builder{
  min-height:44px;background:linear-gradient(#f8e5b5,#e6c782);color:#122920;border-color:transparent
 }
@@ -256,13 +251,13 @@ html[data-xmas-theme=day] #screen-result #layoutSwitch button{color:rgba(244,229
 html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{
  color:#faf0d4;background:rgba(244,229,190,.22);font-weight:600
 }
-#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary{
+:is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{
  --action-icon:#f6dfaa;color:#f6dfaa;background:transparent;box-shadow:none
 }
 @media(hover:hover){
- #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f8e5b524}
+ :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f8e5b524}
 }
-body:has(#picture.creator-share[open]) #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary{background:#f8e5b524}
+body:has(#picture.creator-share[open]) :is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow:has(>.dock-wax-slot)>.send-primary{background:#f8e5b524}
 #screen-unwrap.friend-preview .friend-preview-header,
 html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{
  box-sizing:border-box;padding:8px 16px;
@@ -277,3 +272,10 @@ html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{
 @media(max-width:380px){
  #screen-unwrap.friend-preview:not(.locked) #recipient-actions{grid-template-columns:repeat(4,minmax(0,68px))}
 }
+
+/* The fourth friend-preview action is a summary, not a second button system. */
+#screen-unwrap.friend-preview:not(.locked) #recipient-actions>.result-more>summary{
+ width:100%;height:100%;min-height:61px;border-radius:12px;margin:0
+}
+#screen-unwrap.friend-preview:not(.locked) #recipient-actions>.photoAction[aria-haspopup]{display:grid}
+body:has(#picture.creator-share[open]) #screen-unwrap.friend-preview .editRow>.send-primary{background:#f8e5b524}

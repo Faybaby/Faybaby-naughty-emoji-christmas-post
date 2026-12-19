@@ -162,7 +162,11 @@ for(const page of [html,offline]){
  a(!page.includes(".result-more{display:none}"));
  a(!page.includes("#screen-result:not(.writing) #btn-result-customize{background:"));
  a(page.includes("styleWaxRedraw(btnResultRedraw)")&&page.includes("styleGiftAction(btnRoastBack,'Draw a card back')"));
- a(page.includes('id="resultDockWaxGrad"')&&page.includes('quizLabel(button.lastElementChild,' + "'Redraw'" + ')'));
+ a(page.includes("scope='resultDockWax'")&&page.includes("styleWaxRedraw(btnRoastBack,'Draw a card back','previewDockWax')"));
+ a(page.includes("friendVoice.innerHTML=(preview?dockMicIcon:wandIcon)"));
+ a(page.includes("quizLabel(friendImage,preview?'Share':'Save or share')"));
+ a(page.includes(":is(#screen-result:not(.writing),#screen-unwrap.friend-preview:not(.locked)) .editRow"));
+
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('paintHowlerPostcard(ctx,voicePortrait,page.width,page.height)'));
  a(page.includes('lastPortrait!==voicePortraitRevision'));
