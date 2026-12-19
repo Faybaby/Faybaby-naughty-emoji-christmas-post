@@ -171,7 +171,16 @@
         }
       };
 
-      const ROLE_KEYS = ['crush', 'bestie', 'lover', 'coworker', 'mom', 'dad', 'sibling', 'family'];
+      const specialRecipients={
+        santa:['🎅','Santa Claus','To: Santa Claus','A wish from the North Pole postbag','A believer in Christmas magic','mom','#ae3529',4],
+        self:['✨','Myself','To: Myself','A quiet wish for yourself','From me, with love','mom','#83623c',5],
+        galpal:['💕','Gal Pal','To: My Gal Pal','Warm wishes for a close friend','Your forever gal pal','bestie','#a04762',0],
+        child:['🧸','Child','To: My Little Star','Christmas wonder for a child','With all my love','mom','#397868',2]
+      };
+      for(const [key,[icon,name,toLabel,subtitle,defaultSign,base]] of Object.entries(specialRecipients)){
+        ROLES[key]={...ROLES[base],key,icon,name,toLabel,subtitle,defaultSign,templates:[]};
+      }
+      const ROLE_KEYS = ['crush', 'bestie', 'lover', 'coworker', 'mom', 'dad', 'sibling', 'family','santa','self','galpal','child'];
 
       const INSIDE_JOKE_PALETTE = [
         '🎄', '🎅', '🎁', '❄️', '☃️', '🦌', '✨', '🥂',
@@ -890,7 +899,7 @@ function playWorkSnow(){
 }
 /* @embed foil-burst.js */
 function showMagic(k,ink){
- const j=Math.max(0,ROLE_KEYS.indexOf(k)),tag=cast[j][5];
+ const j=specialRecipients[k]?.[7]??Math.max(0,ROLE_KEYS.indexOf(k)),tag=specialRecipients[k]?.[3]??cast[j][5];
  const bright='color-mix(in srgb, '+ink+' 68%, #fff2c7)';
  unboxOverlay.style.setProperty('--mail-ink',ink);
  unboxOverlay.style.setProperty('--hi',bright);
@@ -1087,6 +1096,7 @@ wrapBtn.onclick=()=>pickDesign(false);
 stampBtn.onclick=()=>pickDesign(true);
 
 function coverHue(key,id){
+ if(specialRecipients[key])return specialRecipients[key][6];
  // The inside scene (including the older low-numbered designs) must not
  // turn a gold jacket red. Use the same configured ink as the plain back.
  if(key==='sibling')return shuffleBackFor(key).color;
@@ -1246,7 +1256,7 @@ replay.onclick=event=>{if(isUnboxing||snapshot||folio.open)return;christmasMusic
 
 function blindBoxRole(avoidCurrentRole,preferredRole,currentRole,random=Math.random){
  if(!avoidCurrentRole&&ROLE_KEYS.includes(preferredRole))return preferredRole;
- const pool=avoidCurrentRole?ROLE_KEYS.filter(k=>k!==currentRole):ROLE_KEYS;
+ const pool=ROLE_KEYS.filter(k=>k!=='family'&&(!avoidCurrentRole||k!==currentRole));
  return pool[Math.floor(random()*pool.length)];
 }
 function openBlindBox(avoidCurrentRole,event,preferredRole){
@@ -1357,6 +1367,7 @@ function renderResult(opening=false) {
         const role = ROLES[state.role] || ROLES.bestie;
         applyCardTheme(builderCard, role.key);
 
+        roleSelect.querySelector('[value=family]').hidden=role.key!=='family';
         roleSelect.value=role.key;
         templateCounter.textContent = `${(state.templateIdx % templatesFor(role).length) + 1}/${templatesFor(role).length}`;
         if (state.ref) {
@@ -2723,25 +2734,6 @@ function renderUnwrap() {
       // 10. EVENT LISTENERS
       // =========================================================
       btnStart.addEventListener('click', event => openBlindBox(false,event));
-      const roleDraw=document.getElementById('role-draw');
-      if(roleDraw){
-        const heroActions=document.querySelector('#screen-hero .actions');
-        if(guide&&heroActions){
-          const portraitDraw=window.matchMedia('(max-width: 800px)');
-          const placeDraw=()=>{
-            if(portraitDraw.matches)heroActions.after(roleDraw);
-            else heroActions.append(roleDraw);
-          };
-          placeDraw();
-          portraitDraw.addEventListener('change',placeDraw);
-        }
-      }
-      roleDraw?.addEventListener('click',event=>{
-        const target=event.target.closest('button[data-draw-role]');
-        if(!target||isUnboxing||!ROLE_KEYS.includes(target.dataset.drawRole))return;
-        roleDraw.open=false;
-        openBlindBox(false,event,target.dataset.drawRole);
-      });
       const heroMail = document.querySelector('#screen-hero .mail');
       if (heroMail) {
         installHeroCoverGesture(heroMail);
@@ -2772,7 +2764,13 @@ function renderUnwrap() {
 
       btnResultRedraw.addEventListener('click', event => openBlindBox(true,event));
       const recipient=byId('recipient');
-recipient.oninput=()=>state.recipient=recipient.value.trim();
+recipient.oninput=()=>{
+ const name=recipient.value.trim();
+ if(snapshot){
+  resultRoleHeading.textContent=name||ROLES[state.role].toLabel.replace('To:', 'To');
+  fitText(resultCard);
+ }else state.recipient=name;
+};
 const row=document.createElement('div');row.className='editRow';
 const talking=screenResult.querySelector('.voiceBtn');
 talking.before(row);row.append(btnResultCustomize,talking);
@@ -2907,6 +2905,7 @@ function beginCard(){
 }
 function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('To:', 'To'),state.message,state.sender]){
  paintRich(editable,state.rich,values,true);updateDraftFold(values[1]);
+ recipient.value=state.recipient||'';
  directEmoji.textContent=state.emojis.join(' ');
  for(const el of [...editable,directEmoji])el.contentEditable='true';
  fitText(resultCard);
@@ -3229,6 +3228,7 @@ function syncFriendDock(preview){
       document.addEventListener('visibilitychange', syncSnow);
       reduced.addEventListener('change', syncSnow);
       byId('btn-hero-create')?.addEventListener('click', () => beginCard());
+      byId('btn-hero-compose')?.addEventListener('click', () => beginCard());
       resizeSnow();
       syncSnow();
       buildPickerGrid();
@@ -3482,7 +3482,7 @@ async function unfold(friend=false,prePicture=null){
   const written=document.createElement('canvas');written.width=W;written.height=H;
   const wctx=written.getContext('2d');
 
-  const roleIdx=Math.max(0,ROLE_KEYS.indexOf(data.k));
+  const roleIdx=specialRecipients[data.k]?.[7]??Math.max(0,ROLE_KEYS.indexOf(data.k));
   const coverColor=backInk(data.k);
   sheet.style.setProperty('--cover',coverColor);
   portraitFront?.style.setProperty('--portrait-ink',coverColor);

@@ -21,7 +21,7 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  assert.equal(Object.keys(translations).length,179);
  for(const role of Object.values(ROLES)){
   for(const t of role.templates)assert(art.has(t.deck),t.message);
-  for(const [message,,,id] of prankRoles[role.key]){
+  for(const [message,,,id] of (prankRoles[role.key]||[])){
    assert(id>=26&&id<=43);
    assert.equal(matchedMessages.get(message),id);
   }
@@ -31,6 +31,17 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
   for(const role of Object.values(ROLES)){
    for(const t of templatesFor(role))assert.equal(matchedMessages.get(t.message),t.deck);
   }
+  const santaNote=sceneNotes.get(42).find(t=>t.answer==='A dumpling spa');
+  const localizedSanta=api.localNote(santaNote).message;
+  assert(templatesFor(ROLES.santa).some(t=>t.message===localizedSanta));
+  for(const target of ['santa','self','galpal','child']){
+   api.newDelivery(target,true);
+   assert.equal(api.state.role,target);
+   assert(templatesFor(ROLES[target]).some(t=>t.message===api.state.message));
+   assert.equal(api.decodePayload(api.encodePayload({k:target,e:api.state.emojis,m:api.state.message})).k,target);
+  }
+  for(let i=0;i<25;i++)assert.notEqual(api.noteForScene(42,'dad').message,localizedSanta);
+  assert.equal(api.decodePayload(api.encodePayload({k:'family',e:['🎄'],m:'Legacy family card'})).k,'family');
   const hidden=require('../src/secret-wish-cards.json');
   for(const role of Object.values(ROLES)){
    const k=role.key,pool=hidden[k];

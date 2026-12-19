@@ -1925,16 +1925,6 @@ body:has(#screen-hero:not(.hidden)){
  #screen-hero #btn-start svg{width:18px;height:18px}
 }
 
-#role-draw{width:min(calc(100% - 32px),360px);margin:12px auto 18px;color:#f0dbb9;text-align:center}
-#role-draw summary{display:list-item;width:max-content;max-width:100%;margin:auto;padding:11px 10px;cursor:pointer;font:500 13px/1.4 system-ui;text-underline-offset:3px}
-#role-draw summary:hover{text-decoration:underline}
-#role-draw[open]>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:6px}
-#role-draw button{font:500 13px/1.25 system-ui;min-height:44px;min-width:0;padding:7px 9px;border:1px solid #efd7ad40;border-radius:8px;background:transparent;color:inherit;overflow-wrap:anywhere}
-#role-draw button:hover{background:#fff4df16}
-#role-draw :is(summary,button):focus-visible{outline:2px solid currentColor;outline-offset:2px}
-html[data-xmas-theme=day] #role-draw{color:#25503a}
-html[data-xmas-theme=day] #role-draw button{border-color:#25503a55}
-html[data-xmas-theme=day] #role-draw button:hover{background:#25503a12}
 #screen-hero .mail{
  grid-area:1/2/3/3;justify-self:end;align-self:center;position:relative;isolation:isolate;transform:rotate(4deg);width:22em;height:23em;
  font-size:min(1.74vw,24px);margin:.3em 1.1em 0 0;animation:none;filter:drop-shadow(.1em 1em 1em #03151060)!important;
@@ -2014,8 +2004,6 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
 /* Keep the two draw controls together on portrait layouts. */
 @media(max-width:800px){
  #screen-hero .actions{margin-top:36px}
- #screen-hero #role-draw{margin:7px auto 0}
- #screen-hero #role-draw summary{min-height:44px}
  html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start{box-shadow:0 3px 0 #75130d,inset 0 1px rgba(247,219,154,.18)}
  html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start:active{box-shadow:0 2px 0 #75130d,inset 0 1px rgba(247,219,154,.18)}
  #screen-hero #btn-start::before{border-color:rgba(247,219,154,.25)}
@@ -2257,6 +2245,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
  <div hidden id="hero-emoji-display"></div>
 </div>
 <div class="actions"><button id="btn-start" class="btn-primary" type="button"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="4" rx="1"/><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8M12 8v13m0-13C5 9 3 5 5 3c2-2 6 1 7 5 1-4 5-7 7-5 2 2 0 6-7 5z"/></svg>Open blind box</button>
+<button id="btn-hero-compose" type="button">Create a card</button>
 <div hidden><span id="hero-box-icon"></span> <span id="hero-hint-display"></span></div></div>
 </section>
 <section id="screen-result" class="hidden w-full max-w-md mx-auto screen-enter py-2 pb-20 sm:pb-6">
@@ -2374,8 +2363,8 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
           <div class="edit-line">
             <label for="recipient">Recipient</label>
             <select id="role-bar" aria-label="Choose a recipient">
-             <option value="crush">Crush</option><option value="bestie">Bestie</option><option value="lover">Partner</option><option value="coworker">Coworker</option>
-             <option value="mom">Mom</option><option value="dad">Dad</option><option value="sibling">Sibling</option><option value="family">Family</option>
+             <option value="santa">Santa Claus</option><option value="self">Myself</option><option value="crush">Crush</option><option value="bestie">Bestie</option><option value="lover">Partner</option><option value="coworker">Coworker</option>
+             <option value="mom">Mom</option><option value="dad">Dad</option><option value="sibling">Sibling</option><option value="galpal">Gal Pal</option><option value="child">Child</option><option value="family" hidden>Family</option>
             </select>
           </div>
           <input id="recipient" maxlength="28" class="input-surface">

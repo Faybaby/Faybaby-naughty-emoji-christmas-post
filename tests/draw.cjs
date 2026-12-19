@@ -35,7 +35,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
      scratch:true,voice:true,v:2,to:'小兔',f:'Santa',e:['🎄','💌','✨'],m:'I hope your Christmas wish comes true.',r:'For the holidays'};
    const added=require('../src/recipient-wish-presets.json');
    const seg=new Intl.Segmenter();
-   assert.equal(Object.values(added).flat().length,63);
+   assert.equal(Object.values(added).flat().length,71);
    const locales=['en','zh-CN','ja','es'];
    const localeScript=portion('const templatesFor=role=>{','const uiOriginals=');
    for(const [roleKey,entries] of Object.entries(added)){
@@ -49,7 +49,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
        assert.deepEqual([...list.slice(1)].map(t=>t.message),expected);
        assert.equal(role.templates.length,1);
        for(const [i,t] of entries.entries()){
-         assert.equal(t.emojis.length,t.id.startsWith('8-')?(roleKey==='crush'?5:6):i===0?7:i===3&&roleKey==='lover'?9:i===6?({lover:8,coworker:6}[roleKey]??7):8);
+         if(!['santa','self','galpal','child'].includes(roleKey))assert.equal(t.emojis.length,t.id.startsWith('8-')?(roleKey==='crush'?5:6):i===0?7:i===3&&roleKey==='lover'?9:i===6?({lover:8,coworker:6}[roleKey]??7):8);
          if(t.id.startsWith('7-'))assert(t.message[activeLanguage].includes('\n\n'),'Preserve paragraph breaks');
          assert.deepEqual(t.emojis,[...seg.segment(t.emojis.join(''))].map(x=>x.segment));
          assert(t.message[activeLanguage].length<=350);
@@ -195,7 +195,8 @@ assert(html.includes('drawStationery(draw?.roll);'));
 // cards. Two jackets can have the same inside scene but different backs.
 const inks={};
 Object.assign(mail,{
- ROLE_KEYS:['crush','bestie','lover','coworker','mom','dad','sibling','family'],
+ ROLE_KEYS:['crush','bestie','lover','coworker','mom','dad','sibling','family','santa','self','galpal','child'],
+ specialRecipients:{santa:{7:4},self:{7:5},galpal:{7:0},child:{7:2}},
  design:7,reduced:{matches:false},accordionBack:style=>style,
  unboxOverlay:{style:{setProperty:(key,value)=>inks[key]=value},querySelector:()=>({})},
  mailbox:{querySelector:()=>({})},workSnowflake:"",MOTE_SVGS:[],unboxMark:{},motes:{replaceChildren(){}},
@@ -239,7 +240,7 @@ for(const key of mail.ROLE_KEYS){
  }
  assert.equal(seen.size,pairs.length,key+' must have access to every illustration');
 }
-console.log('All 60 illustrated backs and envelopes match across eight recipients. Saved classic inks and older designs passed.');
+console.log('All 60 illustrated backs and envelopes match across all configured recipients. Saved classic inks and older designs passed.');
 
 const wishEmoji=vm.runInNewContext(portion('const KEYWORD_MAP =','// 2. APP STATE').split('// =========================================================')[0]
  +fs.readFileSync('src/wish-emoji.js','utf8')+';suggestWishEmojis');
@@ -294,16 +295,18 @@ for(const [chars,direction] of [[24,'up'],[100,'down'],[330,'floor']]){
 }
 
 const blindBoxRole=vm.runInNewContext(portion('function blindBoxRole(', 'function openBlindBox(')+';blindBoxRole',{ROLE_KEYS:mail.ROLE_KEYS});
-for(const [i,role] of mail.ROLE_KEYS.entries()){
- assert.equal(blindBoxRole(false,undefined,undefined,()=> (i+.5)/8),role);
+const liveRoles=mail.ROLE_KEYS.filter(key=>key!=='family');
+for(const [i,role] of liveRoles.entries()){
+ assert.equal(blindBoxRole(false,undefined,undefined,()=> (i+.5)/liveRoles.length),role);
  assert.equal(blindBoxRole(false,role,undefined,()=>.5),role);
- assert.notEqual(blindBoxRole(true,role,role,()=> i/8),role);
+ assert.notEqual(blindBoxRole(true,role,role,()=> i/liveRoles.length),role);
 }
 assert.equal(blindBoxRole(false,'invalid','dad',()=>0),'crush');
 const liveHome=fs.readFileSync('dist/index.html','utf8');
 const heroMarkup=liveHome.slice(liveHome.indexOf('<section id="screen-hero"'),liveHome.indexOf('<section id="screen-result"'));
 assert.equal((heroMarkup.match(/id="btn-start"/g)||[]).length,1);
 assert(!heroMarkup.includes('chooseRole')&&!heroMarkup.includes('role-draw'));
-assert.equal((liveHome.match(/data-draw-role="/g)||[]).length,8);
-assert(liveHome.includes('<details id="role-draw"><summary>Draw for someone</summary>'));
-console.log('One primary random draw, eight inline recipient draws, and different-role redraw passed.');
+assert(!liveHome.includes('data-draw-role='));
+assert(heroMarkup.includes('id="btn-hero-compose"'));
+assert(liveApp.includes("byId('btn-hero-compose')?.addEventListener('click', () => beginCard());"));
+console.log('One primary random draw, direct creation, and different-role redraw passed.');

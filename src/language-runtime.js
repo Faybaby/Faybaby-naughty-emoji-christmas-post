@@ -7,7 +7,7 @@ try {
 const localePairs={mom:[26,42],dad:[29,40],bestie:[28,39],crush:[40,31],lover:[26,36],coworker:[32,40],sibling:[37,26],family:[54,53]};
 const templatesFor=role=>{
  const wishes=localizedWishes[activeLanguage]?.[role.key];
- const base=wishes?wishes.map((message,i)=>({message,deck:localePairs[role.key][i],emojis:[...(role.templates[i]?.emojis||['🎄','✨','💌'])],ref:''})).concat(role.templates.filter(t=>t.answer).map(localNote)):role.templates;
+ const base=wishes?wishes.map((message,i)=>({message,deck:localePairs[role.key][i],emojis:[...(role.templates[i]?.emojis||['🎄','✨','💌'])],ref:''})).concat(role.templates.filter(t=>t.answer).map(localNote)):role.templates.map(t=>t.recipient?localNote(t):t);
  const added=recipientWishPresets[role.key]||[];
  return base.concat(added.map(t=>({presetId:t.id,presetTitle:t.title[activeLanguage],message:t.message[activeLanguage],deck:presetArt[role.key],emojis:[...t.emojis],ref:''})));
 };
@@ -47,7 +47,7 @@ function paintLocalizedInterface(){
    uiOriginals.set(node,{english,rendered});
   }
  });
- document.querySelectorAll('#chooseRole, #role-bar, #screen-builder [placeholder], #layoutSwitch, #friend-guess-input, #folio-sound').forEach(element=>{
+ document.querySelectorAll('#chooseRole, #role-bar, #screen-builder [placeholder], #editorDock #recipient, #layoutSwitch, #friend-guess-input, #folio-sound').forEach(element=>{
    let attrs=uiAttrOriginals.get(element);
    if(!attrs){attrs={};uiAttrOriginals.set(element,attrs)}
    for(const name of ['aria-label','placeholder']){

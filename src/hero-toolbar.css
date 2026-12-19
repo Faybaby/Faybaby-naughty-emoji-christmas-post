@@ -97,9 +97,6 @@ main.app-layer #screen-hero .intro p{width:100%;max-width:450px;text-wrap:pretty
 @media(min-width:801px){
  #screen-hero .actions{align-items:flex-start;flex-direction:column;gap:3px}
  html body #screen-hero:not(.hidden) #btn-start{min-height:54px;padding-inline:clamp(20px,2.5vw,32px)}
- #screen-hero #role-draw{margin:0;width:auto;max-width:100%;text-align:left}
- #screen-hero #role-draw summary{margin:0;padding-inline:0;min-height:44px}
- #screen-hero #role-draw[open]>div{width:min(340px,100%)}
 }
 @media(max-width:800px){
  /* Add any needed viewport fill below the controls, not above the CTA. */
@@ -122,3 +119,13 @@ main.app-layer #screen-hero .intro p{width:100%;max-width:450px;text-wrap:pretty
   max-width:none;height:56px;object-fit:cover;object-position:center bottom
  }
 }
+
+#screen-hero #btn-hero-compose{
+ min-height:44px;padding:0 20px;border:1px solid #efdeb05c;
+ border-radius:999px;background:transparent;color:#f2dfb5;font:650 14px/1.2 system-ui;
+}
+#screen-hero #btn-hero-compose:hover{background:#fff0c21a}
+#screen-hero #btn-hero-compose:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+html[data-xmas-theme=day] #screen-hero #btn-hero-compose{color:#25503a;border-color:#25503a55}
+html[data-xmas-theme=day] #screen-hero #btn-hero-compose:hover{background:#25503a12}
+@media(max-width:800px){#screen-hero #btn-hero-compose{align-self:center;margin-top:8px}}

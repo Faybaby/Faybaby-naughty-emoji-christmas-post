@@ -42,6 +42,12 @@ Choose a recipient|选择收件人|相手を選ぶ|Elige a quién va dirigida
 Draw for someone|按对象抽卡|相手を選んで引く|Saca una tarjeta para alguien
 Surprise me|随机选择|おまかせ|Sorpréndeme
 For Crush|送给心动的人|気になる人へ|Para alguien que te gusta
+Santa Claus|圣诞老人|サンタクロース|Papá Noel
+Myself|自己|自分|Para mí
+Recipient name|收件人称呼|宛名|Nombre del destinatario
+Name or relationship|输入姓名或称呼|名前や呼び名|Nombre o parentesco
+Gal Pal|闺蜜|親友（女性）|Mi amiga del alma
+Child|孩子|子ども|Mi peque
 For Bestie|送给好友|親友へ|Para tu mejor amistad
 For Lover|送给恋人|恋人へ|Para tu pareja
 For Coworker|送给同事|同僚へ|Para un colega

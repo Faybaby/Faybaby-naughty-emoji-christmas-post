@@ -3,6 +3,7 @@
 const prankScene=id=>id>=26&&id<=43;
 const sceneNotes=new Map();
 const matchedMessages=new Map();
+const namedRecipients=new Set(['santa','self','galpal','child']);
 const prankRoles=/* @embed pranks.json */{};
 
 const translations=/* @embed wish-translations.json */{};
@@ -12,7 +13,7 @@ function registerNote(message,icons,answer,deck){
   authoredMeanings.set(meaningKey(line,emojis),answer);
   matchedMessages.set(line,deck);
  }
- return {message,emojis,deck,answer,ref:''};
+ return {message,emojis,deck,answer,ref:'',...(/^\s*(?:dear santa\b|santa\s*[,!:])/i.test(message)?{recipient:'santa'}:{})};
 }
 function localNote(t){
  const line=translations[t.answer]?.[uiLocaleIndex[activeLanguage]];
@@ -33,10 +34,11 @@ const seasonalArt=[
  39,42,33,35,26,42,54,42,4,1
 ];
 const presetArt={crush:40,bestie:29,lover:36,coworker:32,mom:39,dad:33,sibling:26,family:54};
+Object.assign(presetArt,{santa:23,self:53,galpal:41,child:7});
 for(const role of Object.values(ROLES)){
- const art=originals[role.key];
+ const art=originals[role.key]||[];
  role.templates.slice(0,originalTemplateSizes[role.key]).forEach((t,i)=>t.deck=art[i]);
- for(const [message,icons,answer,deck] of prankRoles[role.key]){
+ for(const [message,icons,answer,deck] of (prankRoles[role.key]||[])){
   role.templates.push(registerNote(message,icons,answer,deck));
  }
 }
@@ -51,6 +53,7 @@ for(const [key,scene] of Object.entries(scenes)){
  const deck=Number(key);
  const items=scene.notes.map(([message,icons,answer])=>registerNote(message,icons,answer,deck));
  sceneNotes.set(deck,items);
+ for(const t of items)if(t.recipient)ROLES[t.recipient]?.templates.push(t);
 }
 for(const pack of Object.values(localizedWishes))for(const [key,lines] of Object.entries(pack)){
  lines.forEach((m,i)=>matchedMessages.set(m,localePairs[key][i]));
@@ -71,7 +74,7 @@ function chooseAnother(items,previous){
  return pool[Math.floor(Math.random()*pool.length)];
 }
 function noteForScene(id,key,previous){
- const notes=sceneNotes.get(id).map(localNote);
+ const notes=sceneNotes.get(id).filter(t=>!t.recipient||t.recipient===key).map(localNote);
  const roleNotes=templatesFor(ROLES[key]).filter(t=>t.deck===id);
  return chooseAnother([...notes,...roleNotes],previous);
 }
@@ -89,6 +92,7 @@ function secretWishFor(key,fromBlindBox,random=Math.random){
 function newDelivery(key,fromBlindBox=false){
  state.clue=null;state.opening='envelope';state.emojiManual=false;
  const role=ROLES[key], list=templatesFor(role);
+ if(namedRecipients.has(key)){applyTemplate(role,chooseAnother(list,state.message),true);return}
  // A classic jacket has no printed subject. Give it its own independent rotation.
  // Half of classic cards use a recipient-specific pick, including localized presets.
  let t=secretWishFor(key,fromBlindBox);
@@ -120,7 +124,7 @@ function choosePair(i){
  state.classic=false;
  const id=pairedIllustration(i),old=resultMessageDisplay.textContent.trim();
  // A custom message or uploaded photograph always belongs to the sender.
- if(!applied&&id!==design&&matchedMessages.has(old)){
+ if(!namedRecipients.has(state.role)&&!applied&&id!==design&&matchedMessages.has(old)){
   writeNote(noteForScene(id,state.role,old));
  }
  pairArtwork(id,i);

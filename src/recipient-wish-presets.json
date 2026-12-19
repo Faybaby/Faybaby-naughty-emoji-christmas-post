@@ -1558,5 +1558,197 @@
         "es": "Le di tu foto a Papá Noel para que llenara tu casa de buena suerte.\n\nSi los regalos atascan la chimenea, ábrele la puerta."
       }
     }
+  ],
+  "santa": [
+    {
+      "id": "1-santa",
+      "title": {
+        "en": "Milk and cookies",
+        "zh-CN": "牛奶与饼干",
+        "ja": "ミルクとクッキー",
+        "es": "Leche y galletas"
+      },
+      "emojis": [
+        "🎅",
+        "🍪",
+        "🥛",
+        "🎄",
+        "🫂",
+        "❤️"
+      ],
+      "message": {
+        "en": "Dear Santa, the cookies are by the tree. My wish is simple: a little more time with the people I love.",
+        "zh-CN": "圣诞老人，饼干放在树旁了。我的愿望很小：和喜欢的人多待一会儿。",
+        "ja": "サンタさん、ツリーのそばにクッキーを置きました。大切な人と過ごす時間を、もう少しだけください。",
+        "es": "Querido Papá Noel: las galletas están junto al árbol. Solo deseo un poco más de tiempo con la gente que quiero."
+      }
+    },
+    {
+      "id": "2-santa",
+      "title": {
+        "en": "A little snow",
+        "zh-CN": "下点小雪",
+        "ja": "少しだけ雪を",
+        "es": "Un poco de nieve"
+      },
+      "emojis": [
+        "🎅",
+        "🙏",
+        "❄️",
+        "👣",
+        "🍽️",
+        "✨"
+      ],
+      "message": {
+        "en": "Dear Santa, a little snow would be lovely. Just enough for footprints, not enough to cancel dinner.",
+        "zh-CN": "圣诞老人，想要一点雪。够留下脚印就好，别多到要取消晚饭。",
+        "ja": "サンタさん、雪を少しだけお願いします。足跡は残るけど、夕ごはんは中止にならないくらい。",
+        "es": "Querido Papá Noel, me encantaría un poco de nieve. La justa para dejar huellas, no para cancelar la cena."
+      }
+    }
+  ],
+  "self": [
+    {
+      "id": "1-self",
+      "title": {
+        "en": "Rest is allowed",
+        "zh-CN": "准许休息",
+        "ja": "休んでいいよ",
+        "es": "Puedes descansar"
+      },
+      "emojis": [
+        "💌",
+        "🕯️",
+        "☕",
+        "🛋️",
+        "🌙",
+        "❤️"
+      ],
+      "message": {
+        "en": "Dear me, I hope you rest before you have to. A quiet evening counts as a good use of time.",
+        "zh-CN": "写给自己：愿你不必等到撑不住，才准许自己休息。安静过一个晚上，也算没辜负时间。",
+        "ja": "私へ。限界になる前に、ちゃんと休めますように。静かな夜を過ごすことも、時間のいい使い方だよ。",
+        "es": "Para mí: ojalá descanses antes de que sea imprescindible. Una noche tranquila también es tiempo bien aprovechado."
+      }
+    },
+    {
+      "id": "2-self",
+      "title": {
+        "en": "Remember this",
+        "zh-CN": "记得这件事",
+        "ja": "覚えていてね",
+        "es": "Acuérdate"
+      },
+      "emojis": [
+        "💌",
+        "⏳",
+        "🌱",
+        "🏠",
+        "✨",
+        "❤️"
+      ],
+      "message": {
+        "en": "Dear me, when you read this again, I hope something you once wished for has become an ordinary part of your life.",
+        "zh-CN": "写给自己：等你再读到这张卡时，愿曾经认真许过的一个愿望，已经成了日常。",
+        "ja": "未来の私へ。このカードを読み返すころ、昔の願いがひとつ、当たり前の日常になっていますように。",
+        "es": "Para mi yo del futuro: cuando vuelvas a leer esta tarjeta, ojalá uno de tus deseos de hoy ya forme parte de tu vida cotidiana."
+      }
+    }
+  ],
+  "galpal": [
+    {
+      "id": "1-galpal",
+      "title": {
+        "en": "Our table",
+        "zh-CN": "我们那桌",
+        "ja": "いつもの席",
+        "es": "Nuestra mesa"
+      },
+      "emojis": [
+        "👭",
+        "🍽️",
+        "🍰",
+        "💬",
+        "😂",
+        "🎄"
+      ],
+      "message": {
+        "en": "May we always find a table for two, order enough for four, and have one last thing to tell each other. Merry Christmas.",
+        "zh-CN": "愿我们总能找着两个人的桌，点够四个人的菜，临走还有一句话没聊完。圣诞快乐，闺蜜。",
+        "ja": "二人席で四人分を頼んで、帰り際に「そういえば」が尽きませんように。メリークリスマス。",
+        "es": "Que siempre encontremos mesa para dos, pidamos para cuatro y aún nos quede algo por contarnos al despedirnos. Feliz Navidad."
+      }
+    },
+    {
+      "id": "2-galpal",
+      "title": {
+        "en": "Soft place to land",
+        "zh-CN": "有地方掉眼泪",
+        "ja": "安心できる場所",
+        "es": "Un lugar seguro"
+      },
+      "emojis": [
+        "📞",
+        "🫂",
+        "🍰",
+        "👭",
+        "✨",
+        "❤️"
+      ],
+      "message": {
+        "en": "May you always have someone to call, somewhere to fall apart, and a friend who knows your dessert order by heart.",
+        "zh-CN": "愿你委屈时有人接电话，开心时有人陪你笑，还有一个不用问就知道你点什么甜品的闺蜜。",
+        "ja": "泣きたいときに電話できて、嬉しいときに笑い合えて、好きなデザートを覚えている親友がそばにいますように。",
+        "es": "Que siempre tengas a quien llamar, con quien reírte y una amiga que se sepa de memoria tu postre favorito."
+      }
+    }
+  ],
+  "child": [
+    {
+      "id": "1-child",
+      "title": {
+        "en": "Little explorer",
+        "zh-CN": "小小探险家",
+        "ja": "小さな冒険家",
+        "es": "Peque aventurero"
+      },
+      "emojis": [
+        "🧸",
+        "💦",
+        "📚",
+        "🔍",
+        "🌟",
+        "❤️"
+      ],
+      "message": {
+        "en": "May you find puddles worth jumping in, books worth staying up for, and someone to listen to every little discovery.",
+        "zh-CN": "愿你找到值得踩的水坑、舍不得合上的书，也一直有人听你讲那些小小的新发现。",
+        "ja": "飛び込みたくなる水たまり、眠るのを忘れる本、小さな発見を聞いてくれる人に出会えますように。",
+        "es": "Que encuentres charcos en los que saltar, libros que no quieras cerrar y alguien a quien contarle cada descubrimiento."
+      }
+    },
+    {
+      "id": "2-child",
+      "title": {
+        "en": "Your own pace",
+        "zh-CN": "慢慢长大",
+        "ja": "ゆっくり大きく",
+        "es": "A tu ritmo"
+      },
+      "emojis": [
+        "🌟",
+        "🎄",
+        "🏰",
+        "🧸",
+        "🫂",
+        "❤️"
+      ],
+      "message": {
+        "en": "Merry Christmas, my little star. Take your time growing up. The world can wait while you finish building your blanket fort.",
+        "zh-CN": "圣诞快乐，我的小星星。慢慢长大也没关系，世界可以等你把毯子城堡搭完。",
+        "ja": "メリークリスマス、小さなお星さま。大きくなるのはゆっくりでいいよ。毛布のお城ができるまで、世界は待ってくれるから。",
+        "es": "Feliz Navidad, mi estrellita. Crece a tu ritmo. El mundo puede esperar a que termines tu castillo de mantas."
+      }
+    }
   ]
 }

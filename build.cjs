@@ -125,7 +125,7 @@ site=site.replace(poolAnchor,()=>[
 const oldShuffle="btnRandomRoast.addEventListener('click', () => loadRoleTemplate(state.role, state.templateIdx + 1, false));";
 assert(site.includes(oldShuffle));
 site=site.replace(oldShuffle,`btnRandomRoast.addEventListener('click', () => {
- const total=ROLES[state.role].templates.length;
+ const total=namedRecipients.has(state.role)?templatesFor(ROLES[state.role]).length:ROLES[state.role].templates.length;
  if(total<2) return;
  const current=state.templateIdx % total;
  const draw=Math.floor(Math.random()*(total-1));
@@ -227,7 +227,7 @@ site=site.replace(initCTA,()=>initCTA+`
       byId('ax-home-guide').addEventListener('click', event=>{
         const preset=event.target.closest('[data-select-recipient]');
         if(preset) openGuidePreset(preset.dataset.selectRecipient,preset.closest('[data-rack-card]')?'rack':null);
-        if(event.target.closest('[data-ax-start]')){ event.preventDefault(); openGuidePreset(state.role||'bestie'); }
+        if(event.target.closest('[data-ax-start]')){ event.preventDefault(); openGuidePreset(Object.hasOwn(guidePresets,state.role)?state.role:'bestie'); }
       });
 `);
 const ideaPaths=Object.fromEntries(Object.entries(seo.p).map(([key,page])=>[key,page.path]));
@@ -296,7 +296,7 @@ for(const [role,pool] of Object.entries(secretWishCards)){
 }
 const presetIds=new Set();
 for(const [role,choices] of Object.entries(recipientWishPresets)){
- assert.equal(choices.length,role==='family'?7:8);
+ assert.equal(choices.length,['santa','self','galpal','child'].includes(role)?2:role==='family'?7:8);
  for(const {id,title,message,emojis} of choices){
   assert(!presetIds.has(id)&&id.endsWith('-'+role));
   presetIds.add(id);
