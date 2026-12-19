@@ -66,6 +66,7 @@ const deskItems=[
  ['Emoji','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9v1m6-1v1M8 14q4 6 8 0',[byId('btn-auto-encode').parentElement,emojiSlotsEl,pickerPanel,clueEditor]],
  ['Photo','M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',[byId('coverTools')]]
 ];
+const deskPanels=new Map();
 function closeTools(){
  for(const panel of tray.children)panel.hidden=true;
  for(const b of toolRow.children)if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false');
@@ -80,17 +81,42 @@ for(const [label,path,items] of deskItems){
  const panel=document.createElement('div');
  panel.hidden=true;panel.id='desk-'+label;panel.append(...items);tray.append(panel);
  b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false');
- b.onclick=()=>{
-  const open=panel.hidden;closeTools();if(!open)return;
-  if(label==='Text')refreshPresetChoices();
-  if(label==='Emoji'){
-   const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
-   if(icons.length>MAX_CARD_EMOJI){showToast(uiPhrase('Use 5 to 16 emoji'));return}
-   state.emojis=icons;state.activeSlotIndex=null;renderBuilder();
-  }
-  panel.hidden=false;b.setAttribute('aria-expanded','true');
- };
+ deskPanels.set(label,{panel,button:b});
+ b.onclick=()=>{if(panel.hidden)openDeskPanel(label);else closeTools()};
 }
+function syncDeskEmoji(){
+ const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
+ if(icons.length>MAX_CARD_EMOJI)return false;
+ state.emojis=icons;state.activeSlotIndex=null;renderBuilder({preserveCardEmoji:true});
+ return true;
+}
+function openDeskPanel(label){
+ const entry=deskPanels.get(label);
+ if(!entry||!entry.panel.hidden)return;
+ closeTools();
+ if(label==='Text')refreshPresetChoices();
+ if(label==='Emoji'&&!syncDeskEmoji()){
+  showToast(uiPhrase('Use 5 to 16 emoji'));
+ }
+ entry.panel.hidden=false;
+ entry.button.setAttribute('aria-expanded','true');
+}
+// Both touch/click and keyboard focus use the existing tools without moving the caret.
+const cardEditingPanels=[
+ [resultRoleHeading,'Recipient'],[resultMessageDisplay,'Text'],
+ [resultSignoffDisplay,'Text'],[resultEmojiDisplay,'Emoji']
+];
+for(const [field,label] of cardEditingPanels){
+ const showLinkedTools=()=>{if(snapshot)openDeskPanel(label)};
+ field.addEventListener('focus',showLinkedTools);
+ field.addEventListener('click',showLinkedTools);
+}
+resultEmojiDisplay.addEventListener('input',e=>{
+ if(snapshot&&!e.isComposing&&!deskPanels.get('Emoji').panel.hidden)syncDeskEmoji();
+});
+resultEmojiDisplay.addEventListener('compositionend',()=>{
+ if(snapshot&&!deskPanels.get('Emoji').panel.hidden)syncDeskEmoji();
+});
 cover.onclick=()=>{if(snapshot)toolRow.children[applied?5:1].click()};
 resultCard.querySelector('.postage-stamp').onclick=e=>{if(snapshot){e.stopPropagation();toolRow.children[2].click()}};
 screenResult.addEventListener('keydown',e=>{if(snapshot&&e.key==='Escape')closeTools()});

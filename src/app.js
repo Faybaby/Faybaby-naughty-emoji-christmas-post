@@ -1361,7 +1361,7 @@ function renderResult(opening=false) {
         renderResult();paintDraft();renderBuilder();updateBookTools();
       }
 
-      function renderBuilder() {
+      function renderBuilder({preserveCardEmoji=false}={}) {
  byId('recipient').placeholder=ROLES[state.role].toLabel.replace('To:', 'To');
         byId('recipient').value=state.recipient||'';
         const role = ROLES[state.role] || ROLES.bestie;
@@ -1377,7 +1377,7 @@ function renderResult(opening=false) {
           builderRefBadge.classList.add('hidden');
         }
 
-        if(screenResult.classList.contains('writing'))directEmoji.textContent=state.emojis.join(' ');
+        if(!preserveCardEmoji&&screenResult.classList.contains('writing'))directEmoji.textContent=state.emojis.join(' ');
         emojiSlotsEl.innerHTML = '';
         state.emojis.forEach((em, idx) => {
           const btn = document.createElement('button');
@@ -2928,7 +2928,7 @@ function syncDraft(){
   if(icons.length<5||icons.length>MAX_CARD_EMOJI){showToast(uiPhrase('Use 5 to 16 emoji'));directEmoji.focus();return false}
   const clue=clueEnabled.checked?cleanCardClue(clueFields.map(input=>input.value)):null;
   if(clueEnabled.checked&&(!clue||!icons.length)){
-   toolRow.children[4].click();if(clueEditor.closest('[hidden]'))toolRow.children[4].click();
+   openDeskPanel('Emoji');
    showToast(uiPhrase('Add emoji and three different answers, or turn the clue off.'));
    (icons.length?clueFields.find(input=>!input.value.trim())||clueFields[0]:directEmoji).focus();
    return false;
