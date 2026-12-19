@@ -10,12 +10,12 @@ const homeScreen=location.pathname==='/'?document.getElementById('screen-hero'):
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
 const palette={
- night:{far:'rgba(24,68,52,.42)',near:'rgba(13,42,32,.88)',ridge:'rgba(57,103,81,.56)',detail:'rgba(106,154,131,.18)',snow:'rgba(250,245,232,.78)',flake:'rgb(247,244,228)',glow:'#fff0bf',fog:'rgba(9,30,22,.88)',mist:'rgba(72,125,108,.09)'},
- day:{far:'rgba(195,211,200,.48)',near:'rgba(156,178,163,.72)',ridge:'rgba(172,195,181,.88)',detail:'rgba(101,139,120,.23)',snow:'rgba(255,255,255,.92)',flake:'rgb(101,143,124)',glow:'#ffffff',fog:'rgba(244,236,220,.88)',mist:'rgba(245,244,224,.26)'}
+ night:{far:'rgba(43,87,75,.33)',mid:'rgba(28,70,57,.72)',midTop:'rgba(63,111,94,.70)',near:'rgba(13,42,32,.88)',ridge:'rgba(40,87,68,.93)',detail:'rgba(106,154,131,.18)',snow:'rgba(250,245,232,.78)',flake:'rgb(247,244,228)',glow:'#fff0bf',fog:'rgba(9,30,22,.88)',mist:'rgba(72,125,108,.09)'},
+ day:{far:'rgba(200,216,204,.42)',mid:'rgba(174,197,182,.66)',midTop:'rgba(181,201,185,.78)',near:'rgba(156,178,163,.72)',ridge:'rgba(172,195,181,.88)',detail:'rgba(101,139,120,.23)',snow:'rgba(255,255,255,.92)',flake:'rgb(101,143,124)',glow:'#ffffff',fog:'rgba(244,236,220,.88)',mist:'rgba(245,244,224,.26)'}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const bleed=18, band=148, cap=5.8;
-let W=0,H=0,D=1,N=0,p,far,near,profile,depth,flakes=[],sparks=[],dust=[];
+const bleed=18, band=222, cap=5.8;
+let W=0,H=0,D=1,N=0,p,far,mid,near,profile,depth,flakes=[],sparks=[],dust=[];
 let raf=0,last=0,t=0,shake=null,nearShift=0,farShift=0,goal=0,resizeRaf=0;
 let fog,mist;
 function seed(value){
@@ -41,9 +41,10 @@ function outline(tree){
   tiers.forEach(([join,tip,reach,returnY],i)=>{
    const skew=Math.sin(phase+i*1.9+s)*.043;
    const wide=reach*shoulder*(1+.19*Math.cos(phase+i*2+s))*(.94+crown*(3-i)*.10);
-   curve(pt(s,wide*.28,join-.09),pt(s,wide*.65,tip-.079+skew),pt(s,wide*.94,tip+skew));
-   curve(pt(s,wide*1.09,tip+.025+skew),pt(s,wide*.78,tip+.057+skew),pt(s,wide*.58,tip+.015+skew),4);
-   curve(pt(s,wide*.45,returnY+.04),pt(s,wide*.30,returnY),pt(s,wide*.26,returnY),4);
+   const begin=i===0?pt(s,wide*.45,.006+crown*.010):pt(s,wide*.48,join-.055);
+   curve(begin,pt(s,wide*.54,tip-.119+skew),pt(s,wide*.84,tip-.026+skew),8);
+   curve(pt(s,wide*1.08,tip+.017+skew),pt(s,wide*.92,tip+.053+skew),pt(s,wide*.68,tip+.026+skew),5);
+   curve(pt(s,wide*.53,returnY+.074),pt(s,wide*.38,returnY+.007),pt(s,wide*.30,returnY),5);
   });
   points.push(pt(s,.065,.965),pt(s,.046,1.06));return points;
  }
@@ -64,23 +65,39 @@ function trace(points){
   }
  }
 }
-function layer(isNear){
- const sheet=document.createElement('canvas');
+function layer(level){
+ const isNear=level===2, sheet=document.createElement('canvas');
  sheet.width=Math.ceil(N*D);sheet.height=Math.ceil(band*D);
  const c=sheet.getContext('2d');c.setTransform(D,0,0,D,0,0);
- const rng=seed(isNear?10587:34217), mobile=W<520, scale=mobile?.85:1, trees=[];
- let x=-18;
- while(x<N+28){
-  const side=Math.pow(Math.abs(clamp((x-bleed)/W,0,1)*2-1),1.85);
-  const clustered=.5+.5*Math.sin(x*.092+side*4+(isNear?1:6));
-  const height=(isNear?44:38)+(isNear?73:62)*side+(rng()-.24)*(isNear?16:24)+clustered*side*11;
-  const crown=rng(),h=clamp(height*scale*(rng()<.26?.76:1),31,129),width=h*(.66+crown*.50);
-  trees.push({x,h,w:width,b:band+1+rng()*7,lean:(rng()-.48)*h*.17,phase:rng()*17,crown});
-  x+=Math.max(mobile?12:15,width*(.34+rng()*.42)+(clustered<.3?8:0));
+ const rng=seed([34217,83849,10587][level]), mobile=W<520, scale=mobile?.74:1, trees=[];
+ const makeTree=(x,h,b,crown)=>({x,h,w:h*(.88+crown*.34),b,lean:(rng()-.48)*h*.14,phase:rng()*17,crown});
+ if(isNear){
+  // Foreground groups are composed as frames, not distributed as a repeating border.
+  const groups=[[-.018,173],[.035,198],[.092,124],[.153,110],[.232,91],[.315,61],[.431,44],[.572,47],[.676,67],[.752,85],[.842,109],[.907,142],[.957,180],[1.014,151]];
+  const selected=mobile?groups.filter((_,i)=>![2,4,9,11].includes(i)):groups;
+  for(const [u,baseH] of selected){
+   const x=bleed+u*W+(rng()-.5)*Math.min(10,W*.012);
+   const h=Math.min(baseH*scale*(.96+.08*rng()),H*(mobile?.195:.24));
+   const foot=band+((baseH>=100)?10:3)+rng()*11;
+   trees.push(makeTree(x,h,foot,rng()));
+  }
+ }else{
+  let x=-34;
+  while(x<N+33){
+   const side=Math.pow(Math.abs(clamp((x-bleed)/W,0,1)*2-1),1.48);
+   const swell=.54+.46*Math.sin(x*.033+level*1.6);
+   const h=(level===1?57:57)+side*(level===1?57:83)+swell*(level===1?23:26)+(rng()-.5)*28;
+   const scaleY=mobile?(level===1?.65:.62):1;
+   const foot=band-(level===1?5:14)+rng()*9;
+   trees.push(makeTree(x,Math.min(h*scaleY,H*.185),foot,rng()));
+   x+=Math.max(mobile?18:31,h*scaleY*(.48+rng()*.52));
+  }
  }
- const tone=c.createLinearGradient(0,band-125,0,band);
- tone.addColorStop(0,isNear?p.ridge:p.far);tone.addColorStop(.58,isNear?p.near:p.far);tone.addColorStop(1,isNear?p.near:p.far);
- // One compound fill avoids dark seams where nearby tree silhouettes touch.
+ // A painterly fill fades into the mist at the roots.
+ const tone=c.createLinearGradient(0,band-187,0,band);
+ tone.addColorStop(0,isNear?p.ridge:level===1?p.midTop:p.far);
+ tone.addColorStop(.77,isNear?p.near:level===1?p.mid:p.far);
+ tone.addColorStop(1,isNear?p.near:level===1?p.mid:p.far);
  const grove=new Path2D();
  for(const tree of trees){const points=outline(tree);grove.addPath(silhouette(points));if(isNear)trace(points);}
  c.fillStyle=tone;c.fill(grove);
@@ -106,7 +123,7 @@ function layer(isNear){
 }
 const color=()=>palette[root.dataset.xmasTheme==='day'?'day':'night'];
 function makeLandscape(){
- p=color();profile=new Float32Array(N).fill(band);far=layer(false);near=layer(true);
+ p=color();profile=new Float32Array(N).fill(band);far=layer(0);mid=layer(1);near=layer(2);
  fog=ctx.createLinearGradient(0,H-55,0,H);
  fog.addColorStop(0,'transparent');fog.addColorStop(.54,p.fog.replace('.88','.32'));fog.addColorStop(1,p.fog);
  mist=ctx.createLinearGradient(0,H-115,0,H-8);
@@ -194,6 +211,7 @@ function draw(dt){
  }
  ctx.clearRect(0,0,W,H);
  ctx.drawImage(far,farShift-bleed,H-band,N,band);
+ ctx.drawImage(mid,-bleed+(nearShift+farShift)*.42,H-band,N,band);
  ctx.fillStyle=mist;ctx.fillRect(0,H-115,W,115);
  const left=nearShift-bleed;
  if(!shake)ctx.drawImage(near,left,H-band,N,band);
@@ -214,7 +232,8 @@ function draw(dt){
    ctx.beginPath();
    for(let i=start;i<=k;i++){
     const shape=quiet?3:depth[i],taper=Math.min(1,(i-start+.65)/2.4,(k-i+.65)/2.4);
-    const frost=(.80+.20*Math.sin(i*.29))*((i>start&&Math.abs(profile[i]-profile[i-1])>2.8)?.69:1);
+    const incline=i>start?Math.abs(profile[i]-profile[i-1]):0;
+    const frost=(.84+.16*Math.sin(i*.29))*(incline>2.3?.15:incline>1.3?.68:1);
     const x=i+left,y=surface(i)-shape*taper*frost;
     if(i===start)ctx.moveTo(x,y);else ctx.lineTo(x,y);
    }

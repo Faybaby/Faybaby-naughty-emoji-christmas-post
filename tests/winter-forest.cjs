@@ -19,7 +19,7 @@ function sandbox(width,height,staticMotion=false,home=false){
 for(const [w,h,n] of [[360,650,50],[1280,900,76]]){
  const s=sandbox(w,h),f=s.probe;
  assert.equal(f.canvas.width,2*w);assert.equal(f.flakes.length,n);
- const edge=Math.max(...f.profile.slice(18,48).map(y=>148-y));const middle=Math.max(...f.profile.slice(w/2, w/2+36).map(y=>148-y));assert(edge>middle+25);
+ const edge=Math.max(...f.profile.slice(18,48).map(y=>222-y));const middle=Math.max(...f.profile.slice(w/2, w/2+36).map(y=>222-y));assert(edge>middle+25);
  const i=f.sample(32);
  assert(Math.abs(f.depth[i]-.8)<.001);
  for(let j=0;j<25;j++)f.settle(i,{r:2});
