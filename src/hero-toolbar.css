@@ -36,9 +36,10 @@
 #screen-hero .hero-header .hero-wordmark{font:inherit;letter-spacing:inherit;min-width:0}
 #screen-hero .hero-header > strong svg{flex-shrink:0}
 @media(max-width:480px){
- #screen-hero .hero-header > strong{white-space:normal;font-size:clamp(14px,3.8vw,17px);letter-spacing:-.32px;gap:4px;line-height:1.16}
- #screen-hero .hero-header > strong svg{width:26px}
- #screen-hero .hero-header .hero-wordmark{text-wrap:balance}
+ #screen-hero .hero-header{column-gap:6px}
+ #screen-hero .hero-header > strong{white-space:normal;font-size:clamp(12px,3.35vw,14px);letter-spacing:-.25px;gap:4px;line-height:1.16}
+ #screen-hero .hero-header > strong svg{width:22px}
+ #screen-hero .hero-header .hero-wordmark{text-align:left;text-wrap:wrap}
 }
 
 /* Horizontal touch strokes over the envelope change groups; vertical page scrolling stays native. */
