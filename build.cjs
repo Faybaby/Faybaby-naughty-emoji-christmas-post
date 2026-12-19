@@ -217,8 +217,12 @@ site=site.replace(initCTA,()=>initCTA+`
           state.classic=false;pairArtwork(scene,index);
           choice=localNote(sceneNotes.get(scene)[0]);
         }
-        else if(edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}
+        else if((edition==='rack'||edition==='rack-alternate')&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}
         else pairArtwork(presetArt[key]);
+        if(edition==='rack-alternate'&&(key==='santa'||key==='self')){
+          const alternate=recipientWishPresets[key][1];
+          choice={message:alternate.message[activeLanguage]||alternate.message.en,emojis:alternate.emojis};
+        }
         // Localize only a known homepage preset, not user text or arbitrary incoming links.
         const previewPhrase='“'+choice.message+'”';
         const localizedPreview=uiPhrase(previewPhrase);
@@ -229,6 +233,8 @@ site=site.replace(initCTA,()=>initCTA+`
         beginCard();
       }
       byId('ax-home-guide').addEventListener('click', event=>{
+        const alternate=event.target.closest('[data-rack-alternate]');
+        if(alternate){openGuidePreset(alternate.dataset.rackAlternate,'rack-alternate');return;}
         const preset=event.target.closest('[data-select-recipient]');
         if(preset) openGuidePreset(preset.dataset.selectRecipient,preset.closest('[data-rack-card]')?'rack':null);
         if(event.target.closest('[data-ax-start]')){ event.preventDefault(); openGuidePreset(Object.hasOwn(guidePresets,state.role)?state.role:'bestie'); }
@@ -239,7 +245,7 @@ const ideaRecipients={
  crush:'your crush',bestie:'your best friend',lover:'your partner',coworker:'coworkers',
  mom:'Mom',dad:'Dad',sibling:'your sibling',family:'the whole family'
 };
-site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipient="([^"]+)"[^>]*>.*?<\/button>)/g,(_,button,key)=>Object.hasOwn(ideaPaths,key)?button+'<a class="ax-idea-link" href="'+ideaPaths[key]+'">Christmas card ideas for '+ideaRecipients[key]+'</a>':button);
+site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipient="([^"]+)"[^>]*>.*?<\/button>)/g,(_,button,key)=>Object.hasOwn(ideaPaths,key)?button+'<a class="ax-idea-link" href="'+ideaPaths[key]+'">Christmas card ideas for '+ideaRecipients[key]+'</a>':button+'<button type="button" class="ax-idea-link" data-rack-alternate="'+key+'">Another wish</button>');
 site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-eyebrow">FAQ<\/p>/,'$1');
 const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
 const fromUrl=`{

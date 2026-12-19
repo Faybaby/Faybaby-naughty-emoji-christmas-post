@@ -183,7 +183,7 @@ const covers=require('../src/covers.json');
 const paired=vm.runInNewContext('('+fs.readFileSync('src/pairing.js','utf8').match(/const presetArt=(\{[^}]+\})/)[1]+')');
 for(const [role,scene] of Object.entries(paired)){
  const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+role+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
- const img=role==='crush'?115:role==='sibling'?108:covers.find(x=>x.id===scene).image;
+ const img=({crush:115,sibling:108,lover:131})[role]??covers.find(x=>x.id===scene).image;
  a(card.includes('class="ax-rack-img" src="/art/'+img+'.webp"'));
  a(card.includes('data-select-recipient="'+role+'"'));
  a(card.includes('class="ax-idea-link"'));
@@ -195,19 +195,23 @@ a(coverIndex>=0);
 const appFiles=[...home.matchAll(/src="(\/assets\/card-[^"]+\.js)"/g)].map(m=>fs.readFileSync('dist'+m[1],'utf8')).join('\n');
 const portraitIndex=covers.findIndex(x=>x.image===108&&x.id===28);
 a(portraitIndex>=0);
-const extraRack=Object.fromEntries([['santa',138],['self',117]].map(([key,img])=>{
+const extraRack=Object.fromEntries([['santa',138],['self',61]].map(([key,img])=>{
  const i=covers.findIndex(cover=>cover.image===img);a(i>=0);return [key,[covers[i].id,i]];
 }));
-a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex],...extraRack})+';'));
+const greenRabbit=covers.findIndex(x=>x.image===131);
+a(greenRabbit>=0);
+a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex],lover:[covers[greenRabbit].id,greenRabbit],...extraRack})+';'));
+a(/ax-rack-lover[^>]*>[\s\S]*?src="\/art\/131.webp"/.test(home));
 const order=[...home.matchAll(/data-select-recipient="([^"]+)"/g)].map(m=>m[1]);
 a.deepEqual(order,['santa','self','crush','bestie','lover','coworker','mom','dad','sibling','family']);
 a(home.includes('>01 / 10</span>')&&home.includes('>No. 10</span>'));
 for(const key of ['santa','self']){
  const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+key+'"[^>]*>([\\s\\S]*?)</article>'))[1];
- a(!card.includes('href="undefined"')&&!card.includes('ax-idea-link'));
+ a(!card.includes('href="undefined"')&&card.includes('data-rack-alternate="'+key+'">Another wish'));
+ a.equal((card.match(/<button\b/g)||[]).length,2);
 }
 a(appFiles.includes('table[key]?.[Number(note)]'));
-a(appFiles.includes("edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}"));
+a(appFiles.includes("(edition==='rack'||edition==='rack-alternate')&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}"));
 a(appFiles.includes("preset.closest('[data-rack-card]')?'rack':null"));
 const petCases={crush:[8,131],coworker:[4,127]};
 const showcase=home.slice(home.indexOf('class="ax-showcase"'),home.indexOf('id="guide"'));
@@ -224,6 +228,12 @@ for(const [key,[deck,index]] of Object.entries(showcaseSamples)){
  vm.runInNewContext('const KEYWORD_MAP=[];'+fs.readFileSync('src/wish-emoji.js','utf8')+appFiles.slice(showcaseStart,showcaseEnd)+'openGuidePreset('+JSON.stringify(key)+',"sample")',ctx);
  a.equal(ctx.design,deck);a.equal(ctx.index,index);a.equal(ctx.state.classic,false);
  a.equal(ctx.state.message,'pet wish');a.equal(ctx.state.emojis.length,5);a.equal(ctx.matchedMessages.get('pet wish'),deck);
+}
+for(const key of ['santa','self']){
+ const preset=require('../src/recipient-wish-presets.json')[key][1];
+ const ctx={state:{},activeLanguage:'zh-CN',recipientWishPresets:{[key]:[null,preset]},guidePresets:{[key]:{message:'first wish',emojis:[]}},rackSamples:extraRack,ROLES:{[key]:{}},drawStationery(){},loadRoleTemplate(){},pairArtwork(id){ctx.design=id},uiPhrase:x=>x,matchedMessages:new Map(),showScreen(){},beginCard(){}};
+ vm.runInNewContext('const KEYWORD_MAP=[];'+fs.readFileSync('src/wish-emoji.js','utf8')+appFiles.slice(showcaseStart,showcaseEnd)+'openGuidePreset('+JSON.stringify(key)+',"rack-alternate")',ctx);
+ a.equal(ctx.state.message,preset.message['zh-CN']);
 }
 a(covers.some(x=>x.image===108&&x.id===28));
 

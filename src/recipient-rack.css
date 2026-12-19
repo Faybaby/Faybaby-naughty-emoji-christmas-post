@@ -32,6 +32,7 @@
 .ax-rack-copy .ax-tpl-btn{gap:4px;border-color:var(--rack-tone);background:var(--rack-tone);color:#fff1d6;white-space:nowrap}
 .ax-rack-copy .ax-tpl-btn .ax-art-icon{width:16px;height:16px;border:0;background:none;color:currentColor}
 .ax-rack-copy .ax-tpl-btn .ax-art-icon svg{width:14px;height:14px}
+.ax-rack-actions button.ax-idea-link{min-height:44px;background:transparent}
 .ax-rack-actions .ax-idea-link:hover{background:#f4d8a1}
 .ax-rack-actions :is(a,button):active{translate:0 2px}
 .ax-rack-card:focus-within .ax-rack-img{transform:translateY(1%) rotate(0deg) scale(1.055)}
