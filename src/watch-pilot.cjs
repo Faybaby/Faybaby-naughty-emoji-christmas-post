@@ -12,8 +12,11 @@ const style=`
 .watch-demo{max-width:900px;margin:0 auto;padding:clamp(14px,4vw,42px) clamp(14px,4vw,36px) 52px}
 .watch-demo h1{max-width:20ch;margin:.25em 0 .65em;color:#fff1d0;font:600 clamp(28px,5vw,48px)/1.08 Georgia,serif}
 .watch-kicker{color:#e3c48b;text-transform:uppercase;font:700 12px/1.4 system-ui;letter-spacing:.15em}
-.watch-demo figure{margin:0}
-.watch-demo video{display:block;width:100%;max-height:min(650px,75svh);aspect-ratio:64/65;background:#122d27;object-fit:contain;border-radius:14px;box-shadow:0 0 0 1px #e7c88766}
+.watch-demo figure{float:none;width:100%;max-width:none;margin:0}
+.watch-frame{position:relative;display:block;overflow:hidden;width:min(100%,640px,62svh);margin-inline:auto;border-radius:14px;background:#122d27;box-shadow:0 0 0 1px #e7c88766}
+.watch-frame::before{content:"";display:block;padding-top:101.5625%}
+.watch-frame video{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+@media(max-width:560px){.watch-frame{width:min(100%,54svh)}}
 .watch-demo figcaption{margin:14px 0 0;color:#dedfca;font:400 15px/1.6 system-ui}
 .watch-actions{margin:20px 0 28px}
 .watch-demo .watch-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border-radius:12px;background:#ab342d;color:#fff8e9;font:600 16px/1.25 system-ui;text-decoration:none}
@@ -36,7 +39,7 @@ function render(css){
   {'@type':'ListItem',position:2,name:'Christmas card opening demo',item:url}
  ]};
  const body='<article class="watch-demo"><p class="watch-kicker">Christmas Post · 7-second demo</p><h1>'+e(title)+'</h1>'+
- '<figure><video controls playsinline preload="metadata" width="640" height="650" poster="'+poster+'" aria-label="Christmas card opening animation" aria-describedby="watch-description"><source src="'+content+'" type="video/mp4">Your browser doesn’t support embedded video. <a href="'+content+'">Open the MP4</a>.</video>'+
+ '<figure><div class="watch-frame"><video controls playsinline preload="metadata" width="640" height="650" poster="'+poster+'" aria-label="Christmas card opening animation" aria-describedby="watch-description"><source src="'+content+'" type="video/mp4">Your browser doesn’t support embedded video. <a href="'+content+'">Open the MP4</a>.</video></div>'+
  '<figcaption id="watch-description">'+e(description)+' This sample has no audio. <a href="'+content+'">Open MP4</a></figcaption></figure>'+
  '<div class="watch-actions"><a class="watch-cta" href="'+maker+'">Make a card like this</a></div>'+
  '<section class="watch-details" aria-labelledby="watch-scenes"><h2 id="watch-scenes">What you’ll see</h2><ol><li>The pink envelope opens and a note pops out.</li><li>The cover flips forward and the card unfolds.</li><li>A hand-drawn illustration and an emoji greeting appear on the inside.</li></ol><p>Want to try the interactive version? Read the <a href="'+guide+'">Christmas blind-box guide</a> or <a href="/">browse the free animated card maker</a>.</p></section></article>';
