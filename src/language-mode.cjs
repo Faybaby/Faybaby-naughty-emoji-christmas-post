@@ -141,7 +141,10 @@ Back|返回|戻る|Volver
 Preview opening|预览开场|オープニングを確認|Ver la apertura
 Friend view|朋友视角|受け取り側の表示|Vista del destinatario
 Original fold|原版折法|オリジナルの折り方|Pliegue original
+Card fold|贺卡折法|カードの折り方|Pliegue de la tarjeta
 Full portrait fold|全幅竖版折法|縦のフルサイズ折り|Pliegue vertical completo
+Automatic|自动|自動|Automático
+Long message · Using the full portrait fold|长祝福 · 已自动切换全幅竖版|長いメッセージ：縦のフルサイズ折り|Mensaje largo · Pliegue vertical completo
 Card file|贺卡文件|カードファイル|Archivo de tarjeta
 Animation|动画|アニメーション|Animación
 Portrait|竖版|縦向き|Vertical

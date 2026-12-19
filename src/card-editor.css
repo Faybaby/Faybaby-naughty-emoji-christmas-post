@@ -35,3 +35,5 @@
 #editorDock .recipient-wish-picker p{white-space:pre-line;overflow-wrap:anywhere;margin:0;line-height:1.5}
 #editorDock .recipient-wish-picker button{justify-self:end;min-height:44px;padding-inline:13px}
 #editorDock .recipient-wish-picker button:disabled{opacity:.55;cursor:default}
+
+.draft-auto-fold{margin:4px auto 8px;padding:0 12px;color:#f4e5be;text-align:center;font:650 .78rem/1.35 system-ui}

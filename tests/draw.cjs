@@ -5,7 +5,7 @@ function portion(start,end){
  const a=html.indexOf(start),b=html.indexOf(end,a+1);
  assert(a>=0&&b>a,start);return html.slice(a,b)
 }
-const body=portion('const postmarkCount=18','function textToEmojis(')+portion('function cardData(){','function getCurrentCardUrl(data)')+
+const body=portion('const postmarkCount=18','function textToEmojis(')+portion('function automaticFoldFormat(','function getCurrentCardUrl(data)')+
  'function restore(decoded){'+portion('state.unwrapData=decoded;','manualLayout=decoded.auto')+'}';
 
 // Each complete shuffle must contain every value exactly once. Check the seam too.

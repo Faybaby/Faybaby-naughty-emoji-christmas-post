@@ -200,3 +200,5 @@ html:has(#picture.creator-share[open]){overflow:hidden}
 
 /* Keep the programmatic reading focus, not a visible focus box on the non-interactive title. */
 #picture.creator-share #picture-heading:focus{outline:none;box-shadow:none}
+
+#share-opening .opening-fold-mode{grid-column:1/-1;margin:2px 0;color:#614927;font:600 .8rem/1.35 system-ui}

@@ -10,7 +10,7 @@ for(const opening of ['envelope','shuffle','ring','direct']){
  a.equal(aFormat[2],b[2]|512);
  a.equal(expandCard(aFormat).opening,opening);a.equal(expandCard(aFormat).foldFormat,'portrait');
  a.equal(expandCard(b).opening,opening);a.equal(expandCard(b).foldFormat,undefined);
- a.equal(compactCard({...data,opening,scratch:true,foldFormat:'portrait'})[2],b[2]|4);
+ a.equal(compactCard({...data,opening,scratch:true,foldFormat:'portrait'})[2],b[2]|4|512);
 }
 const start=source.indexOf('  function size(){\n   if(run!==foldRun)return;',source.indexOf('async function unfold('));
 const measure=source.slice(start,source.indexOf('  const viewport=window.visualViewport;',start));
@@ -24,3 +24,13 @@ for(const [dw,dh] of [[296,460],[366,548],[414,610],[1024,650],[680,250]]){
  a(parseFloat(width)<=dw-12);a(parseFloat(height)<=dh*.96+.001);
 }
 console.log('PASS all four opening modes preserve A/B in shared links; A has two exactly equal 3:4 leaves at five viewport sizes.');
+
+const logic=source.slice(source.indexOf(' function automaticFoldFormat('),source.indexOf(' function cardData('));
+const foldFor=vm.runInNewContext(logic+';automaticFoldFormat',{graphemes:s=>Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s),e=>e.segment)});
+for(const [text,format] of [
+ ['Hello',undefined],['A'.repeat(150),undefined],['A'.repeat(151),'portrait'],
+ ['愿'.repeat(75),undefined],['愿'.repeat(76),'portrait'],
+ ['🎄'.repeat(76),'portrait'],['A\nB\nC\nD\nE',undefined],['A\nB\nC\nD\nE\nF','portrait']
+])a.equal(foldFor(text),format);
+a(source.includes('foldFormat:automaticFoldFormat(message)'));
+a(source.includes('const data=friend?state.unwrapData:cardData()'));

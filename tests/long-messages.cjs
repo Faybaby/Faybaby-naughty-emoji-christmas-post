@@ -20,7 +20,7 @@ for(const htmlFile of ['dist/c/index.html','dist/card-source.txt']){
  a.equal(api.decodePayload(bigRaw,true).m,massive);
  a.equal(api.decodePayload(api.encodePayload({...card,m:''})),null);
  for(const id of ['sendPNG','savePictureCard','makeCardVideo','pictureCopyLink'])a(html.includes('id="'+id+'"'));
- const opener=src.slice(src.indexOf("button.className='photoAction'"),src.indexOf('btnResultHome.parentNode.append'));
+ const opener=src.slice(src.indexOf("button.className='photoAction'"),src.indexOf('const exportRow='));
  a(opener.includes('popup.showModal()')&&opener.includes('await makePicture(data)'));
  a(!opener.includes('readLongCard(data)'),'wide usage of the share menu must not be suppressed for long text');
  a(src.includes('decodePayload(packed,localFile&&packed===includedCard&&!hashMatch)'));

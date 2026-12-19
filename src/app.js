@@ -437,7 +437,7 @@
       function compactCard(obj){
         const flags=(obj.wide===true?1:0)|(obj.auto===true?2:0)|(obj.scratch===true?4:0)
           |(obj.classic===true?8:0)|(obj.voice===true?16:0)|(typeof obj.wide==='boolean'?32:0)
-          |(obj.cardStyle==='editorial'?64:0)|(Math.max(0,shareOpenings.indexOf(obj.opening))<<7)|(obj.foldFormat==='portrait'&&!obj.scratch?512:0);
+          |(obj.cardStyle==='editorial'?64:0)|(Math.max(0,shareOpenings.indexOf(obj.opening))<<7)|(obj.foldFormat==='portrait'?512:0);
         const role=Math.max(0,ROLE_KEYS.indexOf(obj.k));
         const signed=typeof obj.f==='string'&&obj.f!==ROLES[ROLE_KEYS[role]]?.defaultSign?obj.f:'';
         const fields=[2,role,flags,obj.deck??null,obj.postmark??0,obj.coverIndex??0,obj.e,obj.m,
@@ -1268,7 +1268,8 @@ function openBlindBox(avoidCurrentRole,event,preferredRole){
   unfold(false,prePic);
  },shuffleDraws,draw);
  showScreen('result',true);
- if(!scratchMode&&!reduced.matches&&!readLongCard(cardData()))prePic=makePicture(cardData(),true).catch(()=>null);
+ const draft=cardData();
+ if(!draft.foldFormat&&!scratchMode&&!reduced.matches&&!readLongCard(draft))prePic=makePicture(draft,true).catch(()=>null);
 }
 let heroInterval=null;
 function renderResult(opening=false) {
@@ -1444,13 +1445,29 @@ function renderResult(opening=false) {
         });
       }
 
-function cardData(){
- return {
+// Reserve five lines of 30 Latin-width columns in the compact B fold.
+ // Use a stable reference width: rotating a phone must not change saved cards.
+ function automaticFoldFormat(message){
+  let lines=0;
+  for(const line of String(message??'').trim().split(/\r?\n/)){
+   let columns=0;
+   for(const ch of graphemes(line)){
+    columns+=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Extended_Pictographic}\p{Regional_Indicator}\u3000-\u303f\uff00-\uffef]/u.test(ch)?2:1;
+    if(columns>150)return 'portrait';
+   }
+   lines+=Math.max(1,Math.ceil(columns/30));
+   if(lines>5)return 'portrait';
+  }
+  return undefined;
+ }
+ function cardData(){
+  const message=state.message.trim()||'Merry Christmas, you chaotic legend!';
+  return {
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
-   opening:state.opening||'envelope',foldFormat:state.foldFormat,clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
-   e:[...state.emojis],m:state.message.trim()||'Merry Christmas, you chaotic legend!',
+   opening:state.opening||'envelope',foldFormat:automaticFoldFormat(message),clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
+   e:[...state.emojis],m:message,
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
 }
@@ -1482,7 +1499,7 @@ function shareCard(event){
   // A file URL is private to this device. Package only the intended card.
   if(!await downloadInteractiveCard(data,'Holiday-Card.html'))return;
   showNearbyFeedback(trigger,applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.');
- },{onSelect:opening=>{state.opening=opening},onFormat:format=>{state.foldFormat=format},preview:(data,gesture)=>previewCard(snapshot?'builder':'result',gesture,data),note:saveFile&&!localFile?longCardFileNote:undefined});
+ },{onSelect:opening=>{state.opening=opening},preview:(data,gesture)=>previewCard(snapshot?'builder':'result',gesture,data),note:saveFile&&!localFile?longCardFileNote:undefined});
 
 }
 function downloadInteractiveCard(data,filename){
@@ -1597,12 +1614,12 @@ pictureCopyLink.onclick=()=>{
  chooseOpening(data,'Copy link',chosen=>{
   const selected=getCurrentCardUrl(chosen);
   if(needsCardFile(selected))quizLabel(pictureStatus,longCardFileNote);else copy(selected);
- },{onSelect:opening=>{state.opening=opening},onFormat:format=>{state.foldFormat=format}});
+ },{onSelect:opening=>{state.opening=opening}});
 };
 changeOpening.onclick=()=>{
  const initial=pictureData;if(!initial)return;
  chooseOpening(initial,'Apply',chosen=>{
-  pictureData=chosen;state.opening=chosen.opening;state.foldFormat=chosen.foldFormat;
+  pictureData=chosen;state.opening=chosen.opening;
   releaseCardVideo();updateShareOpening();setCopyLabel('Copy interactive link');
  },{creator:true,preview:(draft,event)=>{popup.close();previewCard('result',event,draft)}});
 };
@@ -2660,7 +2677,7 @@ function renderUnwrap() {
           return;
         }
         unwrapScratch.paintFoil(role.foilColors);
-        if(data.scratch===true||reduced.matches&&cardClueOrder(data)){
+        if(data.scratch===true&&data.foldFormat!=='portrait'||reduced.matches&&cardClueOrder(data)){
           if(cardClueOrder(data))addInlineClue(unwrapCard,data);
           christmasMusic.opened();
         }else unfold(true);
@@ -2848,9 +2865,23 @@ function updateWishEmoji(text,force=false){
  renderBuilder();
  fitText(resultCard);
 }
-resultMessageDisplay.addEventListener('input',e=>{if(snapshot&&!e.isComposing)updateWishEmoji(resultMessageDisplay.innerText)});
-resultMessageDisplay.addEventListener('compositionend',()=>{if(snapshot)updateWishEmoji(resultMessageDisplay.innerText)});
-directEmoji.ondrop=e=>{if(snapshot)e.preventDefault()};
+const draftFoldNote=document.createElement('p');
+ draftFoldNote.className='draft-auto-fold';draftFoldNote.setAttribute('role','status');draftFoldNote.hidden=true;
+ resultCard.before(draftFoldNote);
+ function updateDraftFold(text){
+  const full=automaticFoldFormat(text)==='portrait';
+  draftFoldNote.hidden=!full;
+  if(full&&!draftFoldNote.textContent)quizLabel(draftFoldNote,'Long message · Using the full portrait fold');
+  if(!full)draftFoldNote.textContent='';
+ }
+ function updateDraftMessage(){
+  if(!snapshot)return;
+  const text=resultMessageDisplay.innerText;
+  updateDraftFold(text);updateWishEmoji(text);
+ }
+ resultMessageDisplay.addEventListener('input',e=>{if(!e.isComposing)updateDraftMessage()});
+ resultMessageDisplay.addEventListener('compositionend',updateDraftMessage);
+ directEmoji.ondrop=e=>{if(snapshot)e.preventDefault()};
 directEmoji.onkeydown=e=>{if(snapshot&&e.key==='Enter'){e.preventDefault();directEmoji.blur()}};
 function beginCard(){
         window.xmasMeasure?.('card_start');
@@ -2875,7 +2906,7 @@ function beginCard(){
  lift();
 }
 function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('To:', 'To'),state.message,state.sender]){
- paintRich(editable,state.rich,values,true);
+ paintRich(editable,state.rich,values,true);updateDraftFold(values[1]);
  directEmoji.textContent=state.emojis.join(' ');
  for(const el of [...editable,directEmoji])el.contentEditable='true';
  fitText(resultCard);
@@ -2915,7 +2946,7 @@ function endCard(save){
   setPostmark(state.postmark);setCoverIndex(state.coverIndex);
   applied=snapshot.applied;setDesign(snapshot.design);refreshPhoto();
  }
- closeTools();
+ closeTools();draftFoldNote.hidden=true;
  for(const el of [...editable,directEmoji])el.removeAttribute('contenteditable');
  stopPencilPreview?.();screenResult.classList.remove('writing');
  snapshot=null;row.prepend(btnResultCustomize);btnResultCustomize.textContent=uiPhrase('Edit');
@@ -3392,7 +3423,7 @@ async function unfold(friend=false,prePicture=null){
  stopPencilPreview?.();
  syncFoldFace();
  const run=++foldRun;
- const data=friend?state.unwrapData:{k:state.role,to:state.recipient,m:state.message.trim()||'Merry Christmas, you chaotic legend!',f:state.sender.trim()||ROLES[state.role].defaultSign,e:state.emojis,rich:state.rich};
+ const data=friend?state.unwrapData:cardData();
  const role=ROLES[data.k]||ROLES.bestie;
  const ctx=folioContext={friend,opener:document.activeElement};
  if(readLongCard(data)){finishFold({readFull:true});return}
@@ -3400,7 +3431,7 @@ async function unfold(friend=false,prePicture=null){
  sheet.style.visibility='hidden';
  folioHint.textContent='Unfolding your card…';
  try{
-  const fullFold=data.foldFormat==='portrait'&&!data.scratch;
+  const fullFold=data.foldFormat==='portrait';
   folio.classList.toggle('full-fold-audio',fullFold);
   folio.showModal();
   syncSnow();

@@ -1,6 +1,6 @@
 // Ask only when sending an interactive card. Keep the final action inside
 // the submit gesture so mobile share sheets and the clipboard stay available.
-function chooseOpening(data,action,send,{onSelect,onFormat,preview,note,creator=false}={}){
+function chooseOpening(data,action,send,{onSelect,preview,note,creator=false}={}){
  if(document.getElementById('share-opening'))return;
  const dialog=document.createElement('dialog');
  dialog.id='share-opening';
@@ -74,16 +74,11 @@ function chooseOpening(data,action,send,{onSelect,onFormat,preview,note,creator=
   radio.checked=radio.autofocus=radio.value===selected;
   radio.onchange=()=>{if(radio.checked)onSelect?.(radio.value)};
  }
- const formatLabel=document.createElement('div');formatLabel.className='opening-fold-format';
- const foldSelect=document.createElement('select');foldSelect.id='opening-fold-format';
- const label=document.createElement('span');label.id='opening-fold-label';label.textContent=uiPhrase('Card fold');
- foldSelect.setAttribute('aria-labelledby',label.id);
- for(const [value,name] of [['',creator?'Original fold':'B · Original fold'],['portrait',creator?'Full portrait fold':'A · Full portrait fold']]){
-  const opt=document.createElement('option');opt.value=value;opt.textContent=uiPhrase(name);foldSelect.append(opt);
- }
- foldSelect.value=data.foldFormat==='portrait'&&!data.scratch?'portrait':'';
- const chosenData=opening=>({...data,opening,foldFormat:foldSelect.value==='portrait'?'portrait':undefined});
- if(!data.scratch){formatLabel.append(label,foldSelect);form.lastElementChild.before(formatLabel)}
+ const formatLabel=document.createElement('p');formatLabel.className='opening-fold-mode';
+ const foldName=data.foldFormat==='portrait'?'Full portrait fold':'Original fold';
+ formatLabel.textContent=uiPhrase('Card fold')+': '+uiPhrase(foldName)+' · '+uiPhrase('Automatic');
+ const chosenData=opening=>({...data,opening});
+ form.lastElementChild.before(formatLabel);
  if(note){
   const hint=document.createElement('p');hint.className='opening-long-note';hint.textContent=uiPhrase(note);
   form.lastElementChild.before(hint);
@@ -100,7 +95,6 @@ function chooseOpening(data,action,send,{onSelect,onFormat,preview,note,creator=
    const opening=form.elements.opening.value;
    onSelect?.(opening);
    dialog.close();
-   onFormat?.(foldSelect.value||undefined);
    preview(chosenData(opening),event);
   };
   copy.parentElement.before(demo);
@@ -110,7 +104,6 @@ function chooseOpening(data,action,send,{onSelect,onFormat,preview,note,creator=
   const opening=form.elements.opening.value;
   onSelect?.(opening);
   dialog.close();
-  onFormat?.(foldSelect.value||undefined);
   send(chosenData(opening));
  };
  dialog.onclick=event=>{if(event.target===dialog)dialog.close()};
