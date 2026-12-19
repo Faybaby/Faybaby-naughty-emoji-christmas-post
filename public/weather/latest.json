@@ -1,107 +1,137 @@
 {
   "version": 1,
-  "edition": "2026-12-18",
-  "publishedAt": "2026-12-18T05:51:07.863Z",
-  "heading": "Christmas Day is still outside the city forecast window",
-  "lead": "The available city forecasts do not yet cover December 25. Today’s weather is available in the city desk, but it doesn’t tell us whether snow will fall on Christmas. None of the checked cities with a prior reading changed outlook category. 6 of 6 cities were verified for this edition.",
+  "edition": "2026-12-19",
+  "publishedAt": "2026-12-19T17:30:05.929Z",
+  "heading": "A Christmas snow signal in the city desk",
+  "lead": "Minneapolis, MN has a Christmas Day period mentioning snow. That is a forecast, not a guarantee of snow on the ground. Outlook status changed since our last edition for New York, NY; Chicago, IL; Denver, CO; Boston, MA; Minneapolis, MN; Seattle, WA. 6 of 6 cities were verified for this edition.",
   "briefs": [
     {
+      "city": "Minneapolis, MN",
+      "summary": "Snow appears in a Christmas Day forecast period."
+    },
+    {
       "city": "New York, NY",
-      "summary": "Christmas Day isn’t in the forecast yet."
+      "summary": "Only part of the Christmas outlook is clear. Check the official forecast for timing."
     },
     {
       "city": "Chicago, IL",
-      "summary": "Christmas Day isn’t in the forecast yet."
-    },
-    {
-      "city": "Denver, CO",
-      "summary": "Christmas Day isn’t in the forecast yet."
+      "summary": "No snow signal in the current full-day forecast."
     }
   ],
   "cities": {
     "new-york": {
       "name": "New York, NY",
-      "issued": "2026-12-17T20:31:26.000Z",
+      "issued": "2026-12-19T06:20:17.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=40.7829&lon=-73.9654",
       "today": {
-        "description": "Partly Cloudy",
-        "temp": 36,
+        "startTime": "2026-12-19T11:00:00.000Z",
+        "endTime": "2026-12-19T23:00:00.000Z",
+        "description": "Mostly Cloudy",
+        "temp": 41,
         "unit": "F",
         "pop": 0
       },
-      "christmas": "not-yet",
+      "christmas": "partial",
       "year": 2026,
-      "coverage": null
+      "coverage": {
+        "from": "2026-12-25T05:00:00.000Z",
+        "to": "2026-12-26T05:00:00.000Z"
+      }
     },
     "chicago": {
       "name": "Chicago, IL",
-      "issued": "2026-12-17T21:06:22.000Z",
+      "issued": "2026-12-19T15:36:04.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=41.8781&lon=-87.6298",
       "today": {
-        "description": "Isolated Snow Showers",
-        "temp": 29,
+        "startTime": "2026-12-19T16:00:00.000Z",
+        "endTime": "2026-12-20T00:00:00.000Z",
+        "description": "Mostly Cloudy",
+        "temp": 41,
         "unit": "F",
-        "pop": 14
+        "pop": 11
       },
-      "christmas": "not-yet",
+      "christmas": "no-snow",
       "year": 2026,
-      "coverage": null
+      "coverage": {
+        "from": "2026-12-25T06:00:00.000Z",
+        "to": "2026-12-26T06:00:00.000Z"
+      }
     },
     "denver": {
       "name": "Denver, CO",
-      "issued": "2026-12-17T18:46:17.000Z",
+      "issued": "2026-12-19T09:20:47.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=39.7392&lon=-104.9903",
       "today": {
-        "description": "Mostly Clear",
-        "temp": 23,
+        "startTime": "2026-12-19T13:00:00.000Z",
+        "endTime": "2026-12-20T01:00:00.000Z",
+        "description": "Mostly Cloudy",
+        "temp": 61,
         "unit": "F",
-        "pop": 2
+        "pop": 0
       },
-      "christmas": "not-yet",
+      "christmas": "no-snow",
       "year": 2026,
-      "coverage": null
+      "coverage": {
+        "from": "2026-12-25T07:00:00.000Z",
+        "to": "2026-12-26T07:00:00.000Z"
+      }
     },
     "boston": {
       "name": "Boston, MA",
-      "issued": "2026-12-18T03:10:14.000Z",
+      "issued": "2026-12-19T15:10:36.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=42.3601&lon=-71.0589",
       "today": {
-        "description": "Mostly Cloudy",
-        "temp": 32,
+        "startTime": "2026-12-19T16:00:00.000Z",
+        "endTime": "2026-12-19T23:00:00.000Z",
+        "description": "Partly Sunny",
+        "temp": 40,
         "unit": "F",
         "pop": 0
       },
-      "christmas": "not-yet",
+      "christmas": "partial",
       "year": 2026,
-      "coverage": null
+      "coverage": {
+        "from": "2026-12-25T05:00:00.000Z",
+        "to": "2026-12-26T05:00:00.000Z"
+      }
     },
     "minneapolis": {
       "name": "Minneapolis, MN",
-      "issued": "2026-12-18T05:26:44.000Z",
+      "issued": "2026-12-19T14:31:56.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=44.9778&lon=-93.265",
       "today": {
-        "description": "Partly Cloudy",
-        "temp": 14,
+        "startTime": "2026-12-19T15:00:00.000Z",
+        "endTime": "2026-12-20T00:00:00.000Z",
+        "description": "Partly Sunny",
+        "temp": 42,
         "unit": "F",
-        "pop": 0
+        "pop": 8
       },
-      "christmas": "not-yet",
+      "christmas": "snow",
       "year": 2026,
-      "coverage": null
+      "coverage": {
+        "from": "2026-12-25T06:00:00.000Z",
+        "to": "2026-12-26T06:00:00.000Z"
+      }
     },
     "seattle": {
       "name": "Seattle, WA",
-      "issued": "2026-12-18T01:10:57.000Z",
+      "issued": "2026-12-19T06:26:48.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=47.6062&lon=-122.3321",
       "today": {
-        "description": "Light Rain",
-        "temp": 47,
+        "startTime": "2026-12-19T16:00:00.000Z",
+        "endTime": "2026-12-20T02:00:00.000Z",
+        "description": "Chance Light Rain",
+        "temp": 45,
         "unit": "F",
-        "pop": 92
+        "pop": 50
       },
-      "christmas": "not-yet",
+      "christmas": "no-snow",
       "year": 2026,
-      "coverage": null
+      "coverage": {
+        "from": "2026-12-25T08:00:00.000Z",
+        "to": "2026-12-26T08:00:00.000Z"
+      }
     }
   }
 }
