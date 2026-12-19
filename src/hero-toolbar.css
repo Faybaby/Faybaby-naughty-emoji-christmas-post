@@ -196,9 +196,7 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  #screen-hero .mail{margin-top:calc(1.45em + 6px)}
 }
 
-/* Share the envelope seal's existing wax fill with the mobile draw action. */
+/* A solid wax red for the mobile draw button; the seal keeps its own finish. */
 @media(max-width:800px){
- #screen-hero{--hero-envelope-wax:radial-gradient(at 35% 27%,#d34e32,#a01c13 72%)}
- #screen-hero #hero-wax-shuffle,
- html body .app-layer #screen-hero:not(.hidden) #btn-start{background-image:var(--hero-envelope-wax)}
+ html body .app-layer #screen-hero:not(.hidden) #btn-start{background:#a9261c}
 }
