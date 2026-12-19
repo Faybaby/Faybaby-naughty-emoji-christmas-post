@@ -925,18 +925,17 @@ const heroCoverGroups=/* @embed heroCoverGroups */[];
 const heroOnlyCovers=/* @embed heroOnlyCovers */[];
 function heroCoverSource(i){return covers[i]??heroOnlyCovers[i-covers.length]?.src}
 function heroOpeningGroup(){return document.documentElement?.dataset.xmasTheme==='day'?1:0}
+// The holiday-first opening is the same for automatic and manual browsing.
 function heroRotation(start){
  const order=heroCoverGroups.map((_,i)=>(i+start)%heroCoverGroups.length);
- const label=i=>heroCoverTitle(heroCoverGroups[i][2]);
- const move=(name,to)=>{
-  const from=order.findIndex((i,position)=>position>=to&&label(i)===name);
-  if(from>to)order.splice(to,0,order.splice(from,1)[0]);
- };
- if(start===1)move('Christmas Express',1);
- // Both modes keep their own first two trios. The shared fourth set stays put.
- ['Meowy Christmas','Christmas Zombie with a gift','All is Bright','Gingerbread','Joyeux Noël']
-  .forEach((name,i)=>move(name,i+2));
+ ['Christmas Express','Winter Lodge'].forEach((name,position)=>{
+  const at=order.findIndex(i=>heroCoverTitle(heroCoverGroups[i][2])===name);
+  if(at>=0)order.splice(position+1,0,order.splice(at,1)[0]);
+ });
  return order;
+}
+function heroAutoGroupAllowed(group){
+ return !heroCoverGroups[group].some(i=>/zombie|pirate|sunflower/i.test(heroCoverTitle(i)||''));
 }
 let heroFirstGroup=heroOpeningGroup(),heroCoverGroup=heroFirstGroup,heroCoversActive=false;
 let heroCoverBag=heroRotation(heroFirstGroup).slice(1);
@@ -992,6 +991,18 @@ function switchHeroGroupByMouse(automatic=false){
  if(!heroCoversActive||document.hidden||heroPairAnimating)return;
  if(pickedHeroCard!==null)clearPickedHeroCard();
  prepareHeroCoverGroup();
+ if(automatic&&heroNextGroup!==null&&!heroAutoGroupAllowed(heroNextGroup)){
+  // Keep out-of-theme covers available to deliberate swipes, not unattended rotation.
+  heroCoverBag.unshift(heroNextGroup);heroNextGroup=null;heroNextImages=[];
+  let index=heroCoverBag.findIndex(heroAutoGroupAllowed);
+  if(index<0){
+   index=heroCoverBag.length;
+   heroCoverBag.push(...heroRotation(heroFirstGroup).filter(heroAutoGroupAllowed));
+  }
+  if(index>=heroCoverBag.length)return;
+  heroCoverBag.unshift(...heroCoverBag.splice(index,1));
+  prepareHeroCoverGroup();
+ }
  const next=heroNextGroup,images=heroNextImages;
  if(next===null)return;
  const commit=()=>{
@@ -2614,13 +2625,12 @@ function renderUnwrap() {
       btnStart.addEventListener('click', event => openBlindBox(false,event));
       const roleDraw=document.getElementById('role-draw');
       if(roleDraw){
-        const guide=roleDraw.parentElement;
         const heroActions=document.querySelector('#screen-hero .actions');
         if(guide&&heroActions){
           const portraitDraw=window.matchMedia('(max-width: 800px)');
           const placeDraw=()=>{
             if(portraitDraw.matches)heroActions.after(roleDraw);
-            else guide.prepend(roleDraw);
+            else heroActions.append(roleDraw);
           };
           placeDraw();
           portraitDraw.addEventListener('change',placeDraw);

@@ -28,9 +28,9 @@ for(const page of [html,offline]){
  const featureArt=JSON.parse(page.match(/const heroCoverGroups=(\[.*?\]);/)[1])
   .map(group=>group.map(i=>coverPairs[i]?.image??bonusArt[i-coverPairs.length]));
  const bonusPaths=JSON.parse(page.match(/const heroOnlyCovers=(\[.*?\]);/)[1]).map(x=>x.src);
- const frontEdits=[[48,58,49],bonusArt,[47,57,50],[46,55,140],[44,54,56]];
- const frontMatches=g=>frontEdits.some(trio=>trio.join('/')===g.join('/'));
- const rotated=[...featureArt.slice(0,2),...frontEdits,...featureArt.slice(2).filter(g=>!frontMatches(g))];
+ const train=featureArt.find(g=>g[2]===62), lodge=featureArt.find(g=>g[2]===53);
+ const remaining=g=>g!==train&&g!==lodge;
+ const rotated=[featureArt[0],train,lodge,...featureArt.slice(1).filter(remaining)];
  a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[66,67,145]]);
  a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
  a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
@@ -67,8 +67,8 @@ for(const page of [html,offline]){
  const point=(x,y,buttons=0)=>({pointerType:'mouse',pointerId:1,button:0,buttons,clientX:x,clientY:y,target:{closest:()=>null}});
  handlers.pointermove(point(150,55));now+=120;handlers.pointermove(point(226,57));
  a.deepEqual(imagePaths,featureArt[0],'a right sweep alone does not change the cards');
- now+=80;handlers.pointermove(point(150,55));a.deepEqual(imagePaths,featureArt[1],'moving the mouse without clicking switches');
- const shown=new Set(featureArt[0].concat(featureArt[1]));
+ now+=80;handlers.pointermove(point(150,55));a.deepEqual(imagePaths,train,'moving the mouse without clicking switches to Christmas Express');
+ const shown=new Set(featureArt[0].concat(train));
  for(let i=0;i<featureArt.length-2;i++){
   const prior=[...imagePaths];fake.manual();
   const j=rotated.findIndex(group=>group.join('/')===imagePaths.join('/'));
@@ -84,10 +84,9 @@ for(const page of [html,offline]){
  fake.document.documentElement.dataset.xmasTheme='day';themeChanged();
  a.deepEqual(imagePaths,featureArt[1],'day shows the Niu Lai trio immediately');
  const dayShown=new Set(imagePaths);
- const train=featureArt.find(g=>g[2]===62);
- const dayOrder=[featureArt[1],train,...frontEdits,...featureArt.slice(2).filter(g=>g!==train&&!frontMatches(g)),featureArt[0]];
+ const dayOrder=[featureArt[1],train,lodge,...featureArt.slice(2).filter(remaining),featureArt[0]];
  a.deepEqual(dayOrder[1],[45,43,62],'Christmas Express is centered in the second day trio');
- a.deepEqual(dayOrder[7],[66,67,145],'the green zombie trio remains in the rotation');
+ a(dayOrder.some(g=>g.join(',')==='66,67,145'),'the green zombie trio is still available manually');
  a.equal(featureArt.filter(group=>group.includes(66)&&group.includes(67)).length,1,'only the zombie trio uses the Gold and Lemon pair');
  for(let i=1;i<featureArt.length;i++){
   fake.manual();a.deepEqual(imagePaths,dayOrder[i]);
@@ -98,12 +97,16 @@ for(const page of [html,offline]){
  delete fake.document.documentElement.dataset.xmasTheme;themeChanged();
  a.deepEqual(imagePaths,featureArt[0],'night restores the rabbit trio');
  const fire=()=>{a.equal(timers.size,1);const [id,t]=[...timers][0];a.equal(t.ms,6000);timers.delete(id);t.fn()};
- fire();a.deepEqual(imagePaths,featureArt[1],'all three covers advance after six seconds');
+ fire();a.deepEqual(imagePaths,train,'all three covers advance after six seconds');
  hostHandlers.pointerenter({pointerType:'mouse'});a.equal(timers.size,0);
  hostHandlers.pointerleave({pointerType:'mouse'});fire();a.deepEqual(imagePaths,rotated[2]);
  hostHandlers.touchstart();a.equal(timers.size,0);handlers.touchend({touches:[]});
  focused=true;fire();a.deepEqual(imagePaths,rotated[2],'keyboard focus pauses rotation');
- focused=false;hostHandlers.focusout();a.equal(timers.size,1);fake.document.hidden=true;handlers.visibilitychange();a.equal(timers.size,0);
+ focused=false;hostHandlers.focusout();a.equal(timers.size,1);
+ for(let i=0;i<2*featureArt.length;i++){
+  fire();a(!imagePaths.some(id=>[141,142,145,148].includes(id)),'automatic rotation excludes off-theme covers');
+ }
+ fake.document.hidden=true;handlers.visibilitychange();a.equal(timers.size,0);
  fake.document.hidden=false;handlers.visibilitychange();motion.matches=true;motion.change();a.equal(timers.size,0);
  motion.matches=false;motion.change();fake.visible(false);a.equal(timers.size,0);
  fake.document.documentElement.dataset.xmasTheme='day';vm.runInNewContext(code,{...fake});

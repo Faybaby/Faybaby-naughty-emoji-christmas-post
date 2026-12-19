@@ -47,7 +47,7 @@ html[data-xmas-theme=day] #screen-hero #chooseRole:focus-visible{outline:2px sol
 html[data-xmas-theme=day] #screen-hero #chooseRole option{color:var(--day-ink);background:var(--day-paper)}
 html[data-xmas-theme=day] :is(.xmas-theme-toggle,#screen-hero .hero-header #btn-hero-create,#hero-preferences .hero-sound,
  #hero-preferences #global-christmas-music,#hero-preferences #globalLanguage .xmas-language){
- background:var(--day-paper)!important;color:var(--day-pine)!important;border-color:var(--day-rule)!important;
+ background:var(--day-paper)!important;color:var(--day-pine)!important;border-color:var(--hero-control-stroke,var(--day-rule))!important;
  box-shadow:none
 }
 html[data-xmas-theme=day] #hero-preferences #globalLanguage :is(.xmas-language svg,.xmas-language span),

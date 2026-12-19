@@ -47,3 +47,54 @@
 /* Suppress iOS image callouts inside the envelope only. Leave pinch/vertical scroll available. */
 #screen-hero .mail,#screen-hero .mail *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #screen-hero .mail .mini{-webkit-user-drag:none}
+
+/* Envelope and seal are the artwork; the action is deliberately borderless. */
+html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start{
+ border:0;border-radius:999px;color:#fffdf8;
+ background:linear-gradient(180deg,#e04030 0%,#b52218 100%);
+ box-shadow:inset 0 1px 0 #fff0dc52,0 3px 0 #75130d,0 10px 22px -10px #75130d99;
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
+}
+html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start::before,
+html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start::after{content:none}
+html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start svg{color:currentColor}
+@media(hover:hover){
+ html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start:hover{filter:brightness(1.045);transform:translateY(-2px)}
+}
+html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start:active{
+ transform:translateY(1px);
+ box-shadow:inset 0 1px 0 #fff0dc45,0 2px 0 #75130d,0 5px 12px -8px #75130d88
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start{transition:none;transform:none}
+}
+
+html[data-xmas-theme] #screen-hero{--hero-control-stroke:rgba(244,229,190,.22)}
+html[data-xmas-theme=day] #screen-hero{--hero-control-stroke:rgba(28,50,39,.16)}
+html[data-xmas-theme] #screen-hero .hero-header :is(#btn-hero-create,.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language){
+ border:1px solid var(--hero-control-stroke)!important
+}
+html[data-xmas-theme] #screen-hero #hero-preferences #globalLanguage .xmas-language::before{border:0;box-shadow:none}
+html[data-xmas-theme] #screen-hero .hero-header .xmas-language{border-radius:999px}
+html[data-xmas-theme] #screen-hero .hero-header :is(#btn-hero-create,.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language):focus-visible{outline-offset:3px}
+
+/* Stop the homepage body at the fold without clipping expanded controls,
+   text zoom or short screens. The original woodland SVG follows the hero. */
+main.app-layer:has(> #screen-hero:not(.hidden)){--hero-safe-top:max(10px,env(safe-area-inset-top));padding-top:var(--hero-safe-top)}
+main.app-layer #screen-hero:not(.hidden){min-height:calc(100dvh - var(--hero-safe-top,10px))}
+body:has(#screen-hero:not(.hidden))>.forest{position:absolute;top:calc(100dvh - 26vh);bottom:auto}
+@media(max-width:800px){body:has(#screen-hero:not(.hidden))>.forest{top:calc(100dvh - 130px)}}
+@media(min-width:801px){
+ #screen-hero .intro p{max-width:46ch;text-wrap:pretty}
+ #screen-hero .actions{align-items:flex-start;flex-direction:column;gap:3px}
+ html[data-xmas-theme] #screen-hero:not(.hidden) #btn-start{min-height:54px;padding-inline:clamp(20px,2.5vw,32px)}
+ #screen-hero #role-draw{margin:0;width:auto;max-width:100%;text-align:left}
+ #screen-hero #role-draw summary{margin:0;padding-inline:0;min-height:44px}
+ #screen-hero #role-draw[open]>div{width:min(340px,100%)}
+}
+@media(max-width:800px){
+ /* Add any needed viewport fill below the controls, not above the CTA. */
+ main.app-layer #screen-hero:not(.hidden){
+  padding-bottom:calc(18px + max(0px,100dvh - var(--hero-safe-top,10px) - 96svh))
+ }
+}
