@@ -2088,6 +2088,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  button.className='photoAction';button.textContent='Save or share image';
  if(section===screenUnwrap)button.id='friendImage';
  section.querySelector('.stationery-card').after(button);
+ if(section===screenUnwrap)continue; // Recipient sharing is a direct copy action.
  button.onclick=async()=>{
   if(popup.open)return;
   const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:cardData();
@@ -2994,7 +2995,19 @@ quizLabel(friendImage,'Share');
 quizLabel(btnCopyResult,'Copy message');
 styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax');
 friendImage.classList.add('send-primary');
-friendImage.setAttribute('aria-haspopup','dialog');
+friendImage.onclick=()=>{
+ const data=state.unwrapData;
+ if(!data)return;
+ const fromPreview=state.cameFromBuilder;
+ const url=receivedCardLink(data,location.pathname,location.hash,fromPreview);
+ // The original recipient link is known to work; do not re-encode it.
+ if(fromPreview&&needsCardFile(url)){
+  showNearbyFeedback(friendImage,'This card is too long to copy as a link. Return to the editor to save the card file.');
+  return;
+ }
+ const message=fromPreview&&applied?'Link copied without the photo':'Card link copied!';
+ copyText(url,message,friendImage,()=>window.xmasMeasure?.('card_link_copied'));
+};
 const dockReplay=makeClueButton('Replay',replayRecipientCard,'recipient-dock-replay');
 dockReplay.innerHTML=friendReplay.querySelector('svg').outerHTML+'<span></span>';
 quizLabel(dockReplay.lastElementChild,'Replay');
@@ -3012,8 +3025,9 @@ const dockSave=makeClueButton('Save',async()=>{
   imageLink.href=url;imageLink.download='Christmas-Card.png';imageLink.hidden=true;
   document.body.append(imageLink);imageLink.click();imageLink.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
+  showNearbyFeedback(dockSave,'PNG download started');
  }catch{
-  if(state.unwrapData===data)showToast(uiPhrase('Could not save the image. Try again.'));
+  if(state.unwrapData===data)showNearbyFeedback(dockSave,'Could not save the image. Try again.');
  }finally{
   dockSave.disabled=false;dockSave.removeAttribute('aria-busy');quizLabel(dockSave.lastElementChild,'Save');
  }

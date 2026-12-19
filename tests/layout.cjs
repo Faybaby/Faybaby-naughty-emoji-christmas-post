@@ -153,6 +153,11 @@ for(const page of [html,offline]){
  a(page.includes("endCard(false)&&fromHero)showScreen('hero')"));
  a(page.includes("pictureActions.after(btnCopyResult)"));
  a(page.includes("friendRow.replaceChildren(friendVoice,dockSave,btnRoastBack,dockReplay,friendImage)"));
+ a(!page.includes("friendImage.setAttribute('aria-haspopup','dialog')"));
+ const copyActions=[],previewState={unwrapData:{},cameFromBuilder:false};
+ const shareScope={friendImage:{},state:previewState,location:{pathname:'/share/rabbit/',hash:'#card=Test_01'},receivedCardLink:(data,path,hash,preview)=>preview?'https://animatedxmascards.com/c/#card=Fresh':'https://animatedxmascards.com'+path+hash,needsCardFile:()=>false,applied:null,showNearbyFeedback(){throw Error('unexpected feedback')},copyText:(url,msg)=>copyActions.push([url,msg])};
+ vm.runInNewContext(segment(page,'friendImage.onclick=()=>{','const dockReplay=')+';friendImage.onclick();state.cameFromBuilder=true;friendImage.onclick();',shareScope);
+ a.deepEqual(copyActions,[['https://animatedxmascards.com/share/rabbit/#card=Test_01','Card link copied!'],['https://animatedxmascards.com/c/#card=Fresh','Card link copied!']]);
  a(page.includes("friendLeft.replaceChildren(btnBackToBuilder)"));
  a(page.includes("friendLeft.replaceChildren(friendReplay)"));
  a(page.includes("styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax')"));

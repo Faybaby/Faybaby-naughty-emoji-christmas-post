@@ -149,6 +149,8 @@ Landscape|横版|横向き|Horizontal
 Card layout|贺卡方向|カードの向き|Orientación de la tarjeta
 Replay|重播|もう一度|Repetir
 Save|保存|保存|Guardar
+PNG download started|已开始下载图片|PNGのダウンロードを開始しました|Descarga de PNG iniciada
+This card is too long to copy as a link. Return to the editor to save the card file.|贺卡太长，无法可靠地复制链接。请返回制作页保存贺卡文件。|カードが長すぎてリンクをコピーできません。編集画面に戻ってファイルを保存してください。|La tarjeta es demasiado larga para copiarla como enlace. Vuelve al editor para guardar el archivo.
 Saving…|正在保存…|保存中…|Guardando…
 Could not save the image. Try again.|图片没能保存，请再试一次。|画像を保存できませんでした。もう一度お試しください。|No se pudo guardar la imagen. Inténtalo de nuevo.
 Preview|预览|プレビュー|Vista previa
