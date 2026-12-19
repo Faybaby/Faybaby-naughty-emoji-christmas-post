@@ -32,7 +32,7 @@ function paintLocalizedInterface(){
    '#screen-builder','#editorDock','#screen-result button:not(.emoji-chip)',
    '#btn-result-home','#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
    '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn','#folio-read-letter',
-   '#spell button','#toast','#album','.xmas-sfx','#picture .picture-actions'
+   '#spell button','#toast','#album','.xmas-sfx','#picture .picture-actions','#picture .creator-share-settings'
  ];
  document.querySelectorAll(roots.join(',')).forEach(element=>{
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
@@ -71,6 +71,7 @@ function paintLocalizedInterface(){
 }
 let languageScreen='hero';
 function sharedControlsHome(){
+ if(languageScreen==='unwrap'&&state.cameFromBuilder)return document.querySelector('.friend-preview-header');
  return (languageScreen==='hero'||languageScreen==='result'||languageScreen==='builder')?document.getElementById(languageScreen+'-preferences')||document.body:document.body;
 }
 function syncLanguagePlacement(screen){

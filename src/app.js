@@ -315,7 +315,7 @@
       let silentOpen=false;const resultScratch = createScratchController(resultScratchCanvas, () => {
         const role = ROLES[state.role] || ROLES.bestie;
         screenResult.classList.remove("locked");resultScratchStatus.textContent = '🎉 Revealed! Ready to send';
-        btnResultPeek.textContent = 'Add foil';
+        quizLabel(btnResultPeek,'Reveal');
         if (!silentOpen)christmasMusic.openedAfter(celebrateLandedCard(resultCard,screenResult,role.confettiColors));
       });
 
@@ -671,19 +671,19 @@ const desktopLayout=matchMedia('(min-width: 768px), (min-width: 520px) and (orie
 let wide=desktopLayout.matches,manualLayout=null;
 const switcher=document.createElement('div');switcher.id='layoutSwitch';
 switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Card layout');
-switcher.innerHTML='<button>Auto</button><button>Portrait</button><button>Landscape</button>';
-btnResultHome.after(switcher);
+switcher.innerHTML='<button type="button">Portrait</button><button type="button">Landscape</button>';
+screenResult.querySelector('.result-toolbar').after(switcher);
 function formatCard(v){
  wide=!!v;
  document.body.classList.toggle('wide',wide);
- [...switcher.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(manualLayout===null?0:1+Number(wide))));
+ [...switcher.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(wide)));
  fitVisibleText();
 }
 function fitDevice(){
  if(document.getElementById('folio')?.open)return;
  formatCard(manualLayout??desktopLayout.matches);
 }
-[...switcher.children].forEach((button,i)=>button.onclick=()=>{manualLayout=[null,false,true][i];fitDevice()});
+[...switcher.children].forEach((button,i)=>button.onclick=()=>{manualLayout=Boolean(i);fitDevice()});
 desktopLayout.addEventListener('change',fitDevice);
 addEventListener('resize',fitVisibleText);
 document.fonts.addEventListener('loadingdone',fitVisibleText);
@@ -1270,7 +1270,7 @@ function renderResult(opening=false) {
           resultRefBadge.classList.add('hidden');
         }
         resultScratchStatus.textContent = '✨ Scratch the foil with your finger';
-        btnResultPeek.textContent = 'Reveal';
+        quizLabel(btnResultPeek,'Reveal');
 
         resultCard.classList.remove('asking','solved');
         resultCard.querySelector('.riddle')?.remove();
@@ -1286,6 +1286,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
+ document.body.classList.toggle('card-result-stage',name==='result');
  if(name==='hero'||name==='builder')christmasMusic.opened();
  syncLanguagePlacement(name);
  heroCoversActive=name==='hero';
@@ -1493,6 +1494,15 @@ function previewCard(from,event,data=cardData()){
       // =========================================================
       const popup=document.querySelector('#picture'), photo=popup.querySelector('img'), save=popup.querySelector('a'), send=popup.querySelector('#sendPNG'), note=popup.querySelector('.picture-note');
 const saveCardFile=popup.querySelector('#savePictureCard'),pictureStatus=popup.querySelector('#picture-status'),pictureCopyLink=popup.querySelector('#pictureCopyLink');
+const pictureActions=popup.querySelector('.picture-actions'),pictureHeading=popup.querySelector('b');
+pictureHeading.id='picture-heading';
+const shareSettings=document.createElement('div');shareSettings.className='creator-share-settings';shareSettings.hidden=true;
+const openingRow=document.createElement('div');openingRow.className='creator-opening-row';
+const openingTitle=document.createElement('span'),changeOpening=document.createElement('button');changeOpening.type='button';changeOpening.setAttribute('aria-haspopup','dialog');
+openingRow.append(openingTitle,changeOpening);shareSettings.append(openingRow);pictureHeading.after(shareSettings);
+const openingNames={envelope:'Classic envelope',ring:'Ring shuffle',shuffle:'Accordion shuffle',direct:'Show the cover'};
+const openingName=data=>openingNames[data?.opening]||openingNames.envelope;
+function updateShareOpening(){openingTitle.textContent=uiPhrase('Opening')+': '+uiPhrase(openingName(pictureData))}
 const animateButton=popup.querySelector('#makeCardVideo'),clipPlayer=popup.querySelector('#cardVideoPreview'),
  clipSave=popup.querySelector('#saveCardVideo'),clipProgress=popup.querySelector('#cardVideoProgress');
 let videoJob=null,clipUrl=null;
@@ -1545,15 +1555,24 @@ pictureCopyLink.onclick=()=>{
   return;
  }
  const copy=url=>copyText(url,'Card link copied!',pictureCopyLink,()=>{
-  quizLabel(pictureStatus,'Card link copied!');window.xmasMeasure?.('card_link_copied');
+  quizLabel(pictureStatus,'Card link copied!');if(popup.classList.contains('creator-share'))quizLabel(pictureCopyLink,'Link copied!');window.xmasMeasure?.('card_link_copied');
  });
  if(applied&&(!pictureIsRecipient||state.cameFromBuilder)&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
- if(pictureIsRecipient){copy(url);return}
+ if(pictureIsRecipient||popup.classList.contains('creator-share')){copy(url);return}
  chooseOpening(data,'Copy link',chosen=>{
   const selected=getCurrentCardUrl(chosen);
   if(needsCardFile(selected))quizLabel(pictureStatus,longCardFileNote);else copy(selected);
  },{onSelect:opening=>{state.opening=opening},onFormat:format=>{state.foldFormat=format}});
 };
+changeOpening.onclick=()=>{
+ const initial=pictureData;if(!initial)return;
+ chooseOpening(initial,'Apply',chosen=>{
+  pictureData=chosen;state.opening=chosen.opening;state.foldFormat=chosen.foldFormat;
+  releaseCardVideo();updateShareOpening();quizLabel(pictureCopyLink,'Copy interactive link');
+  if(file&&save.href)photo.hidden=false;
+ },{creator:true,preview:(draft,event)=>{popup.close();previewCard('result',event,draft)}});
+};
+document.addEventListener('xmas-language-change',()=>{if(popup.open&&popup.classList.contains('creator-share'))updateShareOpening();updateFriendPreviewHeading()});
 popup.onclose=()=>{
  pictureRequest++;pictureFailed=false;
  releaseCardVideo();
@@ -1574,14 +1593,16 @@ send.onclick=async()=>{
 saveCardFile.onclick=()=>{
  const picture=pictureData;
  if(!picture)return;
- chooseOpening(picture,'Save card file',async data=>{
+ const download=async data=>{
   saveCardFile.disabled=true;
   try{
    const ok=await downloadInteractiveCard(data,'Holiday-Card.html');
    if(pictureData===picture)quizLabel(pictureStatus,ok?'Card file saved. Open it in a browser.':'Could not save the card file. Try again.');
   }catch{if(pictureData===picture)quizLabel(pictureStatus,'Could not save the card file. Try again.')}
   finally{saveCardFile.disabled=false}
- });
+ };
+ if(popup.classList.contains('creator-share'))void download(picture);
+ else chooseOpening(picture,'Save card file',download);
 };
 const byId=id=>document.getElementById(id), chooser=byId('coverFile'),cropBox=byId('cropBox'),crop=byId('cropImage'),brush=crop.getContext('2d'),zoom=cropBox.querySelector('[type=range]'),greeting=cropBox.querySelector('[type=checkbox]');
 
@@ -2038,6 +2059,15 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
   const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:cardData();
   const request=++pictureRequest;
   pictureData=data;pictureIsRecipient=section===screenUnwrap;pictureFailed=false;
+  const creator=section===screenResult||section===screenUnwrap&&state.cameFromBuilder;
+  popup.classList.toggle('creator-share',creator);shareSettings.hidden=!creator;
+  popup.setAttribute('aria-labelledby',pictureHeading.id);
+  quizLabel(pictureHeading,creator?'Share your card':'Save or share');
+  if(creator){pictureHeading.tabIndex=-1;pictureHeading.setAttribute('autofocus','')}
+  else{pictureHeading.removeAttribute('tabindex');pictureHeading.removeAttribute('autofocus')}
+  if(creator){shareSettings.prepend(pictureCopyLink);quizLabel(pictureCopyLink,'Copy interactive link');quizLabel(changeOpening,'Change');updateShareOpening()}
+  else{pictureActions.insertBefore(pictureCopyLink,clipSave);quizLabel(pictureCopyLink,'Copy link')}
+  changeOpening.hidden=pictureIsRecipient;
   photo.hidden=true;
   quizLabel(pictureStatus,'Preparing image…');
   quizLabel(note,'The PNG is a still image. The card file keeps the interactive card.');
@@ -2058,8 +2088,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
 
 }
 
-btnResultHome.parentNode.append(btnResultPeek);
-document.body.append(btnResultHome);
+
 const exportRow=document.createElement('div');
 exportRow.className='exportRow';
 btnResultCopy.before(exportRow);
@@ -2498,7 +2527,7 @@ function speakLetter(){
   },failedClip);
  }catch{blocked()}
 }
-modes.forEach((b,i)=>b.onclick=()=>{if(turning||voiceEntrance)return;prepareNarrator();clearHowlerShards();selection=i;styleVoice(i);speakLetter()});
+modes.forEach((b,i)=>b.onclick=()=>{if(turning||voiceEntrance)return;prepareNarrator();clearHowlerShards();selection=i;if(voiceCardOwner)talking.classList.add('voice-chosen');styleVoice(i);speakLetter()});
 play.onclick=()=>{if(progress<1||turning||voiceEntrance)return;if(spell.classList.contains('live'))halt();else{prepareNarrator();clearHowlerShards();speakLetter()}};
 spell.onclose=()=>{
  cancelAnimationFrame(paperFlight);voiceEntrance=false;clearHowlerShards();releaseLook();halt();clearVoicePortrait();voiceCardData=null;
@@ -2556,6 +2585,8 @@ function renderUnwrap() {
         unwrapScratchHelper.classList.remove('hidden');
         unwrapRevealedArea.classList.add('hidden');
         unwrapBackEditWrap.classList.toggle('hidden', !state.cameFromBuilder);
+        screenUnwrap.classList.toggle('friend-preview',state.cameFromBuilder);
+        updateFriendPreviewHeading();
         btnBackToBuilder.querySelector('[data-back-label]').textContent=uiPhrase(state.previewFrom==='builder'?'Back to editor':'Back to card');
 
         unwrapCard.classList.remove('asking','solved');
@@ -2667,14 +2698,7 @@ function renderUnwrap() {
       });
 
       btnResultPeek.addEventListener('click', () => {
-        const role = ROLES[state.role] || ROLES.bestie;
-        if (resultScratch.isRevealed()) {
-          screenResult.classList.add('locked');scratchMode=true;resultScratch.paintFoil(role.foilColors);
-          resultScratchStatus.textContent = '✨ Scratch the foil with your finger';
-          btnResultPeek.textContent = 'Reveal';
-        } else {
-          resultScratch.forceReveal();
-        }
+        if(screenResult.classList.contains('locked')&&!resultScratch.isRevealed())resultScratch.forceReveal();
       });
 
       btnResultCopy.addEventListener('click',shareCard);
@@ -2774,19 +2798,21 @@ directEmoji.onkeydown=e=>{if(snapshot&&e.key==='Enter'){e.preventDefault();direc
 function beginCard(){
         window.xmasMeasure?.('card_start');
  stopPencilPreview?.();
- if(!screenHero.classList.contains('hidden')){
+ const fromHero=!screenHero.classList.contains('hidden');
+ if(fromHero){
   drawStationery();
   newDelivery(state.role);
   showScreen('result');
  }
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
  const values=[resultRoleHeading.textContent,state.message.trim()||resultMessageDisplay.textContent.slice(1,-1),state.sender.trim()||ROLES[state.role].defaultSign];
- snapshot={applied,design,original:{...state,emojis:[...state.emojis]}};
+ snapshot={applied,design,fromHero,original:{...state,emojis:[...state.emojis]}};
  updateBookTools();activeText=storedRange=null;
  screenResult.classList.add('writing');
  editorHeader.append(btnResultCustomize);
- btnResultCustomize.textContent='Done';
+ btnResultCustomize.textContent=uiPhrase('Done');
  resetClueEditor();
+ draftFoil.checked=scratchMode;
  renderBuilder();
  paintDraft(values);
  lift();
@@ -2816,6 +2842,7 @@ function syncDraft(){
    return false;
   }
   state.clue=clue;
+  scratchMode=draftFoil.checked;
   if(state.message!==texts[1])state.ref='';
   [state.recipient,state.message,state.sender]=texts;
   if(state.recipient===ROLES[state.role].toLabel.replace('To:', 'To'))state.recipient='';
@@ -2839,7 +2866,7 @@ function endCard(save){
  return true
 }
 document.body.append(cropBox);btnResultCustomize.onclick=()=>snapshot?endCard(true):beginCard();
-cancel.onclick=()=>endCard(false);
+cancel.onclick=()=>{const fromHero=snapshot?.fromHero;if(endCard(false)&&fromHero)showScreen('hero')};
 
       btnResultPreview.addEventListener('click',event=>previewCard('result',event));
 
@@ -2869,10 +2896,14 @@ function styleGiftAction(button,text){
  quizLabel(button.lastElementChild,text);
 }
 const previousActions=btnResultRedraw.parentElement;
-const cardActions=makeCardActions({id:'result-action-panel',label:'More',items:[[btnResultPreview,replay,btnResultPeek],[btnResultCopy]]});
 /* @embed result-wax-seal.js */
 styleWaxRedraw(btnResultRedraw);
-row.append(btnResultRedraw,imageButton,cardActions);
+btnResultPreview.className='result-preview-direct';
+btnResultPreview.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.7-6.5 10-6.5 10 6.5 10 6.5-3.7 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg><span></span>';
+quizLabel(btnResultPreview.lastElementChild,'Preview');
+row.append(btnResultRedraw,btnResultPreview,imageButton);
+imageButton.setAttribute('aria-haspopup','dialog');
+replay.remove();
 imageButton.classList.add('send-primary');
 previousActions.remove();exportRow.remove();
 
@@ -2883,6 +2914,10 @@ function receivedCardLink(data,path,hash,preview){
  return getCurrentCardUrl(data);
 }
 const friendRow=byId('recipient-actions');
+const friendHeader=document.createElement('div');friendHeader.className='friend-preview-header';
+const friendCaption=document.createElement('p');friendCaption.className='friend-preview-caption';
+friendHeader.append(friendCaption);screenUnwrap.prepend(friendHeader);
+function updateFriendPreviewHeading(){friendCaption.textContent=uiPhrase('Friend view')+' · '+uiPhrase(openingName(state.unwrapData))}
 const friendVoice=screenUnwrap.querySelector('.voice-wand');
 const friendImage=byId('friendImage');
 const friendCopy=makeClueButton('Copy link',()=>{

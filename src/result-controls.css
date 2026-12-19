@@ -1,12 +1,6 @@
 /* The card is the focal point. Its layout and the creator's preferences stay above it. */
 #screen-result .result-toolbar{display:grid;grid-template-columns:1fr auto 1fr;
  grid-template-areas:"back layout prefs";align-items:center;gap:8px;margin:0 0 14px}
-body > #btn-result-home{
- position:fixed;top:var(--lang-top,max(6px,env(safe-area-inset-top)));
- left:max(10px,env(safe-area-inset-left));z-index:45;min-height:44px;
-}
-body:not(:has(#screen-result:not(.hidden,.writing))) > #btn-result-home{display:none}
-.result-toolbar #layoutSwitch{grid-area:layout;margin:0;justify-self:center}
 #result-preferences{grid-area:prefs;display:flex;align-items:center;gap:5px;justify-self:end}
 #result-preferences #globalLanguage{position:relative;inset:auto;z-index:2}
 #result-preferences #globalLanguage .xmas-language::before{inset:0}
@@ -119,8 +113,8 @@ body:not(:has(#screen-result:not(.hidden,.writing))) > #btn-result-home{display:
 #screen-result:not(.writing) .editRow :is(button,summary):focus-visible{outline-offset:-2px}
 
 /* A real button with an overhanging, hand-sculpted wax seal. DOM order matches
-   what visitors see: edit, voice, redraw, save/share, more. */
-#screen-result:not(.writing) .editRow:has(>.dock-wax-slot){margin-top:24px;overflow:visible}
+   what visitors see: edit, voice, redraw, preview, share. */
+#screen-result:not(.writing) .editRow:has(>.dock-wax-slot){margin-top:26px;overflow:visible}
 #screen-result:not(.writing) .editRow>.dock-wax-slot{
  --dock-wax-size:clamp(46px,14vw,56px);
  padding-top:36px;overflow:visible;
@@ -151,18 +145,86 @@ body:not(:has(#screen-result:not(.hidden,.writing))) > #btn-result-home{display:
  #screen-result:not(.writing) .editRow>.dock-wax-slot .dock-wax-seal{transition:none}
 }
 
-/* Follow the reference: one painted accent (the wax), with four quiet gold controls. */
-#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>:is(button,.result-more>summary){
+/* Follow the reference: the wax is the only red action; champagne gold marks the share exit. */
+#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>button{
  color:#dacba8;font-weight:500
 }
 #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>:is(.dock-wax-slot,.send-primary){
  color:#f8e2aa;font-weight:700
 }
 #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary{
- --action-icon:#f8e2aa;
+ --action-icon:#122920;
+ color:#122920;
  --action-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V3m-4 4 4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E");
- background:transparent;box-shadow:none
+ background:linear-gradient(180deg,#f8e5b5,#e6c782);box-shadow:inset 0 1px #fff4d4
 }
 @media(hover:hover){
- #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#295046;filter:none}
+ #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#f6dfaa;filter:none}
 }
+
+#screen-result.writing .editRow>.result-preview-direct{display:none}
+#screen-result:not(.locked) #btn-result-peek{display:none}
+#screen-result.locked:not(.writing) .editRow{display:none}
+#screen-result .desk-foil-option{
+ display:inline-flex;align-items:center;gap:8px;min-height:44px;
+ padding:3px 8px;color:#f4e5be;font:600 13px/1.2 system-ui;cursor:pointer
+}
+#screen-result .desk-foil-option input{width:17px;height:17px;accent-color:#f6dfaa}
+
+/* Creator preview and editor linen stage. This does not change the public recipient. */
+body.card-result-stage{background:radial-gradient(ellipse at 50% 28%,#123428,#0a2018 78%)}
+html[data-xmas-theme=day] body.card-result-stage{background:#f7efdc}
+#screen-result .result-toolbar,
+#screen-result.writing .result-toolbar{
+ position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-areas:none;gap:8px;align-items:center;
+ margin:0 0 10px;padding:6px 0;background:#102b22;
+}
+#screen-result #btn-result-home{position:static;min-height:44px;grid-area:auto;justify-self:start;margin:0}
+#screen-result:not(.writing) .result-toolbar #result-preferences{grid-area:auto}
+#screen-result.writing .result-toolbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#screen-result.writing :is(#result-preferences,#btn-result-home){display:none}
+#screen-result:not(.writing) #result-edit-title{display:none}
+#result-edit-title{font:700 clamp(15px,4vw,20px)/1.2 Georgia,serif;text-align:center;color:#f4e5be;margin:0}
+#screen-result.writing .result-toolbar #btn-result-customize{
+ justify-self:end;background:linear-gradient(#f8e5b5,#e6c782);color:#122920
+}
+#screen-result .result-toolbar :is(#btn-result-home,#undoCard){color:#f4e5be}
+#screen-result:not(.writing) #layoutSwitch{
+ display:flex;gap:4px;align-items:center;margin:0 auto 12px;padding:3px;border-radius:999px;
+ background:rgba(244,229,190,.08);border:1px solid rgba(244,229,190,.16)
+}
+#screen-result #layoutSwitch button{
+ min-height:32px;padding:5px 12px;color:#f4e5be;background:transparent;font-size:13px
+}
+#screen-result #layoutSwitch button::before{content:'';display:block;width:9px;height:13px;border:1.3px solid;border-radius:2px}
+#screen-result #layoutSwitch button:last-child::before{width:14px;height:9px}
+#screen-result #layoutSwitch [aria-pressed=true]{color:#fff4d7;background:rgba(244,229,190,.22)}
+#screen-result #editorDock .desk-tools button[aria-expanded=true]{color:#f6dfaa;background:#f6dfaa20}
+html[data-xmas-theme=day] #screen-result .result-toolbar{background:#f7efdc}
+html[data-xmas-theme=day] #screen-result :is(.result-toolbar #btn-result-home,.result-toolbar #undoCard,#result-edit-title){color:#183629}
+html[data-xmas-theme=day] #screen-result:not(.writing) #layoutSwitch{background:#1836290c;border-color:#1836292b}
+html[data-xmas-theme=day] #screen-result #layoutSwitch button{color:#183629}
+html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{background:#18362924}
+#screen-result:not(.writing) .editRow>.voice-chosen,
+#screen-result:not(.writing) .editRow>.voice-chosen svg{color:#86efac}
+
+/* Creator's friend-view sample: real playback, but the controls don't cover the sender. */
+.friend-preview-header{display:none}
+#screen-unwrap.friend-preview .friend-preview-header{
+ position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+ gap:4px 10px;margin:0 0 8px;padding:4px 0;background:#102b22;color:#f4e5be
+}
+#screen-unwrap.friend-preview .friend-preview-caption{flex:1 1 130px;margin:0;font:650 13px/1.3 system-ui}
+#screen-unwrap.friend-preview .friend-preview-header #globalLanguage{position:relative;inset:auto;margin-left:auto}
+#screen-unwrap.friend-preview #unwrap-music-tools{margin:0 0 10px}
+#screen-unwrap.friend-preview #unwrap-music-tools>span{display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#screen-unwrap.friend-preview:not(.locked) #recipient-actions{
+ max-width:600px;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:3px;padding:5px;border-radius:18px;background:#173831;border:1px solid #e9ce9666
+}
+#screen-unwrap.friend-preview #recipient-actions>button{width:100%}
+#screen-unwrap.friend-preview #btn-back-to-builder{
+ min-height:44px;background:linear-gradient(#f8e5b5,#e6c782);color:#122920;border-color:transparent
+}
+html[data-xmas-theme=day] #screen-unwrap.friend-preview .friend-preview-header{background:#f7efdc;color:#183629}

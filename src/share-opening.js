@@ -1,9 +1,10 @@
 // Ask only when sending an interactive card. Keep the final action inside
 // the submit gesture so mobile share sheets and the clipboard stay available.
-function chooseOpening(data,action,send,{onSelect,onFormat,preview,note}={}){
+function chooseOpening(data,action,send,{onSelect,onFormat,preview,note,creator=false}={}){
  if(document.getElementById('share-opening'))return;
  const dialog=document.createElement('dialog');
  dialog.id='share-opening';
+ if(creator)dialog.classList.add('creator-opening');
  dialog.setAttribute('aria-labelledby','opening-title');
  dialog.innerHTML=`<form>
   <h2 id="opening-title"></h2>
@@ -88,13 +89,13 @@ function chooseOpening(data,action,send,{onSelect,onFormat,preview,note}={}){
   form.lastElementChild.before(hint);
  }
  const cancel=form.querySelector('[type=button]');
- cancel.textContent=uiPhrase('Cancel');
+ cancel.textContent=uiPhrase(creator?'Back':'Cancel');
  cancel.onclick=()=>dialog.close();
  const copy=form.querySelector('[type=submit]');
  copy.textContent=uiPhrase(action);
  if(preview){
   const demo=document.createElement('button');demo.type='button';demo.className='opening-preview-action';
-  demo.textContent=uiPhrase('Preview this opening');
+  demo.textContent=uiPhrase(creator?'Preview opening':'Preview this opening');
   demo.onclick=event=>{
    const opening=form.elements.opening.value;
    onSelect?.(opening);

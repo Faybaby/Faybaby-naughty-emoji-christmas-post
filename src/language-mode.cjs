@@ -129,6 +129,17 @@ More actions|更多操作|その他の操作|Más acciones
 Save or share|保存图片|画像を保存|Guardar imagen
 More|更多|その他|Más
 Save & share|保存／分享|保存・共有|Guardar y compartir
+Share your card|分享贺卡|カードを共有|Compartir tarjeta
+Copy interactive link|复制互动链接|カードリンクをコピー|Copiar enlace interactivo
+Link copied!|链接已复制！|リンクをコピーしました|¡Enlace copiado!
+Opening|开场动画|オープニング|Apertura
+Change|更换|変更|Cambiar
+Apply|应用|適用|Aplicar
+Back|返回|戻る|Volver
+Preview opening|预览开场|オープニングを確認|Ver la apertura
+Friend view|朋友视角|受け取り側の表示|Vista del destinatario
+Preview|预览|プレビュー|Vista previa
+Scratch-off gold foil|金箔刮刮乐|スクラッチ金箔|Lámina dorada para rascar
 Share|分享|共有|Compartir
 Redraw|重抽|引き直す|Volver a sacar
 Voice|语音|音声|Voz

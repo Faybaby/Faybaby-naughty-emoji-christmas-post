@@ -121,3 +121,44 @@ html:has(#share-opening[open]){overflow:hidden}
 #result-card.portrait-tape-measure .post-frame .post-emoji:not(:empty){
  width:var(--portrait-tape-width,48%);max-width:88%;font-size:6.45cqw;
 }
+
+/* Only the creator and their friend-view simulation use this sharing sheet. */
+#picture.creator-share{
+ box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-height:min(90dvh,720px);overflow:auto;
+ padding:18px;background:linear-gradient(#132f25,#0e241c);color:#f4e5be;border:1px solid #f4e5be29;
+ border-radius:22px;box-shadow:0 20px 64px #05161088;overscroll-behavior:contain;text-align:start
+}
+#picture.creator-share::backdrop{background:#061610b8}
+#picture.creator-share #picture-heading{display:block;padding-inline-end:42px;font:700 clamp(20px,5vw,25px)/1.25 Georgia,serif}
+#picture.creator-share form button{
+ float:right;display:grid;place-items:center;width:36px;height:36px;color:#f4e5be;
+ border:1px solid #f4e5be38;border-radius:50%;background:#ffffff0c
+}
+#picture.creator-share :focus:not(:focus-visible){outline:none}
+#picture.creator-share :focus-visible{outline:2px solid #f6dfaa;outline-offset:2px}
+#picture.creator-share .creator-share-settings{display:grid;margin-top:16px;gap:10px}
+#picture.creator-share .creator-opening-row{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:0 10px;background:#ffffff08;border:1px solid #f4e5be29;border-radius:12px;
+ font:600 13px/1.3 system-ui;min-height:44px
+}
+#picture.creator-share #pictureCopyLink{
+ min-height:46px;width:100%;border:0;border-radius:999px;
+ background:linear-gradient(#f8e5b5,#e6c782);color:#122920;font:700 15px/1.2 system-ui;padding:8px
+}
+#picture.creator-share .creator-opening-row button{min-height:44px;color:#f6dfaa;font-weight:650}
+#picture.creator-share .creator-opening-row button[hidden]{display:none}
+#picture.creator-share img{max-height:min(28dvh,240px);display:block;margin:10px auto;max-width:100%;object-fit:contain}
+#picture.creator-share img[hidden]{display:none}
+#picture.creator-share .picture-note,#picture.creator-share #picture-status{color:#eadcbf}
+#picture.creator-share .picture-actions>:is(a,button){
+ background:#ffffff09;color:#f4e5be;border:1px solid #f4e5be36;border-radius:12px
+}
+#picture.creator-share .picture-actions>:is(a,button):hover:not(:disabled){background:#ffffff15}
+#picture.creator-share #savePictureCard{order:4}
+#picture.creator-share #makeCardVideo{order:3}
+#picture.creator-share .picture-actions #saveCardVideo{order:5}
+#share-opening.creator-opening{background:#fbf4e4;color:#183629}
+#share-opening.creator-opening label:has(:checked){background:#e2efe6;border-color:#183629;box-shadow:none}
+#share-opening.creator-opening input{accent-color:#183629}
+#share-opening.creator-opening .opening-preview-action{text-decoration:none}

@@ -140,7 +140,13 @@ for(const page of [html,offline]){
  a(!page.match(/<div class="intro">[\s\S]*?<\/div>/)[0].includes('xmas-settings'));
  a(page.includes("syncLanguagePlacement(name)"));
  a(page.includes('id="result-preferences"><button'));
- a(page.includes("items:[[btnResultPreview,replay,btnResultPeek],[btnResultCopy]]"));
+ a(!page.includes("id:'result-action-panel'"));
+ a(page.includes("draftFoil.checked=scratchMode")&&page.includes("scratchMode=draftFoil.checked"));
+ a(page.includes("quizLabel(btnResultPreview.lastElementChild,'Preview')"));
+ a(page.includes("screenResult.querySelector('.result-toolbar').after(switcher)"));
+ a(page.includes("pictureIsRecipient||popup.classList.contains('creator-share')"));
+ a(page.includes("classList.toggle('friend-preview',state.cameFromBuilder)"));
+ a(page.includes("endCard(false)&&fromHero)showScreen('hero')"));
  a(page.includes("friendRow.append(friendVoice,friendImage,btnRoastBack,friendActions)"));
  a(page.includes("items:[[friendReplay],[friendCopy,btnCopyResult]]"));
  a(page.includes("#screen-unwrap.locked .editRow{display:none}"));
@@ -150,7 +156,7 @@ for(const page of [html,offline]){
  a.equal(forward({},'/c/','#card=Test_01',true),'fresh-link');
  a.equal(forward({},'/c/','#card=no/longer-valid',false),'fresh-link');
  a(!page.includes("function resultMenu("));
- a(page.includes("row.append(btnResultRedraw,imageButton,cardActions)"), "redraw is centered before share and more");
+ a(page.includes("row.append(btnResultRedraw,btnResultPreview,imageButton)"), "redraw is centered before preview and share");
  a(page.includes("result-action-circle"));
  a(page.includes("grid-template-columns:repeat(var(--card-action-count,5),minmax(0,72px))"));
  a(!page.includes(".result-more{display:none}"));
@@ -229,9 +235,6 @@ for(const page of [html,offline]){
  a(page.includes('christmasMusic.voice(true)'));
  a(page.includes('christmasMusic.voice(false)'));
  a(page.includes('source=null;finished()'));
- a(page.includes('document.body.append(btnResultHome)'));
- a(/body > #btn-result-home\{[\s\n]*position:fixed;top:var\(--lang-top/.test(page));
- a(page.includes('body:not(:has(#screen-result:not(.hidden,.writing))) > #btn-result-home{display:none}'));
  a(page.includes("'#btn-result-home','#screen-unwrap button'"));
  a(page.includes('if(voiceReturnFolio&&folio.open)folioRead.focus'));
  a(page.includes("if(voiceSpent){originCard.style.visibility='';spell.close();return}"));
@@ -405,7 +408,7 @@ for(const page of [html,offline]){
   a.deepEqual(JSON.parse(Buffer.from(new URL(url).hash.slice(6),'base64url')),JSON.parse(JSON.stringify(data)));
  }
  a(page.includes("cardActions.append(moreActions,actionPanel)"));
- a(page.includes('row.append(btnResultRedraw,imageButton,cardActions)'));
+ a(page.includes('row.append(btnResultRedraw,btnResultPreview,imageButton)'));
  const styles=vm.runInNewContext(page.slice(page.indexOf('const narrationStyles='),page.indexOf('const synth=window.speechSynthesis;'))+';({narrationStyles,styleRecording,styleDeviceReading})');
  const clips=[],voices=[];
  for(const profile of styles.narrationStyles){

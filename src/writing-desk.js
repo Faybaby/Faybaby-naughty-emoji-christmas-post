@@ -2,7 +2,8 @@
 const editorHeader=screenResult.querySelector('.result-toolbar');
 const cancel=document.createElement('button');
 cancel.id='undoCard';cancel.textContent='Cancel';
-editorHeader.prepend(cancel);
+const editTitle=document.createElement('h2');editTitle.id='result-edit-title';quizLabel(editTitle,'Edit card');
+editorHeader.prepend(cancel,editTitle);
 const desk=document.createElement('div');
 desk.id='editorDock';
 resultCard.after(desk);
@@ -45,11 +46,18 @@ applyPreset.onclick=()=>{
 document.addEventListener('xmas-language-change',()=>{
  if(!desk.querySelector('#desk-Text')?.hidden&&snapshot)refreshPresetChoices();
 });
+const foilOption=document.createElement('label');
+foilOption.className='desk-foil-option';
+const draftFoil=document.createElement('input');
+draftFoil.type='checkbox';draftFoil.id='desk-gold-foil';
+const foilLabel=document.createElement('span');
+quizLabel(foilLabel,'Scratch-off gold foil');
+foilOption.append(draftFoil,foilLabel);
 const deskItems=[
  ['Recipient','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',[roleSelect,btnDrawBlindbox]],
  ['Artwork','M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',wrapBtn],
  ['Stamp','M4 3h16v3q-3 2 0 4v4q-3 2 0 4v3H4v-3q3-2 0-4v-4q3-2 0-4zM12 7l-3 5h1l-2 4h8l-2-4h1z',stampBtn],
- ['Text','M3 8V5h12v3M9 5v14M6 19h6M14 13v-2h8v2M18 11v8M16 19h4',[bar,styleBar,btnRandomRoast,btnMovieOnly,presetPicker,builderRefBadge]],
+ ['Text','M3 8V5h12v3M9 5v14M6 19h6M14 13v-2h8v2M18 11v8M16 19h4',[bar,styleBar,btnRandomRoast,btnMovieOnly,presetPicker,foilOption,builderRefBadge]],
  ['Emoji','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9v1m6-1v1M8 14q4 6 8 0',[byId('btn-auto-encode').parentElement,emojiSlotsEl,pickerPanel,clueEditor]],
  ['Photo','M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',[byId('coverTools')]]
 ];
