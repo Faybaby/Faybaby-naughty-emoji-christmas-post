@@ -27,18 +27,18 @@
 .ax-rack-copy p.ax-rack-to{margin:0;color:var(--rack-tone);font:800 .69rem/1.18 system-ui;letter-spacing:.12em;text-transform:uppercase}
 .ax-rack-copy h3{margin:0;color:#3d271a;font:700 clamp(1.16rem,2.15vw,1.56rem)/1.06 Georgia,serif;letter-spacing:-.027em}
 .ax-rack-copy blockquote{margin:3px 0 8px;padding:0;color:#634a3b;font:italic .88rem/1.41 Georgia,serif}
-.ax-rack-actions{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px}
+.ax-rack-actions{margin-top:auto;display:grid;justify-items:start;grid-template-columns:minmax(0,1fr);gap:5px}
 .ax-rack-copy .ax-tpl-btn,.ax-rack .ax-idea-link,.ax-rack-actions .ax-idea-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:5px 8px;border:1px solid #88664170;border-radius:7px;text-decoration:none;color:#4c3826;font:750 .76rem/1.2 system-ui;transition:background .18s,translate .18s}
 .ax-rack-copy .ax-tpl-btn{gap:4px;border-color:var(--rack-tone);background:var(--rack-tone);color:#fff1d6;white-space:nowrap}
 .ax-rack-copy .ax-tpl-btn .ax-art-icon{width:16px;height:16px;border:0;background:none;color:currentColor}
 .ax-rack-copy .ax-tpl-btn .ax-art-icon svg{width:14px;height:14px}
-.ax-rack-actions button.ax-idea-link{min-height:44px;background:transparent}
+.ax-rack-actions .ax-idea-link{appearance:none;background:transparent;max-width:100%;text-align:center}
 .ax-rack-actions .ax-idea-link:hover{background:#f4d8a1}
 .ax-rack-actions :is(a,button):active{translate:0 2px}
 .ax-rack-card:focus-within .ax-rack-img{transform:translateY(1%) rotate(0deg) scale(1.055)}
 @media(hover:hover){.ax-rack-card:hover .ax-rack-img{transform:translateY(1%) rotate(0deg) scale(1.055)}.ax-rack-card:hover .ax-rack-clue{transform:rotate(0deg) translateX(-5px)}}
 @media(max-width:920px){.ax-rack-track{grid-auto-columns:calc((100% - 29px)/2.2)}}
-@media(max-width:600px){.ax-rack-track{grid-auto-columns:81%;gap:11px}.ax-rack-img{width:43%}.ax-rack-copy{padding:13px}.ax-rack-copy blockquote{font-size:.92rem}.ax-rack-actions a,.ax-rack-actions .ax-tpl-btn{min-height:44px}}
+@media(max-width:600px){.ax-rack-track{grid-auto-columns:81%;gap:11px}.ax-rack-img{width:43%}.ax-rack-copy{padding:13px}.ax-rack-copy blockquote{font-size:.92rem}.ax-rack-actions :is(.ax-idea-link,.ax-tpl-btn){min-height:44px}}
 @media(prefers-reduced-motion:reduce){.ax-rack-img,.ax-rack-seal,.ax-rack-clue,.ax-rack-actions *{transition:none!important}.ax-rack-card:hover .ax-rack-img,.ax-rack-card:focus-within .ax-rack-img{transform:rotate(-8deg) translateY(8%)}}
 .ax-showcase .ax-sample{border-color:#d7b97a70;background:linear-gradient(115deg,#2b4b3e,#17362c 63%);overflow:hidden}
 .ax-showcase .ax-sample-cover{transition:transform .36s cubic-bezier(.17,.74,.23,1)}
