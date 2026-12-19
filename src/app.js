@@ -707,9 +707,18 @@ function formatCard(v){
  [...switcher.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(wide)));
  fitVisibleText();
 }
+function recipientCardWide(data,deviceWide){
+ if(data?.auto!==true&&typeof data?.wide==='boolean')return data.wide;
+ return data?.foldFormat==='portrait'?false:deviceWide;
+}
+function activeCardWide(){
+ if(document.body.classList.contains('card-recipient-stage')&&state.unwrapData)
+  return recipientCardWide(state.unwrapData,desktopLayout.matches);
+ return manualLayout??desktopLayout.matches;
+}
 function fitDevice(){
  if(document.getElementById('folio')?.open)return;
- formatCard(manualLayout??desktopLayout.matches);
+ formatCard(activeCardWide());
 }
 [...switcher.children].forEach((button,i)=>button.onclick=()=>{manualLayout=Boolean(i);fitDevice()});
 desktopLayout.addEventListener('change',fitDevice);
@@ -1318,6 +1327,7 @@ function renderResult(opening=false) {
       function showScreen(name,opening=false) {
  document.body.classList.toggle('card-result-stage',name==='result');
  document.body.classList.toggle('card-recipient-stage',name==='unwrap');
+ if(wide!==activeCardWide())fitDevice();
  if(name==='hero'||name==='builder')christmasMusic.opened();
  syncLanguagePlacement(name);
  heroCoversActive=name==='hero';
@@ -3305,7 +3315,7 @@ function finishFold({forVoice=false,readFull=false}={}){
  card.classList.remove('asking','solved');card.querySelector('.riddle')?.remove();
  sec.classList.remove('locked');
  autoReveal(ctx.friend);
- if(wide!==(manualLayout??desktopLayout.matches))fitDevice();
+ if(wide!==activeCardWide())fitDevice();
  syncSnow();
  if(readFull){
   const message=card.querySelector('.post-message');

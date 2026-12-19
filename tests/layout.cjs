@@ -287,6 +287,13 @@ for(const page of [html,offline]){
  a(tear[2].transform.includes('690px,-365px')&&tear.at(-1).transform.includes('1060px,462px'));
 
 
+ const layoutFromLink=vm.runInNewContext(page.slice(page.indexOf('function recipientCardWide('),page.indexOf('function activeCardWide('))+';recipientCardWide');
+ // A shared A-fold saved with auto sizing retains its portrait shape on a desktop.
+ a.equal(layoutFromLink({foldFormat:'portrait',auto:true,wide:true},true),false);
+ a.equal(layoutFromLink({foldFormat:'portrait',auto:false,wide:false},true),false);
+ a.equal(layoutFromLink({foldFormat:'portrait',auto:false,wide:true},false),true);
+ a.equal(layoutFromLink({auto:true,wide:false},true),true);
+ a.equal(layoutFromLink({auto:false,wide:true},false),true);
  const snowCode=page.slice(page.indexOf('function snowfallWeather('),page.indexOf('const spellFlakes='));
  const snow=vm.runInNewContext(snowCode+';({snowfallWeather,snowFade})');
  const light=snow.snowfallWeather(0),heavy=snow.snowfallWeather(10000),again=snow.snowfallWeather(20000);

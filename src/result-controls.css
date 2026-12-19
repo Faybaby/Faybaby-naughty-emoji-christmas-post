@@ -363,20 +363,39 @@ body:has(#picture.creator-share[open]) #screen-unwrap.recipient-redesign .editRo
 /* The card itself already shows to/from. */
 #screen-unwrap.recipient-redesign #unwrap-music-tools{display:none}
 
-/* Only the finished creator card has a viewport-pinned action tray.
-   Leave scroll room for the tray and its overhanging wax seal. */
-#screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content{
+/* Creator output and friend view share viewport gutters and dock geometry. */
+#screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content,
+#screen-unwrap.recipient-redesign:not(.locked,.hidden){
  --result-dock-bottom:max(14px,env(safe-area-inset-bottom));
- padding-bottom:calc(var(--result-dock-height,82px) + var(--result-dock-bottom) + 38px);
+ padding-bottom:calc(var(--result-dock-height,84px) + var(--result-dock-bottom) + 38px);
 }
-html body.card-result-stage #screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content>.editRow{
+html body.card-result-stage #screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content>.editRow,
+html body.card-recipient-stage #screen-unwrap.recipient-redesign:not(.locked,.hidden)>#recipient-actions{
  position:fixed;z-index:19;
  inset:auto max(16px,env(safe-area-inset-right)) var(--result-dock-bottom) max(16px,env(safe-area-inset-left));
  width:auto;max-width:448px;margin:0 auto;
 }
-html body.card-result-stage.wide #screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content>.editRow{
+html body.card-result-stage.wide #screen-result:not(.writing,.locked):not(.hidden)>.card-result-stage-content>.editRow,
+html body.card-recipient-stage.wide #screen-unwrap.recipient-redesign:not(.locked,.hidden)>#recipient-actions{
  max-width:600px;
 }
+html body.card-recipient-stage main.app-layer{
+ align-items:stretch;justify-content:flex-start;
+}
+html body.card-recipient-stage #screen-unwrap.recipient-redesign:not(.hidden){
+ display:flex;flex-direction:column;align-items:center;
+ box-sizing:border-box;width:100%;max-width:none;min-height:100dvh;margin:0;
+}
+#screen-unwrap.recipient-redesign>.friend-preview-header{
+ align-self:stretch;flex:none;width:100%;margin:0;max-width:none;
+ padding:calc(12px + env(safe-area-inset-top)) 12px 12px;
+}
+#screen-unwrap.recipient-redesign>#unwrap-card{
+ width:100%;max-width:448px;margin:8px auto 11px;
+}
+body.wide #screen-unwrap.recipient-redesign>#unwrap-card{max-width:750px}
+#screen-unwrap.recipient-redesign:not(.locked)>#unwrap-card{margin-block:auto}
+html body.card-recipient-stage #screen-unwrap.screen-enter{animation-name:resultViewportFade}
 /* A translated ancestor traps position:fixed; keep the entrance fade instead. */
 html body.card-result-stage #screen-result.screen-enter{animation-name:resultViewportFade}
 @keyframes resultViewportFade{from{opacity:0}to{opacity:1}}
