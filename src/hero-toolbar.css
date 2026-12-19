@@ -142,7 +142,7 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  content:'';inset:7px;border:1px solid #70181252;border-radius:inherit
 }
 
-/* Mobile homepage only: identical 34px faces inside adjacent 44px tap targets. */
+/* Mobile homepage only: identical 34px faces with 6px of horizontal breathing room. */
 @media(max-width:800px){
  html #screen-hero #hero-preferences{
   --hero-pref-face:#132e2a;--hero-pref-active:#264d40;--hero-pref-ink:#efd5a5
@@ -154,12 +154,12 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  html #screen-hero #hero-preferences #globalLanguage{align-items:center;gap:0}
  html #screen-hero #hero-preferences :is(.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language):not([hidden]){
   display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;
-  box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;
+  box-sizing:border-box;flex:0 0 40px;width:40px;height:44px;min-width:40px;min-height:44px;
   margin:0;padding:0;border:0!important;border-radius:50%;background:none!important;
   color:var(--hero-pref-ink)!important;box-shadow:none;line-height:1
  }
  html #screen-hero #hero-preferences :is(.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language)::after{
-  content:'';position:absolute;inset:5px;z-index:-1;border:1px solid var(--hero-control-stroke);
+  content:'';position:absolute;inset:5px 3px;z-index:-1;border:1px solid var(--hero-control-stroke);
   border-radius:50%;background:var(--hero-pref-face);pointer-events:none
  }
  html #screen-hero #hero-preferences :is(#global-christmas-music[aria-pressed=true],.xmas-language[aria-expanded=true])::after{
