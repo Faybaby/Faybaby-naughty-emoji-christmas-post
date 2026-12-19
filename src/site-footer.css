@@ -40,7 +40,7 @@
  color:var(--foot-key);text-decoration:none
 }
 .post-footer nav.post-footer-nav{
- display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr) minmax(0,.45fr);
+ display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr) minmax(max-content,.45fr);
  gap:0 5%;align-items:start
 }
 .ax-footer-home .post-footer-nav{margin-right:4.8rem}
@@ -54,7 +54,9 @@
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;
  gap:0 .7rem;margin:0;padding:0
 }
+.post-foot-group:last-child{min-width:max-content}
 .post-foot-group:last-child ul{grid-template-columns:1fr}
+.post-footer .post-foot-group:last-child a{white-space:nowrap;overflow-wrap:normal}
 .post-foot-group li{display:block;min-width:0;margin:0;padding:0;background:none;border:0}
 .post-footer .post-foot-group a{
  display:flex;align-items:center;width:fit-content;max-width:100%;min-width:44px;min-height:44px;
@@ -86,7 +88,7 @@
  .post-footer-lockup strong{font-size:1.5rem}
  .post-footer .post-footer-top{top:.5rem}
  .ax-footer-home .post-footer-nav{margin:0}
- .post-footer nav.post-footer-nav{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,.48fr)}
+ .post-footer nav.post-footer-nav{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(max-content,.48fr)}
 }
 @container directory (max-width:40rem){
  .post-footer-rule{margin-bottom:1.25rem}
