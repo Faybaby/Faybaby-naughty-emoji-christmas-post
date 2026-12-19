@@ -17,7 +17,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const bleed=18, band=222, cap=5.8;
 let W=0,H=0,D=1,N=0,p,far,mid,near,profile,depth,flakes=[],sparks=[],dust=[];
 let raf=0,last=0,t=0,shake=null,nearShift=0,farShift=0,goal=0,resizeRaf=0;
-let fog,mist;
+let fog,mist,nextGust=13+Math.random()*5;
+const shakeTime=.45;
 function seed(value){
  return ()=>{value=(Math.imul(1664525,value)+1013904223)>>>0;return value/4294967296;};
 }
@@ -179,8 +180,8 @@ function targetScroll(){
 const sample=x=>clamp(Math.round(x+bleed-nearShift),0,N-1);
 function waver(i){
  if(!shake)return 0;
- const d=Math.abs(i-shake.i)/90,age=t-shake.start;
- return d>=1||age>=.45?0:5.7*Math.sin(age*38)*(1-age/.45)**2*(.5+.5*Math.cos(Math.PI*d));
+ const d=Math.abs(i-shake.i)/shake.radius,age=t-shake.start;
+ return d>=1||age>=shakeTime?0:shake.amplitude*Math.sin(age*shake.frequency)*(1-age/shakeTime)**2*(.5+.5*Math.cos(Math.PI*d));
 }
 function surface(i){return H-band+profile[i]+waver(i);}
 function settle(i,f){
@@ -191,6 +192,38 @@ function settle(i,f){
  }
  if(sparks.length<38)sparks.push({i,age:0,r:f.r});
 }
+function startShake(i,ambient=false){
+ const radius=ambient?(W<520?46:66):90;
+ shake={i,start:t,radius,ambient,amplitude:ambient?3.4:5.7,frequency:ambient?26:38};
+ const eligible=[];
+ for(let k=Math.max(0,i-radius);k<=Math.min(N-1,i+radius);k++){
+  if(profile[k]>band-12||(ambient&&depth[k]<1.1))continue;
+  const w=.5+.5*Math.cos(Math.PI*Math.abs(k-i)/radius);
+  if(w>.12){
+   eligible.push(k);
+   depth[k]*=1-(ambient?.30:.64)*w;
+  }
+ }
+ for(let j=0;j<(ambient?7:16)&&eligible.length;j++){
+  const k=eligible[Math.floor(Math.random()*eligible.length)];
+  dust.push({x:k+nearShift-bleed,y:surface(k)-depth[k],vx:ambient?8+Math.random()*23:(Math.random()-.5)*72,vy:ambient?-6-Math.random()*19:-12-Math.random()*45,
+   r:ambient?.55+Math.random()*.85:.6+Math.random()*1.35,age:0,life:.65+Math.random()*.5});
+ }
+ if(dust.length>48)dust.splice(0,dust.length-48);
+}
+function maybeGust(){
+ if(t<nextGust||shake||document.hidden)return;
+ if(document.querySelector('dialog[open]')){nextGust=t+3;return;}
+ const left=sample(25),right=sample(W-25);
+ // Look for a snowy branch, not bare ground. Choose a different spot naturally.
+ const candidates=[];
+ for(let i=left;i<=right;i+=4){
+  if(profile[i]<band-34&&depth[i]>=1.24)candidates.push(i);
+ }
+ if(!candidates.length){nextGust=t+4+Math.random()*3;return;}
+ startShake(candidates[Math.floor(Math.random()*candidates.length)],true);
+ nextGust=t+14+Math.random()*12;
+}
 // The old homepage's two smooth cycles, now sharing the forest's collision layer.
 function classicSnow(ms,gate){
  const swell=(1-Math.cos(2*Math.PI*ms/20000))/2;
@@ -199,12 +232,13 @@ function classicSnow(ms,gate){
 }
 function draw(dt){
  t+=dt;
- if(shake&&t-shake.start>=.45)shake=null;
+ if(shake&&t-shake.start>=shakeTime)shake=null;
  const quiet=reduced.matches;
  const home=!!homeScreen&&!homeScreen.classList.contains('hidden');
  const ms=t*1000;
  const homeCount=Math.min(60,Math.max(24,Math.floor(W/26)));
  if(!quiet&&dt){
+  maybeGust();
   nearShift+=(goal*8-nearShift)*Math.min(1,dt*7);
   farShift+=(-goal*6-farShift)*Math.min(1,dt*7);
   for(let index=0;index<flakes.length;index++){
@@ -231,7 +265,7 @@ function draw(dt){
  const left=nearShift-bleed;
  if(!shake)ctx.drawImage(near,left,H-band,N,band);
  else{
-  const s=Math.max(0,Math.floor(shake.i-90)),e=Math.min(N,Math.ceil(shake.i+90));
+  const s=Math.max(0,Math.floor(shake.i-shake.radius)),e=Math.min(N,Math.ceil(shake.i+shake.radius));
   const strip=(x,end,y)=>{if(end>x)ctx.drawImage(near,x*D,0,(end-x)*D,near.height,left+x,y,end-x,band);};
   strip(0,s,H-band);
   for(let k=s;k<e;k+=2)strip(k,Math.min(k+2,e),H-band+waver(k+1));
@@ -305,23 +339,10 @@ document.addEventListener('pointerdown',e=>{
  const bounds=canvas.getBoundingClientRect();
  const x=e.clientX-bounds.left,y=e.clientY-bounds.top;
  const i=sample(x);
- if(y<surface(i)-20||y>H||profile[i]>band-12||shake)return;
- shake={i,start:t};
- const eligible=[];
- for(let k=Math.max(0,i-90);k<=Math.min(N-1,i+90);k++){
-  if(profile[k]>band-12)continue;
-  const w=.5+.5*Math.cos(Math.PI*Math.abs(k-i)/90);
-  if(w>.12){
-   eligible.push(k);
-   depth[k]*=1-.64*w;
-  }
- }
- for(let j=0;j<16&&eligible.length;j++){
-  const k=eligible[Math.floor(Math.random()*eligible.length)];
-  dust.push({x:k+nearShift-bleed,y:surface(k)-depth[k],vx:(Math.random()-.5)*72,vy:-12-Math.random()*45,
-   r:.6+Math.random()*1.35,age:0,life:.65+Math.random()*.5});
- }
- if(dust.length>48)dust.splice(0,dust.length-48);
+ if(y<surface(i)-20||y>H||profile[i]>band-12)return;
+ if(shake&&!shake.ambient)return;
+ startShake(i);
+ nextGust=Math.max(nextGust,t+9);
 }, {passive:true});
 const resized=()=>{if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;size();targetScroll();});};
 window.addEventListener('resize',resized,{passive:true});

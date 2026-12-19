@@ -13,7 +13,7 @@ function sandbox(width,height,staticMotion=false,home=false){
   createElement:()=>({...canvas}),addEventListener:listeners};
  const env={document,Element,location:{pathname:home?'/':'/guide/'},matchMedia:()=>reduced,window:{devicePixelRatio:3,scrollY:0,addEventListener:listeners},
   Path2D:class{lineTo(){}moveTo(){}closePath(){}addPath(){}bezierCurveTo(){}},MutationObserver:class{observe(){}},requestAnimationFrame:cb=>{runs.set(++rid,cb);return rid;},cancelAnimationFrame:key=>runs.delete(key)};
- vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, `globalThis.probe={get canvas(){return canvas}, get profile(){return profile},get depth(){return depth}, get dust(){return dust},get shake(){return shake},get sparks(){return sparks},get flakes(){return flakes},get shift(){return nearShift},draw,sample,surface,settle,classicSnow};})();`),env);
+ vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, `globalThis.probe={get canvas(){return canvas}, get profile(){return profile},get depth(){return depth}, get dust(){return dust},get shake(){return shake},get sparks(){return sparks},get flakes(){return flakes},get shift(){return nearShift},get nextGust(){return nextGust},draw,sample,surface,settle,classicSnow};})();`),env);
  return {...env,events,runs,count,reduced};
 }
 for(const [w,h,n] of [[360,650,50],[1280,900,76]]){
@@ -31,6 +31,27 @@ for(const [w,h,n] of [[360,650,50],[1280,900,76]]){
  s.document.hidden=true;s.events.get('visibilitychange')();assert.equal(s.runs.size,0);
  s.document.hidden=false;s.events.get('visibilitychange')();assert.equal(s.runs.size,1);
  s.reduced.matches=true;s.events.get('motion')();assert.equal(s.runs.size,0);assert.equal(f.shift,0);
+}
+for(const [w,h] of [[390,780],[1360,900]]){
+ const test=sandbox(w,h),f=test.probe;
+ // Preserve a human-sized lead time and don't animate idle tabs or reduced motion.
+ assert(f.nextGust>=13&&f.nextGust<18);
+ for(let i=0;i<360;i++)f.draw(.033);
+ assert(!f.shake);
+ f.depth.fill(3);
+ test.document.hidden=true;
+ f.draw(7);assert(!f.shake);
+ test.document.hidden=false;
+ f.draw(.016);
+ assert(f.shake?.ambient);
+ assert(f.shake.amplitude<5.7);
+ assert.equal(f.dust.length,7);
+ assert(f.depth[f.shake.i]>1.6&&f.depth[f.shake.i]<2.95);
+ const outsideGust=f.shake.i-18+f.shift;
+ test.events.get('pointerdown')({isPrimary:true,button:0,clientX:outsideGust,clientY:h-8,composedPath:()=>[new test.Element()]});
+ assert(f.shake&&!f.shake.ambient);
+ for(let j=0;j<20;j++)f.draw(.033);
+ assert(!f.shake);
 }
 const quiet=sandbox(360,650,true);assert.equal(quiet.runs.size,0);assert.equal(quiet.count.arc,0);
 const home=sandbox(390,780,false,true);
