@@ -1912,7 +1912,10 @@ body:has(#screen-hero:not(.hidden)){
 #screen-hero .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:27px}
 #screen-hero #chooseRole,#screen-hero #btn-start{margin:0;display:inline-flex;min-height:54px;align-items:center;justify-content:center;border-radius:9px}
 #screen-hero #chooseRole{font-size:16px;font-weight:500;color:#fff5e3;padding-left:20px;padding-right:46px;border-color:transparent!important;background-color:#051b181a!important;background-size:6px 6px!important;background-position:calc(100% - 23px) 52%,calc(100% - 17px) 52%!important}
-#screen-hero #btn-start{border-radius:16px;background:linear-gradient(176deg,#df493c,#c8362a);color:#fff7e8;padding:14px 24px;font:600 17px/1.2 system-ui;gap:11px;box-shadow:0 6px 14px #04121336,0 2px 0 #8e2019,inset 0 1px #ffb99b88}
+#screen-hero #btn-start{position:relative;border-radius:14px;background:linear-gradient(176deg,#df493c,#c8362a);color:#fff7e8;padding:14px 24px;font:600 17px/1.2 system-ui;gap:11px;box-shadow:0 6px 14px #04121336,0 2px 0 #8e2019,inset 0 1px #ffb99b88}
+#screen-hero #btn-start::before,#screen-hero #btn-start::after{content:'';position:absolute;pointer-events:none;border:1px solid}
+#screen-hero #btn-start::before{inset:0;border-radius:inherit;border-color:#ffcb88b0}
+#screen-hero #btn-start::after{inset:4px;border-radius:10px;border-color:#ffe0a676}
 #screen-hero #btn-start:hover{background:#e94a3b}
 #screen-hero #btn-start:active{transform:translateY(1px)}
 @media(min-width:801px){
@@ -2003,7 +2006,7 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
  #screen-hero .mail{font-size:min(3.22vw,1.63svh,17px);align-self:center;margin:2.15em 0 0}
  #screen-hero .actions{width:min(100%,415px);margin-top:31px;justify-content:center;flex-wrap:wrap;gap:9px}
  #screen-hero #btn-start,#screen-hero #chooseRole{font-size:15px;min-height:50px}
- #screen-hero #btn-start{padding:12px 18px;gap:8px;flex:0 1 auto;width:80%;min-height:46px}
+ #screen-hero #btn-start{top:clamp(10px,2.4svh,18px);padding:12px 18px;gap:8px;flex:0 1 auto;width:80%;min-height:46px}
  #screen-hero #chooseRole{padding-left:13px;padding-right:34px;background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%!important}
 }
 @media(max-width:370px){#btn-hero-create svg,#screen-hero #btn-start svg{display:none}#screen-hero #btn-start{padding-inline:7px}#screen-hero #chooseRole{padding-left:10px;font-size:14px}#screen-hero header strong{font-size:16px}}
