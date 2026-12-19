@@ -547,4 +547,7 @@ for (const [route, image, alt] of [
  }));
 }
 
+// AdSense ownership metadata is homepage-only and does not load advertisements.
+fs.writeFileSync(output + 'index.html', publicHome.replace('</head>', '<meta name="google-adsense-account" content="ca-pub-2002349468679690"></head>'));
+
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');
