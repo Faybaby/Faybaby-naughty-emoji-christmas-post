@@ -94,7 +94,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    restore(saved({...sample,classicColor:'#195044',opening:'shuffle'}));
    assert.equal(state.classicColor,'#195044');
    assert.equal(saved().classicColor,'#195044');
-   assert.equal(saved().opening,'envelope');
+   assert.equal(saved().opening,'ring');
 
    const rows=[];
    for(const [label,d] of [['preset',preset],['custom',custom],['styled',styled]]){

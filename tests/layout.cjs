@@ -353,7 +353,14 @@ for(const page of [html,offline]){
  a(!page.includes('id="chooseMode"'));
  a(page.includes("if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw(e)"));
  a(page.includes("waxTurn=shuffleButton.animate("));
- a(page.includes("let shuffleDraws='off';"));
+ a(page.includes("let shuffleDraws='on';"));
+ const start=page.indexOf("const shufflePreferenceKey=");
+ const end=page.indexOf("function renderShuffleChoice()",start);
+ const drawPrefs=page.slice(start,end);
+ for(const [stored,mode] of [[null,'on'],['off','off'],['accordion','accordion'],['classic-return','classic-return']]){
+  a.equal(vm.runInNewContext(drawPrefs+';shuffleDraws',{localStorage:{getItem:()=>stored}}),mode);
+ }
+
  a(page.includes('setTimeout(reveal,ACCORDION_DURATION)'));
  const model=vm.runInNewContext(fs.readFileSync('src/accordion-shuffle.js','utf8')+';({accordionDraw,springDeck,springPose,accordionLayout,dominoAmount,nextShuffleChoice,duration:ACCORDION_DURATION,domino:ACCORDION_DOMINO_AT,sweep:ACCORDION_SWEEP})');
  a.equal(model.duration,6200);

@@ -208,7 +208,7 @@ site=site.replace(initCTA,()=>initCTA+`
       function openGuidePreset(key,edition=null) {
         if(!Object.hasOwn(guidePresets,key)||!Object.hasOwn(ROLES,key)) return;
         let choice=guidePresets[key];
-        state.recipient=''; state.unwrapData=null; state.cameFromBuilder=false;
+        state.recipient=''; state.unwrapData=null; state.cameFromBuilder=false; state.opening='ring';
         drawStationery();
         loadRoleTemplate(key,0,true);
         if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});

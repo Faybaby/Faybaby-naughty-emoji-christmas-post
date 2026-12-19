@@ -1477,7 +1477,7 @@ function renderResult(opening=false) {
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
-   opening:state.opening||'envelope',foldFormat:automaticFoldFormat(message),clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
+   opening:state.opening||'ring',foldFormat:automaticFoldFormat(message),clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
    e:[...state.emojis],m:message,
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
@@ -1580,7 +1580,7 @@ function releaseCardVideo(){
 animateButton.onclick=async()=>{
  const saved=pictureData;
  if(!saved||videoJob)return;
- const data=pictureIsRecipient?saved:{...saved,opening:state.opening??saved.opening??'envelope'};
+ const data=pictureIsRecipient?saved:{...saved,opening:state.opening??saved.opening??'ring'};
  releaseCardVideo();
  const job=videoJob=new AbortController();
  animateButton.disabled=true;clipProgress.hidden=false;clipProgress.value=0;
@@ -2224,7 +2224,7 @@ async function copyVoiceUrl(url){
 shareVoice.textContent=localFile?'Save voice card':'Share voice card';
 shareVoice.onclick=()=>{
  if(!voiceCardData)return;
- const draft=voiceSharePayload(voiceCardOwner?{...voiceCardData,opening:state.opening||'envelope'}:voiceCardData,tone);
+ const draft=voiceSharePayload(voiceCardOwner?{...voiceCardData,opening:state.opening||'ring'}:voiceCardData,tone);
  const saveFile=localFile||needsCardFile(voiceShareUrl(draft));
  chooseOpening(draft,saveFile?'Save voice card':'Share voice card',sendVoiceCard,{
   onSelect:voiceCardOwner?opening=>{state.opening=opening}:undefined,note:saveFile&&!localFile?longCardFileNote:undefined
@@ -3237,10 +3237,10 @@ function syncFriendDock(preview){
 const shuffleButton=byId('hero-wax-shuffle');
 let waxTurn;
 const shufflePreferenceKey='north-pole-draw-shuffle';
-let shuffleDraws='off';
+let shuffleDraws='on';
 try{
  const saved=localStorage.getItem(shufflePreferenceKey);
- if(['on','classic-return','accordion'].includes(saved))shuffleDraws=saved;
+ if(['off','on','classic-return','accordion'].includes(saved))shuffleDraws=saved;
 }catch{}
 function renderShuffleChoice(){
  const accordion=shuffleDraws==='accordion';
