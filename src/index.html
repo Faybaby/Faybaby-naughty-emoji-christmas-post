@@ -1915,6 +1915,13 @@ body:has(#screen-hero:not(.hidden)){
 #screen-hero #btn-start{border-radius:16px;background:linear-gradient(176deg,#df493c,#c8362a);color:#fff7e8;padding:14px 24px;font:600 17px/1.2 system-ui;gap:11px;box-shadow:0 6px 14px #04121336,0 2px 0 #8e2019,inset 0 1px #ffb99b88}
 #screen-hero #btn-start:hover{background:#e94a3b}
 #screen-hero #btn-start:active{transform:translateY(1px)}
+@media(min-width:801px){
+ #screen-hero .intro{align-self:end}
+ #screen-hero .actions{margin-top:16px}
+ #screen-hero #btn-start{min-height:46px;padding:10px 18px;gap:9px;font:600 16px/1.25 system-ui,sans-serif}
+ #screen-hero #btn-start svg{width:18px;height:18px}
+}
+
 #role-draw{width:min(calc(100% - 32px),360px);margin:12px auto 18px;color:#f0dbb9;text-align:center}
 #role-draw summary{display:list-item;width:max-content;max-width:100%;margin:auto;padding:11px 10px;cursor:pointer;font:500 13px/1.4 system-ui;text-underline-offset:3px}
 #role-draw summary:hover{text-decoration:underline}
