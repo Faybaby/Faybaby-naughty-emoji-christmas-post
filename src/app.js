@@ -3029,12 +3029,13 @@ function replayRecipientCard(event){
 }
 const friendReplay=makeClueButton('Replay',replayRecipientCard,'card-back recipient-replay');
 friendReplay.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.6 6.9M3 11V5m0 6h6"/><path d="m11 9 5 3-5 3z"/></svg><span></span>';
+friendReplay.removeAttribute('data-quiz-label');
 quizLabel(friendReplay.lastElementChild,'Replay');
 friendVoice.innerHTML=dockMicIcon+'<span></span>';
 quizLabel(friendVoice.lastElementChild,'Voice');
 quizLabel(friendImage,'Share');
 quizLabel(btnCopyResult,'Copy message');
-styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax');
+styleWaxRedraw(btnRoastBack,'Send Back','recipientDockWax');
 friendImage.classList.add('send-primary');
 friendImage.onclick=()=>{
  const data=state.unwrapData;
@@ -3051,6 +3052,7 @@ friendImage.onclick=()=>{
 };
 const dockReplay=makeClueButton('Replay',replayRecipientCard,'recipient-dock-replay');
 dockReplay.innerHTML=friendReplay.querySelector('svg').outerHTML+'<span></span>';
+dockReplay.removeAttribute('data-quiz-label');
 quizLabel(dockReplay.lastElementChild,'Replay');
 const dockSave=makeClueButton('Save',async()=>{
  const data=state.unwrapData;
@@ -3074,6 +3076,7 @@ const dockSave=makeClueButton('Save',async()=>{
  }
 },'recipient-dock-save');
 dockSave.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></svg><span></span>';
+dockSave.removeAttribute('data-quiz-label');
 quizLabel(dockSave.lastElementChild,'Save');
 friendRow.replaceChildren(friendVoice,dockSave,btnRoastBack,dockReplay,friendImage);
 btnCopyResult.remove();

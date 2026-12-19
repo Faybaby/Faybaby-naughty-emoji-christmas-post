@@ -219,6 +219,10 @@ site=site.replace(initCTA,()=>initCTA+`
         }
         else if(edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}
         else pairArtwork(presetArt[key]);
+        // Localize only a known homepage preset, not user text or arbitrary incoming links.
+        const previewPhrase='“'+choice.message+'”';
+        const localizedPreview=uiPhrase(previewPhrase);
+        if(localizedPreview!==previewPhrase)choice={...choice,message:localizedPreview.slice(1,-1)};
         matchedMessages.set(choice.message,design);
         state.message=choice.message; state.emojis=fillCardEmojis(choice.emojis,choice.message); state.ref='';
         showScreen('result');

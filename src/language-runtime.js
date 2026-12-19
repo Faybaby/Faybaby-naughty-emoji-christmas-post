@@ -28,7 +28,7 @@ function paintLocalizedInterface(){
    if(node.textContent!==label)node.textContent=label;
  });
  const roots=[
-   '#screen-hero','#ax-home-guide',
+   '#screen-hero','#ax-home-guide','.ax-analytics-settings','.ax-analytics-panel',
    '#screen-builder','#editorDock','#screen-result button:not(.emoji-chip)',
    '#btn-result-home','#screen-unwrap button','#screen-unwrap .own-card','#unwrap-scratch-helper',
    '#jacket .prompt','#skipOpen','#skipFold','#folioHint','#folioRevealBtn','#folio-read-letter',
@@ -47,7 +47,7 @@ function paintLocalizedInterface(){
    uiOriginals.set(node,{english,rendered});
   }
  });
- document.querySelectorAll('#btn-hero-create, #chooseRole, #role-bar, #screen-builder [placeholder], #editorDock #recipient, #layoutSwitch, #friend-guess-input, #folio-sound').forEach(element=>{
+ document.querySelectorAll('#btn-hero-create, #chooseRole, #role-bar, #screen-builder [placeholder], #editorDock #recipient, #layoutSwitch, #friend-guess-input, #folio-sound, #ax-home-guide [aria-label], .ax-analytics-panel').forEach(element=>{
    let attrs=uiAttrOriginals.get(element);
    if(!attrs){attrs={};uiAttrOriginals.set(element,attrs)}
    for(const name of ['aria-label','placeholder']){
@@ -150,6 +150,7 @@ function installLanguageControls(){
  });
  for(const dialog of dialogs)modalObserver.observe(dialog,{attributeFilter:['open'],childList:true});
  paintLocalizedInterface();
+ if(document.readyState!=='complete')window.addEventListener('load',paintLocalizedInterface,{once:true});
  // Only watch controls whose labels the existing tool changes after user actions.
  let pending=false;
  const observer=new MutationObserver(()=>{
@@ -157,7 +158,7 @@ function installLanguageControls(){
    pending=true;
    requestAnimationFrame(()=>{pending=false;paintLocalizedInterface()});
  });
- for(const root of document.querySelectorAll('#toast, #folioHint, #folioRevealBtn, #skipFold, #btn-result-customize, #replay, #screen-result .exportRow, #spell button, #album, #bookTools, #useNote')){
+ for(const root of document.querySelectorAll('#toast, #folioHint, #folioRevealBtn, #skipFold, #btn-result-customize, #replay, #screen-result .exportRow, #spell button, #album, #bookTools, #useNote, #features [data-demo-toggle]')){
    observer.observe(root,{childList:true,characterData:true,subtree:true});
  }
 }

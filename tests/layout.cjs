@@ -162,7 +162,10 @@ for(const page of [html,offline]){
  a.deepEqual(copyActions,[['https://animatedxmascards.com/share/rabbit/#card=Test_01','Card link copied!'],['https://animatedxmascards.com/c/#card=Fresh','Card link copied!']]);
  a(page.includes("friendLeft.replaceChildren(btnBackToBuilder)"));
  a(page.includes("friendLeft.replaceChildren(friendReplay)"));
- a(page.includes("styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax')"));
+ a(page.includes("styleWaxRedraw(btnRoastBack,'Send Back','recipientDockWax')"));
+ for(const button of ['friendReplay','dockReplay','dockSave']){
+  a(page.includes(button+".removeAttribute('data-quiz-label');\nquizLabel("+button+".lastElementChild"),button+" labels must preserve the SVG");
+ }
  a(page.includes("const header=document.createElement('div');header.className='full-fold-heading'"));
  a(page.includes("control.prepend(foldSound)"));
  a(page.includes("祝福已展卷，慢慢读吧"));
@@ -361,7 +364,7 @@ for(const page of [html,offline]){
  const end=page.indexOf("function renderShuffleChoice()",start);
  const drawPrefs=page.slice(start,end);
  for(const [stored,mode] of [[null,'on'],['off','off'],['accordion','accordion'],['classic-return','classic-return']]){
-  a.equal(vm.runInNewContext(drawPrefs+';shuffleDraws',{localStorage:{getItem:()=>stored}}),mode);
+  a.equal(vm.runInNewContext(drawPrefs+';shuffleDraws',{matchMedia:()=>({matches:false}),localStorage:{getItem:()=>stored}}),mode);
  }
 
  a(page.includes('setTimeout(reveal,ACCORDION_DURATION)'));

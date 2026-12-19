@@ -114,6 +114,7 @@ More templates & emoji →|更多模板及表情 →|その他のテンプレー
 Cancel changes|取消修改|変更を取り消す|Cancelar cambios
 Open a Blind Box Back 🎁|回赠一张盲盒贺卡 🎁|福袋カードをお返しする 🎁|Enviar una caja sorpresa de vuelta 🎁
 Draw a card back|回赠一张|カードでお返し|Enviar una tarjeta de vuelta
+Send Back|回赠|お返し|Enviar de vuelta
 Replay opening|重播开场|もう一度再生|Repetir la apertura
 Copy message|复制祝福|メッセージをコピー|Copiar mensaje
 Message copied|祝福已复制|メッセージをコピーしました|Mensaje copiado
@@ -248,6 +249,95 @@ for(const line of rows.split('\n')){
  const [key,zh,ja,es]=line.split('|');
  if(!key||!zh||!ja||!es) throw Error('Bad locale entry: '+line);
  dict[key]=[zh,ja,es];
+}
+// Homepage follow-up: Chinese labels only, preserving any existing Japanese and Spanish copy.
+const homeChinese=`North Pole Post Office|北极邮局
+The Playbook|贺卡玩法
+Pause previews|暂停预览
+Play previews|播放预览
+All guides|查看全部玩法
+Unseal|拆信
+Decipher|猜暗号
+Listen|听祝福
+Christmas Blind Box|圣诞盲盒
+Emoji Quiz|Emoji 猜谜
+Share a Card|分享贺卡
+Open the envelope. See what you drew.|拆开信封，看看你抽到了什么。
+Three choices, at your own pace.|三选一，慢慢猜，不赶时间。
+Hear the wish in a different voice.|换个声音，听听这句祝福。
+Pick a link, PNG, or offline card file.|分享链接，或保存 PNG 图片、离线贺卡文件。
+Work break|工作间隙
+Pet lover|爱宠人士
+Cozy wish|暖心祝福
+Link|链接
+From the postcard rack|贺卡架
+Lover|恋人
+Work|同事
+Relatives|亲戚
+Flirty & subtle|含蓄地心动
+Bestie roast|和好友斗嘴
+Cozy & romantic|温柔又浪漫
+Coworkers & teams|送给同事和团队
+Warm chaos for Mom|给妈妈的暖心玩笑
+Classic Dad energy|典型的爸爸范儿
+Sibling menace|兄弟姐妹的互损
+Sweet & family-safe|给全家的暖心祝福
+Christmas card ideas for your crush|给心动对象的圣诞贺卡灵感
+Christmas card ideas for your best friend|给好友的圣诞贺卡灵感
+Christmas card ideas for your partner|给恋人的圣诞贺卡灵感
+Christmas card ideas for coworkers|给同事的圣诞贺卡灵感
+Christmas card ideas for Mom|给妈妈的圣诞贺卡灵感
+Christmas card ideas for Dad|给爸爸的圣诞贺卡灵感
+Christmas card ideas for your sibling|给兄弟姐妹的圣诞贺卡灵感
+Christmas card ideas for the whole family|给全家的圣诞贺卡灵感
+Two cards you can try|两张可以试玩的卡
+A Christmas note for your crush|写给心动对象的圣诞小卡
+A playful opener you can send as a surprise.|借着圣诞问候，给对方一个小惊喜。
+Try this card|试试这张卡
+A card for your work bestie|写给办公室好友的贺卡
+A stocking puppy for someone who’s ready to log off.|把圣诞袜里的小狗送给早就想下班的那位。
+Snowy Christmas Cards with Music|带音乐和飘雪的圣诞贺卡
+Delivery|分享方式
+Send your card|发送你的贺卡
+Choose a card format|选择贺卡格式
+Interactive link|互动链接
+Save as PNG|保存为 PNG 图片
+Let them open it|让朋友亲手拆开
+Share a link to open the envelope, guess the Emoji clue or scratch the foil. Anyone with the link can open it.|把链接发给朋友，他们就能拆信封、猜 Emoji 暗号或刮开金箔。拿到链接的人都能打开。
+See the opening|看看怎么拆信
+Give them a keepsake|存一张作纪念
+Save a PNG to include your selected photo. The image won’t animate.|保存 PNG 可以把选中的照片一起存下来，但图片不会动。
+See the PNG steps|查看保存图片的步骤
+Analytics settings|访问统计设置
+Optional analytics|可选的访问统计
+Allow optional analytics? It helps us see which pages and card features people use. We don’t send card messages, names, photos or full card links.|要允许访问统计吗？它帮助我们了解哪些页面和贺卡功能有人使用。我们不会上传贺卡正文、姓名、照片或完整贺卡链接。
+Allow analytics|允许统计
+No thanks|不用了
+Gameplay guides|玩法指南
+Recipient cards. Use left and right arrows to browse.|按收件人挑贺卡。按左右方向键浏览。
+Card sending steps|发送贺卡的步骤
+Make a card, copy its link, then paste it into iMessage, SMS, WhatsApp, or another chat. The recipient taps the link to open the card.|做好贺卡后复制链接，再贴到 iMessage、短信、WhatsApp 或其他聊天里。对方点链接就能打开贺卡。
+The card link does not carry your photo. Use Save PNG or Share image to include it in an image you send separately.|贺卡链接不包含你的照片。想把照片一起发出去，可以用「保存 PNG」或「分享图片」另发一张图。
+No separate app is required. Open the link in a browser with JavaScript enabled. If a chat preview does not open properly, try opening the link in your browser.|不需要下载 App。在启用了 JavaScript 的浏览器里打开链接即可。如果聊天预览打不开，就用浏览器打开。
+Choose emojis to hint at your wish. In scratch mode, a friend can enter a guess before revealing the message. The score appears only if they entered a guess.|选几个 Emoji 暗示你写的祝福。刮刮乐模式下，朋友可以先猜再揭晓；填过猜测才会显示默契分数。
+Open Talking Letter to try Tiny Voice, Secret Whisper, or Elf Courier playback. Custom messages use the device’s available speech engine, so voices vary.|打开「有声贺卡」可以试试软萌奶音、贴耳密语或精灵报信。自定义祝福使用设备自带的朗读功能，声音因设备而异。
+Yes. Open a Blind Box Back starts a new card. Your friend can customize it and send its link back in your chat.|可以。点「回赠一张」就能做一张新贺卡，写完再把链接发回来。
+“All I want for Christmas is an excuse to text you first. Scratch the foil if you agree.”|“圣诞节我只想要个先给你发消息的理由。你要是同意，就把金箔刮开。”
+“Merry Christmas to the only person who knows all my bad decisions and still defends me.”|“圣诞快乐，送给那个知道我干过所有糊涂事，却还站我这边的人。”
+“You’re still my favorite gift under the tree—even when you steal all the blankets.”|“你还是树下我最喜欢的礼物。就算你把被子全抢走了，也是。”
+“Wishing you a Merry Christmas and an inbox that magically stays at zero until January.”|“圣诞快乐！愿你的收件箱施了魔法，直到一月都没有新邮件。”
+“Merry Christmas from your objectively favorite child. Love you, Mom!”|“妈妈圣诞快乐！来自你最喜欢的小孩，据我本人客观评估。爱你！”
+“Merry Christmas, Dad! May your naps be uninterrupted and your thermostat stay untouched.”|“爸爸圣诞快乐！祝你午觉没人吵，暖气温度没人调。”
+“Merry Christmas! I didn’t get you a gift because my presence is already doing the heavy lifting.”|“圣诞快乐！我没准备礼物，因为我本人到场就已经很有分量了。”
+“Sending warm wishes, cozy winter nights, and joyful holiday cheer to the whole family!”|“祝全家圣诞快乐！愿这个冬天有暖暖的夜晚、热乎的饭菜，和一家人在一起的欢笑。”`;
+for(const line of homeChinese.split('\n')){
+ const [key,zh]=line.split('|');
+ if(!key||!zh)throw Error('Missing homepage translation: '+line);
+ dict[key]=[zh.trim(),dict[key]?.[1]??key,dict[key]?.[2]??key];
+}
+for(let i=1;i<=8;i++){
+ const k='No. 0'+i;
+ dict[k]=['第 0'+i+' 张',k,k];
 }
 const localized={
  'zh-CN':{mom:['妈妈，圣诞快乐！今天换我给你准备惊喜。','谢谢你总记得我爱吃什么。圣诞快乐，妈妈！'],dad:['爸爸，圣诞快乐！今天的遥控器归你。','祝你吃好、睡好，今天谁也别碰暖气开关。'],bestie:['圣诞快乐！第一份礼物是我没把去年那张照片发进群。','蛋糕留一半给我。至于礼物，这张卡先顶着。'],crush:['圣诞快乐。如果你也刚好想找我聊天，就当这张卡是暗号。','我只是借圣诞节找个理由，先给你发条消息。'],lover:['圣诞快乐，亲爱的。最好的礼物还是跟你一起过。','毯子可以全给你，但热可可要给我留一杯。'],coworker:['圣诞快乐！愿你的收件箱放假，临时会议统统取消。','祝你休息得比电脑重启还彻底。节日快乐！'],sibling:['圣诞快乐！今天不抢遥控器，只抢最后一块饼干。','给你留了份惊喜。别说我这个兄弟姐妹只会抢零食。'],family:['圣诞快乐！愿家里暖暖的，餐桌上都是喜欢的人。','祝大家节日愉快，吃好、睡好，下次见面再慢慢聊。']},
