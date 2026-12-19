@@ -4,7 +4,13 @@ const {homeSection}=require('./guide-postcards.cjs');
 const cardFilms=require('./card-films.cjs');
 const {renderTour}=require('./post-office-tour.cjs');
 const deliveryCompare=require('./delivery-compare.cjs');
+const recipientPresets=require('./recipient-wish-presets.json');
+const featuredRecipients=[
+ ['santa','🎅 Santa Claus',138,'Santa holding a wrapped Christmas gift against a tartan background','home','gold'],
+ ['self','✨ Myself',117,'Nailong wearing a scarf on a crescent moon with a gingerbread cookie','star','lavender']
+];
 const roles=[
+ ...featuredRecipients.map(([key,label])=>{const preset=recipientPresets[key][0];return [key,label,preset.title.en,preset.emojis.join(' '),preset.message.en]}),
  ['crush','💘 Crush','Flirty & subtle','🎄 👀 ❄️ 💌 ✨','All I want for Christmas is an excuse to text you first. Scratch the foil if you agree.'],
  ['bestie','🤡 Bestie','Bestie roast','🎅 😈 🍷 😂 🎄','Merry Christmas to the only person who knows all my bad decisions and still defends me.'],
  ['lover','❤️‍🔥 Lover','Cozy & romantic','🔥 🧣 ❄️ ❤️ 🎁','You’re still my favorite gift under the tree—even when you steal all the blankets.'],
@@ -34,6 +40,7 @@ const samples='<div class="ax-showcase"><h3>Two cards you can try</h3><div class
  ['coworker',sampleCovers.coworker,'A card for your work bestie','A stocking puppy for someone who’s ready to log off.','sample']
 ].map(([key,source,title,description,edition])=>'<figure class="ax-card ax-sample"><img src="/art/'+source+'.webp" width="540" height="720" alt="'+e(title)+' cover" loading="lazy" decoding="async" class="ax-sample-cover"><figcaption><h4>'+e(title)+'</h4><p>'+e(description)+'</p><a href="/?preset='+key+ '&amp;note=0'+(edition?'&amp;edition='+edition:'')+'#card-maker">Try this card <span aria-hidden="true">→</span></a></figcaption></figure>').join('')+'</div></div>';
 const rackCoverAlt=[
+ ...featuredRecipients.map(([, , ,alt])=>alt),
  'Niu Lai dressed as a Christmas tree against red and cream stripes',
  'Niu Lai in a tuxedo sitting in a red armchair with a mug',
  'Nailong peeking out of a striped Christmas mug topped with marshmallows',
@@ -43,10 +50,10 @@ const rackCoverAlt=[
  'Niu Lai in a blue headscarf and pearl earring on a gold-trimmed Christmas card',
  'Snow-covered winter lodge with skis resting beside a tree'
 ];
-const rackAlternateCovers={crush:115,sibling:108};
-const roleCovers=[120,109,116,112,119,113,68,53];
+const rackAlternateCovers={crush:115,sibling:108,...Object.fromEntries(featuredRecipients.map(([key,,image])=>[key,image]))};
+const roleCovers=[...featuredRecipients.map(([, ,image])=>image),120,109,116,112,119,113,68,53];
 const rackArrow=direction=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(direction==='left'?'M19 12H5m6-6-6 6 6 6':'M5 12h14m-6-6 6 6-6 6')+'"/></svg>';
-const rack='<div class="ax-recipient-rack" data-recipient-rack><div class="ax-rack-controls" hidden><p>Swipe to browse</p><div><button type="button" data-rack-prev aria-label="Previous card">'+rackArrow('left')+'</button><span data-rack-count aria-live="polite">01 / 08</span><button type="button" data-rack-next aria-label="Next card">'+rackArrow('right')+'</button></div></div><div class="ax-rack-track" tabindex="0" aria-label="Recipient cards. Use left and right arrows to browse.">'+roles.map(([key,label,h,emojis,msg],i)=>'<article class="ax-recipient ax-rack-card ax-rack-'+key+'" data-rack-card><div class="ax-rack-art"><div class="ax-rack-seal">'+icon(['wink','friends','heart','case','flower','mug','star','home'][i],['rose','mint','rose','gold','rose','lavender','gold','mint'][i])+'</div><span class="ax-rack-num" aria-hidden="true">No. 0'+(i+1)+'</span><img class="ax-rack-img" src="/art/'+(rackAlternateCovers[key]??roleCovers[i])+'.webp" width="540" height="720" alt="'+e(rackCoverAlt[i])+'" loading="lazy" decoding="async" draggable="false"><span class="ax-rack-clue" aria-hidden="true">'+e(emojis)+'</span></div><div class="ax-rack-copy"><p class="ax-rack-to">'+e(label.replace(/^\S+\s/,''))+'</p><h3>'+e(h)+'</h3><blockquote>“'+e(msg)+'”</blockquote><div class="ax-rack-actions"><button class="ax-tpl-btn" type="button" data-select-recipient="'+key+'" aria-label="Customize '+e(h)+' card">'+icon('edit')+'<span>Use this card</span></button></div></div></article>').join('')+'</div></div>';
+const rack='<div class="ax-recipient-rack" data-recipient-rack><div class="ax-rack-controls" hidden><p>Swipe to browse</p><div><button type="button" data-rack-prev aria-label="Previous card">'+rackArrow('left')+'</button><span data-rack-count aria-live="polite">01 / '+String(roles.length).padStart(2,'0')+'</span><button type="button" data-rack-next aria-label="Next card">'+rackArrow('right')+'</button></div></div><div class="ax-rack-track" tabindex="0" aria-label="Recipient cards. Use left and right arrows to browse.">'+roles.map(([key,label,h,emojis,msg],i)=>'<article class="ax-recipient ax-rack-card ax-rack-'+key+'" data-rack-card><div class="ax-rack-art"><div class="ax-rack-seal">'+icon([...featuredRecipients.map(([, , , ,seal])=>seal),'wink','friends','heart','case','flower','mug','star','home'][i],[...featuredRecipients.map(([, , , , ,tone])=>tone),'rose','mint','rose','gold','rose','lavender','gold','mint'][i])+'</div><span class="ax-rack-num" aria-hidden="true">No. '+String(i+1).padStart(2,'0')+'</span><img class="ax-rack-img" src="/art/'+(rackAlternateCovers[key]??roleCovers[i])+'.webp" width="540" height="720" alt="'+e(rackCoverAlt[i])+'" loading="lazy" decoding="async" draggable="false"><span class="ax-rack-clue" aria-hidden="true">'+e(emojis)+'</span></div><div class="ax-rack-copy"><p class="ax-rack-to">'+e(label.replace(/^\S+\s/,''))+'</p><h3>'+e(h)+'</h3><blockquote>“'+e(msg)+'”</blockquote><div class="ax-rack-actions"><button class="ax-tpl-btn" type="button" data-select-recipient="'+key+'" aria-label="Customize '+e(h)+' card">'+icon('edit')+'<span>Use this card</span></button></div></div></article>').join('')+'</div></div>';
 const snowyLink='<a href="/snowfall-christmas-cards/" style="display:block;width:fit-content;margin:16px auto 0;padding-block:10px;color:var(--ax-gold);text-decoration:underline;text-underline-offset:4px">Snowy Christmas Cards with Music</a>';
 // Keep recipient shortcuts out of the hero, and in ordinary document flow.
 const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+cardFilms()+

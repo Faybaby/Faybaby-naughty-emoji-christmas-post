@@ -195,7 +195,18 @@ a(coverIndex>=0);
 const appFiles=[...home.matchAll(/src="(\/assets\/card-[^"]+\.js)"/g)].map(m=>fs.readFileSync('dist'+m[1],'utf8')).join('\n');
 const portraitIndex=covers.findIndex(x=>x.image===108&&x.id===28);
 a(portraitIndex>=0);
-a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex]})+';'));
+const extraRack=Object.fromEntries([['santa',138],['self',117]].map(([key,img])=>{
+ const i=covers.findIndex(cover=>cover.image===img);a(i>=0);return [key,[covers[i].id,i]];
+}));
+a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex],...extraRack})+';'));
+const order=[...home.matchAll(/data-select-recipient="([^"]+)"/g)].map(m=>m[1]);
+a.deepEqual(order,['santa','self','crush','bestie','lover','coworker','mom','dad','sibling','family']);
+a(home.includes('>01 / 10</span>')&&home.includes('>No. 10</span>'));
+for(const key of ['santa','self']){
+ const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+key+'"[^>]*>([\\s\\S]*?)</article>'))[1];
+ a(!card.includes('href="undefined"')&&!card.includes('ax-idea-link'));
+}
+a(appFiles.includes('table[key]?.[Number(note)]'));
 a(appFiles.includes("edition==='rack'&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}"));
 a(appFiles.includes("preset.closest('[data-rack-card]')?'rack':null"));
 const petCases={crush:[8,131],coworker:[4,127]};

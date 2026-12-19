@@ -336,9 +336,14 @@ for(const line of homeChinese.split('\n')){
  if(!key||!zh)throw Error('Missing homepage translation: '+line);
  dict[key]=[zh.trim(),dict[key]?.[1]??key,dict[key]?.[2]??key];
 }
-for(let i=1;i<=8;i++){
- const k='No. 0'+i;
- dict[k]=['第 0'+i+' 张',k,k];
+for(let i=1;i<=10;i++){
+ const n=String(i).padStart(2,'0'),k='No. '+n;
+ dict[k]=['第 '+n+' 张',k,k];
+}
+for(const role of ['santa','self']){
+ const p=require('./recipient-wish-presets.json')[role][0], locales=['zh-CN','ja','es'];
+ dict[p.title.en]=locales.map(lang=>p.title[lang]);
+ dict['“'+p.message.en+'”']=locales.map(lang=>'“'+p.message[lang]+'”');
 }
 const localized={
  'zh-CN':{mom:['妈妈，圣诞快乐！今天换我给你准备惊喜。','谢谢你总记得我爱吃什么。圣诞快乐，妈妈！'],dad:['爸爸，圣诞快乐！今天的遥控器归你。','祝你吃好、睡好，今天谁也别碰暖气开关。'],bestie:['圣诞快乐！第一份礼物是我没把去年那张照片发进群。','蛋糕留一半给我。至于礼物，这张卡先顶着。'],crush:['圣诞快乐。如果你也刚好想找我聊天，就当这张卡是暗号。','我只是借圣诞节找个理由，先给你发条消息。'],lover:['圣诞快乐，亲爱的。最好的礼物还是跟你一起过。','毯子可以全给你，但热可可要给我留一杯。'],coworker:['圣诞快乐！愿你的收件箱放假，临时会议统统取消。','祝你休息得比电脑重启还彻底。节日快乐！'],sibling:['圣诞快乐！今天不抢遥控器，只抢最后一块饼干。','给你留了份惊喜。别说我这个兄弟姐妹只会抢零食。'],family:['圣诞快乐！愿家里暖暖的，餐桌上都是喜欢的人。','祝大家节日愉快，吃好、睡好，下次见面再慢慢聊。']},

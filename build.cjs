@@ -239,7 +239,7 @@ const ideaRecipients={
  crush:'your crush',bestie:'your best friend',lover:'your partner',coworker:'coworkers',
  mom:'Mom',dad:'Dad',sibling:'your sibling',family:'the whole family'
 };
-site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipient="([^"]+)"[^>]*>.*?<\/button>)/g,(_,button,key)=>button+'<a class="ax-idea-link" href="'+ideaPaths[key]+'">Christmas card ideas for '+ideaRecipients[key]+'</a>');
+site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipient="([^"]+)"[^>]*>.*?<\/button>)/g,(_,button,key)=>Object.hasOwn(ideaPaths,key)?button+'<a class="ax-idea-link" href="'+ideaPaths[key]+'">Christmas card ideas for '+ideaRecipients[key]+'</a>':button);
 site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-eyebrow">FAQ<\/p>/,'$1');
 const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
 const fromUrl=`{
@@ -247,7 +247,7 @@ const fromUrl=`{
  if(!location.hash.startsWith('#card=')&&Object.hasOwn(guidePresets,key)){
    const table=${json(presetNotes)};
    const seasonal=note.startsWith('s')?seasonalMessages[Number(note.slice(1))]:null;
-   const text=seasonal?.keys.includes(key)?seasonal.message:/^[0-7]$/.test(note)?table[key][Number(note)]:'';
+   const text=seasonal?.keys.includes(key)?seasonal.message:/^[0-7]$/.test(note)?table[key]?.[Number(note)]:'';
    if(text)guidePresets[key]={...guidePresets[key],message:text,emojis:seasonal?.emojis||guidePresets[key].emojis};
    openGuidePreset(key,q.get('edition'));
  }
