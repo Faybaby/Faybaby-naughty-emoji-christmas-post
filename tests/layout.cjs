@@ -448,7 +448,7 @@ let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,670],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){
  for(const foldWide of [true,false]){
  const dw=width-24,dh=height-(width===390&&height===670?148:102);
- const x={halfHeight:0,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},portraitFront:foldWide?null:{style:{}},run:1,foldRun:1,foldWide};
+ const x={halfHeight:0,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},portraitFront:foldWide?null:{style:{}},fullFoldPage:null,run:1,foldRun:1,foldWide};
  const project=vm.runInNewContext(portrait+resizer+';size();portraitTransform',x);
  const style=x.sheet.style;
  a(Math.abs(parseFloat(style.left)*2+parseFloat(style.width)-dw)<.001);
@@ -679,7 +679,7 @@ for(const page of [html,offline]){
  for(const [dw,dh] of [[296,460],[366,548],[404,690],[318,380]])for(const ratio of [0.55,0.78,1.25]){
   const sheet={style:{}},portraitFront={style:{}};
   const fit=vm.runInNewContext(''+page.slice(a0,a1)+size+';size();portraitTransform',
-   {run:1,foldRun:1,folioDesk:{clientWidth:dw,clientHeight:dh},W:ratio,H:1,foldWide:false,sheet,portraitFront});
+   {run:1,foldRun:1,folioDesk:{clientWidth:dw,clientHeight:dh},W:ratio,H:1,foldWide:false,sheet,portraitFront,fullFoldPage:null});
   const w=parseFloat(sheet.style.width),h=parseFloat(sheet.style.height);
   a(w<=dw-12);
   a(h<=dh*.96+0.01);

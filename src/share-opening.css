@@ -69,3 +69,45 @@ html:has(#share-opening[open]){overflow:hidden}
  grid-column:1/-1;justify-self:center;color:#184235;padding:6px 12px;min-height:36px;
  background:transparent;border:0;border-radius:6px;text-decoration:underline;text-underline-offset:.2em
 }
+
+/* This opt-in full sheet leaves the original unfolding layout untouched. */
+#share-opening .opening-fold-format{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:center;font-size:13px}
+#share-opening .opening-fold-format select{min-width:0;min-height:38px;padding:4px 8px;color:#24513d;background:#fffbf1;border:1px solid #cbbb96;border-radius:8px;font:600 13px system-ui}
+#folio #desk.full-fold-desk{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#folio .full-fold-upper{position:absolute;z-index:2;transform-origin:center bottom;pointer-events:none}
+#folio .full-fold-upper .full-fold-inside{
+ position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 36%,#fffaf0,#f2e1c3);border-radius:6px 6px 0 0;
+ box-shadow:inset 0 -9px 22px -18px #674526;border-bottom:1px solid #ddc294
+}
+#folio .full-fold-illustration{position:absolute;display:block;max-width:none;width:88%;height:auto;left:6%;top:6%;mix-blend-mode:multiply}
+/* The airmail edge follows the entire spread, never the crease. */
+#folio #desk.full-fold-desk.full-fold-open::after{
+ content:'';position:absolute;z-index:3;pointer-events:none;top:0;left:var(--airmail-left);
+ width:var(--airmail-width);height:var(--airmail-height);border-radius:6px;
+ padding:var(--airmail-edge);box-sizing:border-box;
+ background:repeating-linear-gradient(135deg,#fff3dc 0 10px,#c6343c 10px 20px,#fff3dc 20px 30px,#255c52 30px 40px);
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+}
+#result-card.full-fold-letter-measure{
+ aspect-ratio:3/4;height:auto!important;min-height:0!important;max-height:none!important;
+ box-sizing:border-box
+}
+#result-card.full-fold-letter-measure .post-frame{height:100%;min-height:0!important;padding:5cqw 7cqw 8cqw!important;justify-content:flex-start}
+#result-card.full-fold-letter-measure :is(.village,.post-divider){display:none!important}
+#result-card.full-fold-letter-measure .post-header{margin:0 0 2.5cqw!important;position:relative;inset:auto;display:flex;flex-shrink:0}
+#result-card.full-fold-letter-measure .post-heading{padding:0!important}
+#result-card.full-fold-letter-measure .post-date{font-size:2.35cqw}
+#result-card.full-fold-letter-measure .post-greeting{font:normal clamp(21px,8cqw,40px)/1 Pen,serif}
+#result-card.full-fold-letter-measure .post-name{font-size:clamp(17px,5.8cqw,28px);margin-top:1.75cqw}
+#result-card.full-fold-letter-measure .postage-stamp{position:relative;inset:auto;margin:1cqw 0 0}
+#result-card.full-fold-letter-measure .post-emoji:not(:empty){position:relative;margin:0 auto 2cqw!important;flex-shrink:0}
+#result-card.full-fold-letter-measure .post-frame::before{content:none!important}
+#result-card.full-fold-letter-measure .scratch-wrap{margin:auto 0!important;flex-shrink:0}
+#result-card.full-fold-letter-measure .scratch-wrap>div:first-child{min-height:0;padding:1cqw 2cqw}
+#result-card.full-fold-letter-measure .post-message{font-size:clamp(15px,6cqw,26px);margin-bottom:3cqw}
+#result-card.full-fold-letter-measure .post-sign{font-size:clamp(13px,4.2cqw,20px)}
+#folio .full-fold-upper #portrait-front{inset:0;width:100%;height:100%;transform:scaleY(-1);box-shadow:none}
+#folio #desk.full-fold-desk #sheet{border-radius:0 0 6px 6px}
+#folio #desk.full-fold-desk #sheet :is(#upper,#lower){box-shadow:none}
+#folio #desk.full-fold-desk #sheet .crease{display:none!important}

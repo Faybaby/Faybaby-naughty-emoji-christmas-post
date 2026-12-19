@@ -430,14 +430,14 @@
 /* @embed card-packing.js */
       // Classic cards can carry their drawn ink. Never accept arbitrary CSS from a link.
       const classicInk=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:null;
-      // Bits 7–8 are the opening, zero for all legacy links. The optional
+      // Bits 7–8 are the opening; bit 9 opts into the full portrait fold. The optional
       // final colour is omitted when the card still uses the role's default.
       /* @embed optional-clue.js */
       const shareOpenings=['envelope','shuffle','ring','direct'];
       function compactCard(obj){
         const flags=(obj.wide===true?1:0)|(obj.auto===true?2:0)|(obj.scratch===true?4:0)
           |(obj.classic===true?8:0)|(obj.voice===true?16:0)|(typeof obj.wide==='boolean'?32:0)
-          |(obj.cardStyle==='editorial'?64:0)|(Math.max(0,shareOpenings.indexOf(obj.opening))<<7);
+          |(obj.cardStyle==='editorial'?64:0)|(Math.max(0,shareOpenings.indexOf(obj.opening))<<7)|(obj.foldFormat==='portrait'&&!obj.scratch?512:0);
         const role=Math.max(0,ROLE_KEYS.indexOf(obj.k));
         const signed=typeof obj.f==='string'&&obj.f!==ROLES[ROLE_KEYS[role]]?.defaultSign?obj.f:'';
         const fields=[2,role,flags,obj.deck??null,obj.postmark??0,obj.coverIndex??0,obj.e,obj.m,
@@ -448,11 +448,11 @@
       function expandCard(fields){
         if(![2,3].includes(fields[0])||fields.length<8||fields.length>15)return null;
         const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor,clue]=fields;
-        if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>511)return null;
+        if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>1023)return null;
         return {k:ROLE_KEYS[role],wide:flags&32?!!(flags&1):undefined,auto:!!(flags&2),scratch:!!(flags&4),
           classic:!!(flags&8),voice:!!(flags&16),cardStyle:flags&64?'editorial':undefined,
           deck,postmark,coverIndex,e,m:fields[0]===3?(Number.isInteger(m)&&m>=0?sharePresets[m]:undefined):m,
-          to,f,r,v:v??0,rich:rich??undefined,classicColor,clue,opening:shareOpenings[flags>>7]};
+          to,f,r,v:v??0,rich:rich??undefined,classicColor,clue,opening:shareOpenings[(flags>>7)&3],...((flags&512)?{foldFormat:'portrait'}:{})};
       }
       function encodePayload(obj) {
         const encoder=new TextEncoder(),fields=compactCard(obj);
@@ -1411,7 +1411,7 @@ function cardData(){
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
-   opening:state.opening||'envelope',clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
+   opening:state.opening||'envelope',foldFormat:state.foldFormat,clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
    e:[...state.emojis],m:state.message.trim()||'Merry Christmas, you chaotic legend!',
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
@@ -1437,7 +1437,7 @@ function shareCard(event){
   // A file URL is private to this device. Package only the intended card.
   if(!await downloadInteractiveCard(data,'Holiday-Card.html'))return;
   showNearbyFeedback(trigger,applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.');
- },{onSelect:opening=>{state.opening=opening},preview:(data,gesture)=>previewCard(snapshot?'builder':'result',gesture,data)});
+ },{onSelect:opening=>{state.opening=opening},onFormat:format=>{state.foldFormat=format},preview:(data,gesture)=>previewCard(snapshot?'builder':'result',gesture,data)});
 
 }
 function downloadInteractiveCard(data,filename){
@@ -1601,15 +1601,16 @@ function graphemes(str){
  if(segmenter)return Array.from(segmenter.segment(str),s=>s.segment);
  return str.match(/\p{Regional_Indicator}{2}|.(?:[\p{M}\p{Emoji_Modifier}]|\u200d.)*/gsu)||[];
 }
-function measureCard(data,portrait=false){
+function measureCard(data,portrait=false,letterOnly=false){
  const wasWide=wide,bodyWasWide=document.body.classList.contains('wide');
  if(portrait){wide=false;document.body.classList.remove('wide')}
- try{return measureCardLayout(data,portrait)}
+ try{return measureCardLayout(data,portrait,letterOnly)}
  finally{if(portrait){wide=wasWide;document.body.classList.toggle('wide',bodyWasWide)}}
 }
-function measureCardLayout(data,portrait){
+function measureCardLayout(data,portrait,letterOnly=false){
  const card=resultCard.cloneNode(true);
  card.classList.remove('asking','solved');
+ if(letterOnly)card.classList.add('full-fold-letter-measure');
  card.querySelectorAll('canvas,.riddle,#inlinePhoto').forEach(el=>el.remove());
  const insets=innerWidth<=480&&innerHeight>innerWidth?16:32;
  const activeWidth=portrait?Math.max(240,Math.min(innerWidth-insets,448)):(resultCard.clientWidth||unwrapCard.clientWidth||Math.min(innerWidth-insets,wide?750:448));
@@ -1622,6 +1623,18 @@ function measureCardLayout(data,portrait){
  document.body.append(card);
  try{
   fitText(card);
+  if(letterOnly){
+   const frame=find('.post-frame'),message=find('.post-message'),note=find('.scratch-wrap');
+   const within=getComputedStyle(frame),header=find('.post-header'),emoji=find('.post-emoji');
+   const outer=el=>{const cs=getComputedStyle(el);return el.offsetHeight+(parseFloat(cs.marginBlockStart)||0)+(parseFloat(cs.marginBlockEnd)||0)};
+   const ceiling=Math.max(1,frame.clientHeight-(parseFloat(within.paddingTop)||0)-(parseFloat(within.paddingBottom)||0)-outer(header)-outer(emoji)-card.clientWidth*.035);
+   note.dataset.readingLimit=String(ceiling);
+   const density=graphemes(data.m.trim()).length, width=card.clientWidth;
+   const initial=Math.max(15,Math.min(28,width*(density<85?.068:density<185?.058:.052)));
+   message.style.fontSize=initial+'px';
+   let fs=initial;
+   while(note.scrollHeight>ceiling&&fs>15){fs=Math.max(15,fs-1);message.style.fontSize=fs+'px'}
+  }
   const bounds=card.getBoundingClientRect();
   // Keep tall, manually broken messages within mobile canvas memory limits.
   const W=2*Math.floor(Math.min(1200,7200*bounds.width/bounds.height)/2);
@@ -1639,7 +1652,7 @@ function measureCardLayout(data,portrait){
   const messageFont=parseFloat(messageStyle.fontSize)||0;
   const messageLineHeight=parseFloat(messageStyle.lineHeight)||messageFont*1.38||1;
   const messageLines=Math.round(messageNode.getBoundingClientRect().height/messageLineHeight);
-  const readingMetrics={font:messageFont*scale,lines:messageLines};
+  const readingMetrics={font:messageFont*scale,lines:messageLines,...(letterOnly?{overflow:note.h>Number(find('.scratch-wrap').dataset.readingLimit)*scale+2}: {})};
   tape.inset=tapeInset(getComputedStyle(tapeNode))*scale;
   const lines=[],range=document.createRange();
   for(const key of ['post-date','post-greeting','post-name','post-emoji','post-message','post-sign']){
@@ -1797,9 +1810,41 @@ function printPaperGutters(g,image,box,x,y,w,h){
  fillGap(foot,true,false,0,ih-1,iw,1,x,y+h,w,foot,indices.map(i=>[i,23]));
 }
 
-async function makePicture(data,live=false,portrait=false,video=false){
+// A-fold artwork: remove only pale, near-neutral or transparent border space.
+function foldArtBounds(rgba,w,h){
+ let l=w,t=h,r=-1,b=-1;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4,rgb=[rgba[i],rgba[i+1],rgba[i+2]];
+  if(rgba[i+3]<14||(Math.min(...rgb)>236&&Math.max(...rgb)-Math.min(...rgb)<21))continue;
+  l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+ }
+ if(r<l||b<t||(r-l+1)*(b-t+1)<w*h*.035)return [0,0,1,1];
+ return [Math.max(0,l/w-.035),Math.max(0,t/h-.035),Math.min(1,(r+1)/w+.035),Math.min(1,(b+1)/h+.035)];
+}
+function foldArtPlacement([l,t,r,b],ratio){
+ if(!Number.isFinite(ratio)||ratio<=0)return null;
+ const panelRatio=.75, span=r-l, rise=b-t;
+ const width=Math.min(.90/span,.88*ratio/(panelRatio*rise),1.68);
+ const height=width*panelRatio/ratio;
+ return {width,left:.5-width*(l+r)/2,top:.48-height*(t+b)/2};
+}
+function fitFoldIllustration(image,keepWhole=false){
+ const ratio=image.naturalWidth/image.naturalHeight;
+ let bounds=[0,0,1,1];
+ if(!keepWhole){
+  try{
+   const c=document.createElement('canvas');c.width=128;c.height=128;
+   const g=c.getContext('2d',{willReadFrequently:true});
+   g.drawImage(image,0,0,128,128);
+   bounds=foldArtBounds(g.getImageData(0,0,128,128).data,128,128);
+  }catch{} // A blocked or unavailable pixel read must never hide the artwork.
+ }
+ const place=foldArtPlacement(bounds,ratio);
+ if(place)Object.assign(image.style,{width:place.width*100+'%',left:place.left*100+'%',top:place.top*100+'%'});
+}
+async function makePicture(data,live=false,portrait=false,video=false,letterOnly=false){
  await Promise.all([document.fonts.load('100px Pen'),document.fonts.load('48px Kalam')]);
- const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,readingMetrics,foldWide,artFactor,blend,front}=measureCard(data,portrait);
+ const {W,H,frame,art,stamp,divider,tape,note,lines,src,centerImage,readingMetrics,foldWide,artFactor,blend,front}=measureCard(data,portrait,letterOnly);
  const artId=design;
  const image=new Image(),postage=new Image();image.src=src;
  const cancellation=new Image();
@@ -1820,6 +1865,7 @@ async function makePicture(data,live=false,portrait=false,video=false){
   base.save();base.fillStyle=color;base.textAlign=align;base.textBaseline='middle';
   base.font='bold '+size+'px Georgia,serif';base.fillText(str,x,y);base.restore();
  }
+ if(!letterOnly){
  base.fillStyle='#fff3dc';base.fillRect(0,0,W,H);
  base.save();base.translate(W/2,H/2);base.rotate(Math.PI/4);
  const length=Math.hypot(W,H),stride=u*3;
@@ -1833,6 +1879,7 @@ async function makePicture(data,live=false,portrait=false,video=false){
  if(base.roundRect)base.roundRect(frame.x,frame.y,frame.w,frame.h,1.7*u);
  else base.rect(frame.x,frame.y,frame.w,frame.h);
  base.clip();
+ }else base.save();
  const paper=base.createLinearGradient(0,0,W,H);
  paper.addColorStop(0,'#fffdf4');paper.addColorStop(.57,'#fcf4e2');paper.addColorStop(1,'#f8ebd3');
  base.fillStyle=paper;base.fillRect(0,0,W,H);
@@ -1843,19 +1890,19 @@ async function makePicture(data,live=false,portrait=false,video=false){
  base.imageSmoothingQuality='high';
  const dy=art.y+(art.h-dh)/2;
  if(front==='print'&&!applied&&blend!=='multiply')printPaperGutters(base,image,art,dx,dy,dw,dh);
- const animateArt=live&&front==='print'&&!!inkPlans[artId]&&(video||!reduced.matches);
+ const animateArt=!letterOnly&&live&&front==='print'&&!!inkPlans[artId]&&(video||!reduced.matches);
  if(animateArt){
   base.fillStyle=sketchPaper(artId);
   base.fillRect(dx,dy,dw,dh);
  }
- if(!animateArt)base.drawImage(image,dx,dy,dw,dh);
+ if(!animateArt&&!letterOnly)base.drawImage(image,dx,dy,dw,dh);
  base.restore();
  const gold='#b48b49';
  if(foldWide){
   line(art.x-.2*u,frame.y+frame.h*.05,art.x-.2*u,frame.y+frame.h*.95,'#a47a4480',.22*u,true);
   line(note.x,note.y,note.x,note.y+note.h,'#a12e2959',.38*u);
   label('★   N O R T H  P O L E  P O S T    ·    P A R  A V I O N',frame.x+4.1*u,frame.y+frame.h-2.7*u,1.1*u,'#936240','left');
- }else label('·   N O R T H   P O L E   P O S T   ·',W/2,frame.y+frame.h-3.7*u,1.8*u,'#936240');
+ }else if(!letterOnly)label('·   N O R T H   P O L E   P O S T   ·',W/2,frame.y+frame.h-3.7*u,1.8*u,'#936240');
  if(!live)seal?.commit(base,Infinity);
  if(divider.w && divider.h){
   const cx=divider.x+divider.w/2,cy=divider.y+divider.h/2;
@@ -1894,11 +1941,18 @@ async function makePicture(data,live=false,portrait=false,video=false){
   const mid=(left+right)/2,center=tape.x+tape.w/2;
   for(const run of emojiRuns){run.drawX=center+(run.drawX-mid)*factor;run.fit=factor}
  }
+ const secretInk={left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity};
  for(const run of lines){
   const {text,x,y,width,font,color,size,phase,under,isEmoji,letters}=run;
   if(!text.trim())continue;
   pen.font=font;pen.textBaseline='middle';pen.textAlign='left';pen.fillStyle=color;
-  const measured=pen.measureText(text).width||1;
+  const inkMetrics=pen.measureText(text),measured=inkMetrics.width||1;
+  if(letterOnly&&phase==='secret'){
+   secretInk.left=Math.min(secretInk.left,x-Math.max(0,inkMetrics.actualBoundingBoxLeft||0)*width/measured);
+   secretInk.right=Math.max(secretInk.right,x+Math.max(measured,inkMetrics.actualBoundingBoxRight||0)*width/measured);
+   secretInk.top=Math.min(secretInk.top,y-Math.max(size*.52,inkMetrics.actualBoundingBoxAscent||0));
+   secretInk.bottom=Math.max(secretInk.bottom,y+Math.max(size*.52,inkMetrics.actualBoundingBoxDescent||0));
+  }
   pen.save();pen.translate(isEmoji?(run.drawX??x):x,y);
   pen.scale(isEmoji?(run.fit??1):width/measured,1);
   pen.fillText(text,0,0);
@@ -1910,8 +1964,9 @@ async function makePicture(data,live=false,portrait=false,video=false){
       sx:isEmoji?(run.fit??1):letter.w/rawW,sy:1});
   }
  }
- const secretBox={minY:note.y,maxY:note.y+note.h,center:(note.x+note.w/2)/W,width:note.w/W};
- if(live)return {base:c,ink,glyphs,secretBox,readingMetrics,foldWide,seal,
+ if(letterOnly)label('·  NORTH POLE POST  ·',W/2,H*.963,Math.max(10,2.05*u),'#936240','center');
+ const secretBox={minY:note.y,maxY:note.y+note.h,center:(note.x+note.w/2)/W,width:note.w/W,ink:letterOnly&&Number.isFinite(secretInk.left)?secretInk:null};
+ if(live)return {base:c,ink,glyphs,secretBox,readingMetrics,foldWide,seal,...(letterOnly?{foldArt:image}:{}),
     sketch:animateArt?sketchOnCard(base,image,art,dx,dy,dw,dh,artId,blend,frame):null};
 
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('PNG')),'image/png'));
@@ -3071,6 +3126,16 @@ function needsFullSizeCard(metrics,displayWidth,canvasWidth,viewportWidth){
  return !!metrics&&metrics.lines>=6&&viewportWidth<=680
   &&canvasWidth>0&&displayWidth>0&&metrics.font*displayWidth/canvasWidth<14;
 }
+// Cover the painted blessing and signature, with room for the decorative rim.
+function veilForInk(ink,W,H){
+ const axis=(low,high,space,pad,min,edge)=>{
+  const size=Math.min(space-2*edge,Math.max(min,high-low+2*pad));
+  return {start:Math.max(edge,Math.min((low+high-size)/2,space-edge-size)),size};
+ };
+ const x=axis(ink.left,ink.right,W,W*.05,W*.55,W*.045);
+ const y=axis(ink.top,ink.bottom,H,H*.036,H*.13,H*.035);
+ return {left:x.start,width:x.size,top:y.start,height:y.size};
+}
 async function unfold(friend=false,prePicture=null){
  if(snapshot||folio.open)return;
  stopPencilPreview?.();
@@ -3085,17 +3150,30 @@ async function unfold(friend=false,prePicture=null){
  try{
   folio.showModal();
   syncSnow();
-  const pic=(prePicture?await prePicture:null)||await makePicture(data,true);
+  const fullFold=data.foldFormat==='portrait'&&!data.scratch;
+  const pic=(fullFold?null:(prePicture?await prePicture:null))||await makePicture(data,true,fullFold,false,fullFold);
   const {base,glyphs,secretBox}=pic;
   if(run!==foldRun)return;
   const W=base.width,H=base.height,half=H/2;
-  const foldWide=pic.foldWide;
+  const foldWide=!fullFold&&pic.foldWide;
   const portraitFront=foldWide?null:byId('outside').cloneNode(true);
   if(portraitFront){
    portraitFront.id='portrait-front';
    portraitFront.setAttribute('aria-hidden','true');
    portraitFront.style.visibility='hidden';
    folioDesk.append(portraitFront);
+  }
+  const fullFoldPage=fullFold?document.createElement('div'):null;
+  if(fullFoldPage){
+   fullFoldPage.className='full-fold-upper';
+   fullFoldPage.setAttribute('aria-hidden','true');
+   const artPage=document.createElement('div');artPage.className='full-fold-inside';
+   const art=pic.foldArt;art.className='full-fold-illustration';art.alt='';
+   fitFoldIllustration(art,!!applied);
+   artPage.append(art);fullFoldPage.append(artPage);
+   fullFoldPage.append(portraitFront);
+   folioDesk.append(fullFoldPage);
+   folioDesk.classList.add('full-fold-desk');
   }
   sheet.classList.toggle('vertical-fold',!foldWide);
   folioDesk.classList.toggle('portrait-fold-desk',!foldWide);
@@ -3114,7 +3192,7 @@ async function unfold(friend=false,prePicture=null){
   portraitFront?.style.setProperty('--portrait-ink',coverColor);
   folio.style.setProperty('--folio-lo',cast[roleIdx]?cast[roleIdx][3]:'#3b2f45');
   let previewWidth=0;
-  const useFullSize=()=>needsFullSizeCard(pic.readingMetrics,previewWidth,W,innerWidth);
+  const useFullSize=()=>!!pic.readingMetrics?.overflow||!!(fullFold&&secretBox.ink&&(secretBox.ink.top<H*.035||secretBox.ink.bottom>H*.965||secretBox.ink.left<W*.045||secretBox.ink.right>W*.955))||needsFullSizeCard(pic.readingMetrics,previewWidth,W,innerWidth);
   function portraitTransform(open){
    const width=Math.max(.018,Math.abs(Math.cos(Math.PI*open)));
    return 'scaleX('+width+')';
@@ -3127,6 +3205,20 @@ async function unfold(friend=false,prePicture=null){
    if(!dw||!dh)return;
    const ratio=W/H;
    const fitWidth=foldWide?dw*.98:Math.max(1,dw-12);
+   if(fullFoldPage){
+    const w=Math.min(fitWidth,dh*.96*.75,490),h=w*4/3;
+    previewWidth=w;
+    const panel={width:w+'px',height:h+'px',left:(dw-w)/2+'px'};
+    if(folioDesk.style){
+     folioDesk.style.setProperty('--airmail-width',panel.width);
+     folioDesk.style.setProperty('--airmail-height',h*2+'px');
+     folioDesk.style.setProperty('--airmail-left',panel.left);
+     folioDesk.style.setProperty('--airmail-edge',w*.017+'px');
+    }
+    Object.assign(fullFoldPage.style,panel,{top:'0px'});
+    Object.assign(sheet.style,panel,{top:h+'px'});
+    return;
+   }
    const w=Math.min(fitWidth,dh*.96*ratio,foldWide?920:490);
    const h=w/ratio;
    previewWidth=w;
@@ -3156,6 +3248,9 @@ async function unfold(friend=false,prePicture=null){
   ctx.dispose=()=>{
    observer?.disconnect();
    portraitFront?.remove();
+   if(fullFoldPage){
+    fullFoldPage.remove();folioDesk.classList.remove('full-fold-desk','full-fold-open');folioDesk.scrollTop=0;
+   }
    window.removeEventListener('resize',resizeStage);
    viewport?.removeEventListener('resize',resizeStage);
    viewport?.removeEventListener('scroll',resizeStage);
@@ -3285,12 +3380,19 @@ async function unfold(friend=false,prePicture=null){
    if(run!==foldRun)return;
    if(!secretGlyphs.length){revealSecretGlyphs();return;}
    size();
-   const midY=(secretBox.minY+secretBox.maxY)/2;
-   const boxH=Math.min(H*.26,Math.max(140,(secretBox.maxY-secretBox.minY)*.76));
-   folioFoil.style.left=(100*(secretBox.center-secretBox.width*.46))+'%';
-   folioFoil.style.width=(92*secretBox.width)+'%';
-   folioFoil.style.top=((midY-boxH/2)/H*100)+'%';
-   folioFoil.style.height=(boxH/H*100)+'%';
+   if(fullFold&&secretBox.ink){
+    const veil=veilForInk(secretBox.ink,W,H);
+    for(const [key,value] of Object.entries(veil)){
+     folioFoil.style[key]=(100*value/(['left','width'].includes(key)?W:H))+'%';
+    }
+   }else{
+    const midY=(secretBox.minY+secretBox.maxY)/2;
+    const boxH=Math.min(H*.26,Math.max(140,(secretBox.maxY-secretBox.minY)*.76));
+    folioFoil.style.left=(100*(secretBox.center-secretBox.width*.46))+'%';
+    folioFoil.style.width=(92*secretBox.width)+'%';
+    folioFoil.style.top=((midY-boxH/2)/H*100)+'%';
+    folioFoil.style.height=(boxH/H*100)+'%';
+   }
    folioFoil.classList.remove('cleared');
    folioFoil.hidden=false;
 
@@ -3371,7 +3473,7 @@ async function unfold(friend=false,prePicture=null){
     fctx.fillText(rect.width<210?'✦  Scratch here  ✦':'✦  Scratch gold foil to reveal  ✦',fw/2,fh/2,fw-32);
 
     folioHint.textContent='✨ Scratch a little gold foil to unveil every word';
-    folioRevealBtn.textContent='Reveal message';
+    if(!useFullSize())quizLabel(folioRevealBtn,'Reveal message');
 
     trace((p,from)=>{
      fctx.globalCompositeOperation='destination-out';
@@ -3397,7 +3499,7 @@ async function unfold(friend=false,prePicture=null){
     mctx.fillText(rect.width<210?'Glide to reveal':'Glide the flame to reveal',fw/2,fh*.24,fw-28);
 
     folioHint.textContent='🔥 Glide the candle flame over the card to light up the message';
-    folioRevealBtn.textContent='Light all 🔥';
+    if(!useFullSize())quizLabel(folioRevealBtn,'Light all 🔥');
 
     let fx=fw*0.24,fy=fh*0.58,active=false;
     const embers=[];
@@ -3515,7 +3617,13 @@ async function unfold(friend=false,prePicture=null){
   // Some WebKit versions paint the reverse face after the page lies flat.
   const front=byId('upper'),back=byId('outside');
   function showFace(isOpen){
-   if(portraitFront){
+   if(fullFoldPage){
+    portraitFront.style.visibility=isOpen?'hidden':'visible';
+    fullFoldPage.firstElementChild.style.visibility=isOpen?'visible':'hidden';
+    sheet.style.visibility='visible';
+    front.style.visibility='inherit';
+    back.style.visibility='hidden';
+   }else if(portraitFront){
     portraitFront.style.visibility=isOpen?'hidden':'visible';
     sheet.style.visibility=isOpen?'visible':'hidden';
     front.style.visibility='inherit';
@@ -3528,6 +3636,10 @@ async function unfold(friend=false,prePicture=null){
   showFace(false);
   sheet.style.transform='none';
   leaf.style.transform=foldWide?'translateZ(1px) rotateY(179.8deg)':'none';
+  if(fullFoldPage){
+   fullFoldPage.style.transform='scaleY(-1)';
+   folioDesk.scrollTop=parseFloat(sheet.style.height)||0;
+  }
   if(foldWide){
    sheet.style.transform='translateX(-22%) rotateZ(-2.5deg) scale(0.95)';
    sheet.style.visibility='visible';
@@ -3538,11 +3650,24 @@ async function unfold(friend=false,prePicture=null){
    const ms=now-start;
    const k=easeOutCubic(bound((ms-40)/1480)),open=1-k;
    showFace(open<=.5);
+   if(fullFoldPage){
+    const h=parseFloat(sheet.style.height)||0,dh=folioDesk.clientHeight;
+    const low=Math.max(0,h-dh/2),bottom=Math.max(low,2*h-dh);
+    if(open>.0005){
+     const cos=Math.cos(Math.PI*open);
+     fullFoldPage.style.transform='scaleY('+(Math.sign(cos||1)*Math.max(.018,Math.abs(cos)))+')';
+     folioDesk.scrollTop=bottom-(bottom-low)*Math.sin(k*Math.PI);
+    }else if(ms<1550){
+     fullFoldPage.style.transform='none';
+     folioDesk.classList.add('full-fold-open');
+     folioDesk.scrollTop=bottom;
+    }
+   }
    if(open>0.0005){
     if(foldWide){
      leaf.style.transform='translateZ(1px) rotateY('+(179.8*open)+'deg)';
      sheet.style.transform='translateX('+(-22*open)+'%) rotateZ('+(-2.5*open)+'deg) scale('+(1-.12*Math.sin(k*Math.PI))+')';
-    }else{
+    }else if(!fullFoldPage){
      const transform=portraitTransform(open);
      if(open>.5)portraitFront.style.transform=transform;
      else sheet.style.transform=transform;

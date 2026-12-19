@@ -1,6 +1,6 @@
 // Ask only when sending an interactive card. Keep the final action inside
 // the submit gesture so mobile share sheets and the clipboard stay available.
-function chooseOpening(data,action,send,{onSelect,preview}={}){
+function chooseOpening(data,action,send,{onSelect,onFormat,preview}={}){
  if(document.getElementById('share-opening'))return;
  const dialog=document.createElement('dialog');
  dialog.id='share-opening';
@@ -73,6 +73,16 @@ function chooseOpening(data,action,send,{onSelect,preview}={}){
   radio.checked=radio.autofocus=radio.value===selected;
   radio.onchange=()=>{if(radio.checked)onSelect?.(radio.value)};
  }
+ const formatLabel=document.createElement('div');formatLabel.className='opening-fold-format';
+ const foldSelect=document.createElement('select');foldSelect.id='opening-fold-format';
+ const label=document.createElement('span');label.id='opening-fold-label';label.textContent=uiPhrase('Card fold');
+ foldSelect.setAttribute('aria-labelledby',label.id);
+ for(const [value,name] of [['','B · Original fold'],['portrait','A · Full portrait fold']]){
+  const opt=document.createElement('option');opt.value=value;opt.textContent=uiPhrase(name);foldSelect.append(opt);
+ }
+ foldSelect.value=data.foldFormat==='portrait'&&!data.scratch?'portrait':'';
+ const chosenData=opening=>({...data,opening,foldFormat:foldSelect.value==='portrait'?'portrait':undefined});
+ if(!data.scratch){formatLabel.append(label,foldSelect);form.lastElementChild.before(formatLabel)}
  const cancel=form.querySelector('[type=button]');
  cancel.textContent=uiPhrase('Cancel');
  cancel.onclick=()=>dialog.close();
@@ -85,7 +95,8 @@ function chooseOpening(data,action,send,{onSelect,preview}={}){
    const opening=form.elements.opening.value;
    onSelect?.(opening);
    dialog.close();
-   preview({...data,opening},event);
+   onFormat?.(foldSelect.value||undefined);
+   preview(chosenData(opening),event);
   };
   copy.parentElement.before(demo);
  }
@@ -94,7 +105,8 @@ function chooseOpening(data,action,send,{onSelect,preview}={}){
   const opening=form.elements.opening.value;
   onSelect?.(opening);
   dialog.close();
-  send({...data,opening});
+  onFormat?.(foldSelect.value||undefined);
+  send(chosenData(opening));
  };
  dialog.onclick=event=>{if(event.target===dialog)dialog.close()};
  dialog.onclose=()=>dialog.remove();
