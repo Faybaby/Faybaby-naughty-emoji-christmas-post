@@ -129,10 +129,10 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
 html body .app-layer #screen-hero:not(.hidden) #btn-start{
  border-radius:999px;color:#ffe0a2;
  background:linear-gradient(180deg,#d94432 0%,#bf281d 50%,#ae2118 100%);
- box-shadow:inset 0 0 0 2px #85251b,0 3px 0 #631711a6
+ box-shadow:inset 0 0 0 2px #85251b
 }
 html body .app-layer #screen-hero:not(.hidden) #btn-start:active{
- box-shadow:inset 0 0 0 2px #85251b,0 1px 0 #631711a6
+ box-shadow:inset 0 0 0 2px #85251b
 }
 html body .app-layer #screen-hero:not(.hidden) #btn-start::before{
  content:'';inset:5px;border:1px solid #f7a47073;border-radius:inherit
