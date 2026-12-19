@@ -18,32 +18,34 @@ for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
 const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">Sound effects</button>';
 // Slots are left, right, center. The rabbit is framed in the center of the opening trio.
-const sageTrio=[66,67,145];
 // Display-only art. Do not add indices to the share or blind-box catalog.
 const heroOnlyCovers=[
  {src:'art/147.webp',name:'Niu Lai with Christmas lights'},
  {src:'art/149.webp',name:'Nailong holding a Christmas tree'},
  {src:'art/148.webp',name:'Christmas Zombie with a gift'}
 ];
-const heroCoverGroups=[
- [127,134,131], [115,108,114], sageTrio, [112,110,116],
- [120,113,122], [111,123,121], [117,109,119], [68,108,118], [68,69,108], // Niu Lai and Nailong.
- [51,124,125], [45,43,62], // Trees; then a tree, decorations, and the Christmas train.
+const heroCoverImageGroups=[
+ [127,134,131], [115,108,114], [142,67,66],
+ [110,116,112], [120,122,113], [121,123,111], [117,119,109],
+ [68,118,108], [68,69,108], [141,142,66], [119,149,147],
+ [51,124,125], [45,43,62],
  [52,61,53], [44,54,56], [46,55,140],
  [47,57,50], [48,58,49], [59,60,126],
  [127,135,136], [128,129,134], [130,131,132],
- [133,137,138], [139,62,124], // Two matching repeats complete the last animal trio.
- [141,142,140] // Christmas Pirate and Bunny, with the gingerbread jacket.
-].map(group=>group.map(image=>pairs.findIndex(pair=>pair.image===image)));
-heroCoverGroups.push(heroOnlyCovers.map((_,i)=>pairs.length+i));
+ [133,137,138], [139,62,124],
+ [124,148,145]
+];
+const heroExtraIds=[147,149,148];
+const heroCoverGroups=heroCoverImageGroups.map(group=>group.map(image=>
+ heroExtraIds.includes(image)?pairs.length+heroExtraIds.indexOf(image):pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.every(group=>group.length===3&&new Set(group).size===3&&group.every(i=>i>=0)));
 assert.equal(new Set(heroCoverGroups.flat()).size,pairs.length+heroOnlyCovers.length,'Every cover must appear in the homepage rotation');
-heroCoverGroups.slice(3,-1).forEach(group=>{
- const names=group.map(i=>pairs[i].name);
- const niu=names.filter(n=>n.startsWith('Niu Lai')).length;
- const nai=names.filter(n=>n.startsWith('Nailong')).length;
- assert(niu+nai===0||(niu>0&&nai>0&&niu+nai===3),'Do not mix other illustrations into character trios');
-});
+const heroSeries=id=>[141,142,147,149].includes(id)||/^(Niu Lai|Nailong)/.test(pairs.find(p=>p.image===id)?.name||'');
+const heroLabel=id=>pairs.find(p=>p.image===id)?.name||heroOnlyCovers[heroExtraIds.indexOf(id)]?.name||'';
+for(const group of heroCoverImageGroups){
+ if(group.some(heroSeries))assert(group.every(heroSeries),'Keep other artwork out of Niu Lai / Nailong groups');
+ if(group.some(id=>/^Nailong/.test(heroLabel(id))))assert(/^Niu Lai/.test(heroLabel(group[2])),'Niu Lai belongs in the center when paired with Nailong');
+}
 // Deck IDs can repeat. Keep each paper colour alongside its own illustration.
 for(const p of pairs)assert(/^#[0-9a-f]{6}$/i.test(p.backColor),'Missing or invalid backColor on cover '+p.image);
 for(const p of pairs)assert(p.foldFocus==null||Number.isFinite(p.foldFocus)&&p.foldFocus>=0&&p.foldFocus<=100,'Invalid foldFocus on cover '+p.image);

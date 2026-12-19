@@ -38,7 +38,17 @@ function clearPickedHeroCard(){
  pickedHeroCard=null;
  for(const img of fan)img.parentElement.setAttribute('aria-pressed','false');
 }
-function heroCoverTitle(i){return coverNames[i]??heroOnlyCovers[i-covers.length]?.name}
+function heroCoverTitle(i){
+ const source=String(heroCoverSource(i));
+ if(/(?:^|\/)141(?:\.webp)?$/.test(source))return 'Blue character series';
+ if(/(?:^|\/)142(?:\.webp)?$/.test(source))return 'Pink character series';
+ return coverNames[i]??heroOnlyCovers[i-covers.length]?.name;
+}
+function heroCenterPinned(group){
+ const center=heroCoverTitle(group[2])||'';
+ return center.startsWith('Christmas Zombie')||
+  (center.startsWith('Niu Lai')&&group.slice(0,2).some(i=>heroCoverTitle(i)?.startsWith('Nailong')));
+}
 function installHeroPairSelection(mail){
  const buttons=[...mail.querySelectorAll('.mini-slot')];
  for(const [second,btn] of buttons.entries())btn.addEventListener('click',async e=>{
@@ -49,7 +59,7 @@ function installHeroPairSelection(mail){
    centerCardTapTimes=tap.times;
    if(tap.toggle){toggleCenterCardLayer(mail,btn);return}
   }else centerCardTapTimes=[];
-  if(second===2&&heroCoverTitle(heroCoverGroups[heroCoverGroup][2])?.startsWith('Christmas Zombie'))return;
+  if(second===2&&heroCenterPinned(heroCoverGroups[heroCoverGroup]))return;
   if(pickedHeroCard===second){clearPickedHeroCard();return}
   if(pickedHeroCard===null){
    pickedHeroCard=second;btn.setAttribute('aria-pressed','true');

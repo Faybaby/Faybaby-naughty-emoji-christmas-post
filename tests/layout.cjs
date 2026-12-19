@@ -19,7 +19,8 @@ for(const m of offline.replace(backDeclaration,'').matchAll(/data:image\/webp;ba
 a.equal(index,140);
 const coverPairs=require('../src/covers.json');
 const bonusArt=[147,149,148];
-const character=name=>/^(Niu Lai|Nailong)/.test(name);
+const label=id=>coverPairs.find(p=>p.image===id)?.name||({147:'Niu Lai with Christmas lights',149:'Nailong holding a Christmas tree',148:'Christmas Zombie'}[id]||'');
+const character=id=>[141,142].includes(id)||/^(Niu Lai|Nailong)/.test(label(id));
 for(const page of [html,offline]){
  if(page===html){
   a(page.includes('class="ax-pick-pocket"'),'the pick step uses the red wax-seal pocket illustration');
@@ -31,20 +32,17 @@ for(const page of [html,offline]){
  const train=featureArt.find(g=>g[2]===62), lodge=featureArt.find(g=>g[2]===53);
  const remaining=g=>g!==train&&g!==lodge;
  const rotated=[featureArt[0],train,lodge,...featureArt.slice(1).filter(remaining)];
- a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[66,67,145]]);
+ a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[142,67,66]]);
  a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
  a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
  a.deepEqual(new Set(featureArt.flat()),new Set([...coverPairs.map(p=>p.image),...bonusArt]));
- let ordinary=false;
- for(const group of featureArt.slice(3,-1)){
+ for(const group of featureArt){
   a.equal(new Set(group).size,3);
-  const names=group.map(id=>coverPairs.find(p=>p.image===id).name);
-  if(names.some(character)){
-   a(!ordinary);a(names.every(character));
-   a(names.some(name=>name.startsWith('Niu Lai')));
-   a(names.some(name=>name.startsWith('Nailong')));
-  }else ordinary=true;
+  if(group.some(character))a(group.every(character),'Niu Lai / Nailong never share a trio with zombies or gingerbread');
+  if(group.some(id=>label(id).startsWith('Nailong')))a(label(group[2]).startsWith('Niu Lai'));
  }
+ a(featureArt.some(g=>g.join(',')==='141,142,66'),'blue and pink are grouped with Niu Lai');
+ a(featureArt.some(g=>g.join(',')==='119,149,147'),'illustrated Niu Lai and Nailong stay together');
  a(/body\.wide\[data-front=print\]\[data-deck="4"\] \.post-frame \.village \{\s*background-color:#f2dec6/.test(page));
  const start=page.indexOf('const heroCoverGroups='),end=page.indexOf('const jacket=document.getElementById',start);
  a(start>=0&&end>start);
@@ -86,8 +84,8 @@ for(const page of [html,offline]){
  const dayShown=new Set(imagePaths);
  const dayOrder=[featureArt[1],train,lodge,...featureArt.slice(2).filter(remaining),featureArt[0]];
  a.deepEqual(dayOrder[1],[45,43,62],'Christmas Express is centered in the second day trio');
- a(dayOrder.some(g=>g.join(',')==='66,67,145'),'the green zombie trio is still available manually');
- a.equal(featureArt.filter(group=>group.includes(66)&&group.includes(67)).length,1,'only the zombie trio uses the Gold and Lemon pair');
+ a(dayOrder.some(g=>g.join(',')==='124,148,145'),'both zombies remain available manually');
+ a.equal(featureArt.filter(group=>group.includes(66)&&group.includes(67)).length,1,'gold Niu Lai and yellow Nailong appear together in one trio');
  for(let i=1;i<featureArt.length;i++){
   fake.manual();a.deepEqual(imagePaths,dayOrder[i]);
   imagePaths.forEach(id=>dayShown.add(id));
@@ -104,7 +102,7 @@ for(const page of [html,offline]){
  focused=true;fire();a.deepEqual(imagePaths,rotated[2],'keyboard focus pauses rotation');
  focused=false;hostHandlers.focusout();a.equal(timers.size,1);
  for(let i=0;i<2*featureArt.length;i++){
-  fire();a(!imagePaths.some(id=>[141,142,145,148].includes(id)),'automatic rotation excludes off-theme covers');
+  fire();a(!imagePaths.some(id=>[145,148].includes(id)),'automatic rotation excludes off-theme covers');
  }
  fake.document.hidden=true;handlers.visibilitychange();a.equal(timers.size,0);
  fake.document.hidden=false;handlers.visibilitychange();motion.matches=true;motion.change();a.equal(timers.size,0);
@@ -660,7 +658,7 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  let ms=0,opened=0;
  const buttons=Array.from({length:3},()=>({attrs:{},firstElementChild:{},addEventListener(k,f){this.fire=f},setAttribute(k,v){this.attrs[k]=v}}));
  const mail={dataset:{},querySelectorAll:()=>buttons};
- const api=vm.createContext({mail,performance:{now:()=>ms},clearTimeout(){},setTimeout(){return 1},matchMedia:()=>({matches:true}),fan:buttons.map(parentElement=>({parentElement})),heroCoverGroup:0,heroCoversActive:true,heroCoverGroups:[[10,20,30]],coverNames:{30:'Regular cover'},paintHeroCovers(){opened++}});
+ const api=vm.createContext({mail,performance:{now:()=>ms},clearTimeout(){},setTimeout(){return 1},matchMedia:()=>({matches:true}),fan:buttons.map(parentElement=>({parentElement})),heroCoverGroup:0,heroCoversActive:true,heroCoverGroups:[[10,20,30]],heroCoverSource:i=>String(i),coverNames:{10:'Side artwork',20:'Side artwork',30:'Regular cover'},paintHeroCovers(){opened++}});
  vm.runInContext(page.slice(start,end)+';installHeroPairSelection(mail);this.reset=()=>resetCenterCardLayer(mail);',api);
  const tap=(n=2,gap=120)=>{ms+=gap;buttons[n].fire({detail:1,stopPropagation(){}})};
  tap();tap();a(!Object.hasOwn(mail.dataset,'centerBehind'));tap();a(Object.hasOwn(mail.dataset,'centerBehind'));
@@ -672,6 +670,9 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  api.coverNames[30]='Christmas Zombie';
  tap(0);tap(2);a.equal(opened,1,'zombie cannot swap out of the center');
  tap(1);a.equal(opened,2,'the two side covers can still swap');
+ api.coverNames[30]='Niu Lai';api.coverNames[20]='Nailong';
+ tap(0);tap(2);a.equal(opened,2,'Niu Lai stays centered next to Nailong');
+ tap(1);a.equal(opened,3,'Niu Lai and Nailong group still allows side swaps');
 }
 
 // Orthographic portrait fold stays within the desk; desktop and card payloads are unchanged.
