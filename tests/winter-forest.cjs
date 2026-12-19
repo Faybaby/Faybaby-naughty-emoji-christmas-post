@@ -56,6 +56,13 @@ for(const [w,h] of [[390,780],[1360,900]]){
 }
 const quiet=sandbox(360,650,true);assert.equal(quiet.runs.size,0);assert.equal(quiet.count.arc,0);
 const home=sandbox(390,780,false,true);
+const regularMobile=sandbox(390,780);
+for(const [from,to] of [[10,43],[365,403]]){
+ const summit=probe=>Math.min(...probe.profile.slice(from,to));
+ assert(summit(home.probe)<summit(regularMobile.probe)-15,'the mobile homepage has taller side pines');
+}
+assert.deepEqual([...home.probe.profile.slice(175,245)],[...regularMobile.probe.profile.slice(175,245)],'the center clearing stays the same');
+assert.deepEqual([...sandbox(1360,900,false,true).probe.profile],[...sandbox(1360,900).probe.profile],'desktop forest has no change');
 const small=home.probe.classicSnow(0,.75),large=home.probe.classicSnow(10000,.75);
 assert.equal(small.fade,0);assert.equal(large.fade,1);
 assert(large.size>small.size*2);assert(large.speed>small.speed*3);

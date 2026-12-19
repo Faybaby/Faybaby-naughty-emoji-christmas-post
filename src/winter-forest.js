@@ -7,6 +7,7 @@ document.body.prepend(canvas);
 const ctx=canvas.getContext('2d');
 if(!ctx)return;
 const homeScreen=location.pathname==='/'?document.getElementById('screen-hero'):null;
+const homeVisible=()=>!!homeScreen&&!homeScreen.classList.contains('hidden');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
 const palette={
@@ -84,7 +85,9 @@ function layer(level){
   const selected=mobile?groups.filter((_,i)=>![2,4,9,11].includes(i)):groups;
   for(const [u,baseH] of selected){
    const x=bleed+u*W+(rng()-.5)*Math.min(10,W*.012);
-   const h=Math.min(baseH*scale*(.96+.08*rng()),H*(mobile?.195:.24));
+   // Only the already-tall mobile homepage side trees get a taller silhouette.
+   const accent=mobile&&homeVisible()&&baseH>=150;
+   const h=Math.min(baseH*scale*(.96+.08*rng())*(accent?1.24:1),H*(accent?.242:mobile?.195:.24));
    const foot=band+((baseH>=100)?10:3)+rng()*11;
    trees.push(makeTree(x,h,foot,rng()));
   }
@@ -235,7 +238,7 @@ function draw(dt){
  t+=dt;
  if(shake&&t-shake.start>=shakeTime)shake=null;
  const quiet=reduced.matches;
- const home=!!homeScreen&&!homeScreen.classList.contains('hidden');
+ const home=homeVisible();
  const ms=t*1000;
  const homeCount=Math.min(60,Math.max(24,Math.floor(W/26)));
  if(!quiet&&dt){
@@ -351,5 +354,14 @@ window.visualViewport?.addEventListener('resize',resized,{passive:true});
 document.addEventListener('visibilitychange',sync);
 reduced.addEventListener('change',sync);
 new MutationObserver(()=>{if(color()!==p){makeLandscape();sync();}}).observe(root,{attributes:true,attributeFilter:['data-xmas-theme']});
+if(homeScreen){
+ let wasHome=homeVisible();
+ new MutationObserver(()=>{
+  const now=homeVisible();
+  if(now===wasHome)return;
+  wasHome=now;
+  if(W<520){shake=null;sparks=[];dust=[];depth.fill(.8);makeLandscape();sync();}
+ }).observe(homeScreen,{attributes:true,attributeFilter:['class']});
+}
 size();targetScroll();sync();
 })();
