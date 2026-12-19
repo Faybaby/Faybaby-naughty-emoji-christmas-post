@@ -33,6 +33,8 @@ How It Works|玩法|遊び方|Cómo funciona
 Card Ideas|贺卡灵感|カードのアイデア|Ideas de tarjetas
 FAQ|常见问题|よくある質問|Preguntas frecuentes
 Create a card|制作贺卡|カードを作る|Crear una tarjeta
+Write a letter to Santa|给圣诞老人写封信|サンタさんに手紙を書く|Escribe una carta a Papá Noel
+Writing a letter to Santa|正在给圣诞老人写信|サンタさんへ手紙を書いています|Escribiendo una carta a Papá Noel
 Open Blind Box|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Open blind box|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Play Christmas music|播放圣诞音乐|クリスマス音楽を再生|Reproducir música navideña

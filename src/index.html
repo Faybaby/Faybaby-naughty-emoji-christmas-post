@@ -1904,7 +1904,33 @@ body:has(#screen-hero:not(.hidden)){
 #screen-hero header strong{color:#fff3de;font:600 25px/1.2 Georgia,serif;letter-spacing:-.7px;gap:11px}
 #screen-hero header strong svg{width:39px}
 #btn-hero-create{display:flex;align-items:center;gap:9px;background:transparent;border:0;padding:11px 19px;color:#fff2d9;font-size:15px}
-#btn-hero-create:hover{text-decoration:underline;text-underline-offset:3px}
+#btn-hero-create .santa-cta-labels{display:grid;align-items:center;text-align:center}
+#btn-hero-create .santa-cta-labels>span{grid-area:1/1;transition:opacity .16s ease,transform .16s ease}
+#btn-hero-create .santa-cta-writing{opacity:0;transform:translateY(3px)}
+#btn-hero-create:is(:focus-visible,.santa-cta-idle) .santa-cta-ready{opacity:0;transform:translateY(-3px)}
+#btn-hero-create:is(:focus-visible,.santa-cta-idle) .santa-cta-writing{opacity:1;transform:none}
+#btn-hero-create .santa-cta-dots{display:inline-block}
+#btn-hero-create:is(:focus-visible,.santa-cta-idle) .santa-cta-dots{animation:santa-cta-dots 1.35s step-end infinite}
+@keyframes santa-cta-dots{
+ 0%{clip-path:inset(0 67% 0 0)}
+ 33.333%{clip-path:inset(0 34% 0 0)}
+ 66.667%,100%{clip-path:inset(0)}
+}
+@media (hover:hover) and (pointer:fine){
+ #btn-hero-create:hover .santa-cta-ready{opacity:0;transform:translateY(-3px)}
+ #btn-hero-create:hover .santa-cta-writing{opacity:1;transform:none}
+ #btn-hero-create:hover .santa-cta-dots{animation:santa-cta-dots 1.35s step-end infinite}
+ #btn-hero-create:hover>svg{animation:santa-cta-pencil .48s ease-in-out}
+}
+@keyframes santa-cta-pencil{
+ 0%,100%{transform:none}
+ 32%{transform:translate(1px,-2px) rotate(-10deg)}
+ 67%{transform:translate(3px,1px) rotate(3deg)}
+}
+@media (prefers-reduced-motion:reduce){
+ #btn-hero-create .santa-cta-labels>span{transition:none;transform:none!important}
+ #screen-hero #btn-hero-create:hover>svg,#screen-hero #btn-hero-create .santa-cta-dots{animation:none}
+}
 #screen-hero .intro small{display:block;font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.27em;text-transform:uppercase;color:#edc994}
 #screen-hero .intro h1{font:normal min(7.48vw,103px)/1.04 Georgia,'Times New Roman',serif;letter-spacing:-.056em;margin:20px 0 14px;color:#fff4db}
 #screen-hero .intro h1 span{display:inline-block;position:relative;left:.01em;color:#f2c893;font:normal 1.18em/.97 Pen,Georgia,serif;letter-spacing:0}
@@ -2244,7 +2270,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
  <div hidden id="hero-emoji-display"></div>
 </div>
 <div class="actions"><button id="btn-start" class="btn-primary" type="button"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="4" rx="1"/><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8M12 8v13m0-13C5 9 3 5 5 3c2-2 6 1 7 5 1-4 5-7 7-5 2 2 0 6-7 5z"/></svg>Open blind box</button>
-<button id="btn-hero-create" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="m14.8 5.5 3.7 3.7M4 20l4.5-.8L21 6.7a1.7 1.7 0 0 0 0-2.4L19.7 3a1.7 1.7 0 0 0-2.4 0L4.8 15.5zM13 20h8"/></svg>Create a card</button>
+<button id="btn-hero-create" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="m14.8 5.5 3.7 3.7M4 20l4.5-.8L21 6.7a1.7 1.7 0 0 0 0-2.4L19.7 3a1.7 1.7 0 0 0-2.4 0L4.8 15.5zM13 20h8"/></svg><span class="santa-cta-labels"><span class="santa-cta-ready">Write a letter to Santa</span><span class="santa-cta-writing" aria-hidden="true"><span>Writing a letter to Santa</span><span class="santa-cta-dots">…</span></span></span></button>
 <div hidden><span id="hero-box-icon"></span> <span id="hero-hint-display"></span></div></div>
 </section>
 <section id="screen-result" class="hidden w-full max-w-md mx-auto screen-enter py-2 pb-20 sm:pb-6">

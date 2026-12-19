@@ -199,7 +199,7 @@ const samplePairs=(entries)=>Object.fromEntries(Object.entries(entries).map(([ke
 const rackSamples=samplePairs(homeGuide.rackAlternateCovers);
 const showcaseSamples=samplePairs(homeGuide.sampleCovers);
 assert(pearlSample>=0);
-const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
+const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard('santa'));";
 assert(site.includes(initCTA));
 site=site.replace(initCTA,()=>initCTA+`
       const guidePresets=${JSON.stringify(homeGuide.payload)};

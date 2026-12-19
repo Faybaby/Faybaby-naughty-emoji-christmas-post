@@ -2881,13 +2881,18 @@ const draftFoldNote=document.createElement('p');
  resultMessageDisplay.addEventListener('compositionend',updateDraftMessage);
  directEmoji.ondrop=e=>{if(snapshot)e.preventDefault()};
 directEmoji.onkeydown=e=>{if(snapshot&&e.key==='Enter'){e.preventDefault();directEmoji.blur()}};
-function beginCard(){
+function beginCard(recipientRole=null){
         window.xmasMeasure?.('card_start');
  stopPencilPreview?.();
  const fromHero=!screenHero.classList.contains('hidden');
  if(fromHero){
   drawStationery();
-  newDelivery(state.role);
+  newDelivery(recipientRole??state.role);
+  if(recipientRole==='santa'){
+   const role=ROLES.santa;
+   const starter=templatesFor(role).find(t=>t.presetId==='1-santa');
+   if(starter)applyTemplate(role,starter,true);
+  }
   showScreen('result');
  }
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
@@ -3227,7 +3232,25 @@ function syncFriendDock(preview){
       });
       document.addEventListener('visibilitychange', syncSnow);
       reduced.addEventListener('change', syncSnow);
-      byId('btn-hero-create')?.addEventListener('click', () => beginCard());
+      const santaShortcut=byId('btn-hero-create');
+      if(santaShortcut?.querySelector('.santa-cta-writing')&&'IntersectionObserver' in window){
+        let visible=false,writingTimer;
+        const syncSantaShortcut=()=>{
+          clearTimeout(writingTimer);
+          santaShortcut.classList.remove('santa-cta-idle');
+          if(visible&&!document.hidden){
+            writingTimer=setTimeout(()=>{
+              if(visible&&!document.hidden&&santaShortcut.getClientRects().length) santaShortcut.classList.add('santa-cta-idle');
+            },3000);
+          }
+        };
+        new IntersectionObserver(([entry])=>{
+          visible=entry.isIntersecting&&entry.intersectionRatio>=0.5;
+          syncSantaShortcut();
+        },{threshold:0.5}).observe(santaShortcut);
+        document.addEventListener('visibilitychange',syncSantaShortcut);
+      }
+      byId('btn-hero-create')?.addEventListener('click', () => beginCard('santa'));
       resizeSnow();
       syncSnow();
       buildPickerGrid();
