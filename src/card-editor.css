@@ -5,13 +5,17 @@
 #screen-result.writing #btn-result-customize{background:linear-gradient(#ffebbd,#edc47e);color:#23352c;box-shadow:inset 0 1px #fff9}
 #screen-result.writing #result-card :is(.village,.postage-stamp){pointer-events:auto;cursor:pointer}
 /* Keep the linked tools in flow under the card, even when the phone keyboard reduces the viewport. */
-#editorDock{position:static;color:#fff4d9;margin:12px auto 0;font:500 14px system-ui;max-width:600px}
+#editorDock{position:static;box-sizing:border-box;width:100%;min-width:0;color:#fff4d9;margin:12px auto 0;font:500 14px system-ui;max-width:600px}
 .desk-hint{display:flex;justify-content:center;align-items:center;gap:12px;font:italic 15px Georgia;color:#f1dcb1;margin-bottom:12px}
 .desk-hint:before,.desk-hint:after{content:'';width:13%;height:1px;background:#e6c59065}
 .desk-tools,.desk-tray>div{display:grid;background:linear-gradient(155deg,#234a40,#102e28);border:1px solid #e6c59069;border-radius:18px;box-shadow:0 8px 22px #00191542}
-.desk-tools{grid-template-columns:repeat(6,1fr);padding:6px 3px}
-.desk-tools button{display:grid;justify-items:center;gap:6px;padding:7px 0;border-radius:12px;font-size:clamp(10px,2.8vw,13px);min-width:0}
+.desk-tools{grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 3px}
+.desk-tools button{display:grid;align-content:center;justify-items:center;gap:5px;padding:6px 2px;border-radius:12px;font-size:clamp(10px,2.9vw,13px);min-width:0;min-height:44px;line-height:1.15;text-align:center}
+.desk-tools button span{max-width:100%;overflow-wrap:anywhere}
 .desk-tools svg{width:24px;color:#f2d497}
+@media(max-width:600px){
+ #screen-result.writing>.card-result-stage-content{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
 .desk-tools button:hover,.desk-tools button[aria-expanded=true]{background:#f1d59524}
 .desk-tray>div{grid-template-columns:1fr 1fr;gap:8px;padding:12px;margin-bottom:8px}
 .desk-tray>div>*{grid-column:1/-1;min-width:0}
