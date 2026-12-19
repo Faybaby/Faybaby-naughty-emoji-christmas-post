@@ -6,6 +6,7 @@ canvas.setAttribute('aria-hidden','true');
 document.body.prepend(canvas);
 const ctx=canvas.getContext('2d');
 if(!ctx)return;
+const homeScreen=location.pathname==='/'?document.getElementById('screen-hero'):null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
 const palette={
@@ -115,6 +116,8 @@ function makeFlake(f={},randomY=false){
  f.x=Math.random()*W;f.y=randomY?Math.random()*H:-8-Math.random()*38;
  f.v=21+Math.random()*32;f.vx=(Math.random()-.5)*12;f.phase=Math.random()*6.3;
  f.r=.55+Math.random()*1.35;f.alpha=.22+Math.random()*.49;
+ f.classic={gate:Math.random(),r:.8+Math.random()*2.1,alpha:.15+Math.random()*.45,
+  vy:(.22+Math.random()*.55)*60,vx:(Math.random()-.5)*.35*60};
  return f;
 }
 function size(){
@@ -156,19 +159,36 @@ function settle(i,f){
  }
  if(sparks.length<38)sparks.push({i,age:0,r:f.r});
 }
+// The old homepage's two smooth cycles, now sharing the forest's collision layer.
+function classicSnow(ms,gate){
+ const swell=(1-Math.cos(2*Math.PI*ms/20000))/2;
+ const gust=(1-Math.cos(2*Math.PI*ms/15600))/2;
+ return {size:.68+.74*swell,fade:clamp((.54+.46*swell-gate)/.18,0,1),speed:.48+1.56*gust};
+}
 function draw(dt){
  t+=dt;
  if(shake&&t-shake.start>=.45)shake=null;
  const quiet=reduced.matches;
+ const home=!!homeScreen&&!homeScreen.classList.contains('hidden');
+ const ms=t*1000;
+ const homeCount=Math.min(60,Math.max(24,Math.floor(W/26)));
  if(!quiet&&dt){
   nearShift+=(goal*8-nearShift)*Math.min(1,dt*7);
   farShift+=(-goal*6-farShift)*Math.min(1,dt*7);
-  for(const f of flakes){
-   f.x+=(f.vx+Math.sin(t*1.45+f.phase)*12)*dt;f.y+=f.v*dt;
+  for(let index=0;index<flakes.length;index++){
+   const f=flakes[index],c=f.classic;
+   const bell=home?classicSnow(ms,c.gate):null;
+   const size=home?c.r*bell.size:f.r;
+   if(home){
+    f.x+=c.vx*(.65+.35*bell.speed)*dt;f.y+=c.vy*bell.speed*dt;
+   }else{
+    f.x+=(f.vx+Math.sin(t*1.45+f.phase)*12)*dt;f.y+=f.v*dt;
+   }
    if(f.x<-8)f.x=W+8;else if(f.x>W+8)f.x=-8;
    const i=sample(f.x);
-   if(profile[i]<band-5&&f.y+f.r>=surface(i)-depth[i]){
-    settle(i,f);makeFlake(f);
+   if(profile[i]<band-5&&f.y+size>=surface(i)-depth[i]){
+    if(!home||(index<homeCount&&bell.fade>.1))settle(i,home?{r:size}:f);
+    makeFlake(f);
    }else if(f.y>H+5)makeFlake(f);
   }
  }
@@ -204,10 +224,15 @@ function draw(dt){
   k++;
  }
  if(!quiet){
-  ctx.fillStyle=p.flake;
-  for(const f of flakes){
+  const homeDay=home&&p===palette.day;
+  ctx.fillStyle=home?(homeDay?'rgb(184,171,141)':'rgb(251,247,239)'):p.flake;
+  for(let i=0;i<(home?homeCount:flakes.length);i++){
+   const f=flakes[i];
    if(f.y<0)continue;
-   ctx.globalAlpha=f.alpha;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.284);ctx.fill();
+   const old=home?classicSnow(ms,f.classic.gate):null;
+   const alpha=home?f.classic.alpha*old.fade*(homeDay?.46:1):f.alpha;
+   if(alpha<=0)continue;
+   ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(f.x,f.y,home?f.classic.r*old.size:f.r,0,6.284);ctx.fill();
   }
   for(let i=sparks.length-1;i>=0;i--){
    const s=sparks[i];s.age+=dt;
