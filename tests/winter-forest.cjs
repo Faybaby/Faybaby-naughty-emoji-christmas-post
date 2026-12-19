@@ -13,7 +13,7 @@ function sandbox(width,height,staticMotion=false,home=false){
   createElement:()=>({...canvas}),addEventListener:listeners};
  const env={document,Element,location:{pathname:home?'/':'/guide/'},matchMedia:()=>reduced,window:{devicePixelRatio:3,scrollY:0,addEventListener:listeners},
   Path2D:class{lineTo(){}moveTo(){}closePath(){}addPath(){}bezierCurveTo(){}},MutationObserver:class{observe(){}},requestAnimationFrame:cb=>{runs.set(++rid,cb);return rid;},cancelAnimationFrame:key=>runs.delete(key)};
- vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, `globalThis.probe={get canvas(){return canvas}, get profile(){return profile},get depth(){return depth}, get dust(){return dust},get shake(){return shake},get sparks(){return sparks},get flakes(){return flakes},get shift(){return nearShift},get nextGust(){return nextGust},draw,sample,surface,settle,classicSnow};})();`),env);
+ vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, `globalThis.probe={get canvas(){return canvas}, get profile(){return profile},get depth(){return depth}, get dust(){return dust},get shake(){return shake},get sparks(){return sparks},get flakes(){return flakes},get shift(){return nearShift},get gustSpots(){return gustSpots},draw,sample,surface,settle,classicSnow};})();`),env);
  return {...env,events,runs,count,reduced};
 }
 for(const [w,h,n] of [[360,650,50],[1280,900,76]]){
@@ -27,32 +27,32 @@ for(const [w,h,n] of [[360,650,50],[1280,900,76]]){
  assert(f.sparks.length>0);
  const click=active=>s.events.get('pointerdown')({isPrimary:true,button:0,clientX:32,clientY:h-25,composedPath:()=>[new s.Element(active)]});
  click(true);assert(!f.shake);click(false);assert(f.shake&&f.depth[i]<2.3);assert.equal(f.dust.length,16);
- s.window.scrollY=h;s.events.get('scroll')();for(let j=0;j<35;j++)f.draw(.033);assert(f.shift>7.8);assert(!f.shake);
+ s.window.scrollY=h;s.events.get('scroll')();for(let j=0;j<35;j++)f.draw(.033);assert(f.shift>7.8);assert(f.shake?.ambient);
  s.document.hidden=true;s.events.get('visibilitychange')();assert.equal(s.runs.size,0);
  s.document.hidden=false;s.events.get('visibilitychange')();assert.equal(s.runs.size,1);
  s.reduced.matches=true;s.events.get('motion')();assert.equal(s.runs.size,0);assert.equal(f.shift,0);
 }
 for(const [w,h] of [[390,780],[1360,900]]){
  const test=sandbox(w,h),f=test.probe;
- // Preserve a human-sized lead time and don't animate idle tabs or reduced motion.
- assert(f.nextGust>=5.5&&f.nextGust<8);
- for(let i=0;i<150;i++)f.draw(.033);
- assert(!f.shake);
- f.depth.fill(.8);
+ assert(f.gustSpots.length>1);
+ f.flakes.length=0;f.depth.fill(.8);
  test.document.hidden=true;
- f.draw(4);assert(!f.shake);
+ f.draw(.016);assert(!f.shake);
  test.document.hidden=false;
  f.draw(.016);
  assert(f.shake?.ambient);
- assert(f.shake.radius<90);
- assert(f.shake.amplitude>=5);
- assert.equal(f.dust.length,11);
- assert(f.depth[f.shake.i]>.40&&f.depth[f.shake.i]<.65);
+ assert(f.shake.radius<90&&f.shake.amplitude>=5);
+ assert.equal(f.dust.length,4);
+ const first=f.shake.i;
+ assert(f.depth[first]>.40&&f.depth[first]<.65);
+ for(let j=0;j<15;j++){f.draw(.033);assert(f.shake?.ambient);}
+ assert.notEqual(f.shake.i,first,'the next section moves without waiting for a timer');
  const outsideGust=f.shake.i-18+f.shift;
  test.events.get('pointerdown')({isPrimary:true,button:0,clientX:outsideGust,clientY:h-8,composedPath:()=>[new test.Element()]});
  assert(f.shake&&!f.shake.ambient);
- for(let j=0;j<20;j++)f.draw(.033);
- assert(!f.shake);
+ for(let j=0;j<15;j++)f.draw(.033);
+ assert(f.shake?.ambient,'ambient activity resumes as soon as the click settles');
+ assert(f.dust.length<=48);
 }
 const quiet=sandbox(360,650,true);assert.equal(quiet.runs.size,0);assert.equal(quiet.count.arc,0);
 const home=sandbox(390,780,false,true);

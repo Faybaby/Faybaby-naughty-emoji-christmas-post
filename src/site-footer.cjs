@@ -8,12 +8,13 @@ const northStar=`<svg width="78" height="28" viewBox="0 0 78 28" aria-hidden="tr
  <path d="M32 7L46 21M46 7L32 21" stroke="currentColor" stroke-width="1.3"/>
 </svg>`;
 const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const recipients=[['Crush','crush'],['Bestie','bestie'],['Partner','lover'],['Coworker','coworker'],['Mom','mom'],['Dad','dad'],['Sibling','sibling'],['Family','family']];
+const recipients=[['Santa Claus','santa'],['Myself','self'],['Partner','lover'],['Bestie','bestie'],['Crush','crush'],['Coworker','coworker'],['Mom','mom'],['Dad','dad'],['Sibling','sibling'],['Family','family']];
+const rackOrder=recipients.map(([,slug])=>slug);
 function renderFooter(home=false){
  const anchor=id=>(home?'':'/')+'#'+id;
  const groups=[
   ['Play',[['How to play',anchor('how-it-works')],['Game guides','/guides/'],['Card ideas',anchor('card-ideas')],['FAQ',anchor('faq')],['Funny messages','/funny-christmas-card-messages/'],['Funny cards','/funny-animated-christmas-cards/']]],
-  ['Find a card',recipients.map(([name,slug])=>[name,'/christmas-card-for-'+slug+'/'])],
+  ['Find a card',recipients.map(([name,slug])=>[name,['santa','self'].includes(slug)?anchor('card-idea-'+slug):'/christmas-card-for-'+slug+'/'])],
   ['Site info',[['About','/about/'],['Contact','/contact/'],['Privacy','/privacy/'],['Terms','/terms/']]]
  ];
  const top=home?`<a class="post-footer-top" href="#card-maker"><span>Back to top</span>
@@ -35,4 +36,4 @@ function renderFooter(home=false){
   </div>
  </footer>`.replace(/>\s+</g,'><');
 }
-module.exports={renderFooter};
+module.exports={renderFooter,rackOrder};

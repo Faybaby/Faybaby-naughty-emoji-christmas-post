@@ -17,7 +17,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const bleed=18, band=222, cap=5.8;
 let W=0,H=0,D=1,N=0,p,far,mid,near,profile,depth,flakes=[],sparks=[],dust=[];
 let raf=0,last=0,t=0,shake=null,nearShift=0,farShift=0,goal=0,resizeRaf=0;
-let fog,mist,nextGust=5.5+Math.random()*2.5;
+let fog,mist,gustSpots=[],gustIndex=0;
 const shakeTime=.45;
 function seed(value){
  return ()=>{value=(Math.imul(1664525,value)+1013904223)>>>0;return value/4294967296;};
@@ -140,6 +140,15 @@ function layer(level){
 const color=()=>palette[root.dataset.xmasTheme==='day'?'day':'night'];
 function makeLandscape(){
  p=color();profile=new Float32Array(N).fill(band);far=layer(0);mid=layer(1);near=layer(2);
+ // Cache one treetop per small section; no per-frame scan or countdown.
+ gustSpots=[];gustIndex=0;
+ for(let left=bleed+12;left<W+bleed-12;left+=W<520?72:105){
+  let tip=left;
+  for(let i=left+1;i<Math.min(left+(W<520?72:105),W+bleed-12);i++){
+   if(profile[i]<profile[tip])tip=i;
+  }
+  if(profile[tip]<band-25)gustSpots.push(tip);
+ }
  fog=ctx.createLinearGradient(0,H-55,0,H);
  fog.addColorStop(0,'transparent');fog.addColorStop(.54,p.fog.replace('.88','.32'));fog.addColorStop(1,p.fog);
  mist=ctx.createLinearGradient(0,H-115,0,H-8);
@@ -204,7 +213,7 @@ function startShake(i,ambient=false){
    depth[k]*=1-(ambient?.38:.64)*w;
   }
  }
- for(let j=0;j<(ambient?11:16)&&eligible.length;j++){
+ for(let j=0;j<(ambient?4:16)&&eligible.length;j++){
   const k=eligible[Math.floor(Math.random()*eligible.length)];
   dust.push({x:k+nearShift-bleed,y:surface(k)-depth[k],vx:ambient?10+Math.random()*30:(Math.random()-.5)*72,vy:ambient?-11-Math.random()*24:-12-Math.random()*45,
    r:ambient?.80+Math.random()*.95:.6+Math.random()*1.35,age:0,life:.65+Math.random()*.5});
@@ -212,17 +221,9 @@ function startShake(i,ambient=false){
  if(dust.length>48)dust.splice(0,dust.length-48);
 }
 function maybeGust(){
- if(t<nextGust||shake||document.hidden)return;
- if(document.querySelector('dialog[open]')){nextGust=t+3;return;}
- const left=sample(25),right=sample(W-25);
- // Look for a snowy branch, not bare ground. Choose a different spot naturally.
- const candidates=[];
- for(let i=left;i<=right;i+=4){
-  if(profile[i]<band-43&&depth[i]>=.72)candidates.push(i);
- }
- if(!candidates.length){nextGust=t+4+Math.random()*3;return;}
- startShake(candidates[Math.floor(Math.random()*candidates.length)],true);
- nextGust=t+9+Math.random()*7;
+ if(shake||!gustSpots.length||document.hidden||document.querySelector('dialog[open]'))return;
+ startShake(gustSpots[gustIndex],true);
+ gustIndex=(gustIndex+1)%gustSpots.length;
 }
 // The old homepage's two smooth cycles, now sharing the forest's collision layer.
 function classicSnow(ms,gate){
@@ -342,7 +343,6 @@ document.addEventListener('pointerdown',e=>{
  if(y<surface(i)-20||y>H||profile[i]>band-12)return;
  if(shake&&!shake.ambient)return;
  startShake(i);
- nextGust=Math.max(nextGust,t+9);
 }, {passive:true});
 const resized=()=>{if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;size();targetScroll();});};
 window.addEventListener('resize',resized,{passive:true});

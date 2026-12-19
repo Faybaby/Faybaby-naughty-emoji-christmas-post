@@ -203,8 +203,12 @@ a(greenRabbit>=0);
 a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex],lover:[covers[greenRabbit].id,greenRabbit],...extraRack})+';'));
 a(/ax-rack-lover[^>]*>[\s\S]*?src="\/art\/131.webp"/.test(home));
 const order=[...home.matchAll(/data-select-recipient="([^"]+)"/g)].map(m=>m[1]);
-a.deepEqual(order,['santa','self','lover','crush','bestie','coworker','mom','dad','sibling','family']);
+a.deepEqual(order,['santa','self','lover','bestie','crush','coworker','mom','dad','sibling','family']);
 a(home.includes('>01 / 10</span>')&&home.includes('>No. 10</span>'));
+const nav=home.match(/<h2>Find a card<\/h2><ul>(.*?)<\/ul>/)[1];
+a.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),order.map(key=>['santa','self'].includes(key)?'#card-idea-'+key:'/christmas-card-for-'+key+'/'));
+for(const key of ['santa','self'])a(home.includes('id="card-idea-'+key+'"'));
+
 for(const key of ['santa','self']){
  const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+key+'"[^>]*>([\\s\\S]*?)</article>'))[1];
  a(!card.includes('href="undefined"')&&card.includes('data-rack-alternate="'+key+'">Another wish'));
