@@ -37,11 +37,11 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    const seg=new Intl.Segmenter();
    assert.equal(Object.values(added).flat().length,71);
    const locales=['en','zh-CN','ja','es'];
-   const localeScript=portion('const templatesFor=role=>{','const uiOriginals=');
+   const localeScript=portion('const retiredSceneWishes=','const uiOriginals=');
    for(const [roleKey,entries] of Object.entries(added)){
      const base={message:'Original unchanged',emojis:['🎄'],ref:'',answer:'x'};
      for(const activeLanguage of locales){
-       const expected=entries.map(t=>t.message[activeLanguage]);
+       const expected=entries.filter(t=>t.id!=='1-child').map(t=>t.message[activeLanguage]);
        const role={key:roleKey,templates:[base]};
        const list=vm.runInNewContext(localeScript+';templatesFor(role)',{role,activeLanguage,recipientWishPresets:added,
          localizedWishes:{},presetArt:{[roleKey]:33}});

@@ -15,6 +15,22 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
   part('const specials=','function showClue(');
  vm.runInContext(code+';this.catalog={sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor,secretWishFor};',api);
  const {sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor,secretWishFor}=api.catalog;
+ const retired=['Gift custody battle','A comeback dance','A song to take home'];
+ for(const [id,answer] of [[26,retired[0]],[43,retired[1]],[56,retired[2]]]){
+  const old=sceneNotes.get(id).find(t=>t.answer===answer);
+  assert(old&&matchedMessages.get(old.message)===id,'old card content and art remain available');
+  for(const locale of ['en','zh-CN','ja','es']){
+   vm.runInContext('activeLanguage='+JSON.stringify(locale),api);
+   const role=ROLES.crush;
+   let last;
+   for(let i=0;i<8;i++){
+    const note=api.noteForScene(id,role.key,last);
+    assert(note&&!retired.includes(note.answer));last=note.message;
+   }
+   assert(!templatesFor(ROLES.child).some(t=>t.presetId==='1-child'));
+  }
+ }
+ vm.runInContext("activeLanguage='en'",api);
  const seen=new Set(),art=new Set(pairs.map(p=>p.id));
  assert.equal(art.size,58);assert.equal(pairs.length,60);
  assert.deepEqual(art,new Set(sceneNotes.keys()));

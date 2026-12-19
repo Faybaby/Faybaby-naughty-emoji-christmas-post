@@ -5,11 +5,15 @@ try {
  if(Object.hasOwn(uiLocaleIndex,remembered)) activeLanguage=remembered;
 } catch {}
 const localePairs={mom:[26,42],dad:[29,40],bestie:[28,39],crush:[40,31],lover:[26,36],coworker:[32,40],sibling:[37,26],family:[54,53]};
+// Exclude retired suggestions without rewriting existing shared cards.
+const retiredSceneWishes=new Set(['Gift custody battle','A comeback dance','A song to take home']);
+const retiredRecipientWishes=new Set(['1-child']);
+const activeSceneWish=note=>!retiredSceneWishes.has(note.answer);
 const templatesFor=role=>{
  const wishes=localizedWishes[activeLanguage]?.[role.key];
  const base=wishes?wishes.map((message,i)=>({message,deck:localePairs[role.key][i],emojis:[...(role.templates[i]?.emojis||['🎄','✨','💌'])],ref:''})).concat(role.templates.filter(t=>t.answer).map(localNote)):role.templates.map(t=>t.recipient?localNote(t):t);
  const added=recipientWishPresets[role.key]||[];
- return base.concat(added.map(t=>({presetId:t.id,presetTitle:t.title[activeLanguage],message:t.message[activeLanguage],deck:presetArt[role.key],emojis:[...t.emojis],ref:''})));
+ return base.filter(activeSceneWish).concat(added.filter(t=>!retiredRecipientWishes.has(t.id)).map(t=>({presetId:t.id,presetTitle:t.title[activeLanguage],message:t.message[activeLanguage],deck:presetArt[role.key],emojis:[...t.emojis],ref:''})));
 };
 const uiOriginals=new WeakMap();
 const uiAttrOriginals=new WeakMap();

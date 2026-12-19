@@ -74,7 +74,7 @@ function chooseAnother(items,previous){
  return pool[Math.floor(Math.random()*pool.length)];
 }
 function noteForScene(id,key,previous){
- const notes=sceneNotes.get(id).filter(t=>!t.recipient||t.recipient===key).map(localNote);
+ const notes=sceneNotes.get(id).filter(t=>activeSceneWish(t)&&(!t.recipient||t.recipient===key)).map(localNote);
  const roleNotes=templatesFor(ROLES[key]).filter(t=>t.deck===id);
  return chooseAnother([...notes,...roleNotes],previous);
 }
