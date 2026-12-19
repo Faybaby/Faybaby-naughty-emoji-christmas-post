@@ -150,12 +150,13 @@ for(const page of [html,offline]){
  a.equal(forward({},'/c/','#card=Test_01',true),'fresh-link');
  a.equal(forward({},'/c/','#card=no/longer-valid',false),'fresh-link');
  a(!page.includes("function resultMenu("));
- a(page.includes("cardActions.before(btnResultRedraw)"));
+ a(page.includes("row.append(btnResultRedraw,imageButton,cardActions)"), "redraw is centered before share and more");
  a(page.includes("result-action-circle"));
  a(page.includes("grid-template-columns:repeat(var(--card-action-count,5),minmax(0,72px))"));
  a(!page.includes(".result-more{display:none}"));
  a(!page.includes("#screen-result:not(.writing) #btn-result-customize{background:"));
- a(page.includes("styleGiftAction(btnResultRedraw,'Draw again')")&&page.includes("styleGiftAction(btnRoastBack,'Draw a card back')"));
+ a(page.includes("styleWaxRedraw(btnResultRedraw)")&&page.includes("styleGiftAction(btnRoastBack,'Draw a card back')"));
+ a(page.includes('id="resultDockWaxGrad"')&&page.includes('quizLabel(button.lastElementChild,' + "'Redraw'" + ')'));
  a(page.includes('makePicture(data,false,true)'));
  a(page.includes('paintHowlerPostcard(ctx,voicePortrait,page.width,page.height)'));
  a(page.includes('lastPortrait!==voicePortraitRevision'));
@@ -404,7 +405,7 @@ for(const page of [html,offline]){
   a.deepEqual(JSON.parse(Buffer.from(new URL(url).hash.slice(6),'base64url')),JSON.parse(JSON.stringify(data)));
  }
  a(page.includes("cardActions.append(moreActions,actionPanel)"));
- a(page.includes('row.append(imageButton,cardActions)'));
+ a(page.includes('row.append(btnResultRedraw,imageButton,cardActions)'));
  const styles=vm.runInNewContext(page.slice(page.indexOf('const narrationStyles='),page.indexOf('const synth=window.speechSynthesis;'))+';({narrationStyles,styleRecording,styleDeviceReading})');
  const clips=[],voices=[];
  for(const profile of styles.narrationStyles){
