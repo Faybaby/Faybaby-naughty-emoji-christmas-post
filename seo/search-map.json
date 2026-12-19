@@ -480,6 +480,23 @@
           }
         }
       ]
+    },
+    {
+      "path": "/watch/christmas-card-opening/",
+      "topic": "watch a Christmas card opening demonstration",
+      "mappings": [
+        {
+          "query": "watch an animated Christmas card open",
+          "intent": "watch a short video of an envelope opening and the card unfolding",
+          "source": "proposed",
+          "component": "native video player",
+          "within": {
+            "start": "<figure><video",
+            "end": "</figure>",
+            "answer": "/gameplay/box-demo-clear.mp4"
+          }
+        }
+      ]
     }
   ]
 }

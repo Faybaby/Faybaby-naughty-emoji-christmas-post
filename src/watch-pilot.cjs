@@ -1,0 +1,52 @@
+const {origin,e,layout}=require('./seo-pages.cjs');
+const path='/watch/christmas-card-opening/';
+const title='Watch an Animated Christmas Card Open';
+const description='Watch a 7-second Christmas card demo: a sealed envelope opens, the card unfolds, and a hand-drawn illustration and emoji greeting appear.';
+const content='/gameplay/box-demo-clear.mp4';
+const poster='/gameplay/christmas-card-opening-poster.jpg';
+const duration=7;
+const guide='/guides/christmas-blind-box/';
+const maker='/?preset=crush#card-maker';
+const video={title,description,content,poster,duration};
+const style=`
+.watch-demo{max-width:900px;margin:0 auto;padding:clamp(14px,4vw,42px) clamp(14px,4vw,36px) 52px}
+.watch-demo h1{max-width:20ch;margin:.25em 0 .65em;color:#fff1d0;font:600 clamp(28px,5vw,48px)/1.08 Georgia,serif}
+.watch-kicker{color:#e3c48b;text-transform:uppercase;font:700 12px/1.4 system-ui;letter-spacing:.15em}
+.watch-demo figure{margin:0}
+.watch-demo video{display:block;width:100%;max-height:min(650px,75svh);aspect-ratio:64/65;background:#122d27;object-fit:contain;border-radius:14px;box-shadow:0 0 0 1px #e7c88766}
+.watch-demo figcaption{margin:14px 0 0;color:#dedfca;font:400 15px/1.6 system-ui}
+.watch-actions{margin:20px 0 28px}
+.watch-demo .watch-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border-radius:12px;background:#ab342d;color:#fff8e9;font:600 16px/1.25 system-ui;text-decoration:none}
+.watch-demo .watch-cta:hover{background:#912922;color:#fff8e9}
+.watch-details{border-top:1px solid #debf8360;padding-top:20px}
+.watch-details h2{margin:0 0 10px;color:#fff1d0;font:600 24px/1.18 Georgia,serif}
+.watch-details ol{padding-inline-start:22px;line-height:1.7}
+.watch-details a,.watch-demo figcaption a{color:#f4d399;text-underline-offset:3px}
+.watch-demo a:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+html[data-xmas-theme=day] .watch-demo :is(h1,h2){color:#21372c}
+html[data-xmas-theme=day] .watch-kicker{color:#886028}
+html[data-xmas-theme=day] .watch-demo figcaption{color:#4b594a}
+html[data-xmas-theme=day] .watch-demo :is(.watch-details a,figcaption a){color:#24503e}
+html[data-xmas-theme=day] .watch-demo .watch-cta{color:#fff8e9}
+`;
+function render(css){
+ const url=origin+path;
+ const crumbs={'@type':'BreadcrumbList',itemListElement:[
+  {'@type':'ListItem',position:1,name:'Home',item:origin+'/'},
+  {'@type':'ListItem',position:2,name:'Christmas card opening demo',item:url}
+ ]};
+ const body='<article class="watch-demo"><p class="watch-kicker">Christmas Post · 7-second demo</p><h1>'+e(title)+'</h1>'+
+ '<figure><video controls playsinline preload="metadata" width="640" height="650" poster="'+poster+'" aria-label="Christmas card opening animation" aria-describedby="watch-description"><source src="'+content+'" type="video/mp4">Your browser doesn’t support embedded video. <a href="'+content+'">Open the MP4</a>.</video>'+
+ '<figcaption id="watch-description">'+e(description)+' This sample has no audio. <a href="'+content+'">Open MP4</a></figcaption></figure>'+
+ '<div class="watch-actions"><a class="watch-cta" href="'+maker+'">Make a card like this</a></div>'+
+ '<section class="watch-details" aria-labelledby="watch-scenes"><h2 id="watch-scenes">What you’ll see</h2><ol><li>The pink envelope opens and a note pops out.</li><li>The cover flips forward and the card unfolds.</li><li>A hand-drawn illustration and an emoji greeting appear on the inside.</li></ol><p>Want to try the interactive version? Read the <a href="'+guide+'">Christmas blind-box guide</a> or <a href="/">browse the free animated card maker</a>.</p></section></article>';
+ return layout(path,title,description,body,[crumbs],css,{crumb:'Card opening demo'})
+  .replace(origin+'/animated-xmas-share.jpg',origin+poster)
+  .replace('</head>','<style>'+style+'</style></head>');
+}
+function sitemapXml(){
+ return '<video:video><video:thumbnail_loc>'+origin+poster+'</video:thumbnail_loc>'+
+ '<video:title>'+e(title)+'</video:title><video:description>'+e(description)+'</video:description>'+
+ '<video:content_loc>'+origin+content+'</video:content_loc><video:duration>'+duration+'</video:duration></video:video>';
+}
+module.exports={path,title,guide,video,render,sitemapXml};
