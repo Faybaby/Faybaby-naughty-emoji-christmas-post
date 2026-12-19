@@ -128,7 +128,9 @@ for(const page of [html,offline]){
 for(const page of [html,offline]){
  a.equal(page.match(/id="globalLanguage"/g).length,1);
  const header=page.match(/<header class="hero-header">[\s\S]*?<\/header>/)[0];
- a(header.includes('id="btn-hero-create"'));
+ a(!header.includes('id="btn-hero-create"'));
+ a.equal((page.match(/id="btn-hero-create"/g)||[]).length,1);
+ a(/<div class="actions"><button id="btn-start"[^]*?<button id="btn-hero-create"[^>]*><svg/.test(page));
  a(!header.includes('ax-topnav'));
  if(page===html){
   for(const id of ['how-it-works','card-ideas','faq'])a(page.includes('id="'+id+'"'));

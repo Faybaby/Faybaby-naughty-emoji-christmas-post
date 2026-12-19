@@ -307,6 +307,6 @@ const heroMarkup=liveHome.slice(liveHome.indexOf('<section id="screen-hero"'),li
 assert.equal((heroMarkup.match(/id="btn-start"/g)||[]).length,1);
 assert(!heroMarkup.includes('chooseRole')&&!heroMarkup.includes('role-draw'));
 assert(!liveHome.includes('data-draw-role='));
-assert(heroMarkup.includes('id="btn-hero-compose"'));
-assert(liveApp.includes("byId('btn-hero-compose')?.addEventListener('click', () => beginCard());"));
+assert(heroMarkup.includes('id="btn-hero-create"'));
+assert(liveApp.includes("byId('btn-hero-create')?.addEventListener('click', () => beginCard());"));
 console.log('One primary random draw, direct creation, and different-role redraw passed.');

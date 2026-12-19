@@ -1030,7 +1030,7 @@ body {
 .forest path:nth-of-type(1) { fill: #163831 !important; }
 .forest path:nth-of-type(2) { fill: #0e2823 !important; }
 .forest path:nth-of-type(3) { fill: #081816 !important; }
-#chooseRole, #btn-hero-create {
+#chooseRole {
   border-color: rgba(236, 210, 152, 0.24) !important;
   background: rgba(9, 25, 22, 0.55) !important;
 }
@@ -1903,8 +1903,8 @@ body:has(#screen-hero:not(.hidden)){
 #screen-hero header{top:20px;z-index:2}
 #screen-hero header strong{color:#fff3de;font:600 25px/1.2 Georgia,serif;letter-spacing:-.7px;gap:11px}
 #screen-hero header strong svg{width:39px}
-#btn-hero-create{display:flex;align-items:center;gap:9px;background:#ffffff05!important;border:1px solid #ebdcb987!important;padding:11px 19px;color:#fff2d9;font-size:15px}
-#btn-hero-create:hover{background:#fff4df12!important}
+#btn-hero-create{display:flex;align-items:center;gap:9px;background:transparent;border:0;padding:11px 19px;color:#fff2d9;font-size:15px}
+#btn-hero-create:hover{text-decoration:underline;text-underline-offset:3px}
 #screen-hero .intro small{display:block;font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.27em;text-transform:uppercase;color:#edc994}
 #screen-hero .intro h1{font:normal min(7.48vw,103px)/1.04 Georgia,'Times New Roman',serif;letter-spacing:-.056em;margin:20px 0 14px;color:#fff4db}
 #screen-hero .intro h1 span{display:inline-block;position:relative;left:.01em;color:#f2c893;font:normal 1.18em/.97 Pen,Georgia,serif;letter-spacing:0}
@@ -1921,7 +1921,7 @@ body:has(#screen-hero:not(.hidden)){
 @media(min-width:801px){
  #screen-hero .intro{align-self:end}
  #screen-hero .actions{margin-top:28px;justify-content:flex-start}
- #screen-hero #btn-start{width:auto;min-width:clamp(226px,19vw,264px);max-width:100%;min-height:54px;padding:10px 18px;gap:9px;font:600 16px/1.25 system-ui,sans-serif;white-space:nowrap}
+ #screen-hero #btn-start{width:auto;min-width:clamp(211px,17.5vw,242px);max-width:100%;min-height:54px;padding:10px 18px;gap:9px;font:600 16px/1.25 system-ui,sans-serif;white-space:nowrap}
  #screen-hero #btn-start svg{width:18px;height:18px}
 }
 
@@ -1996,10 +1996,10 @@ html:has(#jacket:not([hidden])),html:has(#unbox-overlay:not(.hidden)){overflow:h
  #screen-hero .mail{font-size:min(3.22vw,1.63svh,17px);align-self:center;margin:2.15em 0 0}
  #screen-hero .actions{width:min(100%,415px);margin-top:31px;justify-content:center;flex-wrap:wrap;gap:9px}
  #screen-hero #btn-start,#screen-hero #chooseRole{font-size:15px;min-height:50px}
- #screen-hero #btn-start{padding:12px 14px;gap:8px;flex:0 1 auto;width:min(72%,276px);min-height:46px}
+ #screen-hero #btn-start{padding:12px 14px;gap:8px;flex:0 1 auto;width:min(66%,246px);min-height:53px}
  #screen-hero #chooseRole{padding-left:13px;padding-right:34px;background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%!important}
 }
-@media(max-width:370px){#btn-hero-create svg,#screen-hero #btn-start svg{display:none}#screen-hero #btn-start{padding-inline:7px}#screen-hero #chooseRole{padding-left:10px;font-size:14px}#screen-hero header strong{font-size:16px}}
+@media(max-width:370px){#screen-hero #btn-start svg{display:none}#screen-hero #btn-start{padding-inline:7px}#screen-hero #chooseRole{padding-left:10px;font-size:14px}#screen-hero header strong{font-size:16px}}
 @media(max-height:710px) and (max-width:800px){#screen-hero .intro small{display:none}#screen-hero:not(.hidden){padding-top:63px}#screen-hero .mail{margin-top:1.45em;font-size:min(3.15vw,1.48svh)}#screen-hero .actions{margin-top:31px}}
 /* Keep the two draw controls together on portrait layouts. */
 @media(max-width:800px){
@@ -2229,7 +2229,6 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
     <section id="screen-hero" class="screen-enter">
 <header class="hero-header">
  <strong><svg viewBox="0 0 44 42" fill="none" aria-hidden="true"><g transform="rotate(-9 22 22)"><path d="M2 15 18 4q4-3 8 0l16 11v19q0 4-4 4H6q-4 0-4-4z" fill="#C54134"/><rect x="7" y="8" width="30" height="23" rx="2" fill="#fff0cb"/><path d="M2 15l20 13 20-13v20q0 3-4 3H6q-4 0-4-4z" fill="#e3533e"/><path d="M2 36 20 23q2-1 4 0l18 13q-1 2-5 2H6q-3 0-4-2" fill="#bc3327"/><path d="M22 21C8 13 20 10 22 14C25 10 35 14 22 21" fill="#b63729"/></g></svg><span class="hero-wordmark">Animated Xmas Cards</span></strong>
- <button id="btn-hero-create" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="m14.8 5.5 3.7 3.7M4 20l4.5-.8L21 6.7a1.7 1.7 0 0 0 0-2.4L19.7 3a1.7 1.7 0 0 0-2.4 0L4.8 15.5zM13 20h8"/></svg>Create a card</button>
  <div id="hero-preferences"></div>
 </header>
 <div class="intro">
@@ -2245,7 +2244,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
  <div hidden id="hero-emoji-display"></div>
 </div>
 <div class="actions"><button id="btn-start" class="btn-primary" type="button"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="4" rx="1"/><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8M12 8v13m0-13C5 9 3 5 5 3c2-2 6 1 7 5 1-4 5-7 7-5 2 2 0 6-7 5z"/></svg>Open blind box</button>
-<button id="btn-hero-compose" type="button">Create a card</button>
+<button id="btn-hero-create" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="m14.8 5.5 3.7 3.7M4 20l4.5-.8L21 6.7a1.7 1.7 0 0 0 0-2.4L19.7 3a1.7 1.7 0 0 0-2.4 0L4.8 15.5zM13 20h8"/></svg>Create a card</button>
 <div hidden><span id="hero-box-icon"></span> <span id="hero-hint-display"></span></div></div>
 </section>
 <section id="screen-result" class="hidden w-full max-w-md mx-auto screen-enter py-2 pb-20 sm:pb-6">

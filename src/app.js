@@ -3228,7 +3228,6 @@ function syncFriendDock(preview){
       document.addEventListener('visibilitychange', syncSnow);
       reduced.addEventListener('change', syncSnow);
       byId('btn-hero-create')?.addEventListener('click', () => beginCard());
-      byId('btn-hero-compose')?.addEventListener('click', () => beginCard());
       resizeSnow();
       syncSnow();
       buildPickerGrid();
