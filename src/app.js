@@ -1716,9 +1716,9 @@ function measureCardLayout(data,portrait,letterOnly=false){
   fitText(card);
   if(letterOnly){
    const frame=find('.post-frame'),message=find('.post-message'),note=find('.scratch-wrap');
-   const within=getComputedStyle(frame),header=find('.post-header'),emoji=find('.post-emoji');
+   const within=getComputedStyle(frame),emoji=find('.post-emoji');
    const outer=el=>{const cs=getComputedStyle(el);return el.offsetHeight+(parseFloat(cs.marginBlockStart)||0)+(parseFloat(cs.marginBlockEnd)||0)};
-   const ceiling=Math.max(1,frame.clientHeight-(parseFloat(within.paddingTop)||0)-(parseFloat(within.paddingBottom)||0)-outer(header)-outer(emoji)-card.clientWidth*.035);
+   const ceiling=Math.max(1,frame.clientHeight-(parseFloat(within.paddingTop)||0)-(parseFloat(within.paddingBottom)||0)-outer(emoji)-card.clientWidth*.035);
    note.dataset.readingLimit=String(ceiling);
    const density=graphemes(data.m.trim()).length, width=card.clientWidth;
    const initial=Math.max(15,Math.min(28,width*(density<85?.068:density<185?.058:.052)));
@@ -1912,14 +1912,14 @@ function foldArtBounds(rgba,w,h){
  if(r<l||b<t||(r-l+1)*(b-t+1)<w*h*.035)return [0,0,1,1];
  return [Math.max(0,l/w-.035),Math.max(0,t/h-.035),Math.min(1,(r+1)/w+.035),Math.min(1,(b+1)/h+.035)];
 }
-function foldArtPlacement([l,t,r,b],ratio){
+function foldArtPlacement([l,t,r,b],ratio,panelRatio=.75){
  if(!Number.isFinite(ratio)||ratio<=0)return null;
- const panelRatio=.75, span=r-l, rise=b-t;
+ const span=r-l, rise=b-t;
  const width=Math.min(.90/span,.88*ratio/(panelRatio*rise),1.68);
  const height=width*panelRatio/ratio;
  return {width,left:.5-width*(l+r)/2,top:.48-height*(t+b)/2};
 }
-function fitFoldIllustration(image,keepWhole=false){
+function fitFoldIllustration(image,keepWhole=false,panelRatio=.75){
  const ratio=image.naturalWidth/image.naturalHeight;
  let bounds=[0,0,1,1];
  if(!keepWhole){
@@ -1930,7 +1930,7 @@ function fitFoldIllustration(image,keepWhole=false){
    bounds=foldArtBounds(g.getImageData(0,0,128,128).data,128,128);
   }catch{} // A blocked or unavailable pixel read must never hide the artwork.
  }
- const place=foldArtPlacement(bounds,ratio);
+ const place=foldArtPlacement(bounds,ratio,panelRatio);
  if(place)Object.assign(image.style,{width:place.width*100+'%',left:place.left*100+'%',top:place.top*100+'%'});
 }
 async function makePicture(data,live=false,portrait=false,video=false,letterOnly=false){
@@ -2058,7 +2058,7 @@ async function makePicture(data,live=false,portrait=false,video=false,letterOnly
  }
  if(letterOnly)label('·  NORTH POLE POST  ·',W/2,H*.963,Math.max(10,2.05*u),'#936240','center');
  const secretBox={minY:note.y,maxY:note.y+note.h,center:(note.x+note.w/2)/W,width:note.w/W,ink:letterOnly&&Number.isFinite(secretInk.left)?secretInk:null};
- if(live)return {base:c,ink,glyphs,secretBox,readingMetrics,foldWide,seal,...(letterOnly?{foldArt:image}:{}),
+ if(live)return {base:c,ink,glyphs,secretBox,readingMetrics,foldWide,seal,...(letterOnly?{foldArt:image,foldStamp:stamp}:{}),
     sketch:animateArt?sketchOnCard(base,image,art,dx,dy,dw,dh,artId,blend,frame):null};
 
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('PNG')),'image/png'));
@@ -3359,9 +3359,23 @@ async function unfold(friend=false,prePicture=null){
    fullFoldPage.className='full-fold-upper';
    fullFoldPage.setAttribute('aria-hidden','true');
    const artPage=document.createElement('div');artPage.className='full-fold-inside';
+   const header=document.createElement('header');header.className='full-fold-heading';
+   const titles=document.createElement('div');
+   const greeting=document.createElement('p');greeting.className='full-fold-greeting';greeting.textContent='Merry Christmas';
+   const name=document.createElement('p');name.className='full-fold-recipient';
+   paintRich([name],data.rich,[data.to||role.toLabel.replace('To:', 'To')]);
+   titles.append(greeting,name);
+   const post=document.createElement('span');post.className='full-fold-postmark';
+   for(const src of [pic.foldStamp?.src,pic.foldStamp?.cancel]){
+    if(!src)continue;
+    const mark=document.createElement('img');mark.src=src;mark.alt='';post.append(mark);
+   }
+   header.append(titles,post);
+   const well=document.createElement('div');well.className='full-fold-artwell';
    const art=pic.foldArt;art.className='full-fold-illustration';art.alt='';
-   fitFoldIllustration(art,!!applied);
-   artPage.append(art);fullFoldPage.append(artPage);
+   // This 86%-wide by 68%-tall slot uses the actual aspect of the upper panel.
+   fitFoldIllustration(art,true,.75*.86/.68);
+   well.append(art);artPage.append(header,well);fullFoldPage.append(artPage);
    fullFoldPage.append(portraitFront);
    folioDesk.append(fullFoldPage);
    folioDesk.classList.add('full-fold-desk');
@@ -3855,7 +3869,7 @@ async function unfold(friend=false,prePicture=null){
     }else if(ms<1550){
      fullFoldPage.style.transform='none';
      folioDesk.classList.add('full-fold-open');
-     folioDesk.scrollTop=bottom;
+     folioDesk.scrollTop=0;
     }
    }
    if(open>0.0005){
