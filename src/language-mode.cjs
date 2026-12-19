@@ -64,7 +64,7 @@ Done|完成|完了|Listo
 Done · View card|完成 · 查看贺卡|完了・カードを見る|Listo · Ver tarjeta
 Copy link|复制链接|リンクをコピー|Copiar enlace
 Preview this opening|预览这个开场|このオープニングを試す|Previsualizar esta apertura
-Use 5 to 10 emoji|请使用 5 到 10 个 Emoji|絵文字を5〜10個入力してください|Usa de 5 a 10 emojis
+Use 5 to 16 emoji|请使用 5 到 16 个 Emoji|絵文字を5〜16個入力してください|Usa de 5 a 16 emojis
 Christmas presets|圣诞贺词预设|クリスマスの定型文|Mensajes de Navidad
 Choose a preset|选一条贺词|メッセージを選ぶ|Elige un mensaje
 Use this wish|用这条贺词|このメッセージを使う|Usar este mensaje
@@ -148,6 +148,9 @@ Portrait|竖版|縦向き|Vertical
 Landscape|横版|横向き|Horizontal
 Card layout|贺卡方向|カードの向き|Orientación de la tarjeta
 Replay|重播|もう一度|Repetir
+Save|保存|保存|Guardar
+Saving…|正在保存…|保存中…|Guardando…
+Could not save the image. Try again.|图片没能保存，请再试一次。|画像を保存できませんでした。もう一度お試しください。|No se pudo guardar la imagen. Inténtalo de nuevo.
 Preview|预览|プレビュー|Vista previa
 Scratch-off gold foil|金箔刮刮乐|スクラッチ金箔|Lámina dorada para rascar
 Share|分享|共有|Compartir

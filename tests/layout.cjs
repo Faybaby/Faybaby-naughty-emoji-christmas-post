@@ -152,7 +152,7 @@ for(const page of [html,offline]){
  a(page.includes("friendPreferences.append(previewSfx.cloneNode(true))"));
  a(page.includes("endCard(false)&&fromHero)showScreen('hero')"));
  a(page.includes("pictureActions.after(btnCopyResult)"));
- a(page.includes("friendRow.replaceChildren(friendVoice,btnRoastBack,friendImage)"));
+ a(page.includes("friendRow.replaceChildren(friendVoice,dockSave,btnRoastBack,dockReplay,friendImage)"));
  a(page.includes("friendLeft.replaceChildren(btnBackToBuilder)"));
  a(page.includes("friendLeft.replaceChildren(friendReplay)"));
  a(page.includes("styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax')"));
@@ -162,8 +162,9 @@ for(const page of [html,offline]){
  a(page.includes("friendVoice.innerHTML=dockMicIcon"));
  a(page.includes("#screen-unwrap.recipient-redesign>.xmas-settings{display:none}"));
  a(page.includes("#screen-unwrap.recipient-redesign #unwrap-music-tools{display:none}"));
- a(page.includes("friendStatus.hidden=!preview"));
- a(page.includes("max-width:100%;height:32px;min-height:32px"));
+ a(!page.includes("friendStatus.hidden=!preview"));
+ a(!page.includes("friend-preview-status"));
+ a(page.includes("imageLink.download='Christmas-Card.png'"));
  a(page.includes("#screen-unwrap.locked .editRow{display:none}"));
  const forward=vm.runInNewContext(segment(page,'function receivedCardLink(','const friendRow=')+';receivedCardLink',{getCurrentCardUrl:()=> 'fresh-link'});
  a.equal(forward({},'/c/','#card=Test_01',false),'https://animatedxmascards.com/c/#card=Test_01');

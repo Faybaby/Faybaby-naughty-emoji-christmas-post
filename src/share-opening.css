@@ -111,9 +111,9 @@ html:has(#share-opening[open]){overflow:hidden}
 .long-card-read .scratch-canvas{display:none!important}
 .long-card-read .post-message{font-size:clamp(16px,5cqw,22px)!important;text-wrap:wrap!important;max-height:none!important}
 
-/* Portrait opening artwork (both folds): scale the tape with the emoji row. */
-#result-card.portrait-tape-measure .post-frame .post-emoji:not(:empty){
- width:var(--portrait-tape-width,48%);max-width:88%;font-size:6.45cqw;
+/* The A-fold letter uses the same wider, readable tape as the finished card. */
+#result-card.full-fold-letter-measure .post-frame .post-emoji:not(:empty){
+ width:94%;max-width:100%;font-size:7.2cqw;
 }
 
 /* Chalk-free ivory paper, with the current full card visible behind the modal. */

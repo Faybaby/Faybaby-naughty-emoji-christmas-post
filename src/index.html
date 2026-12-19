@@ -1589,9 +1589,9 @@ body:not(.wide)[data-front=simple] .post-name { font-size:11.2cqw; color:#173f38
 body[data-front=print].singleArt .post-frame .post-divider { display:none }
 
 .post-frame .post-emoji {
-  position:relative; align-self:center; width:max-content; max-width:90%; margin:0 auto 3.7cqw;
-  padding:1.65cqw 5.2cqw; border:0; color:#193f38; font:normal 5.3cqw/1.3 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
-  text-align:center; white-space:nowrap; letter-spacing:0; word-spacing:.1em; overflow:hidden;
+  position:relative; align-self:center; box-sizing:border-box; width:90%; max-width:100%; margin:0 auto 3.7cqw;
+  padding:1.65cqw 5.2cqw; border:0; color:#193f38; font:normal 6.65cqw/1.25 system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  text-align:center; white-space:pre; letter-spacing:0; word-spacing:.12em; overflow:hidden;
   background:
     repeating-linear-gradient(90deg, rgba(178, 56, 48, 0.20) 0 4px, transparent 4px 11px, rgba(44, 96, 83, 0.18) 11px 15px, transparent 15px 22px) 0 3.5px / 100% 1.3px no-repeat,
     repeating-linear-gradient(90deg, rgba(44, 96, 83, 0.18) 0 4px, transparent 4px 11px, rgba(178, 56, 48, 0.20) 11px 15px, transparent 15px 22px) 0 calc(100% - 3.5px) / 100% 1.3px no-repeat,
@@ -1622,7 +1622,7 @@ body[data-front=print].singleArt .post-frame .post-divider { display:none }
 }
 .post-frame .post-sign { color:#9c3326; font:normal 4.5cqw/1.35 Kalam,cursive; white-space:normal; overflow-wrap:anywhere }
 .writing #result-card [contenteditable] { min-width:0; width:100%; cursor:text; scroll-margin-block:65px }
-.writing #result-card .post-emoji { max-width:90%; white-space:nowrap; clip-path:none; overflow-wrap:normal; transform:none; font-family:system-ui,sans-serif }
+.writing #result-card .post-emoji { max-width:90%; white-space:pre-wrap; clip-path:none; overflow-wrap:anywhere; transform:none; font-family:system-ui,sans-serif }
 .writing #result-card .post-emoji:empty::before { position:static; font:inherit; color:inherit; transform:none }
 .writing #result-card .post-emoji:empty::after { content:none }
 .writing #result-card .post-sign { font-size:4.5cqw }
@@ -1650,7 +1650,7 @@ body.wide[data-front=simple] .post-frame .village { background-size:94% auto; ba
 .wide .post-frame .post-divider { width:100%; margin:1.4cqw 0; height:2cqw; gap:1.5cqw }
 .wide .post-divider span { font-size:1.8cqw }
 .wide .post-divider>div { height:0; background:none; border-top:1px dashed #b4864488 }
-.wide .post-frame .post-emoji { margin:0 auto 2.7cqw; padding:1.25cqw 2.5cqw; max-width:100%; font-size:3.55cqw; word-spacing:.04em }
+.wide .post-frame .post-emoji { margin:0 auto 2.7cqw; padding:1.25cqw 2.5cqw; max-width:100%; font-size:3.8cqw; word-spacing:.08em }
 .wide .post-emoji::before { left:.85cqw; font-size:1cqw }
 .wide .post-emoji::after { left:auto; right:.85cqw; font-size:1cqw }
 .wide .post-frame .scratch-wrap { margin:0; border-radius:0 }

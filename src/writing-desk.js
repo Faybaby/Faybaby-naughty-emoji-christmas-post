@@ -80,7 +80,7 @@ for(const [label,path,items] of deskItems){
   if(label==='Text')refreshPresetChoices();
   if(label==='Emoji'){
    const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
-   if(icons.length>10){showToast('Use up to 10 emoji');return}
+   if(icons.length>MAX_CARD_EMOJI){showToast(uiPhrase('Use 5 to 16 emoji'));return}
    state.emojis=icons;state.activeSlotIndex=null;renderBuilder();
   }
   panel.hidden=false;b.setAttribute('aria-expanded','true');

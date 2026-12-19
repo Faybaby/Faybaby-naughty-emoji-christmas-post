@@ -482,7 +482,7 @@
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
           const raw = JSON.parse(new TextDecoder().decode(bytes[0]===1?unpackShareCard(bytes):bytes));
           const parsed=Array.isArray(raw)?expandCard(raw):raw;
-          if(!parsed||!Array.isArray(parsed.e)||parsed.e.length>10||parsed.e.some(e=>typeof e!=='string'||e.length>90)||
+          if(!parsed||!Array.isArray(parsed.e)||parsed.e.length>MAX_CARD_EMOJI||parsed.e.some(e=>typeof e!=='string'||e.length>90)||
              typeof parsed.m!=='string'||!parsed.m.trim())return null;
           const k=ROLE_KEYS.includes(parsed.k)?parsed.k:'bestie';
           const field=(key,limit)=>typeof parsed[key]==='string'?parsed[key].slice(0,limit):'';
@@ -496,6 +496,11 @@
         }
       }
 
+const segmenter=Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+function graphemes(str){
+ if(segmenter)return Array.from(segmenter.segment(str),s=>s.segment);
+ return str.match(/\p{Regional_Indicator}{2}|.(?:[\p{M}\p{Emoji_Modifier}]|\u200d.)*/gsu)||[];
+}
 /* @embed wish-emoji.js */
       function textToEmojis(text) {
         const found = [];
@@ -596,8 +601,17 @@ function setDesign(index){
 function tapeInset(style){
  return Math.max(parseFloat(style.paddingLeft)||0,parseFloat(style.paddingRight)||0)+3;
 }
+function layoutEmojiRows(icons){
+ const split=icons.length>8?Math.ceil(icons.length/2):icons.length;
+ return [icons.slice(0,split),icons.slice(split)].filter(row=>row.length).map(row=>row.join(' ')).join('\n');
+}
 function fitEmojiLine(node){
  if(!node?.clientWidth||!node.textContent.trim())return;
+ if(!node.isContentEditable){
+  const icons=graphemes(node.textContent).filter(ch=>ch.trim());
+  const rows=layoutEmojiRows(icons);
+  if(rows!==node.textContent)node.textContent=rows;
+ }
  const oldTransform=node.style.transform;
  node.style.removeProperty('font-size');
  node.style.transform='none';
@@ -610,7 +624,9 @@ function fitEmojiLine(node){
    const box=node.getBoundingClientRect(),ink=range.getBoundingClientRect();
    const available=box.width-2*inset,used=ink.width,size=parseFloat(style.fontSize);
    if(available<=0||!used||!size)break;
-   if(ink.left>=box.left+inset-.25&&ink.right<=box.right-inset+.25)break;
+   const lineHeight=parseFloat(style.lineHeight)||size*1.3;
+   const tooTall=node.isContentEditable&&ink.height>lineHeight*1.8+size;
+   if(!tooTall&&ink.left>=box.left+inset-.25&&ink.right<=box.right-inset+.25)break;
    node.style.fontSize=(size*Math.min(.96,available/used*.965))+'px';
   }
  }finally{node.style.transform=oldTransform}
@@ -1372,7 +1388,7 @@ function renderResult(opening=false) {
           emojiSlotsEl.appendChild(btn);
         });
 
-        if (state.emojis.length < 10) {
+        if (state.emojis.length < MAX_CARD_EMOJI) {
           const addBtn = document.createElement('button');
           addBtn.type = 'button';
           const isAdding = state.activeSlotIndex === 'add';
@@ -1416,7 +1432,7 @@ function renderResult(opening=false) {
           b.addEventListener('click', () => {
             if(state.activeSlotIndex!==null)state.emojiManual=true;
             if (state.activeSlotIndex === 'add') {
-              if (state.emojis.length < 10) state.emojis.push(em);
+              if (state.emojis.length < MAX_CARD_EMOJI) state.emojis.push(em);
               state.activeSlotIndex = null;
             } else if (typeof state.activeSlotIndex === 'number') {
               state.emojis[state.activeSlotIndex] = em;
@@ -1590,7 +1606,7 @@ changeOpening.onclick=()=>{
   releaseCardVideo();updateShareOpening();setCopyLabel('Copy interactive link');
  },{creator:true,preview:(draft,event)=>{popup.close();previewCard('result',event,draft)}});
 };
-document.addEventListener('xmas-language-change',()=>{if(popup.open&&popup.classList.contains('creator-share'))updateShareOpening();updateFriendPreviewHeading()});
+document.addEventListener('xmas-language-change',()=>{if(popup.open&&popup.classList.contains('creator-share'))updateShareOpening()});
 popup.onclose=()=>{
  if(popup.contains(btnCopyResult)){
   btnCopyResult.classList.remove('preview-copy-text');
@@ -1687,11 +1703,6 @@ byId('recrop').onclick=()=>editCover(applied);
 byId('defaultArt').onclick=()=>{applied=null;refreshPhoto()};
 // Measure a clean copy in the same layout as the card. Using the browser's line
 // breaks keeps styled text, composed emoji and CJK identical in print and in motion.
-const segmenter=Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
-function graphemes(str){
- if(segmenter)return Array.from(segmenter.segment(str),s=>s.segment);
- return str.match(/\p{Regional_Indicator}{2}|.(?:[\p{M}\p{Emoji_Modifier}]|\u200d.)*/gsu)||[];
-}
 function measureCard(data,portrait=false,letterOnly=false){
  const wasWide=wide,bodyWasWide=document.body.classList.contains('wide');
  if(portrait){wide=false;document.body.classList.remove('wide')}
@@ -1712,13 +1723,8 @@ function measureCardLayout(data,portrait,letterOnly=false){
    [data.to||ROLES[data.k].toLabel.replace('To:', 'To'),data.m,data.f]);
  const emojiTape=find('.post-emoji');
  emojiTape.textContent=data.e.join(' ');
- if(!wide){
-  // Size the tape before measuring its ink; an intrinsic-width tape otherwise
-  // shrinks along with its glyphs and repeatedly squeezes even a short row.
-  card.classList.add('portrait-tape-measure');
-  const count=graphemes(emojiTape.textContent).filter(ch=>ch.trim()).length;
-  emojiTape.style.setProperty('--portrait-tape-width',Math.min(88,Math.max(48,12+count*7.6))+'%');
- }
+ emojiTape.removeAttribute('contenteditable');
+ emojiTape.style.transform='none';
  document.body.append(card);
  try{
   fitText(card);
@@ -1766,14 +1772,15 @@ function measureCardLayout(data,portrait,letterOnly=false){
     const font=style.fontStyle+' '+style.fontWeight+' '+size+'px '+style.fontFamily;
     const under=style.textDecorationLine.includes('underline');
     const color=style.color,spaced=parseFloat(style.letterSpacing)>0;
-    let offset=0,line=null;
+    let offset=0,line=null,emojiRow=0;
     for(const ch of graphemes(style.textTransform==='uppercase'?node.data.toUpperCase():node.data)){
      range.setStart(node,offset);offset+=ch.length;range.setEnd(node,offset);
      const r=range.getBoundingClientRect();
-     if(!r.width||!r.height||ch==='\n')continue;
+     if(ch==='\n'){emojiRow++;continue}
+     if(!r.width||!r.height)continue;
      const x=(r.left-bounds.left)*scale,y=(r.top+r.height/2-bounds.top)*scale,w=r.width*scale;
      if(!line||isEmoji||spaced||Math.abs(line.y-y)>size*.18){
-      line={text:'',x,y,width:0,font,color,size,phase,under,isEmoji,letters:[]};
+      line={text:'',x,y,width:0,font,color,size,phase,under,isEmoji,emojiRow,letters:[]};
       lines.push(line);
      }
      line.text+=ch;
@@ -2025,9 +2032,14 @@ async function makePicture(data,live=false,portrait=false,video=false,letterOnly
  base.save();base.globalCompositeOperation='overlay';base.globalAlpha=.22;
  base.fillStyle=getNoisePattern(base,38);base.fillRect(0,0,W,H);base.restore();
  // Browser emoji ink metrics can differ from DOM selection advances. Fit the
- // final glyph row to the tape's own inset and preserve that scale in live paint.
- const emojiRuns=lines.filter(run=>run.isEmoji&&run.text.trim());
- if(tape.w&&emojiRuns.length){
+ // each glyph row to the tape's inset and preserve its center in live paint.
+ const emojiRows=new Map();
+ for(const run of lines){
+  if(!run.isEmoji||!run.text.trim())continue;
+  if(!emojiRows.has(run.emojiRow))emojiRows.set(run.emojiRow,[]);
+  emojiRows.get(run.emojiRow).push(run);
+ }
+ if(tape.w)for(const emojiRuns of emojiRows.values()){
   let left=Infinity,right=-Infinity;
   for(const run of emojiRuns){
    pen.font=run.font;
@@ -2624,7 +2636,6 @@ function renderUnwrap() {
         screenUnwrap.classList.toggle('friend-preview',state.cameFromBuilder);
         syncFriendDock(state.cameFromBuilder);
         screenUnwrap.toggleAttribute('data-no-foil',state.cameFromBuilder&&data.scratch!==true);
-        updateFriendPreviewHeading();
         btnBackToBuilder.querySelector('[data-back-label]').textContent=uiPhrase(state.previewFrom==='builder'?'Back to editor':'Back to card');
 
         unwrapCard.classList.remove('asking','solved');
@@ -2878,7 +2889,7 @@ function syncDraft(){
   }
   const str=directEmoji.innerText.replace(/\s/g,'');
   const icons=graphemes(str);
-  if(icons.length<5||icons.length>10){showToast(uiPhrase('Use 5 to 10 emoji'));directEmoji.focus();return false}
+  if(icons.length<5||icons.length>MAX_CARD_EMOJI){showToast(uiPhrase('Use 5 to 16 emoji'));directEmoji.focus();return false}
   const clue=clueEnabled.checked?cleanCardClue(clueFields.map(input=>input.value)):null;
   if(clueEnabled.checked&&(!clue||!icons.length)){
    toolRow.children[4].click();if(clueEditor.closest('[hidden]'))toolRow.children[4].click();
@@ -2961,22 +2972,20 @@ function receivedCardLink(data,path,hash,preview){
 const friendRow=byId('recipient-actions');
 const friendHeader=document.createElement('div');friendHeader.className='friend-preview-header';
 const friendLeft=document.createElement('div');friendLeft.className='recipient-top-left';
-const friendStatus=document.createElement('div');friendStatus.className='friend-preview-status';
-const friendCaption=document.createElement('p');friendCaption.className='friend-preview-caption';
 const friendPreferences=document.createElement('div');friendPreferences.className='friend-preview-controls';
 const previewSfx=screenResult.querySelector('#result-preferences .hero-sound');
 if(previewSfx)friendPreferences.append(previewSfx.cloneNode(true));
 friendHeader.append(friendLeft,friendPreferences);
-friendStatus.append(friendCaption);screenUnwrap.prepend(friendHeader,friendStatus);
+screenUnwrap.prepend(friendHeader);
 screenUnwrap.classList.add('recipient-redesign');
-function updateFriendPreviewHeading(){friendCaption.textContent=uiPhrase('Friend view')+' · '+uiPhrase(openingName(state.unwrapData))}
 const friendVoice=screenUnwrap.querySelector('.voice-wand');
 const friendImage=byId('friendImage');
-const friendReplay=makeClueButton('Replay',event=>{
+function replayRecipientCard(event){
  if(!state.unwrapData||isUnboxing||folio.open)return;
  christmasMusic.open(event,true);
  playRecipientOpening(state.unwrapData);
-},'card-back recipient-replay');
+}
+const friendReplay=makeClueButton('Replay',replayRecipientCard,'card-back recipient-replay');
 friendReplay.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.6 6.9M3 11V5m0 6h6"/><path d="m11 9 5 3-5 3z"/></svg><span></span>';
 quizLabel(friendReplay.lastElementChild,'Replay');
 friendVoice.innerHTML=dockMicIcon+'<span></span>';
@@ -2986,15 +2995,38 @@ quizLabel(btnCopyResult,'Copy message');
 styleWaxRedraw(btnRoastBack,'Draw a card back','recipientDockWax');
 friendImage.classList.add('send-primary');
 friendImage.setAttribute('aria-haspopup','dialog');
-friendRow.replaceChildren(friendVoice,btnRoastBack,friendImage);
+const dockReplay=makeClueButton('Replay',replayRecipientCard,'recipient-dock-replay');
+dockReplay.innerHTML=friendReplay.querySelector('svg').outerHTML+'<span></span>';
+quizLabel(dockReplay.lastElementChild,'Replay');
+const dockSave=makeClueButton('Save',async()=>{
+ const data=state.unwrapData;
+ if(!data||dockSave.disabled)return;
+ dockSave.disabled=true;
+ dockSave.setAttribute('aria-busy','true');
+ quizLabel(dockSave.lastElementChild,'Saving…');
+ try{
+  const blob=await makePicture(data);
+  if(state.unwrapData!==data||screenUnwrap.classList.contains('hidden'))return;
+  const url=URL.createObjectURL(blob);
+  const imageLink=document.createElement('a');
+  imageLink.href=url;imageLink.download='Christmas-Card.png';imageLink.hidden=true;
+  document.body.append(imageLink);imageLink.click();imageLink.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch{
+  if(state.unwrapData===data)showToast(uiPhrase('Could not save the image. Try again.'));
+ }finally{
+  dockSave.disabled=false;dockSave.removeAttribute('aria-busy');quizLabel(dockSave.lastElementChild,'Save');
+ }
+},'recipient-dock-save');
+dockSave.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></svg><span></span>';
+quizLabel(dockSave.lastElementChild,'Save');
+friendRow.replaceChildren(friendVoice,dockSave,btnRoastBack,dockReplay,friendImage);
 btnCopyResult.remove();
 screenUnwrap.querySelector('.own-card')?.setAttribute('hidden','');
 function syncFriendDock(preview){
- friendStatus.hidden=!preview;
  btnBackToBuilder.hidden=!preview;
  if(preview){
   friendLeft.replaceChildren(btnBackToBuilder);
-  friendStatus.append(friendReplay);
  }else friendLeft.replaceChildren(friendReplay);
 }
 

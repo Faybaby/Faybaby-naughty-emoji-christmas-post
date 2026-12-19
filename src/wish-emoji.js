@@ -1,3 +1,4 @@
+const MAX_CARD_EMOJI=16;
 // Specific wishes take priority over filler words like "gift" and "Christmas".
 const wishSubjects=[
  [/\b(?:harry\s+potter|hogwarts|wizard(?:ry)?|gryffindor)\b/i,['⚡','🪄']],
@@ -34,7 +35,7 @@ function suggestWishEmojis(value){
 
 // Keep a creator's existing clue order and only fill the missing positions.
 function fillCardEmojis(icons,context=''){
- const exact=icons.slice(0,10);
+ const exact=icons.slice(0,MAX_CARD_EMOJI);
  const extras=context?suggestWishEmojis(context)||[]:[];
  for(const icon of [...extras,'✨','🎄','💌','🎁','⭐','🕯️']){
   if(exact.length>=5)break;
