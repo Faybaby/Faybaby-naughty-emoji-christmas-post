@@ -1479,7 +1479,7 @@ function previewCard(from,event,data=cardData()){
       // 9. UNWRAP RENDER & SCRATCH REVEAL
       // =========================================================
       const popup=document.querySelector('#picture'), photo=popup.querySelector('img'), save=popup.querySelector('a'), send=popup.querySelector('#sendPNG'), note=popup.querySelector('.picture-note');
-const saveCardFile=popup.querySelector('#savePictureCard'),pictureStatus=popup.querySelector('#picture-status');
+const saveCardFile=popup.querySelector('#savePictureCard'),pictureStatus=popup.querySelector('#picture-status'),pictureCopyLink=popup.querySelector('#pictureCopyLink');
 const animateButton=popup.querySelector('#makeCardVideo'),clipPlayer=popup.querySelector('#cardVideoPreview'),
  clipSave=popup.querySelector('#saveCardVideo'),clipProgress=popup.querySelector('#cardVideoProgress');
 let videoJob=null,clipUrl=null;
@@ -1488,7 +1488,7 @@ function releaseCardVideo(){
  clipPlayer.pause();clipPlayer.removeAttribute('src');clipPlayer.load();clipPlayer.hidden=true;
  if(clipUrl)URL.revokeObjectURL(clipUrl);
  clipUrl=null;clipSave.removeAttribute('href');clipSave.hidden=true;
- clipProgress.hidden=true;photo.hidden=false;animateButton.disabled=false;
+ clipProgress.hidden=true;photo.hidden=!file;animateButton.disabled=false;
 }
 /* @embed download-animation.js */
 animateButton.onclick=async()=>{
@@ -1512,19 +1512,43 @@ animateButton.onclick=async()=>{
  }catch(e){
   if(videoJob===job&&e.name!=='AbortError')quizLabel(pictureStatus,
     e.message==='unsupported'?'Video export is not available in this browser. Try Chrome or Safari.':
-    e.message==='background'?'Keep this tab open and try again.':'Could not create the animation. Try again.');
+    e.message==='background'?'Keep this tab open and try again.':
+    e.message==='media-size'?'The card is too tall for a readable video. Save the card file to keep every word.':'Could not create the animation. Try again.');
  }finally{
   if(videoJob===job){videoJob=null;animateButton.disabled=false;clipProgress.hidden=true}
  }
 };
-let file,pictureData,pictureIsRecipient=false;
+let file,pictureData,pictureIsRecipient=false,pictureRequest=0,pictureFailed=false;
+function imagePendingFeedback(){
+ quizLabel(pictureStatus,pictureFailed?'Could not create a readable image. You can still save the card file.':'Preparing image…');
+}
+save.onclick=event=>{if(!file){event.preventDefault();imagePendingFeedback()}};
+pictureCopyLink.onclick=()=>{
+ const data=pictureData;
+ if(!data)return;
+ const url=pictureIsRecipient?receivedCardLink(data,location.pathname,location.hash,state.cameFromBuilder):getCurrentCardUrl(data);
+ if(localFile||needsCardFile(url)){
+  quizLabel(pictureStatus,longCardFileNote);
+  return;
+ }
+ const copy=url=>copyText(url,'Card link copied!',pictureCopyLink,()=>{
+  quizLabel(pictureStatus,'Card link copied!');window.xmasMeasure?.('card_link_copied');
+ });
+ if(applied&&(!pictureIsRecipient||state.cameFromBuilder)&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
+ if(pictureIsRecipient){copy(url);return}
+ chooseOpening(data,'Copy link',chosen=>{
+  const selected=getCurrentCardUrl(chosen);
+  if(needsCardFile(selected))quizLabel(pictureStatus,longCardFileNote);else copy(selected);
+ },{onSelect:opening=>{state.opening=opening},onFormat:format=>{state.foldFormat=format}});
+};
 popup.onclose=()=>{
+ pictureRequest++;pictureFailed=false;
  releaseCardVideo();
  if(save.href)URL.revokeObjectURL(save.href);
  save.removeAttribute('href');photo.removeAttribute('src');file=null;pictureData=null;pictureIsRecipient=false;pictureStatus.textContent='';
 };
 send.onclick=async()=>{
- if(!file)return;
+ if(!file){imagePendingFeedback();return}
  try{
   if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}
   if(navigator.clipboard?.write&&typeof ClipboardItem==='function'){
@@ -1862,6 +1886,7 @@ async function makePicture(data,live=false,portrait=false,video=false,letterOnly
  if(stamp.w){postage.src=stamp.src;cancellation.src=stamp.cancel}
  await Promise.all([image.decode(),...(stamp.w?[postage.decode(),cancellation.decode()]:[])]);
  const seal=stamp.w?postOffice(stamp,postage,cancellation):null;
+ if(W<180||H>7250)throw Error('media-size');
  const c=document.createElement('canvas');c.width=W;c.height=H;
  const base=c.getContext('2d'),ink=document.createElement('canvas'),glyphs=[];
  if(live){ink.width=W;ink.height=H}
@@ -1988,25 +2013,28 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  if(section===screenUnwrap)button.id='friendImage';
  section.querySelector('.stationery-card').after(button);
  button.onclick=async()=>{
-  button.disabled=true;
+  if(popup.open)return;
+  const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:cardData();
+  const request=++pictureRequest;
+  pictureData=data;pictureIsRecipient=section===screenUnwrap;pictureFailed=false;
+  photo.hidden=true;
+  quizLabel(pictureStatus,'Preparing image…');
+  quizLabel(note,'The PNG is a still image. The card file keeps the interactive card.');
+  popup.showModal();
   try{
-    const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:cardData();
-    if(readLongCard(data)){
-      chooseOpening(data,'Save card file',async chosen=>{
-        if(await downloadInteractiveCard(chosen,'Holiday-Card.html'))showToast(uiPhrase('Card file saved. Open it in a browser.'));
-      },{note:'This long message is best saved as a card file so all of it stays readable.'});
-      return;
-    }
     const blob=await makePicture(data);
-    if(section.classList.contains('hidden'))return;
+    if(request!==pictureRequest||!popup.open)return;
     file=new File([blob],'Christmas-Card.png',{type:'image/png'});
     photo.src=save.href=URL.createObjectURL(blob);
-    pictureData=data;pictureIsRecipient=section===screenUnwrap;pictureStatus.removeAttribute('data-quiz-label');pictureStatus.textContent='';
-    quizLabel(note,'The PNG is a still image. The card file keeps the interactive card.');
-    popup.showModal();
-  }catch(e){console.error(e);showToast('Could not create your image. Please try again.')}
-  finally{button.disabled=false}
- }
+    if(clipPlayer.hidden)photo.hidden=false;
+    if(!videoJob&&clipSave.hidden){pictureStatus.removeAttribute('data-quiz-label');pictureStatus.textContent=''}
+  }catch(e){
+    if(request!==pictureRequest||!popup.open)return;
+    console.error(e);pictureFailed=true;
+    if(!videoJob&&clipSave.hidden)imagePendingFeedback();
+  }
+ };
+
 }
 
 btnResultHome.parentNode.append(btnResultPeek);
@@ -2799,9 +2827,9 @@ function styleGiftAction(button,text){
  quizLabel(button.lastElementChild,text);
 }
 const previousActions=btnResultRedraw.parentElement;
-const cardActions=makeCardActions({id:'result-action-panel',items:[[btnResultPreview,replay,btnResultPeek],[...exportRow.children].filter(b=>b!==btnResultCopy)]});
-row.append(btnResultCopy,cardActions);
-btnResultCopy.classList.add('send-primary');
+const cardActions=makeCardActions({id:'result-action-panel',items:[[btnResultPreview,replay,btnResultPeek],[btnResultCopy]]});
+row.append(imageButton,cardActions);
+imageButton.classList.add('send-primary');
 styleGiftAction(btnResultRedraw,'Draw again');
 cardActions.before(btnResultRedraw);
 previousActions.remove();exportRow.remove();
@@ -2835,8 +2863,9 @@ const friendReplay=makeClueButton('Replay opening',event=>{
 quizLabel(friendImage,'Save or share');
 quizLabel(btnCopyResult,'Copy message');
 styleGiftAction(btnRoastBack,'Draw a card back');
-const friendActions=makeCardActions({id:'recipient-action-panel',items:[[friendReplay],[friendImage,btnCopyResult]]});
-friendRow.append(friendVoice,friendCopy,btnRoastBack,friendActions);
+const friendActions=makeCardActions({id:'recipient-action-panel',items:[[friendReplay],[friendCopy,btnCopyResult]]});
+friendImage.classList.add('send-primary');
+friendRow.append(friendVoice,friendImage,btnRoastBack,friendActions);
 
       btnBackHero.addEventListener('click', () => showScreen('result'));
 

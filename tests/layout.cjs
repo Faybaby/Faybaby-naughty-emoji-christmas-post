@@ -139,9 +139,9 @@ for(const page of [html,offline]){
  a(!page.match(/<div class="intro">[\s\S]*?<\/div>/)[0].includes('xmas-settings'));
  a(page.includes("syncLanguagePlacement(name)"));
  a(page.includes('id="result-preferences"><button'));
- a(page.includes("items:[[btnResultPreview,replay,btnResultPeek],[...exportRow.children].filter(b=>b!==btnResultCopy)]"));
- a(page.includes("friendRow.append(friendVoice,friendCopy,btnRoastBack,friendActions)"));
- a(page.includes("items:[[friendReplay],[friendImage,btnCopyResult]]"));
+ a(page.includes("items:[[btnResultPreview,replay,btnResultPeek],[btnResultCopy]]"));
+ a(page.includes("friendRow.append(friendVoice,friendImage,btnRoastBack,friendActions)"));
+ a(page.includes("items:[[friendReplay],[friendCopy,btnCopyResult]]"));
  a(page.includes("#screen-unwrap.locked .editRow{display:none}"));
  const forward=vm.runInNewContext(segment(page,'function receivedCardLink(','const friendRow=')+';receivedCardLink',{getCurrentCardUrl:()=> 'fresh-link'});
  a.equal(forward({},'/c/','#card=Test_01',false),'https://animatedxmascards.com/c/#card=Test_01');
@@ -403,7 +403,7 @@ for(const page of [html,offline]){
   a.deepEqual(JSON.parse(Buffer.from(new URL(url).hash.slice(6),'base64url')),JSON.parse(JSON.stringify(data)));
  }
  a(page.includes("cardActions.append(moreActions,actionPanel)"));
- a(page.includes('row.append(btnResultCopy,cardActions)'));
+ a(page.includes('row.append(imageButton,cardActions)'));
  const styles=vm.runInNewContext(page.slice(page.indexOf('const narrationStyles='),page.indexOf('const synth=window.speechSynthesis;'))+';({narrationStyles,styleRecording,styleDeviceReading})');
  const clips=[],voices=[];
  for(const profile of styles.narrationStyles){
