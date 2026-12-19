@@ -201,5 +201,4 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  html body .app-layer #screen-hero:not(.hidden) #btn-start{
   background:radial-gradient(ellipse at center,#d34e32,#a01c13 72%)
  }
- html body .app-layer #screen-hero:not(.hidden) #btn-start::after{content:none}
 }
