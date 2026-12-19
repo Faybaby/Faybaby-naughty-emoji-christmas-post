@@ -18,10 +18,38 @@ function cardVideoFormats(recorder){
  if(!recorder)return [];
  return cardVideoTypes.filter(type=>!recorder.isTypeSupported||recorder.isTypeSupported(type));
 }
-function loadCardVideoCover(data){
- if(data.classic||!covers[data.coverIndex])return Promise.resolve(null);
- const image=new Image();image.src=covers[data.coverIndex];
- return image.decode().then(()=>image,()=>null);
+async function loadCardVideoCover(data){
+ const image=new Image();
+ if(data.classic){
+  const source=document.querySelector('#jacket .tarot-engraving');
+  const definitions=document.getElementById('classic-etching')?.parentElement;
+  if(!source||!definitions)throw Error('cover');
+  const front=source.cloneNode(true);
+  front.setAttribute('width','360');front.setAttribute('height','480');
+  front.setAttribute('color','#ffe1a6');
+  front.removeAttribute('class');
+  front.prepend(definitions.cloneNode(true));
+  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(front));
+  await Promise.all([image.decode(),document.fonts.load('72px Pen')]);
+ }else{
+  if(!covers[data.coverIndex])throw Error('cover');
+  image.src=covers[data.coverIndex];
+  await image.decode();
+ }
+ return image;
+}
+function paintCardVideoFront(g,image,w,h,classic,label){
+ g.drawImage(image,-w/2,-h/2,w,h);
+ if(!classic)return;
+ // Keep the finished cover present across the entire hold. Scale the foil
+ // and title with the horizontal flip, not with the squashed width alone.
+ const scaleX=w/360,scaleY=h/480;
+ g.save();g.scale(scaleX,scaleY);
+ g.strokeStyle='#ebc884';g.lineWidth=2;
+ g.strokeRect(-177,-237,354,474);g.strokeRect(-173,-233,346,466);
+ g.font='68px Pen, serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#ffe1a6';g.fillText(label,0,0,310);
+ g.restore();
 }
 // Project the classic envelope's same arrival, flap, rise and release beats
 // into the export canvas. The original role-specific foil trajectories are reused.
@@ -107,6 +135,7 @@ async function renderCardVideo(data,signal,progress){
   plan.mode==='shuffle'?playAccordionDeck(null,accordionDraw(),skin,ink,stage):null;
  if((plan.mode==='ring'||plan.mode==='shuffle')&&!animator)throw Error('opening');
  const back=animator?.back||accordionBack({...skin,color:ink});
+ const classicTitle=document.querySelector('#jacket .classicType')?.textContent||'For you';
  const coverW=Math.min(stage.width*.76,474,stage.height*.50)/stageScale;
  const coverH=coverW*4/3;
  const paper=document.createElement('canvas');paper.width=W;paper.height=H;
@@ -138,15 +167,14 @@ async function renderCardVideo(data,signal,progress){
   if(elapsed<plan.hold){
    const flip=plan.mode==='direct'?1:accordionRamp(elapsed,0,1260);
    const size=Math.max(.026,Math.abs(Math.cos(Math.PI*flip)));
-   const face=flip<.5?back:cover;
    const w=coverW*size,h=coverH;
    g.save();g.translate(ow/2,oh/2-27/stageScale);g.rotate(-.047*Math.sin(flip*Math.PI));
    g.shadowColor='#061211ba';g.shadowBlur=25;g.shadowOffsetY=13;
    g.fillStyle=data.classicColor||ink;
    g.beginPath();g.roundRect(-w/2,-h/2,w,h,Math.min(10,w/4));g.fill();
    g.shadowColor='transparent';g.clip();
-   if(face)g.drawImage(face,-w/2,-h/2,w,h);
-   else {g.font=Math.max(4,Math.round(w*.09))+'px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f9dfad';g.fillText('For you',0,0,w*.82)}
+   if(flip<.5)g.drawImage(back,-w/2,-h/2,w,h);
+   else paintCardVideoFront(g,cover,w,h,data.classic,classicTitle);
    g.restore();snowfall(ms,true);return;
   }
   const {sketch,reveal}=cardVideoProgress(elapsed-plan.hold+1340);
