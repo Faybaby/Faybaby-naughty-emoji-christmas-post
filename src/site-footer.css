@@ -54,9 +54,9 @@
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;
  gap:0 .7rem;margin:0;padding:0
 }
-.post-foot-group:last-child{min-width:max-content}
-.post-foot-group:last-child ul{grid-template-columns:1fr}
-.post-footer .post-foot-group:last-child a{white-space:nowrap;overflow-wrap:normal}
+.post-foot-group:last-of-type{min-width:max-content}
+.post-foot-group:last-of-type ul{grid-template-columns:1fr}
+.post-footer .post-foot-group:last-of-type a{white-space:nowrap;overflow-wrap:normal}
 .post-foot-group li{display:block;min-width:0;margin:0;padding:0;background:none;border:0}
 .post-footer .post-foot-group a{
  display:flex;align-items:center;width:fit-content;max-width:100%;min-width:44px;min-height:44px;
@@ -104,8 +104,8 @@
  .post-footer nav.post-footer-nav{grid-template-columns:1fr;gap:1rem}
  .post-foot-group h2{display:flex;align-items:center;gap:1.15rem;font-size:1.25rem;margin-bottom:.32rem}
  .post-foot-group h2::after{content:"";height:1px;background:var(--foot-rule);flex:1}
- .post-foot-group:last-child ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .post-foot-group:last-of-type ul{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container directory (min-width:22rem) and (max-width:40rem){
- .post-foot-group:last-child:is(:lang(en),:lang(zh)) ul{grid-template-columns:repeat(4,auto);justify-content:space-between}
+ .post-foot-group:last-of-type:is(:lang(en),:lang(zh)) ul{grid-template-columns:repeat(4,auto);justify-content:space-between}
 }
