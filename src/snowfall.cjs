@@ -46,14 +46,14 @@ function meta(){
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`;
 }
 
-// Use the same three editor controls and length limits as the original card maker.
+// Use the original editor controls; the separate snow-wish tool keeps its own URL budget.
 // Supply separate labels and defaults for this scene, without loading the game.
 function editorFields(){
  const template=read('index.html');
  return [['recipient','to','To','Their name'],['wish-input','wish','Your wish','Write a Christmas wish…'],['sender-input','from','From','Your name']].map(([old,id,label,prompt])=>{
   const field=template.match(new RegExp('<(?:input|textarea) id="'+old+'"[^>]*>(?:</textarea>)?'))?.[0];
-  if(!field||!field.includes('maxlength='))throw Error('Missing card editor field: '+old);
-  const control=field.replace(/\s+(?:placeholder|value|class)="[^"]*"/g,'')
+  if(!field||(id!=='wish'&&!field.includes('maxlength=')))throw Error('Missing card editor field: '+old);
+  const control=(id==='wish'?field.replace(' rows="3"',' rows="3" maxlength="350"'):field).replace(/\s+(?:placeholder|value|class)="[^"]*"/g,'')
    .replace('id="'+old+'"','id="'+id+'" dir="auto" placeholder="'+prompt+'"'+(id==='wish'?' required':''));
   return `<label for="${id}">${label}${control}</label>`;
  }).join('');

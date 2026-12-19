@@ -472,9 +472,9 @@
         return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       }
 
-      function decodePayload(str) {
+      function decodePayload(str,fromCardFile=false) {
         try {
-          if(typeof str!=='string'||str.length>60000)return null;
+          if(typeof str!=='string'||(!fromCardFile&&str.length>60000))return null;
           let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
           while (b64.length % 4) b64 += '=';
           const binary = atob(b64);
@@ -483,7 +483,7 @@
           const raw = JSON.parse(new TextDecoder().decode(bytes[0]===1?unpackShareCard(bytes):bytes));
           const parsed=Array.isArray(raw)?expandCard(raw):raw;
           if(!parsed||!Array.isArray(parsed.e)||parsed.e.length>10||parsed.e.some(e=>typeof e!=='string'||e.length>90)||
-             typeof parsed.m!=='string'||!parsed.m.trim()||parsed.m.length>380)return null;
+             typeof parsed.m!=='string'||!parsed.m.trim())return null;
           const k=ROLE_KEYS.includes(parsed.k)?parsed.k:'bestie';
           const field=(key,limit)=>typeof parsed[key]==='string'?parsed[key].slice(0,limit):'';
           const checkedIndex=(value,count)=>Number.isInteger(value)&&value>=0&&value<count?value:0;
@@ -911,9 +911,9 @@ function showClue(box,icons){
  box.prepend(clue);
 }
 const soundButton=/* @embed soundButton */[];
-function addInlineClue(card,data){
+function addInlineClue(card,data,after=()=>autoReveal(true)){
  const panel=document.createElement('div');panel.className='optional-card-clue riddle';
- const reveal=guess=>{if(typeof guess==='string'&&guess)state.lastGuess=guess;panel.remove();autoReveal(true)};
+ const reveal=guess=>{if(typeof guess==='string'&&guess)state.lastGuess=guess;panel.remove();after()};
  panel.append(makeClueButton('Guess the emoji clue',()=>showOptionalChoices(panel,data,reveal),'skipQ'),
   makeClueButton('Read the card',()=>reveal(),'skipQ'));
  card.querySelector('.scratch-wrap').before(panel);
@@ -1236,7 +1236,7 @@ function openBlindBox(avoidCurrentRole,event){
   unfold(false,prePic);
  },shuffleDraws,draw);
  showScreen('result',true);
- if(!scratchMode&&!reduced.matches)prePic=makePicture(cardData(),true).catch(()=>null);
+ if(!scratchMode&&!reduced.matches&&!readLongCard(cardData()))prePic=makePicture(cardData(),true).catch(()=>null);
 }
 let heroInterval=null;
 function renderResult(opening=false) {
@@ -1263,6 +1263,10 @@ function renderResult(opening=false) {
         resultCard.querySelector('.riddle')?.remove();
         screenResult.classList.remove('locked');
         fitText(resultCard);
+        const fullReading=readLongCard({m:state.message});
+        resultCard.classList.toggle('long-card-read',fullReading);
+        btnResultPeek.hidden=fullReading;
+        if(fullReading)return;
         resultScratch.paintFoil(role.foilColors);
         if(!opening)autoReveal(false);
         else if(scratchMode)screenResult.classList.add('locked');
@@ -1420,6 +1424,10 @@ function getCurrentCardUrl(data){
  return 'https://animatedxmascards.com/c/#card='+encodePayload(data);
 }
 /* @embed share-opening.js */
+// Limit the transport, not the message. Over-budget messages are sent as files.
+function needsCardFile(url){return url.length>8000}
+const longCardFileNote='This message is too long for a reliable link. Save the card file to keep every word.';
+function readLongCard(data){return data.m.length>720||data.m.split('\n').length>20}
 function updateShareLabels(){
  const label=localFile?'Save card file':'Copy link';
  btnResultCopy.textContent=applied?(localFile?'File (no photo)':'Link (no photo)'):label;
@@ -1429,15 +1437,18 @@ function shareCard(event){
  const trigger=event.currentTarget;
  if(snapshot&&!syncDraft())return;
  if(!localFile&&applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
- chooseOpening(cardData(),localFile?'Save card file':'Copy link',async data=>{
-  if(!localFile){
-   copyText(getCurrentCardUrl(data),applied?'Link copied without photo. Save the image to include it.':'Card link copied!',trigger,()=>window.xmasMeasure?.('card_link_copied'));
+ const draft=cardData();
+ const saveFile=localFile||needsCardFile(getCurrentCardUrl(draft));
+ chooseOpening(draft,saveFile?'Save card file':'Copy link',async data=>{
+  const url=saveFile?'':getCurrentCardUrl(data);
+  if(url&&!needsCardFile(url)){
+   copyText(url,applied?'Link copied without photo. Save the image to include it.':'Card link copied!',trigger,()=>window.xmasMeasure?.('card_link_copied'));
    return;
   }
   // A file URL is private to this device. Package only the intended card.
   if(!await downloadInteractiveCard(data,'Holiday-Card.html'))return;
   showNearbyFeedback(trigger,applied?'Card file excludes your photo. Save the PNG to include it.':'Send the HTML file to open in a browser.');
- },{onSelect:opening=>{state.opening=opening},onFormat:format=>{state.foldFormat=format},preview:(data,gesture)=>previewCard(snapshot?'builder':'result',gesture,data)});
+ },{onSelect:opening=>{state.opening=opening},onFormat:format=>{state.foldFormat=format},preview:(data,gesture)=>previewCard(snapshot?'builder':'result',gesture,data),note:saveFile&&!localFile?longCardFileNote:undefined});
 
 }
 function downloadInteractiveCard(data,filename){
@@ -1980,6 +1991,12 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
   button.disabled=true;
   try{
     const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:cardData();
+    if(readLongCard(data)){
+      chooseOpening(data,'Save card file',async chosen=>{
+        if(await downloadInteractiveCard(chosen,'Holiday-Card.html'))showToast(uiPhrase('Card file saved. Open it in a browser.'));
+      },{note:'This long message is best saved as a card file so all of it stays readable.'});
+      return;
+    }
     const blob=await makePicture(data);
     if(section.classList.contains('hidden'))return;
     file=new File([blob],'Christmas-Card.png',{type:'image/png'});
@@ -2053,12 +2070,16 @@ async function copyVoiceUrl(url){
 shareVoice.textContent=localFile?'Save voice card':'Share voice card';
 shareVoice.onclick=()=>{
  if(!voiceCardData)return;
- chooseOpening(voiceSharePayload(voiceCardOwner?{...voiceCardData,opening:state.opening||'envelope'}:voiceCardData,tone),localFile?'Save voice card':'Share voice card',sendVoiceCard,
-  voiceCardOwner?{onSelect:opening=>{state.opening=opening}}:undefined);
+ const draft=voiceSharePayload(voiceCardOwner?{...voiceCardData,opening:state.opening||'envelope'}:voiceCardData,tone);
+ const saveFile=localFile||needsCardFile(voiceShareUrl(draft));
+ chooseOpening(draft,saveFile?'Save voice card':'Share voice card',sendVoiceCard,{
+  onSelect:voiceCardOwner?opening=>{state.opening=opening}:undefined,note:saveFile&&!localFile?longCardFileNote:undefined
+ });
+
 };
 async function sendVoiceCard(data){
- if(localFile){if(await downloadInteractiveCard(data,'Voice-Christmas-Card.html'))voiceShareStatus.textContent=uiPhrase('Voice card file saved');return}
  const url=voiceShareUrl(data);
+ if(localFile||needsCardFile(url)){if(await downloadInteractiveCard(data,'Voice-Christmas-Card.html'))voiceShareStatus.textContent=uiPhrase('Voice card file saved');return}
  if(navigator.share){
   try{await navigator.share({title:'A voice Christmas card',url});return}
   catch(e){if(e?.name==='AbortError')return}
@@ -2445,7 +2466,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  b.onclick=()=>{
  const d=section===screenUnwrap?state.unwrapData:null;
  voiceCardOwner=!d;voiceCardData=d||cardData();preferVoiceDevice=false;
- voiceText=voiceCardData.m.slice(0,380);
+ voiceText=voiceCardData.m;
  pick('blockquote').textContent=voiceText;
  styleVoice([0,1,2].includes(d?.v)?d.v:selection);
  prepareNarrator();setVoiceBackLabel(spell,pendingFolioVoice?'Back to card':section===screenBuilder?'Back to editor':'Back to card');
@@ -2491,6 +2512,21 @@ function renderUnwrap() {
         screenUnwrap.classList.add('locked');
         state.lastGuess='';state.lastScore=null;
         fitText(unwrapCard);
+        const fullReading=readLongCard(data);
+        unwrapCard.classList.toggle('long-card-read',fullReading);
+        if(fullReading){
+          // Don't allocate a giant scratch surface. Keep the optional clue on the card.
+          if(cardClueOrder(data)){
+           unwrapCard.classList.add('asking');
+           addInlineClue(unwrapCard,data,()=>{
+            unwrapCard.classList.remove('asking');
+            finishUnwrapReveal();
+           });
+           unwrapScratchHelper.classList.add('hidden');
+           christmasMusic.opened();
+          }else finishUnwrapReveal();
+          return;
+        }
         unwrapScratch.paintFoil(role.foilColors);
         if(scratchMode||reduced.matches&&cardClueOrder(data)){
           if(cardClueOrder(data))addInlineClue(unwrapCard,data);
@@ -2581,7 +2617,7 @@ const talking=screenResult.querySelector('.voiceBtn');
 talking.before(row);row.append(btnResultCustomize,talking);
 btnResultCustomize.textContent='Edit card';
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
-const titles=['Recipient','Message','Signature'], limits=[28,350,32];
+const titles=['Recipient','Message','Signature'], limits=[28,null,32];
 const cover=resultCard.querySelector('.village');
 const palette=['#9d3024','#193f38','#30578c','#905b15'];
 let snapshot=null,activeText,storedRange;
@@ -2694,7 +2730,10 @@ function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('
 function syncDraft(){
   const runs=editable.map(collect),texts=runs.map(rr=>rr.map(r=>r[0]).join(''));
   for(let i=0;i<3;i++){
-   if(!texts[i]||texts[i].length>limits[i]){showToast(titles[i]+' must contain 1–'+limits[i]+' characters');editable[i].focus();return false}
+   if(!texts[i]||(limits[i]!==null&&texts[i].length>limits[i])){
+    showToast(uiPhrase(limits[i]===null?'Write a message first.':titles[i]+' must contain 1–'+limits[i]+' characters'));
+    editable[i].focus();return false
+   }
   }
   const str=directEmoji.innerText.replace(/\s/g,'');
   const icons=graphemes(str);
@@ -2779,8 +2818,14 @@ const friendImage=byId('friendImage');
 const friendCopy=makeClueButton('Copy link',()=>{
  if(!state.unwrapData)return;
  if(state.cameFromBuilder&&applied&&!window.confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
- copyText(receivedCardLink(state.unwrapData,location.pathname,location.hash,state.cameFromBuilder),
-  'Card link copied!',friendCopy,()=>window.xmasMeasure?.('card_link_copied'));
+ const url=receivedCardLink(state.unwrapData,location.pathname,location.hash,state.cameFromBuilder);
+ if(localFile||needsCardFile(url)){
+  chooseOpening(state.unwrapData,'Save card file',async data=>{
+   if(await downloadInteractiveCard(data,'Holiday-Card.html'))showNearbyFeedback(friendCopy,'Card file saved. Open it in a browser.');
+  },{note:!localFile?longCardFileNote:undefined});
+  return;
+ }
+ copyText(url,'Card link copied!',friendCopy,()=>window.xmasMeasure?.('card_link_copied'));
 },'send-primary');
 const friendReplay=makeClueButton('Replay opening',event=>{
  if(!state.unwrapData||isUnboxing||folio.open)return;
@@ -3144,6 +3189,7 @@ async function unfold(friend=false,prePicture=null){
  const data=friend?state.unwrapData:{k:state.role,to:state.recipient,m:state.message.trim()||'Merry Christmas, you chaotic legend!',f:state.sender.trim()||ROLES[state.role].defaultSign,e:state.emojis,rich:state.rich};
  const role=ROLES[data.k]||ROLES.bestie;
  const ctx=folioContext={friend,opener:document.activeElement};
+ if(readLongCard(data)){finishFold({readFull:true});return}
  if(reduced.matches){finishFold();return;}
  sheet.style.visibility='hidden';
  folioHint.textContent='Unfolding your card…';
@@ -3709,7 +3755,7 @@ async function unfold(friend=false,prePicture=null){
 const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
       const packed=hashMatch?.[1]||includedCard;
       if(packed){
-        const decoded=decodePayload(packed);
+        const decoded=decodePayload(packed,localFile&&packed===includedCard&&!hashMatch);
         if(decoded){
           state.unwrapData=decoded;
           setPostmark(decoded.postmark);setCoverIndex(decoded.coverIndex);state.classic=decoded.classic===true;

@@ -111,3 +111,8 @@ html:has(#share-opening[open]){overflow:hidden}
 #folio #desk.full-fold-desk #sheet{border-radius:0 0 6px 6px}
 #folio #desk.full-fold-desk #sheet :is(#upper,#lower){box-shadow:none}
 #folio #desk.full-fold-desk #sheet .crease{display:none!important}
+
+#share-opening .opening-long-note{grid-column:1/-1;margin:0;color:#614927;font:500 .82rem/1.4 system-ui}
+
+.long-card-read .scratch-canvas{display:none!important}
+.long-card-read .post-message{font-size:clamp(16px,5cqw,22px)!important;text-wrap:wrap!important;max-height:none!important}

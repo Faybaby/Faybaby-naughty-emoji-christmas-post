@@ -199,8 +199,8 @@ for(const page of [html,offline]){
  a(/class="picture-actions"><a[^>]+>Save PNG<\/a><button id="sendPNG"[^>]*>Share image<\/button><button id="savePictureCard"[^>]*>Save card file<\/button>/.test(picture));
  a(page.includes("const picture=pictureData;\n if(!picture)return;"));
  a(page.includes("chooseOpening(picture,'Save card file'"));
- a(page.includes("chooseOpening(voiceSharePayload(voiceCardOwner?"));
- a(page.includes("chooseOpening(cardData(),localFile?'Save card file':'Copy link'"));
+ a(page.includes("chooseOpening(draft,saveFile?'Save voice card':'Share voice card'"));
+ a(page.includes("chooseOpening(draft,saveFile?'Save card file':'Copy link'"));
  const after=page.indexOf('function playRecipientOpening(');
  const flow=page.slice(after,page.indexOf('function downloadInteractiveCard',after+1)>after?page.indexOf('function downloadInteractiveCard',after+1):page.indexOf('const popup=',after));
  const got=[];
