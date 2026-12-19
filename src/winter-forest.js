@@ -10,7 +10,7 @@ const homeScreen=location.pathname==='/'?document.getElementById('screen-hero'):
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;
 const palette={
- night:{far:'rgba(18,52,43,.48)',mid:'rgba(11,37,30,.79)',midTop:'rgba(24,64,50,.85)',near:'rgba(8,28,22,.94)',ridge:'rgba(22,56,43,.94)',detail:'rgba(94,144,118,.17)',snow:'rgba(250,245,232,.78)',flake:'rgb(247,244,228)',glow:'#fff0bf',fog:'rgba(9,30,22,.88)',mist:'rgba(63,111,96,.055)'},
+ night:{far:'rgba(25,65,54,.51)',mid:'rgba(25,64,51,.79)',midTop:'rgba(35,79,64,.84)',near:'rgba(19,52,41,.96)',ridge:'rgba(36,83,66,.94)',detail:'rgba(107,153,132,.14)',snow:'rgba(250,245,232,.62)',flake:'rgb(247,244,228)',glow:'#fff0bf',fog:'rgba(9,30,22,.88)',mist:'rgba(63,111,96,.055)'},
  day:{far:'rgba(164,189,173,.44)',mid:'rgba(138,167,152,.64)',midTop:'rgba(149,175,158,.73)',near:'rgba(156,178,163,.72)',ridge:'rgba(172,195,181,.88)',detail:'rgba(101,139,120,.23)',snow:'rgba(255,255,255,.92)',flake:'rgb(101,143,124)',glow:'#ffffff',fog:'rgba(244,236,220,.88)',mist:'rgba(245,244,224,.26)'}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -105,6 +105,15 @@ function layer(level){
  tone.addColorStop(.77,isNear?p.near:level===1?p.mid:p.far);
  tone.addColorStop(1,isNear?p.near:level===1?p.mid:p.far);
  const grove=new Path2D();
+ if(level!==0){
+  // A shallow, continuous woodland floor unites the trunks without adding a hard edge.
+  const y=band-(isNear?33:28);
+  grove.moveTo(0,y-14);
+  grove.bezierCurveTo(N*.15,y-20,N*.27,y+13,N*.49,y+3);
+  grove.bezierCurveTo(N*.68,y-5,N*.84,y-7,N,y-18);
+  grove.lineTo(N,band+2);grove.lineTo(0,band+2);grove.closePath();
+ }
+
  for(const tree of trees){const points=outline(tree);grove.addPath(silhouette(points));if(isNear)trace(points);}
  c.fillStyle=tone;c.fill(grove);
  if(isNear){

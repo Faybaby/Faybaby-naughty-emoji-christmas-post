@@ -11,10 +11,10 @@ const ornaments={
  <path d="M33 25V12h34v13" fill="none"/><g transform="translate(25 7) scale(.5)">${star}</g>`
 };
 const films=[
- {id:'spring',title:'The secret shuffle',duration:'8.7 s',
-  story:'The cards spring apart, fan out and fall like dominoes. Just one floats up for a tarot-style flip.'},
  {id:'ring',title:'The 68-card ring',duration:'7.3 s',
   story:'Sixty-eight cards sweep into a circle. Watch the top card slip into the center and turn over.'},
+ {id:'spring',title:'The secret shuffle',duration:'8.7 s',
+  story:'The cards spring apart, fan out and fall like dominoes. Just one floats up for a tarot-style flip.'},
  {id:'envelope',title:'A burst of confetti',duration:'4.9 s',
   story:'The seal pops and confetti flies. A card rises from the envelope and turns in a halo of stars.'}
 ];

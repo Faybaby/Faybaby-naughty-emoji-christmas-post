@@ -108,3 +108,23 @@ main.app-layer #screen-hero .intro p{width:100%;max-width:450px;text-wrap:pretty
 #screen-hero .actions #btn-hero-create:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day-pine)}
 @media(max-width:800px){#screen-hero .actions{flex-direction:column;align-items:center}}
+
+/* Desktop hero: the larger type and actions of the 125% reference,
+   without zooming the page or changing the illustrated envelope. */
+@media(min-width:1024px){
+ #screen-hero .intro{container-type:inline-size}
+ #screen-hero .intro h1{font-size:min(9.35vw,128.75px,16.4cqw)}
+ #screen-hero .intro small{font-size:clamp(13px,1.13vw,16.25px)}
+ main.app-layer #screen-hero .intro p{font-size:clamp(16px,1.39vw,20px);line-height:1.55}
+ html[lang="en"] main.app-layer #screen-hero .intro p{font-size:clamp(16px,1.39vw,20px)}
+ #screen-hero .actions #btn-hero-create{font-size:clamp(15px,1.3vw,18.75px)}
+ html body #screen-hero:not(.hidden) #btn-start{
+  font-size:clamp(16px,1.39vw,20px);min-height:clamp(60px,5.21vw,75px);
+  min-width:clamp(211px,18.4vw,300px);padding-inline:clamp(18px,2vw,35px)
+ }
+ #screen-hero .actions :is(#btn-start,#btn-hero-create) svg{width:1.12em;height:1.12em;flex:none}
+}
+
+@media(max-width:800px){
+ html body .app-layer #screen-hero:not(.hidden) #btn-start{border-radius:999px}
+}

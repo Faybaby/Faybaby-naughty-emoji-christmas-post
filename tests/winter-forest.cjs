@@ -12,7 +12,7 @@ function sandbox(width,height,staticMotion=false,home=false){
  const document={getElementById:()=>home?{classList:{contains:()=>false}}:null,body:{prepend:nop},documentElement:{clientHeight:height,dataset:{}},scrollingElement:{scrollHeight:height*2},querySelector:()=>null,hidden:false,
   createElement:()=>({...canvas}),addEventListener:listeners};
  const env={document,Element,location:{pathname:home?'/':'/guide/'},matchMedia:()=>reduced,window:{devicePixelRatio:3,scrollY:0,addEventListener:listeners},
-  Path2D:class{lineTo(){}moveTo(){}closePath(){}addPath(){}},MutationObserver:class{observe(){}},requestAnimationFrame:cb=>{runs.set(++rid,cb);return rid;},cancelAnimationFrame:key=>runs.delete(key)};
+  Path2D:class{lineTo(){}moveTo(){}closePath(){}addPath(){}bezierCurveTo(){}},MutationObserver:class{observe(){}},requestAnimationFrame:cb=>{runs.set(++rid,cb);return rid;},cancelAnimationFrame:key=>runs.delete(key)};
  vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, `globalThis.probe={get canvas(){return canvas}, get profile(){return profile},get depth(){return depth}, get dust(){return dust},get shake(){return shake},get sparks(){return sparks},get flakes(){return flakes},get shift(){return nearShift},draw,sample,surface,settle,classicSnow};})();`),env);
  return {...env,events,runs,count,reduced};
 }

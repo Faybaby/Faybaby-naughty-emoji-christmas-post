@@ -25,7 +25,7 @@ a.equal(new Set(ids).size,ids.length);
 for(const [,refs] of featured.matchAll(/aria-(?:labelledby|describedby|controls)="([^"]+)"/g)){
  for(const id of refs.split(' '))a(ids.includes(id),'Missing gallery label '+id);
 }
-for(const [i,mode] of ['spring','ring','envelope'].entries()){
+for(const [i,mode] of ['ring','spring','envelope'].entries()){
  const slide=sets[i];
  a(slide.includes('id="film-title-'+mode+'"'));
  a.equal(slide.match(/data-recording/g).length,2);
