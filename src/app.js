@@ -672,7 +672,10 @@ let wide=desktopLayout.matches,manualLayout=null;
 const switcher=document.createElement('div');switcher.id='layoutSwitch';
 switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Card layout');
 switcher.innerHTML='<button type="button">Portrait</button><button type="button">Landscape</button>';
-screenResult.querySelector('.result-toolbar').after(switcher);
+const resultTopbar=screenResult.querySelector('.result-toolbar');
+const resultStage=document.createElement('div');resultStage.className='card-result-stage-content';
+resultStage.append(switcher,...[...screenResult.children].filter(child=>child!==resultTopbar));
+resultTopbar.after(resultStage);
 function formatCard(v){
  wide=!!v;
  document.body.classList.toggle('wide',wide);
@@ -1588,6 +1591,10 @@ changeOpening.onclick=()=>{
 };
 document.addEventListener('xmas-language-change',()=>{if(popup.open&&popup.classList.contains('creator-share'))updateShareOpening();updateFriendPreviewHeading()});
 popup.onclose=()=>{
+ if(popup.contains(btnCopyResult)){
+  btnCopyResult.classList.remove('preview-copy-text');
+  friendActions.querySelector('.result-action-group:last-child').append(btnCopyResult);
+ }
  pictureRequest++;pictureFailed=false;
  releaseCardVideo();
  if(save.href)URL.revokeObjectURL(save.href);
@@ -2090,6 +2097,10 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
    quizLabel(save,'Save PNG');quizLabel(send,'Share image');quizLabel(animateButton,'Download animation');quizLabel(saveCardFile,'Save card file');
   }
   changeOpening.hidden=pictureIsRecipient;
+  if(pictureIsRecipient&&state.cameFromBuilder){
+   btnCopyResult.classList.add('preview-copy-text');
+   pictureActions.after(btnCopyResult);
+  }
   photo.hidden=true;
   quizLabel(pictureStatus,'Preparing image…');
   note.hidden=creator;
@@ -2983,6 +2994,17 @@ function syncFriendDock(preview){
  else styleGiftAction(btnRoastBack,'Draw a card back');
  quizLabel(friendActions.querySelector('.result-action-label'),preview?'More':'More actions');
  friendImage.setAttribute('aria-haspopup','dialog');
+ if(preview){
+  friendReplay.className='result-preview-direct';
+  friendReplay.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.6 6.9M3 11V5m0 6h6"/><path d="m11 9 5 3-5 3z"/></svg><span></span>';
+  quizLabel(friendReplay.lastElementChild,'Replay opening');
+  friendRow.replaceChildren(friendVoice,btnRoastBack,friendReplay,friendImage);
+ }else{
+  friendReplay.className='';
+  quizLabel(friendReplay,'Replay opening');
+  friendActions.querySelector('.result-action-group').prepend(friendReplay);
+  friendRow.replaceChildren(friendVoice,friendImage,btnRoastBack,friendActions);
+ }
 }
 
 
@@ -3052,7 +3074,7 @@ function syncFriendDock(preview){
 
       btnCopyResult.addEventListener('click', () => {
         const data=state.unwrapData;
-        if(data)copyText(data.m+'\n— '+data.f,'Message copied',friendActions.querySelector('summary'));
+        if(data)copyText(data.m+'\n— '+data.f,'Message copied',popup.contains(btnCopyResult)?btnCopyResult:friendActions.querySelector('summary'));
       });
 
       btnBackToBuilder.addEventListener('click', () => {showScreen('result');if(snapshot)paintDraft()});
