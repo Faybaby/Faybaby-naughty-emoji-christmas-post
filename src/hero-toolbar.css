@@ -97,10 +97,9 @@ main.app-layer #screen-hero .intro p{width:100%;max-width:450px;text-wrap:pretty
  html body #screen-hero:not(.hidden) #btn-start{min-height:60px;padding-inline:clamp(18px,2vw,28px)}
 }
 @media(max-width:800px){
- /* Add any needed viewport fill below the controls, not above the CTA. */
- main.app-layer #screen-hero:not(.hidden){
-  padding-bottom:calc(18px + max(0px,100dvh - var(--hero-safe-top,10px) - 96svh))
- }
+ /* Follow the content on phones; avoid a viewport-height spacer before the Playbook. */
+ main.app-layer #screen-hero:not(.hidden){min-height:0;padding-bottom:12px}
+ #screen-hero ~ #ax-home-guide > #features{padding-block-start:18px}
 }
 /* Use the original create button underneath the blind box, without its frame. */
 #screen-hero .actions #btn-hero-create{
@@ -142,7 +141,7 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  content:'';inset:7px;border:1px solid #70181252;border-radius:inherit
 }
 
-/* Mobile top controls: the same 34px face and 40×44px box on each card screen. */
+/* Mobile top controls: the same 34px face on each card screen, with a capsule for language. */
 @media(max-width:800px){
  html{
   --hero-pref-face:#132e2a;--hero-pref-active:#264d40;--hero-pref-ink:#efd5a5;--hero-pref-stroke:rgba(244,229,190,.22)
@@ -153,8 +152,8 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  html :is(#hero-preferences,#result-preferences,#builder-preferences,.friend-preview-controls,#globalLanguage){align-items:center;gap:0}
  html body :is(#hero-preferences,#result-preferences,#builder-preferences,#screen-unwrap .friend-preview-controls,#globalLanguage,#folio,#folio #globalLanguage) :is(.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language,#folio-sound):not([hidden]){
   display:flex;align-items:center;justify-content:center;isolation:isolate;
-  box-sizing:border-box;flex:0 0 40px;width:40px;height:44px;min-width:40px;min-height:44px;
-  margin:0;padding:0;border:0!important;border-radius:50%;background:none!important;
+  box-sizing:border-box;flex:0 0 var(--top-control-width,40px);width:var(--top-control-width,40px);height:44px;min-width:var(--top-control-width,40px);min-height:44px;
+  margin:0;padding:0;border:0!important;border-radius:var(--top-control-radius,50%);background:none!important;
   color:var(--hero-pref-ink)!important;box-shadow:none;line-height:1
  }
  html body :is(#hero-preferences,#result-preferences,#builder-preferences,#screen-unwrap .friend-preview-controls,#globalLanguage,#folio,#folio #globalLanguage) :is(.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language,#folio-sound):not(#folio-sound),
@@ -163,7 +162,7 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  html body #folio #globalLanguage #folio-sound{inset:auto}
  html body :is(#hero-preferences,#result-preferences,#builder-preferences,#screen-unwrap .friend-preview-controls,#globalLanguage,#folio,#folio #globalLanguage) :is(.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language,#folio-sound)::after{
   content:'';position:absolute;inset:5px 3px;z-index:-1;border:1px solid var(--hero-pref-stroke);
-  border-radius:50%;background:var(--hero-pref-face);pointer-events:none
+  border-radius:var(--top-control-radius,50%);background:var(--hero-pref-face);pointer-events:none
  }
  html body :is(#hero-preferences,#result-preferences,#builder-preferences,#screen-unwrap .friend-preview-controls,#globalLanguage,#folio,#folio #globalLanguage) :is(#global-christmas-music[aria-pressed=true],.xmas-language[aria-expanded=true])::after{
   background:var(--hero-pref-active);border-color:currentColor
@@ -172,7 +171,8 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
   flex:none;width:16px;height:16px;color:currentColor
  }
  html body #globalLanguage .xmas-language{
-  gap:2px;font:650 10px/1 system-ui,sans-serif;letter-spacing:0;white-space:nowrap
+  --top-control-width:50px;--top-control-radius:999px;gap:4px;
+  font:650 10px/1 system-ui,sans-serif;letter-spacing:0;white-space:nowrap
  }
  html body :is(#hero-preferences,#result-preferences,#builder-preferences,#screen-unwrap .friend-preview-controls,#globalLanguage,#folio,#folio #globalLanguage) .xmas-language svg{width:12px;height:12px}
  html body :is(#hero-preferences,#result-preferences,#builder-preferences,#screen-unwrap .friend-preview-controls,#globalLanguage,#folio,#folio #globalLanguage) .xmas-language::before{content:none}
