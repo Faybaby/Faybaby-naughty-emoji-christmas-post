@@ -117,3 +117,52 @@ body:not(:has(#screen-result:not(.hidden,.writing))) > #btn-result-home{display:
  #screen-result:not(.writing) .editRow>.send-primary:hover{filter:brightness(1.05)}
 }
 #screen-result:not(.writing) .editRow :is(button,summary):focus-visible{outline-offset:-2px}
+
+/* A real button with an overhanging, hand-sculpted wax seal. DOM order matches
+   what visitors see: edit, voice, redraw, save/share, more. */
+#screen-result:not(.writing) .editRow:has(>.dock-wax-slot){margin-top:24px;overflow:visible}
+#screen-result:not(.writing) .editRow>.dock-wax-slot{
+ --dock-wax-size:clamp(46px,14vw,56px);
+ padding-top:36px;overflow:visible;
+}
+#screen-result:not(.writing) .editRow>.dock-wax-slot .dock-wax-seal{
+ position:absolute;top:-22px;left:50%;translate:-50% 0;
+ width:var(--dock-wax-size);height:var(--dock-wax-size);
+ filter:drop-shadow(0 4px 6px #08100e88);
+ transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s ease;
+}
+#screen-result:not(.writing) .editRow>.dock-wax-slot .dock-wax-seal svg{
+ position:static;transform:none;width:100%;height:100%;display:block
+}
+.dock-wax-edge{stroke:var(--page-bg,#0b231b)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #screen-result:not(.writing) .editRow>.dock-wax-slot:hover .dock-wax-seal{
+  transform:translateY(-2px) rotate(-3deg) scale(1.04);
+  filter:drop-shadow(0 6px 8px #08100e88) brightness(1.05)
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ #screen-result:not(.writing) .editRow>.dock-wax-slot:active .dock-wax-seal{
+  transform:translateY(1px) scale(.94);
+  filter:drop-shadow(0 2px 4px #08100e88)
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #screen-result:not(.writing) .editRow>.dock-wax-slot .dock-wax-seal{transition:none}
+}
+
+/* Follow the reference: one painted accent (the wax), with four quiet gold controls. */
+#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>:is(button,.result-more>summary){
+ color:#dacba8;font-weight:500
+}
+#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>:is(.dock-wax-slot,.send-primary){
+ color:#f8e2aa;font-weight:700
+}
+#screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary{
+ --action-icon:#f8e2aa;
+ --action-symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V3m-4 4 4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E");
+ background:transparent;box-shadow:none
+}
+@media(hover:hover){
+ #screen-result:not(.writing) .editRow:has(>.dock-wax-slot)>.send-primary:hover{background:#295046;filter:none}
+}

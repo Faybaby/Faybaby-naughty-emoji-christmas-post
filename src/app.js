@@ -2064,7 +2064,7 @@ const exportRow=document.createElement('div');
 exportRow.className='exportRow';
 btnResultCopy.before(exportRow);
 const imageButton=screenResult.querySelector('.photoAction');
-quizLabel(imageButton,'Save & share');
+quizLabel(imageButton,'Share');
 btnResultCopy.textContent='Copy link';
 exportRow.append(imageButton,btnResultCopy);
 /* @embed christmas-music.js */
@@ -2510,7 +2510,9 @@ pick('.dismiss').onclick=home;
 spell.oncancel=e=>{e.preventDefault();home()};
 for(const section of [screenResult,screenBuilder,screenUnwrap]){
  const b=document.createElement('button');b.className='voiceBtn voice-wand';b.type='button';
- b.innerHTML=wandIcon+'<span>Voice card</span>';
+ b.innerHTML=section===screenResult
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/></svg><span>Voice</span>'
+  : wandIcon+'<span>Voice card</span>';
  (section===screenResult?exportRow:section.querySelector('.photoAction')).before(b);
  b.onclick=()=>{
  const d=section===screenUnwrap?state.unwrapData:null;
@@ -2683,7 +2685,7 @@ recipient.oninput=()=>state.recipient=recipient.value.trim();
 const row=document.createElement('div');row.className='editRow';
 const talking=screenResult.querySelector('.voiceBtn');
 talking.before(row);row.append(btnResultCustomize,talking);
-btnResultCustomize.textContent='Edit card';
+btnResultCustomize.textContent=uiPhrase('Edit');
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
 const titles=['Recipient','Message','Signature'], limits=[28,null,32];
 const cover=resultCard.querySelector('.village');
@@ -2832,7 +2834,7 @@ function endCard(save){
  closeTools();
  for(const el of [...editable,directEmoji])el.removeAttribute('contenteditable');
  stopPencilPreview?.();screenResult.classList.remove('writing');
- snapshot=null;row.prepend(btnResultCustomize);btnResultCustomize.textContent='Edit card';
+ snapshot=null;row.prepend(btnResultCustomize);btnResultCustomize.textContent=uiPhrase('Edit');
  renderResult();
  return true
 }
@@ -2868,10 +2870,10 @@ function styleGiftAction(button,text){
 }
 const previousActions=btnResultRedraw.parentElement;
 const cardActions=makeCardActions({id:'result-action-panel',label:'More',items:[[btnResultPreview,replay,btnResultPeek],[btnResultCopy]]});
-row.append(imageButton,cardActions);
+/* @embed result-wax-seal.js */
+styleWaxRedraw(btnResultRedraw);
+row.append(btnResultRedraw,imageButton,cardActions);
 imageButton.classList.add('send-primary');
-styleGiftAction(btnResultRedraw,'Draw again');
-cardActions.before(btnResultRedraw);
 previousActions.remove();exportRow.remove();
 
 function receivedCardLink(data,path,hash,preview){

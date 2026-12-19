@@ -129,6 +129,10 @@ More actions|更多操作|その他の操作|Más acciones
 Save or share|保存图片|画像を保存|Guardar imagen
 More|更多|その他|Más
 Save & share|保存／分享|保存・共有|Guardar y compartir
+Share|分享|共有|Compartir
+Redraw|重抽|引き直す|Volver a sacar
+Voice|语音|音声|Voz
+Edit|编辑|編集|Editar
 Voice card|语音贺卡|音声カード|Tarjeta con voz
 Read letter|读信|手紙を読む|Leer carta
 Play voice card|播放语音贺卡|音声カードを再生|Reproducir tarjeta
