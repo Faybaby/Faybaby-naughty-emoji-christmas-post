@@ -180,3 +180,18 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  #screen-hero .intro .hero-copy-desktop{display:none}
  #screen-hero .intro .hero-copy-mobile{display:inline}
 }
+
+/* Keep the mobile draw button a little shorter without squeezing its label. */
+@media(max-width:800px){
+ html body .app-layer #screen-hero:not(.hidden) #btn-start{
+  width:fit-content;min-width:min(100%,62vw,216px);max-width:100%
+ }
+}
+
+/* Give the mobile subtitle a clear break before the fanned cards. */
+@media(max-width:800px){
+ #screen-hero .mail{margin-top:calc(2.15em + 10px)}
+}
+@media(max-width:800px) and (max-height:710px){
+ #screen-hero .mail{margin-top:calc(1.45em + 6px)}
+}
