@@ -140,3 +140,29 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::before{
 html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  content:'';inset:7px;border:1px solid #70181252;border-radius:inherit
 }
+
+/* Mobile homepage only: smaller visible controls within unchanged tap areas. */
+@media(max-width:800px){
+ html #screen-hero #hero-preferences,
+ html #screen-hero #hero-preferences #globalLanguage{gap:2px}
+ html #screen-hero #hero-preferences :is(.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language){
+  position:relative;min-width:44px;min-height:44px;box-sizing:border-box;flex:none;
+  background-clip:content-box!important;border:0!important;padding:4px;box-shadow:none
+ }
+ html #screen-hero #hero-preferences :is(.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language)::after{
+  content:'';position:absolute;inset:4px;border:1px solid var(--hero-control-stroke);
+  border-radius:999px;pointer-events:none
+ }
+ html #screen-hero #hero-preferences :is(.hero-sound,.xmas-theme-toggle,#global-christmas-music,.xmas-language) svg{width:16px;height:16px}
+ html #screen-hero #hero-preferences #globalLanguage .xmas-language{
+  padding:4px 8px;min-width:52px;font-size:12px;gap:3px;
+  background:#132e2a
+ }
+ html #screen-hero #hero-preferences #globalLanguage .xmas-language::before{content:none}
+}
+
+#screen-hero .intro .hero-copy-mobile{display:none}
+@media(max-width:800px){
+ #screen-hero .intro .hero-copy-desktop{display:none}
+ #screen-hero .intro .hero-copy-mobile{display:inline}
+}

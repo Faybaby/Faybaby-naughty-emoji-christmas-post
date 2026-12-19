@@ -181,7 +181,7 @@ site=site.replace('</head>',[
  '</head>'
 ].join('\n'));
 site=site.replace('Pick a recipient and unwrap a surprise card.<br>Read the greeting, or try a clue if the sender added one.',
- 'Make a free animated Christmas card, then send the link by text.<br>Open a surprise envelope and read the greeting, with an optional emoji clue.');
+ 'Make a free animated Christmas card, then send the link by text.<br><span class="hero-copy-desktop">Open a surprise envelope and read the greeting, with an optional emoji clue.</span><span class="hero-copy-mobile">Open it. Guess the emoji clue if you like.</span>');
 const footerAnchor='</section>\n<section id="screen-result"';
 assert(site.includes(footerAnchor));
 site=site.replace('<small>North Pole Post</small>\n <h1>Christmas<br><span>Blind Box</span></h1>','<small>Christmas Blind Box · North Pole Post</small>\n <h1>Free Animated<br><span>Christmas Cards</span></h1>');
