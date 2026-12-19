@@ -1656,7 +1656,15 @@ function measureCardLayout(data,portrait,letterOnly=false){
  const find=sel=>card.querySelector(sel);
  paintRich([find('.post-name'),find('.post-message'),find('.post-sign')],data.rich,
    [data.to||ROLES[data.k].toLabel.replace('To:', 'To'),data.m,data.f]);
- find('.post-emoji').textContent=data.e.join(' ');
+ const emojiTape=find('.post-emoji');
+ emojiTape.textContent=data.e.join(' ');
+ if(!wide){
+  // Size the tape before measuring its ink; an intrinsic-width tape otherwise
+  // shrinks along with its glyphs and repeatedly squeezes even a short row.
+  card.classList.add('portrait-tape-measure');
+  const count=graphemes(emojiTape.textContent).filter(ch=>ch.trim()).length;
+  emojiTape.style.setProperty('--portrait-tape-width',Math.min(88,Math.max(48,12+count*7.6))+'%');
+ }
  document.body.append(card);
  try{
   fitText(card);

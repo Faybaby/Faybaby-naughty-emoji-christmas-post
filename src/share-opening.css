@@ -116,3 +116,8 @@ html:has(#share-opening[open]){overflow:hidden}
 
 .long-card-read .scratch-canvas{display:none!important}
 .long-card-read .post-message{font-size:clamp(16px,5cqw,22px)!important;text-wrap:wrap!important;max-height:none!important}
+
+/* Portrait opening artwork (both folds): scale the tape with the emoji row. */
+#result-card.portrait-tape-measure .post-frame .post-emoji:not(:empty){
+ width:var(--portrait-tape-width,48%);max-width:88%;font-size:6.45cqw;
+}
