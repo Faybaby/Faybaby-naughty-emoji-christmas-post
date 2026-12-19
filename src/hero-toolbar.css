@@ -196,11 +196,10 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
  #screen-hero .mail{margin-top:calc(1.45em + 6px)}
 }
 
-/* A solid wax red for the mobile draw button; the seal keeps its own finish. */
+/* Restore the seal's wax colors, with the highlight centered on the mobile CTA. */
 @media(max-width:800px){
- html body .app-layer #screen-hero:not(.hidden) #btn-start{background:#a9261c;isolation:isolate}
- html body .app-layer #screen-hero:not(.hidden) #btn-start::before{content:none}
- html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
-  z-index:-1;background:#b93122;border-color:#d34e32
+ html body .app-layer #screen-hero:not(.hidden) #btn-start{
+  background:radial-gradient(ellipse at center,#d34e32,#a01c13 72%)
  }
+ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{content:none}
 }
