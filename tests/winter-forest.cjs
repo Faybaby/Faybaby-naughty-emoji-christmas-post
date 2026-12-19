@@ -35,18 +35,19 @@ for(const [w,h,n] of [[360,650,50],[1280,900,76]]){
 for(const [w,h] of [[390,780],[1360,900]]){
  const test=sandbox(w,h),f=test.probe;
  // Preserve a human-sized lead time and don't animate idle tabs or reduced motion.
- assert(f.nextGust>=13&&f.nextGust<18);
- for(let i=0;i<360;i++)f.draw(.033);
+ assert(f.nextGust>=5.5&&f.nextGust<8);
+ for(let i=0;i<150;i++)f.draw(.033);
  assert(!f.shake);
- f.depth.fill(3);
+ f.depth.fill(.8);
  test.document.hidden=true;
- f.draw(7);assert(!f.shake);
+ f.draw(4);assert(!f.shake);
  test.document.hidden=false;
  f.draw(.016);
  assert(f.shake?.ambient);
- assert(f.shake.amplitude<5.7);
- assert.equal(f.dust.length,7);
- assert(f.depth[f.shake.i]>1.6&&f.depth[f.shake.i]<2.95);
+ assert(f.shake.radius<90);
+ assert(f.shake.amplitude>=5);
+ assert.equal(f.dust.length,11);
+ assert(f.depth[f.shake.i]>.40&&f.depth[f.shake.i]<.65);
  const outsideGust=f.shake.i-18+f.shift;
  test.events.get('pointerdown')({isPrimary:true,button:0,clientX:outsideGust,clientY:h-8,composedPath:()=>[new test.Element()]});
  assert(f.shake&&!f.shake.ambient);

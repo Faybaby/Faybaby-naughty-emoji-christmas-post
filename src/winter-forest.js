@@ -17,7 +17,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const bleed=18, band=222, cap=5.8;
 let W=0,H=0,D=1,N=0,p,far,mid,near,profile,depth,flakes=[],sparks=[],dust=[];
 let raf=0,last=0,t=0,shake=null,nearShift=0,farShift=0,goal=0,resizeRaf=0;
-let fog,mist,nextGust=13+Math.random()*5;
+let fog,mist,nextGust=5.5+Math.random()*2.5;
 const shakeTime=.45;
 function seed(value){
  return ()=>{value=(Math.imul(1664525,value)+1013904223)>>>0;return value/4294967296;};
@@ -42,8 +42,8 @@ function outline(tree){
   tiers.forEach(([join,tip,reach,returnY],i)=>{
    const skew=Math.sin(phase+i*1.9+s)*.043;
    const wide=reach*shoulder*(1+.19*Math.cos(phase+i*2+s))*(.94+crown*(3-i)*.10);
-   const begin=i===0?pt(s,wide*.45,.006+crown*.010):pt(s,wide*.48,join-.055);
-   curve(begin,pt(s,wide*.54,tip-.119+skew),pt(s,wide*.84,tip-.026+skew),8);
+   const begin=i===0?pt(s,wide*.20,.035+crown*.012):pt(s,wide*.48,join-.055);
+   curve(begin,pt(s,wide*(i===0?.38:.54),tip-.119+skew),pt(s,wide*.84,tip-.026+skew),8);
    curve(pt(s,wide*1.08,tip+.017+skew),pt(s,wide*.92,tip+.053+skew),pt(s,wide*.68,tip+.026+skew),5);
    curve(pt(s,wide*.53,returnY+.074),pt(s,wide*.38,returnY+.007),pt(s,wide*.30,returnY),5);
   });
@@ -194,20 +194,20 @@ function settle(i,f){
 }
 function startShake(i,ambient=false){
  const radius=ambient?(W<520?46:66):90;
- shake={i,start:t,radius,ambient,amplitude:ambient?3.4:5.7,frequency:ambient?26:38};
+ shake={i,start:t,radius,ambient,amplitude:ambient?6.2:5.7,frequency:ambient?25:38};
  const eligible=[];
  for(let k=Math.max(0,i-radius);k<=Math.min(N-1,i+radius);k++){
-  if(profile[k]>band-12||(ambient&&depth[k]<1.1))continue;
+  if(profile[k]>band-12||(ambient&&depth[k]<.6))continue;
   const w=.5+.5*Math.cos(Math.PI*Math.abs(k-i)/radius);
   if(w>.12){
    eligible.push(k);
-   depth[k]*=1-(ambient?.30:.64)*w;
+   depth[k]*=1-(ambient?.38:.64)*w;
   }
  }
- for(let j=0;j<(ambient?7:16)&&eligible.length;j++){
+ for(let j=0;j<(ambient?11:16)&&eligible.length;j++){
   const k=eligible[Math.floor(Math.random()*eligible.length)];
-  dust.push({x:k+nearShift-bleed,y:surface(k)-depth[k],vx:ambient?8+Math.random()*23:(Math.random()-.5)*72,vy:ambient?-6-Math.random()*19:-12-Math.random()*45,
-   r:ambient?.55+Math.random()*.85:.6+Math.random()*1.35,age:0,life:.65+Math.random()*.5});
+  dust.push({x:k+nearShift-bleed,y:surface(k)-depth[k],vx:ambient?10+Math.random()*30:(Math.random()-.5)*72,vy:ambient?-11-Math.random()*24:-12-Math.random()*45,
+   r:ambient?.80+Math.random()*.95:.6+Math.random()*1.35,age:0,life:.65+Math.random()*.5});
  }
  if(dust.length>48)dust.splice(0,dust.length-48);
 }
@@ -218,11 +218,11 @@ function maybeGust(){
  // Look for a snowy branch, not bare ground. Choose a different spot naturally.
  const candidates=[];
  for(let i=left;i<=right;i+=4){
-  if(profile[i]<band-34&&depth[i]>=1.24)candidates.push(i);
+  if(profile[i]<band-43&&depth[i]>=.72)candidates.push(i);
  }
  if(!candidates.length){nextGust=t+4+Math.random()*3;return;}
  startShake(candidates[Math.floor(Math.random()*candidates.length)],true);
- nextGust=t+14+Math.random()*12;
+ nextGust=t+9+Math.random()*7;
 }
 // The old homepage's two smooth cycles, now sharing the forest's collision layer.
 function classicSnow(ms,gate){
