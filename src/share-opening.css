@@ -47,7 +47,22 @@ html:has(#share-opening[open]){overflow:hidden}
  #share-opening h2{font-size:22px}
 }
 
-/* The portrait flap foreshortens vertically without flaring across the phone. */
+/* A portrait cover is a full face, not a cropped half-page flap. */
+#portrait-front{
+ position:absolute;z-index:2;pointer-events:none;transform-origin:center;
+ border-radius:5px;overflow:hidden;
+ background:var(--portrait-ink,#78202b) center/cover no-repeat;
+ box-shadow:0 12px 24px #02081966
+}
+#portrait-front.plain{border:5px double #ebc884;color:#ffe1a6}
+#portrait-front > div{display:none}
+#portrait-front.plain > div{
+ display:grid;position:relative;place-items:center;width:100%;height:100%;container-type:size
+}
+#portrait-front .tarot-engraving{
+ position:absolute;inset:0;width:100%;height:100%;color:#ffdf9f
+}
+#portrait-front em{font:normal 19cqw/1 Pen,serif}
 #folio #desk.portrait-fold-desk { perspective: none }
 
 #share-opening .opening-preview-action{

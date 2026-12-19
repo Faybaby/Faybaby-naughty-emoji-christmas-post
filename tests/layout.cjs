@@ -448,24 +448,21 @@ let geometries=0;
 for(const [width,height] of [[320,568],[375,667],[390,670],[390,844],[430,932],[768,1024],[1024,768],[844,390],[667,375],[568,320],[1366,768],[1440,900],[2014,1240]]){
  for(const foldWide of [true,false]){
  const dw=width-24,dh=height-(width===390&&height===670?148:102);
- const x={halfHeight:0,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},run:1,foldRun:1,foldWide};
+ const x={halfHeight:0,W:1200,H:foldWide?811:1589,folioDesk:{clientWidth:dw,clientHeight:dh},sheet:{style:{}},portraitFront:foldWide?null:{style:{}},run:1,foldRun:1,foldWide};
  const project=vm.runInNewContext(portrait+resizer+';size();portraitTransform',x);
  const style=x.sheet.style;
  a(Math.abs(parseFloat(style.left)*2+parseFloat(style.width)-dw)<.001);
  a(Math.abs(parseFloat(style.top)*2+parseFloat(style.height)-dh)<.001);
  a(parseFloat(style.top)>=0&&parseFloat(style.left)>=0);
  if(!foldWide){
-  a.equal(x.halfHeight,parseFloat(style.height)/2,'front and inside share a fixed half-page height');
-  a(x.halfHeight<parseFloat(style.width),'the folded portrait page is a horizontal rectangle');
-  // Both faces use exactly the same hinge and reach throughout the X-axis turn.
-  for(let i=0;i<=100;i++){
-   const open=i/100,angle=179.8*Math.PI/180*open;
-   const [,shift]=project(open).match(/translateY\(([^p]+)px\)/).map(Number);
-   for(const reach of [0,x.halfHeight]){
-    a(parseFloat(style.width)<=dw-12,'portrait cover retains a six-pixel inset on both sides');
-    a(Math.abs(shift-reach*Math.cos(angle))<dh/2,'art stays clear of the fold controls');
-   }
-  }
+  const c=x.portraitFront.style,cw=parseFloat(c.width),ch=parseFloat(c.height);
+  a(Math.abs(cw/ch-.75)<.001,'closed cover stays 3:4');
+  a(cw<=dw-12&&ch<=dh*.96+.001);
+  a(Math.abs(parseFloat(c.left)*2+cw-dw)<.001);
+  a(Math.abs(parseFloat(c.top)*2+ch-dh)<.001);
+  a.equal(project(0),'scaleX(1)');
+  a.equal(project(.5),'scaleX(0.018)');
+  a.equal(project(1),'scaleX(1)');
  }
  geometries++;
  }
@@ -680,15 +677,16 @@ for(const page of [html,offline]){
  a(a0>0&&a1>a0);
  const size=page.slice(page.indexOf('  function size(){',a1),page.indexOf('  const viewport=',a1));
  for(const [dw,dh] of [[296,460],[366,548],[404,690],[318,380]])for(const ratio of [0.55,0.78,1.25]){
-  const sheet={style:{}};
-  const fit=vm.runInNewContext('let halfHeight;'+page.slice(a0,a1)+size+';size();portraitTransform',
-   {run:1,foldRun:1,folioDesk:{clientWidth:dw,clientHeight:dh},W:ratio,H:1,foldWide:false,sheet});
+  const sheet={style:{}},portraitFront={style:{}};
+  const fit=vm.runInNewContext(''+page.slice(a0,a1)+size+';size();portraitTransform',
+   {run:1,foldRun:1,folioDesk:{clientWidth:dw,clientHeight:dh},W:ratio,H:1,foldWide:false,sheet,portraitFront});
   const w=parseFloat(sheet.style.width),h=parseFloat(sheet.style.height);
   a(w<=dw-12);
   a(h<=dh*.96+0.01);
-  a.equal(fit(0),'translateY(0px)');
-  a.equal(fit(1),'translateY('+(-h/4)+'px)');
-  for(let i=1;i<10;i++)a(parseFloat(fit(i/10).slice(11))>=-h/4);
+  a.equal(fit(0),'scaleX(1)');
+  a.equal(fit(0.5),'scaleX(0.018)');
+  a.equal(fit(1),'scaleX(1)');
+  a(Math.abs(parseFloat(portraitFront.style.width)/parseFloat(portraitFront.style.height)-.75)<.001);
  }
  a.match(page,/#folio #desk\.portrait-fold-desk\s*\{ perspective: none \}/);
  a.match(page,/folioDesk\.classList\.toggle\('portrait-fold-desk',!foldWide\)/);

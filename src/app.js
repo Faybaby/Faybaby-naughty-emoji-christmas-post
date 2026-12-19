@@ -3090,6 +3090,13 @@ async function unfold(friend=false,prePicture=null){
   if(run!==foldRun)return;
   const W=base.width,H=base.height,half=H/2;
   const foldWide=pic.foldWide;
+  const portraitFront=foldWide?null:byId('outside').cloneNode(true);
+  if(portraitFront){
+   portraitFront.id='portrait-front';
+   portraitFront.setAttribute('aria-hidden','true');
+   portraitFront.style.visibility='hidden';
+   folioDesk.append(portraitFront);
+  }
   sheet.classList.toggle('vertical-fold',!foldWide);
   folioDesk.classList.toggle('portrait-fold-desk',!foldWide);
   const pieces=['upper','lower'].map((key,i)=>{
@@ -3104,14 +3111,13 @@ async function unfold(friend=false,prePicture=null){
   const roleIdx=Math.max(0,ROLE_KEYS.indexOf(data.k));
   const coverColor=backInk(data.k);
   sheet.style.setProperty('--cover',coverColor);
+  portraitFront?.style.setProperty('--portrait-ink',coverColor);
   folio.style.setProperty('--folio-lo',cast[roleIdx]?cast[roleIdx][3]:'#3b2f45');
-  let halfHeight,previewWidth=0;
+  let previewWidth=0;
   const useFullSize=()=>needsFullSizeCard(pic.readingMetrics,previewWidth,W,innerWidth);
   function portraitTransform(open){
-   // Orthographic across the hinge: the flap narrows vertically only.
-   // Move the closed half up to centre, then settle the unfolded page.
-   const y=-.5*halfHeight*open*open*(3-2*open);
-   return 'translateY('+y+'px)';
+   const width=Math.max(.018,Math.abs(Math.cos(Math.PI*open)));
+   return 'scaleX('+width+')';
   }
   // Reserve the actual controls height. Keep all answers reachable, including
   // when rotation or the virtual keyboard makes the available area shorter.
@@ -3123,7 +3129,12 @@ async function unfold(friend=false,prePicture=null){
    const fitWidth=foldWide?dw*.98:Math.max(1,dw-12);
    const w=Math.min(fitWidth,dh*.96*ratio,foldWide?920:490);
    const h=w/ratio;
-   halfHeight=h/2;previewWidth=w;
+   previewWidth=w;
+   if(portraitFront){
+    const coverWidth=Math.min(w,dh*.96*.75),coverHeight=coverWidth*4/3;
+    Object.assign(portraitFront.style,{width:coverWidth+'px',height:coverHeight+'px',
+     left:(dw-coverWidth)/2+'px',top:(dh-coverHeight)/2+'px'});
+   }
    Object.assign(sheet.style,{width:w+'px',height:h+'px',left:(dw-w)/2+'px',top:(dh-h)/2+'px'});
   }
   const viewport=window.visualViewport;
@@ -3144,6 +3155,7 @@ async function unfold(friend=false,prePicture=null){
   folioQuiz.addEventListener('focusout',resizeStage);
   ctx.dispose=()=>{
    observer?.disconnect();
+   portraitFront?.remove();
    window.removeEventListener('resize',resizeStage);
    viewport?.removeEventListener('resize',resizeStage);
    viewport?.removeEventListener('scroll',resizeStage);
@@ -3503,14 +3515,23 @@ async function unfold(friend=false,prePicture=null){
   // Some WebKit versions paint the reverse face after the page lies flat.
   const front=byId('upper'),back=byId('outside');
   function showFace(isOpen){
-   front.style.visibility=isOpen?'inherit':'hidden';
-   back.style.visibility=isOpen?'hidden':'inherit';
+   if(portraitFront){
+    portraitFront.style.visibility=isOpen?'hidden':'visible';
+    sheet.style.visibility=isOpen?'visible':'hidden';
+    front.style.visibility='inherit';
+    back.style.visibility='hidden';
+   }else{
+    front.style.visibility=isOpen?'inherit':'hidden';
+    back.style.visibility=isOpen?'hidden':'inherit';
+   }
   }
   showFace(false);
-  // Set initial closed-cover frame immediately before showing sheet so there is zero jump
-  leaf.style.transform=foldWide?'translateZ(1px) rotateY(179.8deg)':'translateZ(2px) rotateX(-179.8deg)';
-  sheet.style.transform=foldWide?'translateX(-22%) rotateZ(-2.5deg) scale(0.95)':portraitTransform(1);
-  sheet.style.visibility='visible';
+  sheet.style.transform='none';
+  leaf.style.transform=foldWide?'translateZ(1px) rotateY(179.8deg)':'none';
+  if(foldWide){
+   sheet.style.transform='translateX(-22%) rotateZ(-2.5deg) scale(0.95)';
+   sheet.style.visibility='visible';
+  }
   function renderIntro(now){
    if(run!==foldRun)return;
    if(start===null){start=now;xmasSfx.cue('turn')}
@@ -3518,15 +3539,19 @@ async function unfold(friend=false,prePicture=null){
    const k=easeOutCubic(bound((ms-40)/1480)),open=1-k;
    showFace(open<=.5);
    if(open>0.0005){
-    leaf.style.transform=foldWide?'translateZ(1px) rotateY('+(179.8*open)+'deg)':'translateZ(2px) rotateX('+(-179.8*open)+'deg)';
-    sheet.style.transform=foldWide
-     ?'translateX('+(-22*open)+'%) rotateZ('+(-2.5*open)+'deg) scale('+(1-.12*Math.sin(k*Math.PI))+')'
-     :portraitTransform(open);
+    if(foldWide){
+     leaf.style.transform='translateZ(1px) rotateY('+(179.8*open)+'deg)';
+     sheet.style.transform='translateX('+(-22*open)+'%) rotateZ('+(-2.5*open)+'deg) scale('+(1-.12*Math.sin(k*Math.PI))+')';
+    }else{
+     const transform=portraitTransform(open);
+     if(open>.5)portraitFront.style.transform=transform;
+     else sheet.style.transform=transform;
+    }
     upperShade.style.opacity=.24+open*.76;
     lowerShade.style.backgroundSize=foldWide?'100% 100%,'+(4+96*open*open)+'% 100%':'100% 100%,100% '+(4+96*open*open)+'%';
     lowerShade.style.opacity=.28+open*.72;
    }else{
-    leaf.style.transform=foldWide?'translateZ(1px) rotateY(0deg)':'translateZ(2px) rotateX(0deg)';
+    leaf.style.transform=foldWide?'translateZ(1px) rotateY(0deg)':'none';
     sheet.style.transform='none';
     upperShade.style.opacity=.24;lowerShade.style.opacity=.28;
    }
@@ -3545,7 +3570,7 @@ async function unfold(friend=false,prePicture=null){
     wctx.save();wctx.beginPath();wctx.rect(0,0,W,secretBox.minY);wctx.clip();
     wctx.drawImage(pic.ink,0,0);wctx.restore();
     compositeCard([],introEnd);
-    leaf.style.transform=foldWide?'translateZ(1px) rotateY(0deg)':'translateZ(2px) rotateX(0deg)';
+    leaf.style.transform=foldWide?'translateZ(1px) rotateY(0deg)':'none';
     sheet.style.transform='none';
     upperShade.style.opacity=.24;lowerShade.style.opacity=.28;
     mountFolioQuiz();
