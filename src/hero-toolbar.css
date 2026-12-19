@@ -125,14 +125,14 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
  #screen-hero .actions :is(#btn-start,#btn-hero-create) svg{width:1.12em;height:1.12em;flex:none}
 }
 
-/* A dark wax rim with a small recessed highlight; never changes the button box. */
+/* A small recessed wax highlight without an outer stroke; never changes the button box. */
 html body .app-layer #screen-hero:not(.hidden) #btn-start{
  border-radius:999px;color:#ffe0a2;
  background:linear-gradient(180deg,#d94432 0%,#bf281d 50%,#ae2118 100%);
- box-shadow:inset 0 0 0 2px #85251b
+ box-shadow:none
 }
 html body .app-layer #screen-hero:not(.hidden) #btn-start:active{
- box-shadow:inset 0 0 0 2px #85251b
+ box-shadow:none
 }
 html body .app-layer #screen-hero:not(.hidden) #btn-start::before{
  content:'';inset:5px;border:1px solid #f7a47073;border-radius:inherit
