@@ -423,16 +423,18 @@ const writeHash=(name,ext,data)=>{
  const file='assets/'+name+'.'+hash+'.'+ext;fs.mkdirSync(output+'assets',{recursive:true});
  fs.writeFileSync(output+file,data);return '/'+file;
 };
-// Reuse the published three-print rows, never the homepage-only extras.
-const boxGroups=[[47,48],[52,44],[127,130]].map(([first,second])=>{
- const group=[first,second].flatMap(image=>{
-  const row=heroCoverImageGroups.findIndex(ids=>ids[0]===image&&(image!==127||ids[1]===135));
-  assert(row>=0);
-  return heroCoverGroups[row];
- });
- assert(group.length===6&&new Set(group).size===6&&group.every(id=>pairs[id]));
- return group;
+// Packaging uses a fixed key visual, independent of the six dealt prints.
+const boxGroups=require('./src/box-series.json').map(({hero,prints,...design})=>{
+ const ids=prints.map(image=>pairs.findIndex(pair=>pair.image===image));
+ assert(ids.length>=3 && new Set(ids).size===ids.length && ids.every(i=>i>=0));
+ assert(prints.includes(hero));
+ return {...design,hero:ids[prints.indexOf(hero)],ids};
 });
+assert.deepEqual(boxGroups.flatMap(group=>group.ids).sort((a,b)=>a-b),pairs.map((_,i)=>i));
+for(const ip of ['Niu Lai','Nailong']){
+ const group=boxGroups.find(g=>g.name===ip);
+ assert.deepEqual(group.ids,pairs.flatMap((p,i)=>p.name.startsWith(ip+' ·')?[i]:[]));
+}
 const boxModule=writeHash('holiday-box','js',read('box-scene.js')+'\n'+read('holiday-box.js'));
 const boxLink='<div class="box-links"><button id="open-collection" type="button" aria-pressed="true">Box sets</button><button id="single-envelope" type="button" aria-pressed="false">Single draw</button></div>';
 site=site.replace('<div class="mail">',boxLink+'<div id="collection-slot"></div><div class="mail">')

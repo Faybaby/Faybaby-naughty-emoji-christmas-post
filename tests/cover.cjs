@@ -104,17 +104,26 @@ console.log('PASS website + offline script checks, 18 stamp assets, 60 art revea
   showScreen:name=>assert.equal(name,'result'),beginCard(){}
  };
  vm.runInNewContext(entry.slice(entry.indexOf('function writeFromBox'),entry.indexOf('const singleButton')),context);
- for(const image of [47,57,50,48,58,49,52,61,53,44,54,56,127,135,136,130,131,132]){
+ const sets=require('../src/box-series.json');
+ assert.equal(sets.find(s=>s.name==='Niu Lai').hero,114);
+ for(const image of sets.flatMap(s=>s.prints)){
   const index=covers.findIndex(p=>p.image===image);
   assert(index>=0);context.writeFromBox(index);
   assert.equal(ids.at(-1),index);assert.equal(context.state.classic,false);
   assert(context.snapshot.fromCollection&&context.snapshot.fromHero);
  }
- assert.equal(ids.length,18);
+ assert.equal(ids.length,covers.length);
+ assert.equal(new Set(ids).size,covers.length);
 }
 {
  const source=read('src/holiday-box.js');
  const deal=vm.runInNewContext(source.slice(source.indexOf('function deal('),source.indexOf('function seal('))+';deal');
+ for(const {prints} of require('../src/box-series.json')){
+  const draw=deal(prints);
+  assert.equal(draw.length,Math.min(6,prints.length));
+  assert.equal(new Set(draw).size,draw.length);
+  assert(draw.every(image=>prints.includes(image)));
+ }
  const ids=[0,1,2,3,4,5],orders=new Set();
  for(let repeat=0;repeat<60;repeat++){
   const order=deal(ids);

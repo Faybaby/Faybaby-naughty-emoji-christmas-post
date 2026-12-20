@@ -1,6 +1,28 @@
+// One print plate for the entire series, never derived from the chosen slot.
+function printCarton(c, {name, ink, paper}, keyArt, i) {
+  c.fillStyle = ink;
+  c.fillRect(0,0,420,560);
+  c.fillStyle = paper;
+  c.fillRect(10,10,400,540);
+  // Crop the original greeting away to give the character the full front.
+  const w = keyArt.naturalWidth, h = keyArt.naturalHeight;
+  const crop = Math.min(w, h * .74);
+  c.drawImage(keyArt,(w-crop)/2,h-crop,crop,crop,14,106,392,392);
+  c.textAlign = 'center';
+  c.fillStyle = ink;
+  c.font = 'bold 74px Georgia';
+  c.fillText(name,210,84,369);
+  c.font = 'bold 26px Arial';
+  c.fillText('NORTH POLE POST   ✦   0'+(i+1),210,534,365);
+  c.strokeStyle = '#ecc078';
+  c.lineWidth = 5;
+  c.strokeRect(11,11,398,538);
+}
+
 // Positions use carton units. The camera crops the portrait shot to the stage,
 // leaving navigation and editor actions in the DOM.
-export function boxScene(r, imgs, name, colors) {
+export function boxScene(r, imgs, design, keyArt, series) {
+  const {name, edition, ink, paper: stock} = design;
   const T = window.THREE;
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(30, 390 / 800, 0.1, 90);
@@ -69,7 +91,7 @@ export function boxScene(r, imgs, name, colors) {
   let rim = new T.DirectionalLight(0xffdeab, 1.15);
   rim.position.set(4, 3, -4);
   scene.add(rim);
-  const red = '#8c1c27',
+  const red = ink,
     gold = '#ecc078',
     pine = '#10463c',
     inside = '#45251d',
@@ -78,7 +100,7 @@ export function boxScene(r, imgs, name, colors) {
     base = group(tray, 0, -1.71, 0);
   const front = tex(1200, 166, (c, w, h) => {
     paper(c, w, h, red);
-    letters(c, '✦    N O R T H   P O L E    P O S T    ✦', 'bold 55px Georgia', 600, 103);
+    letters(c, '✦    N O R T H   P O L E    P O S T    ✦', 'bold 55px Georgia', 600, 103, stock);
   });
   const stripes = tex(600, 110, (c, w, h) => {
     c.fillStyle = cream;
@@ -89,30 +111,45 @@ export function boxScene(r, imgs, name, colors) {
       c.fillRect(i, 0, 23, h);
     }
   });
-  block(base, 3.76, 0.12, 2.59, 0, 0, 0, red);
-  block(base, 3.64, 0.57, 1.21, 0, 0.33, -0.61, inside);
+  // Three-print editions use a shallow one-row tray.
+  const shallow = imgs.length === 3;
+  const inset = shallow ? 1.22 : 0;
+  block(base, 3.76, 0.12, 2.59-inset, 0, 0, inset/2, red);
+  if (!shallow) block(base, 3.64, 0.57, 1.21, 0, 0.33, -0.61, inside);
   block(base, 3.79, 0.48, 0.1, 0, 0.29, 1.27, [red, red, gold, red, front, red]);
   for (let j of [-1, 1]) {
-    block(base, 0.09, 0.48, 2.52, j * 1.85, 0.29, -0.02, [stripes, stripes, gold, red, red, red]);
-    block(base, 0.09, 0.59, 1.26, j * 1.85, 0.81, -0.65, [red, red, gold, red, red, red]);
+    block(base, 0.09, 0.48, 2.52-inset, j * 1.85, 0.29, -0.02+inset/2, [stripes, stripes, gold, red, red, red]);
+    if (!shallow) block(base, 0.09, 0.59, 1.26, j * 1.85, 0.81, -0.65, [red, red, gold, red, red, red]);
   }
   const board = tex(1200, 440, (c, w, h) => {
-    paper(c, w, h, pine);
-    letters(c, '✶    T H E   H O L I D A Y   S E R I E S    ✶', 'bold 33px Georgia', 600, 99);
-    letters(c, name, '170px Pen', 593, 290, '#fff1c8');
-    letters(c, 'N º   0 1      •      S I X    C A R D S', 'bold 31px Arial', 600, 377);
-    for (let i of [65, 1135]) letters(c, '✦', '65px Georgia', i, 243);
+    paper(c, w, h, ink);
+    c.save();
+    c.beginPath();
+    c.arc(235,220,194,0,PI*2);
+    c.clip();
+    const width = keyArt.naturalWidth, height = keyArt.naturalHeight;
+    const crop = Math.min(width, height*.73);
+    c.drawImage(keyArt,(width-crop)/2,height-crop,crop,crop,41,26,388,388);
+    c.restore();
+    c.lineWidth = 7;
+    c.stroke();
+    letters(c, 'VOL. '+String(series+1).padStart(2,'0')+'    ✦    '+imgs.length+' BLIND BOXES', 'bold 39px Arial', 810, 103, stock);
+    c.font = 'bold 165px Georgia';
+    c.fillText(name,810,268,699);
+    letters(c, edition, '92px Pen', 799, 373, stock);
   });
-  block(base, 3.78, 3.62, 0.12, 0, 1.82, -1.29, red);
-  block(base, 3.77, 1.44, 0.05, 0, 2.94, -1.218, [gold, gold, gold, gold, board, red]);
+  block(base, 3.78, 3.62, 0.12, 0, 1.82, -1.29+inset, red);
+  block(base, 3.77, 1.44, 0.05, 0, 2.94, -1.218+inset, [gold, gold, gold, gold, board, red]);
   const boxes = imgs.map((img, i) => {
-    let col = colors[i],
+    let col = ink,
       root = group(scene),
-      pos = new T.Vector3(((i % 3) - 1) * 1.19, (i < 3 ? 0.64 : 0.08) - 1.71, i < 3 ? -0.61 : 0.61);
+      pos = new T.Vector3(i < imgs.length-3 ? (i-(imgs.length-4)/2)*1.19 : (i-imgs.length+2)*1.19,
+        (i < imgs.length-3 ? 0.64 : 0.08) - 1.71, i < imgs.length-3 ? -0.61 : 0.61);
     let top = tex(420, 420, (c, w, h) => {
       paper(c, w, h, col);
-      letters(c, '✦', '76px Georgia', 210, 114);
-      letters(c, '0' + (i + 1), '160px Georgia', 210, 256);
+      c.fillStyle = stock; c.font = 'bold 71px Georgia'; c.textAlign = 'center';
+      c.fillText(name,210,104,365);
+      letters(c, '0' + (i + 1), 'bold 163px Georgia', 210, 270, stock);
       letters(c, 'N O R T H   P O L E', 'bold 24px Arial', 210, 347);
     });
     let side = tex(420, 560, (c, w, h) => {
@@ -121,30 +158,7 @@ export function boxScene(r, imgs, name, colors) {
       letters(c, 'For you', '109px Pen', 202, 310);
       letters(c, 'P O S T    •    0' + (i + 1), 'bold 24px Arial', 210, 455);
     });
-    let pic = tex(420, 560, (c, w, h) => {
-      paper(c, w, h, col);
-      // Foil motif only. Artwork belongs exclusively to the inner card.
-      c.strokeStyle = gold;
-      c.lineWidth = 3;
-      for (const radius of [93,108]) {
-        c.beginPath();
-        c.setLineDash(radius===108?[3,9]:[]);
-        c.arc(210,178,radius,0,2*PI);
-        c.stroke();
-      }
-      c.setLineDash([]);
-      c.beginPath();
-      for(let k=0;k<16;k++){
-        const radius=k%2?26:k%4?63:127;
-        c.lineTo(210+cos(k*PI/8)*radius,178+sin(k*PI/8)*radius);
-      }
-      c.closePath();
-      c.stroke();
-      letters(c,'✦','69px Georgia',210,200);
-      for(const x of [56,364])letters(c,'✦','32px Georgia',x,189);
-      letters(c,'For you','106px Pen',205,409,'#ffebbc');
-      letters(c,'N O R T H   P O L E','bold 23px Georgia',210,492);
-    });
+    const pic = tex(420, 560, c => printCarton(c, design, keyArt, i));
     block(root, 1.12, 1.5, 0.023, 0, 0.75, 0.542, [gold, gold, gold, col, pic, inside]);
     block(root, 1.12, 1.5, 0.023, 0, 0.75, -0.542, [gold, gold, gold, col, inside, col]);
     block(root, 1.09, 0.03, 1.07, 0, 0.016, 0, inside);

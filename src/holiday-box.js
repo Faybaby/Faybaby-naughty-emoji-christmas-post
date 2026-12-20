@@ -1,10 +1,5 @@
-// Loaded on demand. One renderer is shared across the three trays.
-const sets = [
-  ['Christmas Cats', ['#176048', '#067685', '#a72a20', '#133a75', '#99232a', '#be6516']],
-  ['Winter Tales', ['#8a3522', '#234064', '#254335', '#732920', '#125650', '#203658']],
-  ['Cozy Friends', ['#135549', '#15497a', '#902c31', '#1d5953', '#99232a', '#be6516']],
-];
-const opened = sets.map(() => new Set());
+// Keep opened slots and their exact prints when switching series.
+const opened = [];
 let series = 0;
 // One permutation per tray per page. Re-entering a tray never rerolls it.
 const deals = [];
@@ -14,21 +9,23 @@ function deal(ids) {
     const j = Math.floor(Math.random() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
-  return order;
+  return order.slice(0, 6);
 }
-function seal(button, i) {
-  const seal = document.createElement('span');
-  seal.className='box-seal';
-  seal.style.backgroundColor=sets[series][1][i];
-  seal.textContent='✦';
-  const number=document.createElement('b');
-  number.textContent='0'+(i+1);
-  seal.append(number);
-  button.append(seal);
+function seal(button, i, design, keyArt) {
+  const face = document.createElement('canvas');
+  face.width = 420;
+  face.height = 560;
+  face.className = 'box-seal';
+  face.setAttribute('aria-hidden','true');
+  button.setAttribute('aria-label', design.name + ' · 0' + (i+1));
+  button.append(face);
+  const paint = () => printCarton(face.getContext('2d'), design, keyArt, i);
+  if (keyArt.naturalWidth) paint();
+  else keyArt.addEventListener('load', paint, {once:true});
 }
-
 
 export function openCollection(slot, groups, art, t, edit, motion, measure) {
+  let keyArt;
   const dialog = document.createElement('dialog');
   dialog.id = 'holiday-box';
   dialog.setAttribute('aria-label', t('Box sets'));
@@ -66,7 +63,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     showSet();
   };
   function showSet(){
-    gallery.querySelector('h2').textContent = sets[series][0];
+    gallery.querySelector('h2').textContent = groups[series].name;
     gallery.querySelector('p').textContent = t('Tap a sealed box to reveal its card');
     gallery.querySelector('button').textContent = t('Back to box');
     gallery.querySelector('div').replaceChildren(...deals[series].map((id,i) => {
@@ -77,7 +74,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
         cover.alt = '';
         button.append(cover,art[id].name);
       } else {
-        seal(button,i);
+        seal(button,i,groups[series],keyArt);
       }
       button.onclick = () => {
         gallery.close();
@@ -139,11 +136,12 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     dialog.dataset.phase = value;
     const ready = phase === 'ready',
       revealed = phase === 'revealed',
-      full = opened[series].size === 6;
+      size = deals[series].length,
+      full = opened[series].size === size;
     prev.disabled = next.disabled = !ready && phase !== 'failed';
     take.hidden = !ready;
     count.hidden = !ready;
-    count.textContent = opened[series].size + ' / 6';
+    count.textContent = opened[series].size + ' / ' + size;
     count.setAttribute('aria-label', t('Opened') + ' ' + count.textContent);
     back.hidden = !revealed && phase !== 'opening' && phase !== 'failed' && !(ready && full);
     back.textContent = t(
@@ -262,12 +260,16 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     cancelAnimationFrame(frame);
     scene?.dispose();
     scene = null;
-    const [name, colors] = sets[series];
+    const design = groups[series];
+    const {name, hero, ids} = design;
+    opened[series] ??= new Set();
+    keyArt = new Image();
+    keyArt.src = art[hero].src;
     el('h2').textContent = name;
     grid.replaceChildren();
 
+    deals[series] ??= deal(ids);
     mode('loading');
-    deals[series] ??= deal(groups[series]);
     const imgs = deals[series].map((id, i) => {
       const img = new Image();
       img.src = art[id].src;
@@ -275,12 +277,12 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
       const btn = document.createElement('button');
       btn.value = i;
       btn.onclick = () => choose(i);
-      seal(btn,i);
+      seal(btn,i,design,keyArt);
       grid.append(btn);
       return img;
     });
     try {
-      await Promise.all([...imgs.map((img) => img.decode()), document.fonts.load('60px Pen').catch(() => {})]);
+      await Promise.all([keyArt.decode(), ...imgs.map((img) => img.decode()), document.fonts.load('60px Pen').catch(() => {})]);
     } catch {
       if (alive() && current === token) {
         measure('box_load_failed');
@@ -296,18 +298,18 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
         renderer.setSize(390 * scale, 540 * scale, false);
       }
       if (renderer.getContext().isContextLost()) return fallback();
-      scene = boxScene(renderer, imgs, name, colors);
+      scene = boxScene(renderer, imgs, design, keyArt, series);
       ready();
     } catch {
       fallback();
     }
   }
   prev.onclick = () => {
-    series = (series + sets.length - 1) % sets.length;
+    series = (series + groups.length - 1) % groups.length;
     load();
   };
   next.onclick = () => {
-    series = (series + 1) % sets.length;
+    series = (series + 1) % groups.length;
     load();
   };
   load();
