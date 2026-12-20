@@ -185,9 +185,9 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
 
 /* Keep the shared ribbon style on phones, with a compact footprint. */
 @media(max-width:800px){
- #screen-hero:not(.hidden) .actions{display:flex;gap:5px;margin-top:5px}
+ #screen-hero:not(.hidden) .actions{display:flex;gap:5px;margin-top:-3px}
  html body .app-layer #screen-hero:not(.hidden) .actions :is(#btn-start,#take-set){
-  width:min(100%,232px);min-width:0;min-height:53px;
+  width:min(100%,200px);min-width:0;min-height:53px;
   padding-block:10px;font-size:clamp(14px,4vw,16px);
   white-space:normal;overflow-wrap:anywhere
  }
