@@ -22,7 +22,15 @@ function heroExperiment(root) {
   document.addEventListener('visibilitychange', view);
   window.addEventListener('xmas-analytics-ready', view);
   return goal => {
-    if (goal === 'fallback') { switched = true; return; }
+    if (goal === 'fallback') {
+      window.xmasMeasure?.('hero_box_load_failed');
+      switched = true;
+      return;
+    }
+    if (goal === 'box_load_failed' || goal === 'box_2d_fallback') {
+      window.xmasMeasure?.('hero_' + goal);
+      return;
+    }
     if (goal === 'edit') {
       if (direct) window.xmasMeasure?.(name('edit'));
       return;

@@ -58,8 +58,17 @@ changed.act('switch');changed.act('single');changed.act('switch');changed.act('p
 assert.deepEqual(changed.events(),['page_view','hero_box_view','hero_box_switch']);
 for(const path of ['/?hero=single','/?preset=crush','/c/','#card=abc','/share/rabbit/']){
  const test=hero(.1,{url:new URL(path,'https://animatedxmascards.com/').href});
- test.act('single');test.act('pick');assert.deepEqual(test.events(),['page_view']);
+ test.act('single');test.act('pick');test.act('box_load_failed');test.act('box_2d_fallback');test.act('fallback');assert.deepEqual(test.events(),['page_view']);
 }
 const denied=hero(.3,{saved:'no'});
-denied.act('pick');assert.deepEqual(denied.events(),[]);assert(!denied.store.has('xmas-hero-v1'));
+denied.act('pick');denied.act('box_load_failed');denied.act('fallback');denied.act('box_2d_fallback');assert.deepEqual(denied.events(),[]);assert(!denied.store.has('xmas-hero-v1'));
+const failed=hero(.1);
+failed.act('box_load_failed');failed.act('fallback');failed.act('single');failed.act('edit');
+assert.deepEqual(failed.events(),['page_view','hero_box_view','hero_box_load_failed']);
+const degraded=hero(.1);
+degraded.act('box_2d_fallback');degraded.act('box_2d_fallback');degraded.act('pick');
+assert.deepEqual(degraded.events(),['page_view','hero_box_view','hero_box_2d_fallback','hero_box_click','hero_box_pick']);
+const manualFailure=hero(.9);
+manualFailure.act('switch');manualFailure.act('box_load_failed');
+assert.deepEqual(manualFailure.events(),['page_view','hero_single_view','hero_single_switch','hero_box_load_failed']);
 console.log('Hero split OK: 50/50 threshold, sticky arm, consent, attribution and QA exclusions.');

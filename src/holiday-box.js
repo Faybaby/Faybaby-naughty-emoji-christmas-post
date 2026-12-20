@@ -107,7 +107,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     prev.setAttribute('aria-label', t('Previous series'));
     next.setAttribute('aria-label', t('Next series'));
     use.textContent = t('Use this card');
-    take.querySelector('span').textContent = t('Take the whole set');
+    take.querySelector('span').textContent = t('Open the whole box');
     mode(phase);
   }
   document.addEventListener('xmas-language-change', localize);
@@ -158,7 +158,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
           : revealed
             ? art[deals[series][chosen]].name
             : ready
-              ? full ? t('Set complete') : t('Tap a box or take the whole set')
+              ? full ? t('Set complete') : t('Tap a box or open the whole box')
               : phase === 'opening'
                 ? t('Opening box') + ' 0' + (chosen + 1)
                 : '';
@@ -220,6 +220,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     animate();
   }
   function fallback() {
+    measure('box_2d_fallback');
     cancelAnimationFrame(frame);
     scene?.dispose();
     scene = null;
@@ -281,7 +282,10 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     try {
       await Promise.all([...imgs.map((img) => img.decode()), document.fonts.load('60px Pen').catch(() => {})]);
     } catch {
-      if (alive() && current === token) mode('failed');
+      if (alive() && current === token) {
+        measure('box_load_failed');
+        mode('failed');
+      }
       return;
     }
     if (!alive() || current !== token) return;

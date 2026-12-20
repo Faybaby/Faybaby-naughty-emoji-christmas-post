@@ -11,6 +11,7 @@
   for(const goal of ['view','click','switch','edit'])allowed.add('hero_'+arm+'_'+goal);
  }
  allowed.add('hero_box_pick');allowed.add('hero_box_set');
+ allowed.add('hero_box_load_failed');allowed.add('hero_box_2d_fallback');
  const seen=new Set();
  let choice='',enabled=false,loaded=false,view=false;
  try{choice=localStorage.getItem(key)||''}catch{}
