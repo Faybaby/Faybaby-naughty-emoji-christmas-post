@@ -21,6 +21,8 @@ All|全部|すべて|Todo
 Animals|小动物|動物|Animales
 Winter|冬日|冬|Invierno
 Niu Lai|牛来|ニウライ|Niu Lai
+Winter Ballet|冬日芭蕾|冬のバレエ|Ballet de invierno
+Christmas Lights|圣诞灯火|クリスマスの灯り|Luces de Navidad
 Nailong|奶龙|ナイロン|Nailong
 Select a matching set|选择配套贺卡|セットを選ぶ|Elige un conjunto
 North Pole Post|圣诞盲盒 · 北极邮局|クリスマス福袋 · 北極郵便局|Caja sorpresa · Correo del Polo Norte

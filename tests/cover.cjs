@@ -112,21 +112,28 @@ console.log('PASS website + offline script checks, 18 stamp assets, 70 art revea
   assert.equal(ids.at(-1),index);assert.equal(context.state.classic,false);
   assert(context.snapshot.fromCollection&&context.snapshot.fromHero);
  }
- assert.equal(ids.length,covers.length);
+ const niu=sets.filter(s=>s.name==='Niu Lai');
+ assert.equal(niu.length,2);
+ assert.equal(new Set(niu.map(s=>s.hero)).size,2);
+ for(const set of niu) assert.equal(set.prints.length,6);
+ assert.deepEqual(new Set(niu.flatMap(s=>s.prints)),new Set(covers.filter(p=>p.name.startsWith('Niu Lai ·')).map(p=>p.image)));
  assert.equal(new Set(ids).size,covers.length);
 }
 {
  const source=read('src/holiday-box.js');
  const deal=vm.runInNewContext(source.slice(source.indexOf('function deal('),source.indexOf('function seal('))+';deal');
- for(const {prints} of require('../src/box-series.json')){
-  const draw=deal(prints);
-  assert.equal(draw.length,6);
-  assert.equal(new Set(draw).size,draw.length);
-  assert(draw.every(image=>prints.includes(image)));
+ for(const {prints,hero} of require('../src/box-series.json')){
+  for(let i=0;i<100;i++){
+   const draw=deal(prints,hero);
+   assert(draw.includes(hero));
+   assert.equal(draw.length,6);
+   assert.equal(new Set(draw).size,draw.length);
+   assert(draw.every(image=>prints.includes(image)));
+  }
  }
  const ids=[0,1,2,3,4,5],orders=new Set();
  for(let repeat=0;repeat<60;repeat++){
-  const order=deal(ids);
+  const order=deal(ids,0);
   orders.add(order.join());
   assert.deepEqual(order.slice().sort(),ids);
  }

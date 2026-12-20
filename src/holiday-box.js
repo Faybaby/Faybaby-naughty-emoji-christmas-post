@@ -3,13 +3,16 @@ const opened = [];
 let series = 0;
 // One permutation per tray per page. Re-entering a tray never rerolls it.
 const deals = [];
-function deal(ids) {
+function deal(ids, hero) {
   const order = ids.slice();
   for (let i = order.length - 1; i > 0; --i) {
     const j = Math.floor(Math.random() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
-  return order.slice(0, 6);
+  const tray = order.slice(0, 6);
+  // The featured print is guaranteed, but its position stays secret.
+  if (!tray.includes(hero)) tray[Math.floor(Math.random() * tray.length)] = hero;
+  return tray;
 }
 function seal(button, i, design, keyArt) {
   const face = document.createElement('canvas');
@@ -108,9 +111,14 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     measure('set');
     showSet();
   };
+  function seriesTitle(){
+    const {name,edition} = groups[series];
+    return groups.some((g,i)=>i!==series && g.name===name)
+      ? t(name)+' · '+t(edition) : t(name);
+  }
   function showSet(){
-    gallery.querySelector('h2').textContent = groups[series].name;
-    gallery.querySelector('p').textContent = t('Tap a sealed box to reveal its card');
+    gallery.querySelector('h2').textContent = seriesTitle();
+    gallery.querySelector('p').textContent = t(opened[series].size===6 ? 'Set complete' : 'Tap a sealed box to reveal its card');
     gallery.querySelector('button').textContent = t('Back to box');
     gallery.querySelector('div').replaceChildren(...deals[series].map((id,i) => {
       const button = document.createElement('button');
@@ -149,7 +157,8 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     close.setAttribute('aria-label', t('Close'));
     prev.textContent = t('Previous series');
     next.textContent = t('Next series');
-    stage.setAttribute('aria-label', t('Box sets') + ' · ' + groups[series].name);
+    seriesName.textContent = seriesTitle();
+    stage.setAttribute('aria-label', t('Box sets') + ' · ' + seriesName.textContent);
     use.textContent = t('Use this card');
     take.querySelector('span').textContent = t('Open the whole box');
     mode(phase);
@@ -306,15 +315,15 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     scene?.dispose();
     scene = null;
     const design = groups[series];
-    const {name, hero, ids} = design;
+    const {hero, ids} = design;
     opened[series] ??= new Set();
     keyArt = new Image();
     keyArt.src = art[hero].src;
-    seriesName.textContent = name;
-    stage.setAttribute('aria-label', t('Box sets') + ' · ' + name);
+    seriesName.textContent = seriesTitle();
+    stage.setAttribute('aria-label', t('Box sets') + ' · ' + seriesName.textContent);
     grid.replaceChildren();
 
-    deals[series] ??= deal(ids);
+    deals[series] ??= deal(ids, hero);
     mode('loading');
     const imgs = deals[series].map((id, i) => {
       const img = new Image();
