@@ -24,6 +24,47 @@ function seal(button, i, design, keyArt) {
   else keyArt.addEventListener('load', paint, {once:true});
 }
 
+// Swipe or drag without turning the end of the gesture into a box click.
+function installSeriesGesture(stage, canSwitch, change) {
+  let start, suppressClick = false;
+  const events = new AbortController();
+  const options = { signal: events.signal };
+  stage.addEventListener('pointerdown', event => {
+    if (start || !event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    if (canSwitch() && !event.target.closest('.box-series-access')) {
+      start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+  }, options);
+  window.addEventListener('pointerup', event => {
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    start = undefined;
+    suppressClick = Math.hypot(dx, dy) > 10;
+    if (Math.abs(dx) >= 38 && Math.abs(dx) >= 1.4 * Math.abs(dy) && canSwitch()) {
+      change(dx < 0 ? 1 : -1);
+    }
+  }, options);
+  window.addEventListener('pointercancel', event => {
+    if (start?.id === event.pointerId) start = undefined;
+  }, options);
+  window.addEventListener('blur', () => { start = undefined; }, options);
+  stage.addEventListener('click', event => {
+    if (!suppressClick || event.detail === 0) return;
+    suppressClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, { capture: true, signal: events.signal });
+  stage.addEventListener('dragstart', event => event.preventDefault(), options);
+  stage.addEventListener('keydown', event => {
+    const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+    if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !canSwitch()) return;
+    event.preventDefault();
+    if (!event.repeat) change(step);
+  }, options);
+  return () => events.abort();
+}
+
 export function openCollection(slot, groups, art, t, edit, motion, measure) {
   let keyArt;
   const dialog = document.createElement('dialog');
@@ -31,13 +72,18 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
   dialog.setAttribute('aria-label', t('Box sets'));
   dialog.innerHTML = `<div class="box-page">
  <div class="box-heading"><button data-close>×</button><small>✦　 NORTH POLE POST　 ✦</small></div>
- <div class="box-series"><button data-prev>‹</button><h2></h2><button data-next>›</button></div>
- <div class="box-stage"><canvas aria-hidden="true"></canvas><div class="box-grid"></div><img alt="" hidden></div>
+ <div class="box-stage" role="group" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight">
+  <span class="box-series-access"><button type="button" data-prev></button><button type="button" data-next></button></span>
+  <span class="box-series-announcement" role="status"></span>
+  <canvas aria-hidden="true"></canvas><div class="box-grid"></div><img alt="" hidden>
+ </div>
  <div class="box-nav"><p role="status"></p><button id="take-set" type="button"><span></span></button><div class="box-buttons"><button data-back></button><button data-use></button></div></div>
  </div>`;
   const page = dialog.firstElementChild;
   const el = (s) => page.querySelector(s);
-  const close = el('[data-close]'),
+  const stage = el('.box-stage'),
+    seriesName = el('.box-series-announcement'),
+    close = el('[data-close]'),
     prev = el('[data-prev]'),
     next = el('[data-next]'),
     canvas = el('canvas'),
@@ -100,8 +146,9 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
   function localize() {
     dialog.setAttribute('aria-label', t('Box sets'));
     close.setAttribute('aria-label', t('Close'));
-    prev.setAttribute('aria-label', t('Previous series'));
-    next.setAttribute('aria-label', t('Next series'));
+    prev.textContent = t('Previous series');
+    next.textContent = t('Next series');
+    stage.setAttribute('aria-label', t('Box sets') + ' · ' + groups[series].name);
     use.textContent = t('Use this card');
     take.querySelector('span').textContent = t('Open the whole box');
     mode(phase);
@@ -137,7 +184,8 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
       revealed = phase === 'revealed',
       size = deals[series].length,
       full = opened[series].size === size;
-    prev.disabled = next.disabled = !ready && phase !== 'failed';
+    prev.disabled = next.disabled = !canSwitchSeries();
+    stage.tabIndex = canSwitchSeries() ? 0 : -1;
     take.hidden = !ready;
     back.hidden = !revealed && phase !== 'opening' && phase !== 'failed' && !(ready && full);
     back.textContent = t(
@@ -261,7 +309,8 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     opened[series] ??= new Set();
     keyArt = new Image();
     keyArt.src = art[hero].src;
-    el('h2').textContent = name;
+    seriesName.textContent = name;
+    stage.setAttribute('aria-label', t('Box sets') + ' · ' + name);
     grid.replaceChildren();
 
     deals[series] ??= deal(ids);
@@ -300,17 +349,21 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
       fallback();
     }
   }
-  prev.onclick = () => {
-    series = (series + groups.length - 1) % groups.length;
+  function canSwitchSeries() {
+    return page.parentNode === slot && !gallery.open && (phase === 'ready' || phase === 'failed');
+  }
+  function switchSeries(step) {
+    if (!canSwitchSeries()) return;
+    series = (series + step + groups.length) % groups.length;
     load();
-  };
-  next.onclick = () => {
-    series = (series + 1) % groups.length;
-    load();
-  };
+  }
+  prev.onclick = () => { stage.focus({ preventScroll: true }); switchSeries(-1); };
+  next.onclick = () => { stage.focus({ preventScroll: true }); switchSeries(1); };
+  const removeGesture = installSeriesGesture(stage, canSwitchSeries, switchSeries);
   load();
   localize();
   return () => {
+    removeGesture();
     document.removeEventListener('xmas-language-change', localize);
     dispose();
     gallery.remove();

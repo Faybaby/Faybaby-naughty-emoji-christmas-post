@@ -48,13 +48,12 @@ html:has(#holiday-box[open]) {
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 14px 0 20px;
   align-items: center;
   text-align: center;
 }
 .box-heading,
-.box-series,
 .box-buttons,
 .box-grid {
   display: flex;
@@ -75,18 +74,38 @@ html:has(#holiday-box[open]) {
   font-size: 23px;
   font-weight: 400;
 }
-.box-series h2 {
-  font:
-    normal clamp(25px, 7vw, 36px)/1.2 Georgia,
-    serif;
-  margin: 0;
-  width: min(62vw, 310px);
-  color: #fff1ce;
+.box-series-announcement,
+.box-series-access:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-:is(#holiday-box, #collection-slot) .box-series button {
-  font-size: 29px;
-  border: 0;
-  font-weight: 400;
+.box-series-access:focus-within {
+  position: absolute;
+  inset: 8px 0 auto;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+#collection-slot .box-series-access button {
+  background: #103832;
+  color: #fff4bd;
+}
+#collection-slot .box-stage:focus-visible {
+  outline: 2px solid #d0a861;
+  outline-offset: -3px;
+  border-radius: 12px;
+}
+#collection-slot .box-stage,
+#collection-slot .box-stage > canvas {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .box-stage {
   width: auto;
@@ -181,14 +200,9 @@ html:has(#holiday-box[open]) {
   color: #fff0ce;
 }
 #collection-slot .box-page {
-  grid-template-rows: 46px minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   padding: 0;
   min-height: 0;
-}
-#collection-slot .box-series h2 {
-  font-size: 24px;
-  width: auto;
-  min-width: 178px;
 }
 #collection-slot .box-nav {
   min-height: 0;
