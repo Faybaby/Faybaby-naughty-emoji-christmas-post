@@ -2,11 +2,6 @@
 // leaving navigation and editor actions in the DOM.
 export function boxScene(r, imgs, name, colors) {
   const T = window.THREE;
-  function crop(img, i) {
-    if (name === 'Christmas Cats') return [45, [149, 166, 203, 175, 177, 205][i], 450, 461];
-    const width = img.width * 0.97;
-    return [img.width * 0.015, (img.height - width) * 0.78, width, width];
-  }
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(30, 390 / 800, 0.1, 90);
   cam.position.z = 18.9;
@@ -128,18 +123,27 @@ export function boxScene(r, imgs, name, colors) {
     });
     let pic = tex(420, 560, (c, w, h) => {
       paper(c, w, h, col);
-      c.save();
-      c.beginPath();
-      if (c.roundRect) c.roundRect(22, 28, 376, 385, [185, 185, 18, 18]);
-      else c.rect(22, 28, 376, 385);
-      c.clip();
-      c.drawImage(img, ...crop(img, i), 22, 28, 376, 385);
-      c.restore();
+      // Foil motif only. Artwork belongs exclusively to the inner card.
       c.strokeStyle = gold;
-      c.lineWidth = 5;
+      c.lineWidth = 3;
+      for (const radius of [93,108]) {
+        c.beginPath();
+        c.setLineDash(radius===108?[3,9]:[]);
+        c.arc(210,178,radius,0,2*PI);
+        c.stroke();
+      }
+      c.setLineDash([]);
+      c.beginPath();
+      for(let k=0;k<16;k++){
+        const radius=k%2?26:k%4?63:127;
+        c.lineTo(210+cos(k*PI/8)*radius,178+sin(k*PI/8)*radius);
+      }
+      c.closePath();
       c.stroke();
-      letters(c, name, '64px Pen', 204, 490);
-      letters(c, 'P O S T   •   0' + (i + 1), 'bold 19px Arial', 210, 529);
+      letters(c,'✦','69px Georgia',210,200);
+      for(const x of [56,364])letters(c,'✦','32px Georgia',x,189);
+      letters(c,'For you','106px Pen',205,409,'#ffebbc');
+      letters(c,'N O R T H   P O L E','bold 23px Georgia',210,492);
     });
     block(root, 1.12, 1.5, 0.023, 0, 0.75, 0.542, [gold, gold, gold, col, pic, inside]);
     block(root, 1.12, 1.5, 0.023, 0, 0.75, -0.542, [gold, gold, gold, col, inside, col]);
@@ -195,6 +199,7 @@ export function boxScene(r, imgs, name, colors) {
     tray.updateMatrixWorld();
     boxes.forEach(({ root, pos, lid, wings, card, tab }, i) => {
       let a = i === chosen;
+      card.visible = a && t >= 3.75;
       root.visible = a ? t < 7.38 : !opened.has(i);
       let p = pos.clone();
       if (a) p.y += 1.93 * lift - 0.065 * f(0.53, 0.72);

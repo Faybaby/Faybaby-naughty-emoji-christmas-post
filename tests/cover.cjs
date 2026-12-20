@@ -112,3 +112,17 @@ console.log('PASS website + offline script checks, 18 stamp assets, 60 art revea
  }
  assert.equal(ids.length,18);
 }
+{
+ const source=read('src/holiday-box.js');
+ const deal=vm.runInNewContext(source.slice(source.indexOf('function deal('),source.indexOf('function seal('))+';deal');
+ const ids=[0,1,2,3,4,5],orders=new Set();
+ for(let repeat=0;repeat<60;repeat++){
+  const order=deal(ids);
+  orders.add(order.join());
+  assert.deepEqual(order.slice().sort(),ids);
+ }
+ assert(orders.size>1);
+ assert.deepEqual(ids,[0,1,2,3,4,5]);
+ const scene=read('src/box-scene.js');
+ assert(!scene.slice(0,scene.indexOf('let card =')).includes('drawImage(img'));
+}
