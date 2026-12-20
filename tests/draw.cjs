@@ -308,8 +308,10 @@ assert.equal((heroMarkup.match(/id="btn-start"/g)||[]).length,1);
 assert(!heroMarkup.includes('chooseRole')&&!heroMarkup.includes('role-draw'));
 assert(!liveHome.includes('data-draw-role='));
 assert(heroMarkup.includes('id="btn-hero-create"'));
-assert(heroMarkup.includes('class="santa-cta-writing" aria-hidden="true"><span>Writing a letter to Santa</span><span class="santa-cta-dots">…'));
-assert(liveApp.includes("byId('btn-hero-create')?.addEventListener('click', () => beginCard('santa'));"));
+assert(heroMarkup.includes('<span>Make a card</span>'));
+assert(!heroMarkup.includes('santa-cta-writing'));
+assert(!/<div class="intro">[^]*?<p[ >]/.test(heroMarkup.split('<div class="mail">')[0]));
+assert(liveApp.includes("byId('btn-hero-create')?.addEventListener('click', () => beginCard());"));
 console.log('One primary random draw, direct creation, and different-role redraw passed.');
 
 

@@ -20,18 +20,18 @@
           "within": {
             "start": "<div class=\"intro\">",
             "end": "<div class=\"mail\">",
-            "answer": "Make a free animated Christmas card, then send the link by text."
+            "answer": "Free Animated<br><span>Christmas Cards</span>"
           }
         },
         {
           "query": "christmas card maker",
           "intent": "find a tool to create a card",
           "source": "prior_research",
-          "component": "intro",
+          "component": "create button",
           "within": {
-            "start": "<div class=\"intro\">",
-            "end": "<div class=\"mail\">",
-            "answer": "Make a free animated Christmas card, then send the link by text."
+            "start": "<button id=\"btn-hero-create\"",
+            "end": "</button>",
+            "answer": "Make a card"
           }
         },
         {

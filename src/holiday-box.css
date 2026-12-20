@@ -279,9 +279,6 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
   #screen-hero .intro h1 {
     font-size: min(10vw, 5.6svh);
   }
-  #screen-hero .intro p {
-    font-size: 14px;
-  }
   #screen-hero .actions {
     margin-top: 7px;
   }
@@ -290,9 +287,6 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
   }
 }
 
-@media(max-width:800px){#screen-hero .intro p :is(br, .hero-copy-mobile, .hero-copy-desktop) {
-  display: none !important;
-}}
 #holiday-box .box-stage {
   min-width: 0;
   aspect-ratio: auto;
@@ -316,9 +310,6 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
   }
   #screen-hero .intro small {
     display: none;
-  }
-  #screen-hero .intro p {
-    margin: 6px auto;
   }
 }
 #collection-slot #take-set {

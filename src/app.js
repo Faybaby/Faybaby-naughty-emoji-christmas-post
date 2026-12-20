@@ -3183,25 +3183,7 @@ function syncFriendDock(preview){
       }
       document.addEventListener('visibilitychange',syncSnow);
       reduced.addEventListener('change',syncSnow);
-      const santaShortcut=byId('btn-hero-create');
-      if(santaShortcut?.querySelector('.santa-cta-writing')&&'IntersectionObserver' in window){
-        let visible=false,writingTimer;
-        const syncSantaShortcut=()=>{
-          clearTimeout(writingTimer);
-          santaShortcut.classList.remove('santa-cta-idle');
-          if(visible&&!document.hidden){
-            writingTimer=setTimeout(()=>{
-              if(visible&&!document.hidden&&santaShortcut.getClientRects().length) santaShortcut.classList.add('santa-cta-idle');
-            },3000);
-          }
-        };
-        new IntersectionObserver(([entry])=>{
-          visible=entry.isIntersecting&&entry.intersectionRatio>=0.5;
-          syncSantaShortcut();
-        },{threshold:0.5}).observe(santaShortcut);
-        document.addEventListener('visibilitychange',syncSantaShortcut);
-      }
-      byId('btn-hero-create')?.addEventListener('click', () => beginCard('santa'));
+      byId('btn-hero-create')?.addEventListener('click', () => beginCard());
       syncSnow();
       buildPickerGrid();
 

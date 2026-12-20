@@ -180,8 +180,6 @@ site=site.replace('</head>',[
  '<style>#screen-hero .site-note{grid-column:1/-1;justify-self:center;text-align:center;color:#fff4dc;padding:14px 4px;font:14px/1.45 system-ui}#screen-hero .site-note a,#screen-unwrap .own-card{text-decoration:underline;text-underline-offset:3px;color:#f3d99a}#screen-unwrap .own-card{display:block;text-align:center;margin:14px auto 0;font:600 15px/1.45 system-ui}#screen-unwrap.locked .own-card{display:none}</style>',
  '</head>'
 ].join('\n'));
-site=site.replace('Pick a recipient and unwrap a surprise card.<br>Read the greeting, or try a clue if the sender added one.',
- 'Make a free animated Christmas card, then send the link by text.<br><span class="hero-copy-desktop">Open a surprise envelope and read the greeting, with an optional emoji clue.</span><span class="hero-copy-mobile">Open it. Guess the emoji clue if you like.</span>');
 const footerAnchor='</section>\n<section id="screen-result"';
 assert(site.includes(footerAnchor));
 site=site.replace('<small>North Pole Post</small>\n <h1>Christmas<br><span>Blind Box</span></h1>','<small>Christmas Blind Box · North Pole Post</small>\n <h1>Free Animated<br><span>Christmas Cards</span></h1>');
@@ -199,7 +197,7 @@ const samplePairs=(entries)=>Object.fromEntries(Object.entries(entries).map(([ke
 const rackSamples=samplePairs(homeGuide.rackAlternateCovers);
 const showcaseSamples=samplePairs(homeGuide.sampleCovers);
 assert(pearlSample>=0);
-const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard('santa'));";
+const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
 assert(site.includes(initCTA));
 site=site.replace(initCTA,()=>initCTA+`
       const guidePresets=${JSON.stringify(homeGuide.payload)};
@@ -373,7 +371,7 @@ soundPatch("if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activ
 site=site.replace('</head>','<style>.xmas-settings{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px}#screen-hero .xmas-settings{margin-bottom:11px}.xmas-sfx{appearance:none;border:1px solid #c9a667;border-radius:9px;padding:5px 9px;min-height:32px;background:#102f28;color:#fff5dc;font:600 13px/1.2 system-ui;cursor:pointer}.xmas-sfx:before{content:"🔊";margin-right:5px}.xmas-sfx[data-enabled=false]:before{content:"🔇"}.xmas-sfx:focus-visible{outline:2px solid #e9ce96;outline-offset:2px}.folio-btns{flex-wrap:wrap}</style></head>');
 return site;
 }
-const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css')+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+'</style></head>');
+const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+'</style></head>');
 site=withToolbar(withSound(site));
 const forestScript=read('winter-forest.js'),forestCss=read('winter-forest.css');
 new vm.Script(forestScript);

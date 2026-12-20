@@ -141,7 +141,7 @@ function placeHeroAction(button, mobileParent) {
   const wide = matchMedia('(min-width: 801px)');
   const actions = screenHero.querySelector('.actions');
   function position() {
-    if (wide.matches) actions.prepend(button);
+    if (wide.matches) actions.append(button);
     else mobileParent.append(button);
   }
   position();

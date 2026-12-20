@@ -26,16 +26,12 @@ Select a matching set|选择配套贺卡|セットを選ぶ|Elige un conjunto
 Christmas Blind Box · North Pole Post|圣诞盲盒 · 北极邮局|クリスマス福袋 · 北極郵便局|Caja sorpresa · Correo del Polo Norte
 Free Animated|免费的动画|無料の|Tarjetas animadas
 Christmas Cards|圣诞贺卡|クリスマスカード|de Navidad gratis
-Make a free animated Christmas card, then send the link by text.|免费制作动画圣诞贺卡，再把链接发给朋友。|無料のクリスマスカードを作って、リンクをメッセージで送りましょう。|Crea una tarjeta de Navidad animada gratis y envía el enlace por mensaje.
-Open a surprise envelope and read the greeting, with an optional emoji clue.|拆开惊喜信封读贺卡，也可以猜 Emoji 暗号。|サプライズ封筒を開けてメッセージを読みましょう。絵文字のヒントにも挑戦できます。|Abre un sobre sorpresa y lee el saludo, con una pista de emojis opcional.
-Open it. Guess the emoji clue if you like.|拆开贺卡，也可以猜 Emoji 暗号。|カードを開こう。絵文字のヒントにも挑戦できます。|Ábrela. Adivina la pista de emojis si quieres.
 Open a surprise envelope and solve an emoji clue to reveal the message.|打开惊喜信封，猜表情线索，揭晓祝福。|サプライズの封筒を開き、絵文字のヒントからメッセージを当てましょう。|Abre el sobre sorpresa y descifra la pista de emojis para descubrir el mensaje.
 How It Works|玩法|遊び方|Cómo funciona
 Card Ideas|贺卡灵感|カードのアイデア|Ideas de tarjetas
 FAQ|常见问题|よくある質問|Preguntas frecuentes
 Create a card|制作贺卡|カードを作る|Crear una tarjeta
-Write a letter to Santa|给圣诞老人写封信|サンタさんに手紙を書く|Escribe una carta a Papá Noel
-Writing a letter to Santa|正在给圣诞老人写信|サンタさんへ手紙を書いています|Escribiendo una carta a Papá Noel
+Make a card|制作贺卡|カードを作る|Crear una tarjeta
 Open Blind Box|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Open blind box|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Play Christmas music|播放圣诞音乐|クリスマス音楽を再生|Reproducir música navideña
