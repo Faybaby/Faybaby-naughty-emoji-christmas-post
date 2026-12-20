@@ -196,17 +196,22 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
  html body .app-layer #screen-hero:not(.hidden) .actions #take-set{
   background:linear-gradient(175deg,#a7432f 0%,#9f3927 55%,#8f3122 100%)
  }
- /* Warm only the envelope paper; leave the seal and card art alone. */
+ /* Use the Winter Ballet carton ink for the envelope, not a second red. */
+ #screen-hero .mail{
+  --envelope-ink:WINTER_BALLET_INK;
+  --envelope-light:color-mix(in srgb,var(--envelope-ink) 92%,white);
+  --envelope-dark:color-mix(in srgb,var(--envelope-ink) 88%,black);
+ }
  #screen-hero .mail .pocket-back{
-  background:linear-gradient(160deg,#8a3426,#60261d 70%);
-  box-shadow:0 .15em 0 #8d3526,inset 0 .07em #e78d73
+  background:linear-gradient(160deg,var(--envelope-dark),color-mix(in srgb,var(--envelope-ink) 66%,black) 70%);
+  box-shadow:0 .15em 0 var(--envelope-dark),inset 0 .07em var(--envelope-light)
  }
  #screen-hero .mail .pocket-paper{
-  background:var(--fiber),linear-gradient(108deg,#bf4b35 0%,#a53b2b 35%,#973123 54%,#b84730)
+  background:var(--fiber),linear-gradient(108deg,var(--envelope-light),var(--envelope-ink) 36% 72%,var(--envelope-dark))
  }
  #screen-hero .mail .env-edge{
-  background:var(--fiber),linear-gradient(175deg,#c9563c,#ae3d29 72%,#9a3324);
-  box-shadow:inset 0 -.07em #db7656
+  background:var(--fiber),linear-gradient(175deg,var(--envelope-light),var(--envelope-ink) 44% 87%,var(--envelope-dark));
+  box-shadow:inset 0 -.07em var(--envelope-light)
  }
 }
 
