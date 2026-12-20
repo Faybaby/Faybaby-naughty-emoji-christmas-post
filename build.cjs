@@ -33,7 +33,7 @@ const heroCoverImageGroups=[
  [47,57,50], [48,58,49], [59,60,126],
  [127,135,136], [128,129,134], [130,131,132],
  [133,137,138], [139,62,124],
- [124,148,145]
+ [124,148,145], [52,151,62], [152,153,154], [155,156,157], [158,159,160]
 ];
 const heroExtraIds=[147,149,148];
 const heroCoverGroups=heroCoverImageGroups.map(group=>group.map(image=>
@@ -426,7 +426,7 @@ const writeHash=(name,ext,data)=>{
 // Packaging uses a fixed key visual, independent of the six dealt prints.
 const boxGroups=require('./src/box-series.json').map(({hero,prints,...design})=>{
  const ids=prints.map(image=>pairs.findIndex(pair=>pair.image===image));
- assert(ids.length>=3 && new Set(ids).size===ids.length && ids.every(i=>i>=0));
+ assert(ids.length>=6 && new Set(ids).size===ids.length && ids.every(i=>i>=0));
  assert(prints.includes(hero));
  return {...design,hero:ids[prints.indexOf(hero)],ids};
 });

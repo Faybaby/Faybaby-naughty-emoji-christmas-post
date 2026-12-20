@@ -32,7 +32,7 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  }
  vm.runInContext("activeLanguage='en'",api);
  const seen=new Set(),art=new Set(pairs.map(p=>p.id));
- assert.equal(art.size,58);assert.equal(pairs.length,60);
+ assert.equal(art.size,58);assert.equal(pairs.length,70);
  assert.deepEqual(art,new Set(sceneNotes.keys()));
  assert.equal(Object.keys(translations).length,179);
  for(const role of Object.values(ROLES)){
@@ -123,4 +123,4 @@ for(const file of ['dist/index.html','dist/card-source.txt']){
  api.restorePair(old);
  assert.equal(old.deck,29);assert.equal(api.pairedIllustration(old.coverIndex),29);
 }
-console.log('PASS 60 cover pairs, all 58 scenes, 179 new greetings in four languages, prank links and legacy recovery in both formats.');
+console.log('PASS 70 cover pairs, all 58 scenes, 179 new greetings in four languages, prank links and legacy recovery in both formats.');

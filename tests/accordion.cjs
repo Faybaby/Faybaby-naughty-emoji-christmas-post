@@ -111,7 +111,8 @@ const {dealShuffleInks,shuffleTextures}=vm.runInNewContext(source+
 const inks=require('../src/covers.json').map(pair=>pair.backColor);
 const palette=model.shuffleBackFor('sibling');
 const classics=model.springColors(palette);
-assert.equal(inks.length+classics.length,68);
+assert.equal(inks.length,70);
+assert.equal(classics.length,8);
 for(const count of [13,68]){
  const width=count===68?135:324;
  for(const [i,ink] of [...inks,...classics,'#123456'].entries()){
@@ -119,7 +120,7 @@ for(const count of [13,68]){
   const shades=dealShuffleInks(palette,inks,count,slot,ink,random);
   assert.equal(shades[slot],ink);
   assert.equal(new Set(shades).size,count);
-  if(count===68)assert(inks.every(color=>shades.includes(color)),'full print palette on the ring');
+  if(count===68)assert(shades.filter(color=>inks.includes(color)).length>=count-classics.length-1,'only classics and the custom winner may displace prints');
   const chosen={color:ink,width:540};
   const textures=shuffleTextures(palette,shades,slot,chosen,width);
   assert.equal(textures[slot],chosen);

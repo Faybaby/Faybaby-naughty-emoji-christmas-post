@@ -58,5 +58,15 @@
   {"id":25,"name":"Gingerbread","image":140,"backColor":"#6e201a","foldFocus":64},
   {"id":64,"name":"Christmas Pirate","image":141,"backColor":"#1f3259","foldFocus":24},
   {"id":65,"name":"Christmas Bunny Zombie","image":142,"backColor":"#d46c7a","foldFocus":42},
-  {"id":66,"name":"Christmas Zombie","image":145,"backColor":"#fde2b3","foldFocus":27}
+  {"id":66,"name":"Christmas Zombie","image":145,"backColor":"#fde2b3","foldFocus":27},
+  {"id":53,"name":"Homeward","image":151,"backColor":"#862331","foldFocus":65},
+  {"id":58,"name":"Moonlight","image":152,"backColor":"#213654","foldFocus":65},
+  {"id":59,"name":"Woodland","image":153,"backColor":"#214d40","foldFocus":65},
+  {"id":62,"name":"Evergreen","image":154,"backColor":"#254933","foldFocus":65},
+  {"id":23,"name":"Dear Santa","image":155,"backColor":"#982839","foldFocus":65},
+  {"id":24,"name":"Jingle Bells","image":156,"backColor":"#194938","foldFocus":65},
+  {"id":25,"name":"Sweet Noel","image":157,"backColor":"#933521","foldFocus":65},
+  {"id":64,"name":"Christmas Pirate · Ahoy!","image":158,"backColor":"#233955","foldFocus":65},
+  {"id":65,"name":"Snow Bunny","image":159,"backColor":"#842951","foldFocus":65},
+  {"id":66,"name":"Midnight Zombie","image":160,"backColor":"#113839","foldFocus":65}
 ]

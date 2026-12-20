@@ -1,22 +1,64 @@
-// One print plate for the entire series, never derived from the chosen slot.
-function printCarton(c, {name, ink, paper}, keyArt, i) {
-  c.fillStyle = ink;
-  c.fillRect(0,0,420,560);
-  c.fillStyle = paper;
-  c.fillRect(10,10,400,540);
-  // Crop the original greeting away to give the character the full front.
-  const w = keyArt.naturalWidth, h = keyArt.naturalHeight;
-  const crop = Math.min(w, h * .74);
-  c.drawImage(keyArt,(w-crop)/2,h-crop,crop,crop,14,106,392,392);
-  c.textAlign = 'center';
-  c.fillStyle = ink;
-  c.font = 'bold 74px Georgia';
-  c.fillText(name,210,84,369);
-  c.font = 'bold 26px Arial';
-  c.fillText('NORTH POLE POST   ✦   0'+(i+1),210,534,365);
-  c.strokeStyle = '#ecc078';
-  c.lineWidth = 5;
-  c.strokeRect(11,11,398,538);
+// The same foil and pine details are printed on the tray, lids and flat picker.
+function holly(c,x,y,size){
+  c.save();
+  c.translate(x,y);
+  c.scale(size,size);
+  for(const side of [-1,1]){
+    c.save();
+    c.scale(side,1);
+    for(let i=0;i<3;i++){
+      c.rotate(-.47);
+      c.fillStyle=['#10513f','#197054','#134b38'][i];
+      c.strokeStyle='#ebc07b';
+      c.lineWidth=2;
+      c.beginPath();
+      c.moveTo(0,0);
+      c.quadraticCurveTo(23,-25,41,-11);
+      c.quadraticCurveTo(57,-29,85,0);
+      c.quadraticCurveTo(57,29,41,11);
+      c.quadraticCurveTo(23,25,0,0);
+      c.fill();c.stroke();
+      c.lineTo(68,0);c.stroke();
+    }
+    c.restore();
+  }
+  for(const [a,b] of [[-15,-11],[15,-11],[0,10]]){
+    c.beginPath();
+    c.arc(a,b,16,0,2*Math.PI);
+    c.fillStyle='#c71930';c.fill();c.stroke();
+    c.fillStyle='#ffcab2';c.beginPath();c.arc(a-5,b-6,4,0,2*Math.PI);c.fill();
+  }
+  c.restore();
+}
+function peppermint(c,w,y){
+  c.save();
+  c.translate(0,y);
+  c.fillStyle='#fff1cd';c.fillRect(0,0,w,15);
+  c.transform(1,0,-.72,1,0,0);
+  for(let x=0;x<w+40;x+=38){
+    c.fillStyle='#c32532';c.fillRect(x,0,17,15);
+    c.fillStyle='#135640';c.fillRect(x+23,0,6,15);
+  }
+  c.restore();
+}
+function printCarton(c,{name,ink,paper},keyArt,i){
+  c.fillStyle=ink;c.fillRect(0,0,420,560);
+  peppermint(c,420,0);peppermint(c,420,545);
+  c.strokeStyle='#f5cb78';c.lineWidth=4;c.strokeRect(10,23,400,514);
+  c.textAlign='center';c.fillStyle=paper;
+  c.font='bold 79px Georgia';c.fillText(name,210,103,350);
+  const w=keyArt.naturalWidth,h=keyArt.naturalHeight;
+  const crop=Math.min(w,h*.74);
+  c.save();
+  c.beginPath();
+  c.roundRect(27,124,366,366,[96,96,18,18]);
+  c.clip();
+  c.drawImage(keyArt,(w-crop)/2,h-crop,crop,crop,27,124,366,366);
+  c.restore();
+  c.lineWidth=7;c.stroke();
+  for(const x of [48,372])holly(c,x,178,.68);
+  c.font='bold 24px Georgia';
+  c.fillText('CHRISTMAS   ✦   Nº 0'+(i+1),210,523);
 }
 
 // Positions use carton units. The camera crops the portrait shot to the stage,
@@ -100,7 +142,10 @@ export function boxScene(r, imgs, design, keyArt, series) {
     base = group(tray, 0, -1.71, 0);
   const front = tex(1200, 166, (c, w, h) => {
     paper(c, w, h, red);
-    letters(c, '✦    N O R T H   P O L E    P O S T    ✦', 'bold 55px Georgia', 600, 103, stock);
+    peppermint(c,w,0);
+    peppermint(c,w,h-15);
+    letters(c, 'N O R T H   P O L E    P O S T', 'bold 55px Georgia', 600, 103, stock);
+    for(const x of [110,1090])holly(c,x,109,1);
   });
   const stripes = tex(600, 110, (c, w, h) => {
     c.fillStyle = cream;
@@ -111,15 +156,12 @@ export function boxScene(r, imgs, design, keyArt, series) {
       c.fillRect(i, 0, 23, h);
     }
   });
-  // Three-print editions use a shallow one-row tray.
-  const shallow = imgs.length === 3;
-  const inset = shallow ? 1.22 : 0;
-  block(base, 3.76, 0.12, 2.59-inset, 0, 0, inset/2, red);
-  if (!shallow) block(base, 3.64, 0.57, 1.21, 0, 0.33, -0.61, inside);
+  block(base, 3.76, 0.12, 2.59, 0, 0, 0, red);
+  block(base, 3.64, 0.57, 1.21, 0, 0.33, -0.61, inside);
   block(base, 3.79, 0.48, 0.1, 0, 0.29, 1.27, [red, red, gold, red, front, red]);
   for (let j of [-1, 1]) {
-    block(base, 0.09, 0.48, 2.52-inset, j * 1.85, 0.29, -0.02+inset/2, [stripes, stripes, gold, red, red, red]);
-    if (!shallow) block(base, 0.09, 0.59, 1.26, j * 1.85, 0.81, -0.65, [red, red, gold, red, red, red]);
+    block(base, 0.09, 0.48, 2.52, j * 1.85, 0.29, -0.02, [stripes, stripes, gold, red, red, red]);
+    block(base, 0.09, 0.59, 1.26, j * 1.85, 0.81, -0.65, [red, red, gold, red, red, red]);
   }
   const board = tex(1200, 440, (c, w, h) => {
     paper(c, w, h, ink);
@@ -133,28 +175,43 @@ export function boxScene(r, imgs, design, keyArt, series) {
     c.restore();
     c.lineWidth = 7;
     c.stroke();
-    letters(c, 'VOL. '+String(series+1).padStart(2,'0')+'    ✦    '+imgs.length+' BLIND BOXES', 'bold 39px Arial', 810, 103, stock);
+    holly(c,235,405,1.24);
+    peppermint(c,w,0);
+    peppermint(c,w,h-15);
+    for(const x of [62,1136])letters(c,'✦','61px Georgia',x,84);
+    letters(c, 'VOL. '+String(series+1).padStart(2,'0')+'    ✦    CHRISTMAS EDITION', 'bold 39px Arial', 810, 103, stock);
     c.font = 'bold 165px Georgia';
     c.fillText(name,810,268,699);
     letters(c, edition, '92px Pen', 799, 373, stock);
   });
-  block(base, 3.78, 3.62, 0.12, 0, 1.82, -1.29+inset, red);
-  block(base, 3.77, 1.44, 0.05, 0, 2.94, -1.218+inset, [gold, gold, gold, gold, board, red]);
+  block(base, 3.78, 3.62, 0.12, 0, 1.82, -1.29, red);
+  block(base, 3.77, 1.44, 0.05, 0, 2.94, -1.218, [gold, gold, gold, gold, board, red]);
   const boxes = imgs.map((img, i) => {
     let col = ink,
       root = group(scene),
-      pos = new T.Vector3(i < imgs.length-3 ? (i-(imgs.length-4)/2)*1.19 : (i-imgs.length+2)*1.19,
-        (i < imgs.length-3 ? 0.64 : 0.08) - 1.71, i < imgs.length-3 ? -0.61 : 0.61);
-    let top = tex(420, 420, (c, w, h) => {
-      paper(c, w, h, col);
-      c.fillStyle = stock; c.font = 'bold 71px Georgia'; c.textAlign = 'center';
-      c.fillText(name,210,104,365);
-      letters(c, '0' + (i + 1), 'bold 163px Georgia', 210, 270, stock);
-      letters(c, 'N O R T H   P O L E', 'bold 24px Arial', 210, 347);
+      pos = new T.Vector3(((i%3)-1)*1.19, (i<3 ? .64 : .08)-1.71, i<3 ? -.61 : .61);
+    const top = tex(420,420,(c,w,h)=>{
+      paper(c,w,h,col);
+      // Crossed gift ribbon with a numbered enamel seal.
+      for(let k=0;k<2;k++){
+        c.save();
+        c.translate(210,210);c.rotate(k*Math.PI/2);
+        c.fillStyle='#f5cb78';c.fillRect(-210,-42,420,84);
+        c.fillStyle=ink==='#125343'||ink==='#294633'?'#ab1932':'#0b543c';
+        c.fillRect(-210,-36,420,72);
+        c.restore();
+      }
+      c.beginPath();c.arc(210,210,135,0,2*PI);
+      c.fillStyle=cream;c.fill();
+      c.lineWidth=10;c.strokeStyle=gold;c.stroke();
+      letters(c,'0'+(i+1),'bold 155px Georgia',210,266,ink);
+      holly(c,210,94,.99);
+      letters(c,'✦','50px Georgia',210,332,ink);
+      for(const x of [62,358])for(const y of [84,379])letters(c,'✦','60px Georgia',x,y,stock);
     });
     let side = tex(420, 560, (c, w, h) => {
       paper(c, w, h, col);
-      letters(c, '✦', '72px Georgia', 210, 153);
+      holly(c,210,158,1.27);
       letters(c, 'For you', '109px Pen', 202, 310);
       letters(c, 'P O S T    •    0' + (i + 1), 'bold 24px Arial', 210, 455);
     });

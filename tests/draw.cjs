@@ -240,7 +240,7 @@ for(const key of mail.ROLE_KEYS){
  }
  assert.equal(seen.size,pairs.length,key+' must have access to every illustration');
 }
-console.log('All 60 illustrated backs and envelopes match across all configured recipients. Saved classic inks and older designs passed.');
+console.log('All 70 illustrated backs and envelopes match across all configured recipients. Saved classic inks and older designs passed.');
 
 const wishEmoji=vm.runInNewContext(portion('const KEYWORD_MAP =','// 2. APP STATE').split('// =========================================================')[0]
  +fs.readFileSync('src/wish-emoji.js','utf8')+';suggestWishEmojis');

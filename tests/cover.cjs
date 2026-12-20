@@ -89,7 +89,7 @@ for(const src of [main,raw]){
  assert.equal(faceDown,null);assert.equal(classes.size,0);
  assert.equal(finished,1);assert.equal(frames.size,0);
 }
-console.log('PASS website + offline script checks, 18 stamp assets, 60 art reveals in each format, manual and timed opening, hidden tab pause, solid covers and offline downloads.');
+console.log('PASS website + offline script checks, 18 stamp assets, 70 art reveals in each format, manual and timed opening, hidden tab pause, solid covers and offline downloads.');
 
 // Box artwork is pinned to the selected print, not a second blind draw.
 {
@@ -120,7 +120,7 @@ console.log('PASS website + offline script checks, 18 stamp assets, 60 art revea
  const deal=vm.runInNewContext(source.slice(source.indexOf('function deal('),source.indexOf('function seal('))+';deal');
  for(const {prints} of require('../src/box-series.json')){
   const draw=deal(prints);
-  assert.equal(draw.length,Math.min(6,prints.length));
+  assert.equal(draw.length,6);
   assert.equal(new Set(draw).size,draw.length);
   assert(draw.every(image=>prints.includes(image)));
  }

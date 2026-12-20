@@ -4,8 +4,8 @@ const html=require('./hosted.cjs')(root+'index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
 const ids=Array.from(html.replace(/<img (?:class="(?:mini|post-folio-image|ax-tour-img|ax-rack-img|delivery-mini-img)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
-a.equal(ids.length,140);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:149},(_,i)=>i+1).filter(x=>x!==1&&(x<35||x>42)));
-a.equal(fs.readdirSync(root+'art').filter(f=>f!=='150.webp').length,140);
+a.equal(ids.length,150);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:160},(_,i)=>i+1).filter(x=>x!==150&&x!==1&&(x<35||x>42)));
+a.equal(fs.readdirSync(root+'art').filter(f=>f!=='150.webp').length,150);
 // The old cover atlas (150.webp) may remain after an incremental build.
 // Custom backs are independent from the fixed collection of numbered images.
 const backDeclaration=/const shuffleBacks=(.*?);\n/;
@@ -16,7 +16,7 @@ for(const m of offline.replace(backDeclaration,'').matchAll(/data:image\/webp;ba
  const file=root+'art/'+String(ids[index++]).padStart(2,'0')+'.webp';
  a(fs.readFileSync(file).equals(Buffer.from(m[1],'base64')));
 }
-a.equal(index,140);
+a.equal(index,150);
 const coverPairs=require('../src/covers.json');
 const bonusArt=[147,149,148];
 const label=id=>coverPairs.find(p=>p.image===id)?.name||({147:'Niu Lai with Christmas lights',149:'Nailong holding a Christmas tree',148:'Christmas Zombie'}[id]||'');
@@ -480,7 +480,7 @@ for(const [deck,inside] of [[64,143],[65,144],[66,146]]){
  a(html.includes('body[data-deck="'+deck+'"]:not(.customPhoto) .village{background-image:url(art/'+inside+'.webp)'));
 }
 a.equal(resolver(67),7);
-console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 140 inline and hosted images.');
+console.log('PASS 58 illustrations, 9 retired files, both retired vector scenes, 69 old IDs/style pairs, 150 inline and hosted images.');
 const resizer=part("  function size(){\n   if(run!==foldRun)return;",'  const viewport=window.visualViewport;');
 const portrait=part('  function portraitTransform(open){','  function size(){');
 let geometries=0;

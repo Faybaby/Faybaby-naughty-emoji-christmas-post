@@ -5,8 +5,8 @@
   {"name":"Holiday Classics","edition":"Storybook","ink":"#203653","paper":"#ffe5b8","hero":54,"prints":[44,45,46,54,55,56]},
   {"name":"Cozy Friends","edition":"Snow Day","ink":"#22545c","paper":"#f3e1c4","hero":130,"prints":[127,135,136,130,131,132]},
   {"name":"Forest Club","edition":"Woodland Wishes","ink":"#294633","paper":"#ffe1a9","hero":128,"prints":[126,128,129,133,134,137]},
-  {"name":"Winter Tales","edition":"Homeward Bound","ink":"#6d1825","paper":"#ffe7c9","hero":62,"prints":[43,52,53,61,62]},
-  {"name":"Silent Night","edition":"Evergreen","ink":"#203344","paper":"#ffeac3","hero":125,"prints":[51,124,125]},
-  {"name":"Santa & Co.","edition":"Holiday Guests","ink":"#942131","paper":"#ffeca9","hero":138,"prints":[138,139,140]},
-  {"name":"Zombie Club","edition":"Merry Mischief","ink":"#362851","paper":"#ffcd8a","hero":145,"prints":[141,142,145]}
+  {"name":"Winter Tales","edition":"Homeward Bound","ink":"#6d1825","paper":"#ffe7c9","hero":62,"prints":[43,52,53,61,62,151]},
+  {"name":"Silent Night","edition":"Evergreen","ink":"#203344","paper":"#ffeac3","hero":125,"prints":[51,124,125,152,153,154]},
+  {"name":"Santa & Co.","edition":"Holiday Guests","ink":"#942131","paper":"#ffeca9","hero":138,"prints":[138,139,140,155,156,157]},
+  {"name":"Zombie Club","edition":"Merry Mischief","ink":"#362851","paper":"#ffcd8a","hero":145,"prints":[141,142,145,158,159,160]}
 ]
