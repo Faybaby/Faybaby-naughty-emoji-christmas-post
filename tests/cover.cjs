@@ -103,7 +103,7 @@ console.log('PASS website + offline script checks, 18 stamp assets, 70 art revea
   noteForScene:deck=>({deck}),applyTemplate:(_,note)=>assert.equal(note.deck,covers[ids.at(-1)].id),
   showScreen:name=>assert.equal(name,'result'),beginCard(){}
  };
- vm.runInNewContext(entry.slice(entry.indexOf('function writeFromBox'),entry.indexOf('const singleButton')),context);
+ vm.runInNewContext(entry.slice(entry.indexOf('function writeFromBox'),entry.indexOf('const slot =')),context);
  const sets=require('../src/box-series.json');
  assert.equal(sets.find(s=>s.name==='Niu Lai').hero,114);
  for(const image of sets.flatMap(s=>s.prints)){

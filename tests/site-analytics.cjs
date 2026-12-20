@@ -27,7 +27,7 @@ assert(!fs.readFileSync('dist/card-source.txt','utf8').includes('G-5DWLN5C08H'))
 for(const file of ['dist/index.html','dist/snowfall-christmas-cards/index.html','dist/privacy/index.html'])assert(/site-analytics\.[a-f0-9]+\.js/.test(fs.readFileSync(file,'utf8')));
 console.log('Site analytics OK · opt-in, withdrawal, GPC, event allowlist and sanitized URLs; no offline tracking');
 
-// Exercise both sides of the threshold, consent, QA links, and switching.
+// Exercise both sides of the threshold, consent, QA links, and assignment persistence.
 function hero(draw, {saved='yes',arm='',url='https://animatedxmascards.com/'}={}) {
  const ctx=start(saved,{url});
  const root={dataset:{},toggleAttribute:(k,v)=>{root.boxes=v},classList:{contains:()=>false},
@@ -54,8 +54,9 @@ assert(!single.root.boxes);
 single.act('single');single.act('single');
 assert.deepEqual(single.events(),['page_view','hero_single_view','hero_single_click']);
 const changed=hero(.8,{arm:'box'});
-changed.act('switch');changed.act('single');changed.act('switch');changed.act('pick');
-assert.deepEqual(changed.events(),['page_view','hero_box_view','hero_box_switch']);
+assert(changed.root.boxes);
+changed.act('pick');
+assert.deepEqual(changed.events(),['page_view','hero_box_view','hero_box_click','hero_box_pick']);
 for(const path of ['/?hero=single','/?preset=crush','/c/','#card=abc','/share/rabbit/']){
  const test=hero(.1,{url:new URL(path,'https://animatedxmascards.com/').href});
  test.act('single');test.act('pick');test.act('box_load_failed');test.act('box_2d_fallback');test.act('fallback');assert.deepEqual(test.events(),['page_view']);
@@ -68,7 +69,4 @@ assert.deepEqual(failed.events(),['page_view','hero_box_view','hero_box_load_fai
 const degraded=hero(.1);
 degraded.act('box_2d_fallback');degraded.act('box_2d_fallback');degraded.act('pick');
 assert.deepEqual(degraded.events(),['page_view','hero_box_view','hero_box_2d_fallback','hero_box_click','hero_box_pick']);
-const manualFailure=hero(.9);
-manualFailure.act('switch');manualFailure.act('box_load_failed');
-assert.deepEqual(manualFailure.events(),['page_view','hero_single_view','hero_single_switch','hero_box_load_failed']);
 console.log('Hero split OK: 50/50 threshold, sticky arm, consent, attribution and QA exclusions.');

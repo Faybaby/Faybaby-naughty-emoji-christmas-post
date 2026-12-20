@@ -168,31 +168,6 @@ html:has(#holiday-box[open]) {
     padding-inline: 10px;
   }
 }
-#screen-hero .box-links {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  justify-self: center;
-  position: relative;
-  z-index: 3;
-  width: max-content;
-  border-radius: 32px;
-  padding: 4px;
-  background: #092b28cc;
-  border: 1px solid #eac58277;
-  margin: 12px auto 0;
-}
-#screen-hero .box-links button {
-  min-height: 38px;
-  border-radius: 24px;
-  padding: 0 18px;
-  color: #ffefcf;
-  font: 600 14px system-ui;
-}
-#screen-hero .box-links button[aria-pressed='true'] {
-  color: #362311;
-  background: linear-gradient(#ffedbe, #edc580);
-}
 #screen-hero[data-boxes] :is(.mail, #btn-start),
 #screen-hero:not([data-boxes]) #collection-slot,
 #collection-slot .box-heading {
@@ -206,7 +181,7 @@ html:has(#holiday-box[open]) {
   color: #fff0ce;
 }
 #collection-slot .box-page {
-  grid-template-rows: 46px minmax(0, 1fr) 84px;
+  grid-template-rows: 46px minmax(0, 1fr) auto;
   padding: 0;
   min-height: 0;
 }
@@ -216,7 +191,8 @@ html:has(#holiday-box[open]) {
   min-width: 178px;
 }
 #collection-slot .box-nav {
-  min-height: 80px;
+  min-height: 0;
+  padding-top: 7px;
 }
 #collection-slot .box-nav p {
   font: 500 15px system-ui;
@@ -260,15 +236,6 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
   }
   #screen-hero .actions {
     grid-area: 2/1;
-  }
-  #screen-hero .box-links {
-    grid-area: 1/1;
-    align-self: end;
-    justify-self: start;
-    margin: 0 0 -66px;
-  }
-  #screen-hero .actions {
-    padding-top: 60px;
   }
   #collection-slot {
     grid-area: 1/2/3/3;
@@ -332,6 +299,7 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
  background:#102e29e0;color:#ffe3a8;border:1px solid #e7ba6666;border-radius:20px;
  padding:4px 9px;font:600 12px system-ui;
 }
+#collection-slot .box-nav p:empty{display:none}
 #collection-slot .box-nav p{font-size:14px}
 #collection-slot .box-grid.keyboard-only:not(:focus-within){
  clip-path:inset(50%);width:1px;height:1px;pointer-events:none;

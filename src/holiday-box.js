@@ -156,7 +156,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
           : revealed
             ? art[deals[series][chosen]].name
             : ready
-              ? full ? t('Set complete') : t('Tap a box or open the whole box')
+              ? full ? t('Set complete') : ''
               : phase === 'opening'
                 ? t('Opening box')
                 : '';

@@ -1,5 +1,3 @@
-// Original assignment is immutable. Only the first uninterrupted exposure
-// can count as a direct click. A user-initiated switch is a separate goal.
 function heroExperiment(root) {
   const arm = root.dataset.arm;
   const params = new URLSearchParams(location.search);
@@ -7,10 +5,11 @@ function heroExperiment(root) {
     (location.hash && location.hash !== '#card-maker');
   if (excluded) return () => {};
   const name = goal => 'hero_' + arm + '_' + goal;
-  let exposed = false, switched = false, acted = false, direct = false;
+  const surface = root.querySelector(arm === 'box' ? '#collection-slot' : '.mail');
+  let exposed = false, fellBack = false, acted = false, direct = false;
   function view() {
-    if (exposed || acted || switched || document.hidden || root.classList.contains('hidden')) return;
-    const rect = root.querySelector('.box-links').getBoundingClientRect();
+    if (exposed || acted || fellBack || document.hidden || root.classList.contains('hidden')) return;
+    const rect = surface.getBoundingClientRect();
     if (!rect.height || rect.bottom <= 0 || rect.top >= innerHeight) return;
     if (window.xmasMeasure?.(name('view'))) {
       exposed = true;
@@ -18,13 +17,13 @@ function heroExperiment(root) {
     }
   }
   const observer = new IntersectionObserver(view);
-  observer.observe(root.querySelector('.box-links'));
+  observer.observe(surface);
   document.addEventListener('visibilitychange', view);
   window.addEventListener('xmas-analytics-ready', view);
   return goal => {
     if (goal === 'fallback') {
       window.xmasMeasure?.('hero_box_load_failed');
-      switched = true;
+      fellBack = true;
       return;
     }
     if (goal === 'box_load_failed' || goal === 'box_2d_fallback') {
@@ -36,12 +35,7 @@ function heroExperiment(root) {
       return;
     }
     view();
-    if (goal === 'switch') {
-      if (!switched && exposed) window.xmasMeasure?.(name('switch'));
-      switched = true;
-      return;
-    }
-    if (acted || switched) return;
+    if (acted || fellBack) return;
     acted = true;
     if (!exposed || (arm === 'single') !== (goal === 'single')) return;
     direct = true;

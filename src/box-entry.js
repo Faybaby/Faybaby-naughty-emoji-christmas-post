@@ -1,4 +1,3 @@
-const collectionButton = byId('open-collection');
 function writeFromBox(index) {
   // Keep the exact print, even when several covers share one interior.
   scratchMode = false;
@@ -23,21 +22,12 @@ function writeFromBox(index) {
   snapshot.fromHero = true;
   snapshot.fromCollection = true;
 }
-const singleButton = byId('single-envelope'),
-  slot = byId('collection-slot');
+const slot = byId('collection-slot');
 let collection = null,
   loadingBoxes = false;
 function closeCollection() {
   collection?.();
   collection = null;
-}
-function switchCollection(show) {
-  screenHero.toggleAttribute('data-boxes', show);
-  collectionButton.setAttribute('aria-pressed', String(show));
-  singleButton.setAttribute('aria-pressed', String(!show));
-  if (show) showCollection();
-  else closeCollection();
-  restartHeroAuto();
 }
 async function showCollection() {
   if (
@@ -64,18 +54,11 @@ async function showCollection() {
   } catch (error) {
     console.warn(error);
     measureHero('fallback');
-    switchCollection(false);
+    screenHero.removeAttribute('data-boxes');
+    closeCollection();
+    restartHeroAuto();
     showToast(uiPhrase('Could not load the set.'));
   } finally {
     loadingBoxes = false;
   }
 }
-function selectHero(show) {
-  if (show === screenHero.hasAttribute('data-boxes')) return;
-  measureHero('switch');
-  switchCollection(show);
-}
-collectionButton.onclick = () => selectHero(true);
-singleButton.onclick = () => selectHero(false);
-collectionButton.setAttribute('aria-pressed',String(screenHero.hasAttribute('data-boxes')));
-singleButton.setAttribute('aria-pressed',String(!screenHero.hasAttribute('data-boxes')));
