@@ -160,7 +160,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     seriesName.textContent = seriesTitle();
     stage.setAttribute('aria-label', t('Box sets') + ' · ' + seriesName.textContent);
     use.textContent = t('Use this card');
-    take.querySelector('span').textContent = t('Open the whole box');
+    take.querySelector('span').textContent = t('Open All');
     mode(phase);
   }
   document.addEventListener('xmas-language-change', localize);
