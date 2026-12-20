@@ -101,3 +101,5 @@ Single draw|单抽|単品|Una tarjeta
 Open the whole box|打开整盒|セットを開ける|Abrir toda la caja
 Tap a sealed box to reveal its card|轻点未拆的小盒，揭晓里面的贺卡|箱をタップしてカードを開ける|Toca una caja cerrada para descubrir tu tarjeta
 Opened|已拆|開封済み|Abiertas
+Play carousel|播放轮播|スライドショーを再生|Reproducir carrusel
+Pause carousel|暂停轮播|スライドショーを一時停止|Pausar carrusel

@@ -70,3 +70,7 @@ const degraded=hero(.1);
 degraded.act('box_2d_fallback');degraded.act('box_2d_fallback');degraded.act('pick');
 assert.deepEqual(degraded.events(),['page_view','hero_box_view','hero_box_2d_fallback','hero_box_click','hero_box_pick']);
 console.log('Hero split OK: 50/50 threshold, sticky arm, consent, attribution and QA exclusions.');
+
+const rotated=hero(.8);
+rotated.act('slide_box');rotated.act('pick');rotated.act('edit');
+assert.deepEqual(rotated.events(),['page_view','hero_single_view','carousel_box_view','carousel_box_click']);

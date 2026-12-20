@@ -33,14 +33,13 @@ async function showCollection() {
   if (
     loadingBoxes ||
     collection ||
-    screenHero.classList.contains('hidden') ||
-    !screenHero.hasAttribute('data-boxes')
+    screenHero.classList.contains('hidden')
   )
     return;
   loadingBoxes = true;
   try {
     const { openCollection } = await import('BOX_MODULE');
-    if (!screenHero.classList.contains('hidden') && screenHero.hasAttribute('data-boxes')) {
+    if (!screenHero.classList.contains('hidden')) {
       collection = openCollection(
         slot,
         BOX_GROUPS,
@@ -56,9 +55,81 @@ async function showCollection() {
     measureHero('fallback');
     screenHero.removeAttribute('data-boxes');
     closeCollection();
+    stopHeroRotation();
     restartHeroAuto();
     showToast(uiPhrase('Could not load the set.'));
   } finally {
     loadingBoxes = false;
   }
 }
+
+// Keep one mounted tray so its shuffle, WebGL context and open slots survive rotations.
+function installHeroRotation() {
+  const mail = screenHero.querySelector('.mail');
+  const single = document.createElement('div');
+  single.id = 'single-slot';
+  mail.before(single);
+  single.append(mail, byId('btn-start'));
+  const controls = document.createElement('div');
+  controls.className = 'hero-pager';
+  controls.innerHTML = '<button type="button"></button><button type="button"></button><button type="button"></button>';
+  slot.before(controls);
+  const [envelope, boxes, toggle] = controls.children;
+  const forced = ['single','box'].includes(new URLSearchParams(location.search).get('hero'));
+  let paused = reduced.matches || forced, visible = false, timer, warm;
+  const showingBox = () => screenHero.hasAttribute('data-boxes');
+  function sync() {
+    envelope.setAttribute('aria-label', uiPhrase('Single draw'));
+    boxes.setAttribute('aria-label', uiPhrase('Box sets'));
+    envelope.setAttribute('aria-pressed', String(!showingBox()));
+    boxes.setAttribute('aria-pressed', String(showingBox()));
+    toggle.setAttribute('aria-label', uiPhrase(paused ? 'Play carousel' : 'Pause carousel'));
+    toggle.dataset.paused = String(paused);
+  }
+  function schedule() {
+    clearTimeout(timer);
+    clearTimeout(warm);
+    sync();
+    if (paused || !visible || document.hidden || screenHero.classList.contains('hidden')) return;
+    if (!showingBox() && !collection) warm = setTimeout(showCollection, 7000);
+    timer = setTimeout(() => {
+      if (document.querySelector('dialog[open]') || isUnboxing || heroPairAnimating ||
+          pickedHeroCard !== null || mail.matches('.drawing') || document.hidden) return schedule();
+      if (!showingBox() && !slot.querySelector('#take-set:not([hidden])')) {
+        if (!collection && !loadingBoxes) showCollection();
+        return schedule();
+      }
+      display(!showingBox());
+    }, 10000);
+  }
+  function display(box) {
+    screenHero.toggleAttribute('data-boxes', box);
+    if (box) showCollection();
+    restartHeroAuto();
+    measureHero(box ? 'slide_box' : 'slide_single');
+    schedule();
+  }
+  function pause() {
+    paused = true;
+    schedule();
+  }
+  for (const panel of [slot, single]) {
+    panel.addEventListener('pointerdown', pause, true);
+    panel.addEventListener('focusin', pause);
+    panel.addEventListener('click', pause, true);
+  }
+  envelope.onclick = () => { paused = true; display(false); };
+  boxes.onclick = () => { paused = true; display(true); };
+  toggle.onclick = () => { paused = !paused; schedule(); };
+  reduced.addEventListener?.('change', () => { if (reduced.matches) pause(); });
+  document.addEventListener('visibilitychange', schedule);
+  document.addEventListener('xmas-language-change', sync);
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  });
+  observer.observe(screenHero);
+  sync();
+  return pause;
+}
+const stopHeroRotation = installHeroRotation();

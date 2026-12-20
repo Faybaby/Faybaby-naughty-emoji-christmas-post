@@ -5,6 +5,7 @@ function heroExperiment(root) {
     (location.hash && location.hash !== '#card-maker');
   if (excluded) return () => {};
   const name = goal => 'hero_' + arm + '_' + goal;
+  let current = arm, rotated = false;
   const surface = root.querySelector(arm === 'box' ? '#collection-slot' : '.mail');
   let exposed = false, fellBack = false, acted = false, direct = false;
   function view() {
@@ -21,6 +22,14 @@ function heroExperiment(root) {
   document.addEventListener('visibilitychange', view);
   window.addEventListener('xmas-analytics-ready', view);
   return goal => {
+    if (goal === 'slide_box' || goal === 'slide_single') {
+      const next = goal.slice(6);
+      if (next === current || fellBack) return;
+      rotated = true;
+      current = next;
+      if (exposed) window.xmasMeasure?.('carousel_'+current+'_view');
+      return;
+    }
     if (goal === 'fallback') {
       window.xmasMeasure?.('hero_box_load_failed');
       fellBack = true;
@@ -35,6 +44,10 @@ function heroExperiment(root) {
       return;
     }
     view();
+    if (rotated) {
+      if (exposed && !fellBack) window.xmasMeasure?.('carousel_'+current+'_click');
+      return;
+    }
     if (acted || fellBack) return;
     acted = true;
     if (!exposed || (arm === 'single') !== (goal === 'single')) return;

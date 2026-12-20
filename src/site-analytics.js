@@ -8,7 +8,8 @@
  const fields={page_location:page,page_referrer:from,page_title:'Animated Xmas Cards',send_to:id};
  const allowed=new Set(['card_start','card_link_copied','card_reveal_complete']);
  for(const arm of ['box','single']){
-  for(const goal of ['view','click','switch','edit'])allowed.add('hero_'+arm+'_'+goal);
+  for(const goal of ['view','click'])allowed.add('carousel_'+arm+'_'+goal);
+  for(const goal of ['view','click','edit'])allowed.add('hero_'+arm+'_'+goal);
  }
  allowed.add('hero_box_pick');allowed.add('hero_box_set');
  allowed.add('hero_box_load_failed');allowed.add('hero_box_2d_fallback');
