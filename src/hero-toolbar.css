@@ -54,8 +54,8 @@ html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){
  display:inline-flex;align-items:center;justify-content:center;
  padding-inline:3.32em 1.08em;
  border:0;border-radius:12px;color:#fff9ec;
- background:linear-gradient(175deg,#bb3043 0%,#a72036 55%,#94192e 100%);
- box-shadow:inset 0 1px 1px #ffc6b373,inset 0 -2px 0 #640d226b,0 5px 12px -5px #18050b80;
+ background:linear-gradient(175deg,#c64132 0%,#bd3b2d 55%,#ae3327 100%);
+ box-shadow:inset 0 1px 1px #ffc6b373,inset 0 -2px 0 #6b1a136b,0 5px 12px -5px #1a090680;
  font-weight:650;letter-spacing:.012em;line-height:1.3;
  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease
 }
@@ -78,7 +78,7 @@ html body #screen-hero:not(.hidden) :is(#btn-start,#take-set) svg{display:none}
  html body #screen-hero:not(.hidden) :is(#btn-start,#take-set):hover{filter:brightness(1.08)}
 }
 html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set):active{
- box-shadow:inset 0 2px 4px #58091870,0 1px 3px #21070b44
+ box-shadow:inset 0 2px 4px #61161070,0 1px 3px #240b0744
 }
 @media(prefers-reduced-motion:no-preference){
  html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set):active{transform:translateY(2px)}
