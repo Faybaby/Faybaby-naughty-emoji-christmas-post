@@ -95,7 +95,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     use = el('[data-use]');
 
   take.prepend(document.querySelector('#btn-start svg').cloneNode(true));
-  const removeAction = placeHeroAction(take, take.parentElement);
+  const removeAction = placeHeroAction(take);
   const gallery = document.createElement('dialog');
   gallery.id = 'whole-set';
   gallery.setAttribute('aria-labelledby','whole-set-title');

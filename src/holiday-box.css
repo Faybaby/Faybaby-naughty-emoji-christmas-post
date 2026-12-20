@@ -249,7 +249,7 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
 }
 @media (min-width: 801px) {
   #screen-hero {
-    --hero-art-height: clamp(340px, min(56dvh, 42vw), 600px);
+    --hero-art-height: clamp(340px, min(62dvh, 46vw), 660px);
   }
   #screen-hero .actions :is(#btn-start,#take-set) {
     order: -2;
@@ -276,14 +276,11 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
   }
 }
 @media (max-width: 800px) {
-  #screen-hero .intro h1 {
-    font-size: min(10vw, 5.6svh);
-  }
   #screen-hero .actions {
     margin-top: 7px;
   }
   #single-slot, #collection-slot {
-    height: clamp(358px, 54svh, 600px);
+    height: clamp(260px, min(48svh, 105vw), 545px);
   }
 }
 
@@ -304,21 +301,6 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
   width: auto;
   object-fit: contain;
 }
-@media (max-width: 800px) {
-  #screen-hero:not(.hidden) {
-    padding-top: 70px;
-  }
-  #screen-hero .intro small {
-    display: none;
-  }
-}
-#collection-slot #take-set {
- position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
- padding:12px 18px;min-height:53px;min-width:211px;font:600 16px/1.2 system-ui;
-}
-#collection-slot #take-set::before,#collection-slot #take-set::after{
- position:absolute;pointer-events:none;
-}
 #collection-slot .box-nav p:empty{display:none}
 #collection-slot .box-nav p{font-size:14px}
 #collection-slot .box-grid.keyboard-only:not(:focus-within){
@@ -327,7 +309,6 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
 #collection-slot .box-grid.keyboard-only:focus-within{z-index:2;background:#103832}
 #collection-slot .box-nav:has([data-back]:not([hidden])){display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 #collection-slot .box-nav:has([data-back]:not([hidden])) p{width:100%;margin:0}
-#collection-slot .box-nav:has([data-back]:not([hidden])) #take-set{min-width:0}
 html:has(#whole-set[open]){overflow:hidden}
 #whole-set{
  width:min(94vw,620px);max-height:92dvh;overflow:auto;margin:auto;
@@ -361,7 +342,7 @@ html:has(#whole-set[open]){overflow:hidden}
   margin: 0;
   font-size: min(3.55cqw, 3.55cqh, 22px);
 }
-#single-slot #btn-start {grid-area:2/1}
+
 #screen-hero .hero-pager {
   display:flex;
   align-items:center;
@@ -390,4 +371,12 @@ html[data-xmas-theme=day] #screen-hero .hero-pager {color:#194739}
 @media(prefers-reduced-motion:no-preference){
   #single-slot,#collection-slot {animation:hero-arrive .45s ease-out}
   @keyframes hero-arrive {from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+}
+
+/* Fine gilt postmark behind the product, outside the WebGL hit targets. */
+#screen-hero :is(#collection-slot,#single-slot){
+ background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cg fill='none' stroke='%23c29044'%3E%3Ccircle cx='250' cy='250' r='220' opacity='.36'/%3E%3Ccircle cx='250' cy='250' r='231' stroke-width='2' stroke-dasharray='1 7' opacity='.55'/%3E%3C/g%3E%3Cpath id='s' fill='%23d7a452' d='M0-16Q1-1 11 0Q1 1 0 16Q-1 1-11 0Q-1-1 0-16' transform='translate(42 178)'/%3E%3Cuse href='%23s' x='416' y='144'/%3E%3Cuse href='%23s' transform='translate(414 14) scale(.58)'/%3E%3Cuse href='%23s' transform='translate(31 236) scale(.62)'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media(max-width:800px){
+ #screen-hero :is(#collection-slot,#single-slot){background-position:center;background-size:auto min(94vw,45svh)}
 }

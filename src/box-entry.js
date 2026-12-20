@@ -71,7 +71,7 @@ function installHeroRotation() {
   single.id = 'single-slot';
   mail.before(single);
   single.append(mail);
-  placeHeroAction(byId('btn-start'), single);
+  placeHeroAction(byId('btn-start'));
   const controls = document.createElement('div');
   controls.className = 'hero-pager';
   controls.innerHTML = '<button type="button"></button><button type="button"></button><button type="button"></button>';
@@ -137,18 +137,8 @@ function installHeroRotation() {
   return pause;
 }
 // Move the original control, keeping its listeners, translation and accessible name.
-function placeHeroAction(button, mobileParent) {
-  const wide = matchMedia('(min-width: 801px)');
-  const actions = screenHero.querySelector('.actions');
-  function position() {
-    if (wide.matches) actions.append(button);
-    else mobileParent.append(button);
-  }
-  position();
-  wide.addEventListener('change', position);
-  return () => {
-    wide.removeEventListener('change', position);
-    button.remove();
-  };
+function placeHeroAction(button) {
+  screenHero.querySelector('.actions').prepend(button);
+  return () => button.remove();
 }
 const stopHeroRotation = installHeroRotation();

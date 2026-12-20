@@ -55,17 +55,11 @@ function run({ forced = '', reduced = false, ready = true } = {}) {
   return {tick,root,slot,doc,m,events,controls,wide,actions,cta,box:()=>root.hasAttribute('data-boxes')};
 }
 const responsive=run();
-const single=responsive.cta.parentNode;
-assert.equal(single.id, 'single-slot');
-responsive.wide.matches=true;
-responsive.wide.handlers.change();
 assert.equal(responsive.cta.parentNode,responsive.actions);
 responsive.actions.handlers.pointerdown();
 responsive.tick(7000);
 assert.equal(responsive.box(),false);
-responsive.wide.matches=false;
-responsive.wide.handlers.change();
-assert.equal(responsive.cta.parentNode,single);
+assert.equal(responsive.cta.parentNode,responsive.actions);
 const first=run();
 first.tick(5999); assert.equal(first.box(),false);
 first.tick(1); assert.equal(first.box(),true);

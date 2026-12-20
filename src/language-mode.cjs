@@ -23,7 +23,7 @@ Winter|冬日|冬|Invierno
 Niu Lai|牛来|ニウライ|Niu Lai
 Nailong|奶龙|ナイロン|Nailong
 Select a matching set|选择配套贺卡|セットを選ぶ|Elige un conjunto
-Christmas Blind Box · North Pole Post|圣诞盲盒 · 北极邮局|クリスマス福袋 · 北極郵便局|Caja sorpresa · Correo del Polo Norte
+North Pole Post|圣诞盲盒 · 北极邮局|クリスマス福袋 · 北極郵便局|Caja sorpresa · Correo del Polo Norte
 Free Animated|免费的动画|無料の|Tarjetas animadas
 Christmas Cards|圣诞贺卡|クリスマスカード|de Navidad gratis
 Open a surprise envelope and solve an emoji clue to reveal the message.|打开惊喜信封，猜表情线索，揭晓祝福。|サプライズの封筒を開き、絵文字のヒントからメッセージを当てましょう。|Abre el sobre sorpresa y descifra la pista de emojis para descubrir el mensaje.
