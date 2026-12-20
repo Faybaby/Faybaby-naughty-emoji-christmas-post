@@ -187,6 +187,9 @@ html:has(#holiday-box[open]) {
     padding-inline: 10px;
   }
 }
+#screen-hero[data-boxes] #btn-start,
+#screen-hero:not([data-boxes]) #take-set,
+#screen-hero #take-set[hidden],
 #screen-hero[data-boxes] #single-slot,
 #screen-hero:not([data-boxes]) #collection-slot,
 #collection-slot .box-heading {
@@ -194,7 +197,7 @@ html:has(#holiday-box[open]) {
 }
 #single-slot, #collection-slot {
   width: 100%;
-  height: clamp(420px, 67dvh, 720px);
+  height: var(--hero-art-height);
   align-self: center;
   justify-self: center;
   color: #fff0ce;
@@ -245,6 +248,23 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
   border-color: #17372a55;
 }
 @media (min-width: 801px) {
+  #screen-hero {
+    --hero-art-height: clamp(340px, min(56dvh, 42vw), 600px);
+  }
+  #screen-hero .actions :is(#btn-start,#take-set) {
+    order: -2;
+    margin: 0;
+    min-width: clamp(192px,17.5vw,240px);
+    min-height: clamp(54px,4.45vw,64px);
+    padding: 12px 20px;
+    cursor: pointer;
+  }
+  #screen-hero .actions #take-set {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font: 600 16px/1.25 system-ui;
+  }
   #screen-hero .intro {
     grid-area: 1/1;
   }
@@ -348,7 +368,7 @@ html:has(#whole-set[open]){overflow:hidden}
   grid-area: 1/1;
   justify-self: center;
   margin: 0;
-  font-size: min(3.55cqw, 3cqh, 22px);
+  font-size: min(3.55cqw, 3.55cqh, 22px);
 }
 #single-slot #btn-start {grid-area:2/1}
 #screen-hero .hero-pager {
@@ -359,7 +379,7 @@ html:has(#whole-set[open]){overflow:hidden}
   grid-area:1/2/3/3;
   justify-self:center;
   align-self:center;
-  transform:translateY(calc(clamp(420px,67dvh,720px) / 2 + 22px));
+  transform:translateY(calc(var(--hero-art-height) / 2 + 10px));
   z-index:1;
 }
 html[data-xmas-theme=day] #screen-hero .hero-pager {color:#194739}

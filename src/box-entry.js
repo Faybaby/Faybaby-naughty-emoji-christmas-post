@@ -48,6 +48,7 @@ async function showCollection() {
         writeFromBox,
         reduced,
         measureHero,
+        placeHeroAction,
       );
     }
   } catch (error) {
@@ -69,7 +70,8 @@ function installHeroRotation() {
   const single = document.createElement('div');
   single.id = 'single-slot';
   mail.before(single);
-  single.append(mail, byId('btn-start'));
+  single.append(mail);
+  placeHeroAction(byId('btn-start'), single);
   const controls = document.createElement('div');
   controls.className = 'hero-pager';
   controls.innerHTML = '<button type="button"></button><button type="button"></button><button type="button"></button>';
@@ -96,7 +98,7 @@ function installHeroRotation() {
       if (document.querySelector('dialog[open]') || isUnboxing || heroPairAnimating ||
           pickedHeroCard !== null || mail.matches('.drawing') || document.hidden ||
           !visible || screenHero.classList.contains('hidden')) return schedule();
-      if (!showingBox() && !slot.querySelector('#take-set:not([hidden])')) {
+      if (!showingBox() && !screenHero.querySelector('#take-set:not([hidden])')) {
         if (!collection && !loadingBoxes) showCollection();
         // On slow networks, leave the envelope up until the tray is playable.
         return schedule(500);
@@ -115,7 +117,7 @@ function installHeroRotation() {
     paused = true;
     schedule();
   }
-  for (const panel of [slot, single]) {
+  for (const panel of [slot, single, screenHero.querySelector('.actions')]) {
     panel.addEventListener('pointerdown', pause, true);
     panel.addEventListener('focusin', pause);
     panel.addEventListener('click', pause, true);
@@ -133,5 +135,20 @@ function installHeroRotation() {
   observer.observe(screenHero);
   sync();
   return pause;
+}
+// Move the original control, keeping its listeners, translation and accessible name.
+function placeHeroAction(button, mobileParent) {
+  const wide = matchMedia('(min-width: 801px)');
+  const actions = screenHero.querySelector('.actions');
+  function position() {
+    if (wide.matches) actions.prepend(button);
+    else mobileParent.append(button);
+  }
+  position();
+  wide.addEventListener('change', position);
+  return () => {
+    wide.removeEventListener('change', position);
+    button.remove();
+  };
 }
 const stopHeroRotation = installHeroRotation();

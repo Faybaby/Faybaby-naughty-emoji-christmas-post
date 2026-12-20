@@ -65,7 +65,7 @@ function installSeriesGesture(stage, canSwitch, change) {
   return () => events.abort();
 }
 
-export function openCollection(slot, groups, art, t, edit, motion, measure) {
+export function openCollection(slot, groups, art, t, edit, motion, measure, placeHeroAction) {
   let keyArt;
   const dialog = document.createElement('dialog');
   dialog.id = 'holiday-box';
@@ -95,6 +95,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     use = el('[data-use]');
 
   take.prepend(document.querySelector('#btn-start svg').cloneNode(true));
+  const removeAction = placeHeroAction(take, take.parentElement);
   const gallery = document.createElement('dialog');
   gallery.id = 'whole-set';
   gallery.setAttribute('aria-labelledby','whole-set-title');
@@ -363,6 +364,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
   load();
   localize();
   return () => {
+    removeAction();
     removeGesture();
     document.removeEventListener('xmas-language-change', localize);
     dispose();

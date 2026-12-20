@@ -12,11 +12,15 @@ function run({ forced = '', reduced = false, ready = true } = {}) {
     hasAttribute(k) { return this.attrs.has(k); },
     toggleAttribute(k,on) { if (on) this.attrs.set(k, ''); else this.attrs.delete(k); },
     addEventListener(k,cb) { this.handlers[k] = cb; },
-    append() {}, before() {}, matches() { return false; }
+    append(child) { child.parentNode=this; },
+    prepend(child) { child.parentNode=this; },
+    before() {}, matches() { return false; }
   });
   const root = node(), slot = node(), mail = node(), cta = node(), controls = node();
+  const actions=node(), wide=node();
+  wide.matches=false;
   controls.children = [node(),node(),node()];
-  root.querySelector = () => mail;
+  root.querySelector = selector => selector === '.actions' ? actions : selector.startsWith('#take-set') ? slot.querySelector() : mail;
   const m = { ready, modal: false };
   root.classList = { contains: () => false };
   slot.querySelector = () => m.ready ? {} : null;
@@ -26,7 +30,7 @@ function run({ forced = '', reduced = false, ready = true } = {}) {
   doc.createElement = () => doc.calls++ ? controls : node();
   doc.calls = 0;
   const ctx = {
-    screenHero: root, slot, document:doc, URLSearchParams,
+    matchMedia:()=>wide, screenHero: root, slot, document:doc, URLSearchParams,
     location:{search: forced && '?hero=' + forced}, uiPhrase:s=>s,
     byId:()=>cta, reduced:{matches:reduced}, collection:null, loadingBoxes:false,
     showCollection(){ events.push('load'); },
@@ -48,8 +52,20 @@ function run({ forced = '', reduced = false, ready = true } = {}) {
   };
   vm.runInNewContext('function installHeroRotation()'+source,ctx);
   observing([{isIntersecting:true}]);
-  return {tick,root,slot,doc,m,events,controls,box:()=>root.hasAttribute('data-boxes')};
+  return {tick,root,slot,doc,m,events,controls,wide,actions,cta,box:()=>root.hasAttribute('data-boxes')};
 }
+const responsive=run();
+const single=responsive.cta.parentNode;
+assert.equal(single.id, 'single-slot');
+responsive.wide.matches=true;
+responsive.wide.handlers.change();
+assert.equal(responsive.cta.parentNode,responsive.actions);
+responsive.actions.handlers.pointerdown();
+responsive.tick(7000);
+assert.equal(responsive.box(),false);
+responsive.wide.matches=false;
+responsive.wide.handlers.change();
+assert.equal(responsive.cta.parentNode,single);
 const first=run();
 first.tick(5999); assert.equal(first.box(),false);
 first.tick(1); assert.equal(first.box(),true);
