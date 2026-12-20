@@ -86,21 +86,23 @@ function installHeroRotation() {
     toggle.setAttribute('aria-label', uiPhrase(paused ? 'Play carousel' : 'Pause carousel'));
     toggle.dataset.paused = String(paused);
   }
-  function schedule() {
+  function schedule(delay = 6000) {
     clearTimeout(timer);
     clearTimeout(warm);
     sync();
     if (paused || !visible || document.hidden || screenHero.classList.contains('hidden')) return;
-    if (!showingBox() && !collection) warm = setTimeout(showCollection, 7000);
+    if (!showingBox() && !collection) warm = setTimeout(showCollection, Math.min(1500, delay));
     timer = setTimeout(() => {
       if (document.querySelector('dialog[open]') || isUnboxing || heroPairAnimating ||
-          pickedHeroCard !== null || mail.matches('.drawing') || document.hidden) return schedule();
+          pickedHeroCard !== null || mail.matches('.drawing') || document.hidden ||
+          !visible || screenHero.classList.contains('hidden')) return schedule();
       if (!showingBox() && !slot.querySelector('#take-set:not([hidden])')) {
         if (!collection && !loadingBoxes) showCollection();
-        return schedule();
+        // On slow networks, leave the envelope up until the tray is playable.
+        return schedule(500);
       }
       display(!showingBox());
-    }, 10000);
+    }, delay);
   }
   function display(box) {
     screenHero.toggleAttribute('data-boxes', box);
@@ -122,7 +124,7 @@ function installHeroRotation() {
   boxes.onclick = () => { paused = true; display(true); };
   toggle.onclick = () => { paused = !paused; schedule(); };
   reduced.addEventListener?.('change', () => { if (reduced.matches) pause(); });
-  document.addEventListener('visibilitychange', schedule);
+  document.addEventListener('visibilitychange', () => schedule());
   document.addEventListener('xmas-language-change', sync);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

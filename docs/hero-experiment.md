@@ -27,4 +27,4 @@
 
 ## 轮播后的统计
 
-首屏仍随机分配。首次自动或手动切换前的点击归入原分组。切换后，按展示的玩法分别记录 carousel_box_view、carousel_box_click、carousel_single_view 和 carousel_single_click，即使回到初始玩法也一样。每种事件每页最多一次。轮播组和首屏组的展示时长不同，请分开比较。首次曝光未获得统计授权时不追溯轮播数据。
+首屏仍随机分配。首页在视野内且未操作时，信封和套盒每 6 秒轮换；套盒没加载好时先保留信封。首次自动或手动切换前的点击归入原分组。切换后，按展示的玩法分别记录 carousel_box_view、carousel_box_click、carousel_single_view 和 carousel_single_click，即使回到初始玩法也一样。每种事件每页最多一次。轮播组和首屏组的展示时长不同，请分开比较。首次曝光未获得统计授权时不追溯轮播数据。
