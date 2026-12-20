@@ -528,7 +528,11 @@ let nScript=0;
 site=site.replace(/<script>([\s\S]*?)<\/script>/g,(tag,js)=>js.length<900?tag:'<script defer src="'+writeHash('card-'+ ++nScript,'js',js)+'"></script>');
 site=site.replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');
 assert(Buffer.byteLength(site)<100*1024,'Hosted HTML size: '+Buffer.byteLength(site));
-fs.writeFileSync(output+'index.html',site);
+// The public homepage advertises a single stable PNG favicon to search crawlers.
+const homepageWithPngFavicon=site.replace(/<link rel="icon" href="\/favicon\.(?:svg|ico)"[^>]*>/g,'');
+assert.equal((homepageWithPngFavicon.match(/<link rel="icon"[^>]*>/g)||[]).length,1,'Expected a single homepage favicon');
+assert(homepageWithPngFavicon.includes('<link rel="icon" href="/favicon-96x96.png"'),'Expected the homepage PNG favicon');
+fs.writeFileSync(output+'index.html',homepageWithPngFavicon);
 snowfall.build(output,{writeHash,hostedMusic,guideFont});
 // Only indexable landing pages get preview permission. Preserve the real 404's noindex.
 for(const file of [...indexed.map(({path:route})=>output+route.slice(1)+'index.html'),errorFile]){
