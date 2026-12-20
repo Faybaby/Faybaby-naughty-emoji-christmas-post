@@ -294,11 +294,6 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
 #collection-slot #take-set::before,#collection-slot #take-set::after{
  position:absolute;pointer-events:none;
 }
-.box-count{
- position:absolute;top:3px;right:6px;z-index:1;pointer-events:none;
- background:#102e29e0;color:#ffe3a8;border:1px solid #e7ba6666;border-radius:20px;
- padding:4px 9px;font:600 12px system-ui;
-}
 #collection-slot .box-nav p:empty{display:none}
 #collection-slot .box-nav p{font-size:14px}
 #collection-slot .box-grid.keyboard-only:not(:focus-within){

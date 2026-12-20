@@ -32,7 +32,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
   dialog.innerHTML = `<div class="box-page">
  <div class="box-heading"><button data-close>×</button><small>✦　 NORTH POLE POST　 ✦</small></div>
  <div class="box-series"><button data-prev>‹</button><h2></h2><button data-next>›</button></div>
- <div class="box-stage"><span class="box-count"></span><canvas aria-hidden="true"></canvas><div class="box-grid"></div><img alt="" hidden></div>
+ <div class="box-stage"><canvas aria-hidden="true"></canvas><div class="box-grid"></div><img alt="" hidden></div>
  <div class="box-nav"><p role="status"></p><button id="take-set" type="button"><span></span></button><div class="box-buttons"><button data-back></button><button data-use></button></div></div>
  </div>`;
   const page = dialog.firstElementChild;
@@ -44,7 +44,6 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
     grid = el('.box-grid'),
     image = el('img'),
     status = el('p'),
-    count = el('.box-count'),
     take = el('#take-set'),
     back = el('[data-back]'),
     use = el('[data-use]');
@@ -140,9 +139,6 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
       full = opened[series].size === size;
     prev.disabled = next.disabled = !ready && phase !== 'failed';
     take.hidden = !ready;
-    count.hidden = !ready;
-    count.textContent = opened[series].size + ' / ' + size;
-    count.setAttribute('aria-label', t('Opened') + ' ' + count.textContent);
     back.hidden = !revealed && phase !== 'opening' && phase !== 'failed' && !(ready && full);
     back.textContent = t(
       phase === 'failed' ? 'Retry' : phase === 'opening' ? 'Skip' : ready && full ? 'Reset set' : 'Back to box',
