@@ -491,7 +491,7 @@
           "source": "proposed",
           "component": "native video player",
           "within": {
-            "start": "<figure><video",
+            "start": "<figure><div class=\"watch-frame\"><video",
             "end": "</figure>",
             "answer": "/gameplay/box-demo-clear.mp4"
           }

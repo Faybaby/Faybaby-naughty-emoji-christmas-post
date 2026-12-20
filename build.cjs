@@ -423,6 +423,24 @@ const writeHash=(name,ext,data)=>{
  const file='assets/'+name+'.'+hash+'.'+ext;fs.mkdirSync(output+'assets',{recursive:true});
  fs.writeFileSync(output+file,data);return '/'+file;
 };
+// Reuse the published three-print rows, never the homepage-only extras.
+const boxGroups=[[47,48],[52,44],[127,130]].map(([first,second])=>{
+ const group=[first,second].flatMap(image=>{
+  const row=heroCoverImageGroups.findIndex(ids=>ids[0]===image&&(image!==127||ids[1]===135));
+  assert(row>=0);
+  return heroCoverGroups[row];
+ });
+ assert(group.length===6&&new Set(group).size===6&&group.every(id=>pairs[id]));
+ return group;
+});
+const boxModule=writeHash('holiday-box','js',read('box-scene.js')+'\n'+read('holiday-box.js'));
+const boxLink='<div class="box-links"><button id="open-collection" type="button" aria-pressed="true">Box sets</button><button id="single-envelope" type="button" aria-pressed="false">Single draw</button></div>';
+site=site.replace('<div class="mail">',boxLink+'<div id="collection-slot"></div><div class="mail">')
+ .replace('<section id="screen-hero" class="screen-enter">','<section id="screen-hero" class="screen-enter" data-boxes>')
+ .replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n if(name!=="hero")closeCollection();else if(screenHero.hasAttribute("data-boxes"))setTimeout(showCollection,0);')
+ .replace('</head>',()=>'<style>'+read('holiday-box.css')+'</style></head>')
+ .replace(initCTA,()=>initCTA+'\n'+read('box-entry.js').replace('BOX_MODULE',boxModule).replace('BOX_GROUPS',json(boxGroups)));
+assert(site.includes('id="open-collection"')&&site.includes(boxModule));
 fs.writeFileSync(output+'site.webmanifest',JSON.stringify({
  name:'Animated Xmas Cards',short_name:'Animated Xmas Cards',start_url:'/',display:'standalone',
  theme_color:'#102d27',background_color:'#102d27',
@@ -492,7 +510,7 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
 }
 const snowfall=require('./src/snowfall.cjs');
 const indexed=[
- {path:'/',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,116,119]},
+ {path:'/',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,115,119]},
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
  {path:watchPilot.path,watch:true},
@@ -529,10 +547,10 @@ site=site.replace(/<script>([\s\S]*?)<\/script>/g,(tag,js)=>js.length<900?tag:'<
 site=site.replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');
 assert(Buffer.byteLength(site)<100*1024,'Hosted HTML size: '+Buffer.byteLength(site));
 // The public homepage advertises a single stable PNG favicon to search crawlers.
-const homepageWithPngFavicon=site.replace(/<link rel="icon" href="\/favicon\.(?:svg|ico)"[^>]*>/g,'');
-assert.equal((homepageWithPngFavicon.match(/<link rel="icon"[^>]*>/g)||[]).length,1,'Expected a single homepage favicon');
-assert(homepageWithPngFavicon.includes('<link rel="icon" href="/favicon-96x96.png"'),'Expected the homepage PNG favicon');
-fs.writeFileSync(output+'index.html',homepageWithPngFavicon);
+const homeIconHead=iconHead.replace(/<link rel="icon" href="\/favicon\.(?:svg|ico)"[^>]*>/g,'');
+assert.equal((homeIconHead.match(/<link rel="icon"[^>]*>/g)||[]).length,1,'Expected a single homepage favicon');
+assert(homeIconHead.includes('<link rel="icon" href="/favicon-96x96.png"'),'Expected the homepage PNG favicon');
+fs.writeFileSync(output+'index.html',site);
 snowfall.build(output,{writeHash,hostedMusic,guideFont});
 // Only indexable landing pages get preview permission. Preserve the real 404's noindex.
 for(const file of [...indexed.map(({path:route})=>output+route.slice(1)+'index.html'),errorFile]){
@@ -540,7 +558,8 @@ for(const file of [...indexed.map(({path:route})=>output+route.slice(1)+'index.h
  const preview=file===errorFile?'':'<meta name="robots" content="index, follow, max-image-preview:large">';
  assert(!/<link rel="(?:icon|manifest|apple-touch-icon)"/.test(html),file);
  assert.equal(/<meta name="robots"/.test(html),!preview,file);
- const withIcons=html.replace(/(<meta charset=[^>]+>)/i,'$1'+iconHead+preview);
+ const icons=file===output+'index.html'?homeIconHead:iconHead;
+ const withIcons=html.replace(/(<meta charset=[^>]+>)/i,'$1'+icons+preview);
  assert.notEqual(withIcons,html,file);
  fs.writeFileSync(file,withIcons);
 }

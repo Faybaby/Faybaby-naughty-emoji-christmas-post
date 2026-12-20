@@ -85,3 +85,16 @@ Stamp|邮票|切手|Sello
 Text|文字|文字|Texto
 Emoji|表情|絵文字|Emoji
 Photo|照片|写真|Foto
+Box sets|端盒|ボックスセット|Colecciones
+Previous series|上一系列|前のシリーズ|Serie anterior
+Next series|下一系列|次のシリーズ|Serie siguiente
+Use this card|用这张写卡|このカードで書く|Usar tarjeta
+Back to box|回到整盒|箱に戻る|Volver a la caja
+Reset set|重新装盒|リセット|Reiniciar
+Set complete|已全部拆开|全部開封済み|Serie completa
+Opening box|正在拆盒|開封中|Abriendo caja
+Pick a box|选一盒拆开|箱を選ぶ|Elige una caja
+Could not load the set.|暂时无法加载这套卡片。|読み込めませんでした。|No se pudo cargar la serie.
+Retry|重试|再試行|Reintentar
+Loading…|加载中…|読み込み中…|Cargando…
+Single draw|单抽|単品|Una tarjeta

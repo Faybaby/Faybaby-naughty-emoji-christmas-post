@@ -981,7 +981,7 @@ const heroAutoDelay=6000;
 let heroAutoTimer=null,heroAutoMail=null,heroAutoMotion=null,heroAutoHover=false,heroAutoTouch=false;
 function heroAutoAllowed(){
  return heroAutoMail&&heroCoversActive&&!document.hidden&&!heroAutoMotion?.matches&&
-  !heroAutoHover&&!heroAutoTouch&&!heroAutoMail.matches(':focus-visible, :has(:focus-visible), .drawing');
+  !heroAutoHover&&!heroAutoTouch&&!heroAutoMail.matches(':focus-visible, :has(:focus-visible), .drawing, [data-boxes] .mail');
 }
 function restartHeroAuto(){
  clearTimeout(heroAutoTimer);heroAutoTimer=null;
@@ -1364,6 +1364,14 @@ function renderResult(opening=false) {
         if(!snapshot)return applyTemplate(role,list[idx%list.length],updateSign);
         if(!syncDraft()){roleSelect.value=state.role;return}
         const {sender,message,rich,emojis,role:oldRole}=state;
+        // A recipient change on a boxed print must not draw another design.
+        if(updateSign&&snapshot.fromCollection){
+         state.role=role.key;
+         if(sender===ROLES[oldRole].defaultSign)state.sender=role.defaultSign;
+         state.templateIdx=0;
+         renderResult();paintDraft();renderBuilder();updateBookTools();
+         return;
+        }
         const keep=updateSign&&!matchedMessages.has(message)&&!templatesFor(ROLES[oldRole]).some(t=>t.message===message);
         applyTemplate(role,list[idx%list.length],updateSign&&sender===ROLES[oldRole].defaultSign);
         if(keep)Object.assign(state,{message,emojis,rich,ref:''});

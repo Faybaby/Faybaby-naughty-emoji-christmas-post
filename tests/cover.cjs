@@ -32,7 +32,7 @@ for(const src of [main,raw]){
  let openedWithSound=0;
  const ctx=vm.createContext({xmasSfx:{play(kind,event){assert.equal(kind,"envelope");assert(event.isTrusted);openedWithSound++}},document,window:{addEventListener(){}},state:{role:'bestie'},design:10,ROLE_KEYS:['bestie'],isUnboxing:false,unboxOverlay:element('overlay'),Image:class {},performance:{now:()=>clock},
  requestAnimationFrame:f=>{frames.set(++no,f);return no},cancelAnimationFrame:j=>frames.delete(j)});
- vm.runInContext(src.slice(src.indexOf('const coverNames='),src.indexOf('const stampTitles='))+src.slice(src.indexOf('function coverHue('),src.indexOf('function openScene('))+';this.present=showCover;this.urls=covers;',ctx);
+ vm.runInContext(src.slice(src.indexOf('const specialRecipients='),src.indexOf('for(const [key,[icon,name,toLabel'))+src.slice(src.indexOf('const coverNames='),src.indexOf('const stampTitles='))+src.slice(src.indexOf('function coverHue('),src.indexOf('function openScene('))+';this.present=showCover;this.urls=covers;',ctx);
  for(let i=0;i<ctx.urls.length;i++){
    ctx.state.coverIndex=i;let calls=0;
    ctx.present(()=>calls++);
@@ -90,3 +90,25 @@ for(const src of [main,raw]){
  assert.equal(finished,1);assert.equal(frames.size,0);
 }
 console.log('PASS website + offline script checks, 18 stamp assets, 60 art reveals in each format, manual and timed opening, hidden tab pause, solid covers and offline downloads.');
+
+// Box artwork is pinned to the selected print, not a second blind draw.
+{
+ const entry=fs.readFileSync('src/box-entry.js','utf8');
+ const covers=require('../src/covers.json');
+ const ids=[];
+ const context={
+  state:{classic:true,postmark:1},snapshot:{},ROLES:{bestie:{key:'bestie'}},
+  refreshPhoto(){},nextPostmark:()=>2,setPostmark(){},
+  setCoverIndex:i=>ids.push(i),pairedIllustration:i=>covers[i].id,
+  noteForScene:deck=>({deck}),applyTemplate:(_,note)=>assert.equal(note.deck,covers[ids.at(-1)].id),
+  showScreen:name=>assert.equal(name,'result'),beginCard(){}
+ };
+ vm.runInNewContext(entry.slice(entry.indexOf('function writeFromBox'),entry.indexOf('const singleButton')),context);
+ for(const image of [47,57,50,48,58,49,52,61,53,44,54,56,127,135,136,130,131,132]){
+  const index=covers.findIndex(p=>p.image===image);
+  assert(index>=0);context.writeFromBox(index);
+  assert.equal(ids.at(-1),index);assert.equal(context.state.classic,false);
+  assert(context.snapshot.fromCollection&&context.snapshot.fromHero);
+ }
+ assert.equal(ids.length,18);
+}
