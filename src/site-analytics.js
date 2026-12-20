@@ -66,9 +66,18 @@
   panel.hidden=true;
  }
  panel.append(p,button('Allow analytics',()=>choose('yes')),button('No thanks',()=>choose('no')));
- const settings=button('Analytics settings',()=>{panel.hidden=!panel.hidden});
+ const settings=button('Analytics settings',()=>{
+  if(panel.parentNode!==document.body){
+   document.body.append(panel);
+   panel.hidden=false;
+  }else panel.hidden=!panel.hidden;
+  if(!panel.hidden)panel.querySelector('button').focus();
+ });
  settings.className='ax-analytics-settings';
  panel.hidden=Boolean(choice);
- document.body.append(panel);
+ // Keep the first visit notice in the page flow, clear of both hero actions.
+ const guide=document.querySelector('#ax-home-guide');
+ if(guide&&!choice)guide.prepend(panel);
+ else document.body.append(panel);
  (document.querySelector('footer nav')||document.body).append(settings);
 })();

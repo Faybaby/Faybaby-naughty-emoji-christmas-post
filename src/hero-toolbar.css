@@ -48,26 +48,28 @@
 #screen-hero .mail,#screen-hero .mail *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #screen-hero .mail .mini{-webkit-user-drag:none}
 
-/* Envelope and seal are the artwork; the action is deliberately borderless. */
+/* Both carousel slides share a single primary action style. */
 html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){
- border:0;border-radius:10px;color:#fffdf8;
- background:linear-gradient(180deg,#e04030 0%,#b52218 100%);
- /* A short inset edge, like the Pick tab, rather than a dark detached base. */
- box-shadow:inset 0 1px 0 #ffe5cb66,inset 0 -2px 0 #7d1d214d,0 4px 10px -5px #4c181b63;
- transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
+ border:0;border-radius:12px;color:#fff9ec;
+ background:linear-gradient(175deg,#bb3043 0%,#a72036 55%,#94192e 100%);
+ box-shadow:inset 0 1px 1px #ffc6b373,inset 0 -2px 0 #640d226b,0 5px 12px -5px #18050b80;
+ font-weight:650;letter-spacing:.012em;line-height:1.3;
+ transition:transform .18s ease,box-shadow .18s ease,filter .18s ease
 }
 html body #screen-hero:not(.hidden) :is(#btn-start,#take-set)::before,
 html body #screen-hero:not(.hidden) :is(#btn-start,#take-set)::after{content:none}
-html body #screen-hero:not(.hidden) :is(#btn-start,#take-set) svg{color:currentColor}
+html body #screen-hero:not(.hidden) :is(#btn-start,#take-set) svg{display:none}
 @media(hover:hover){
- html body #screen-hero:not(.hidden) :is(#btn-start,#take-set):hover{filter:brightness(1.045);transform:translateY(-2px)}
+ html body #screen-hero:not(.hidden) :is(#btn-start,#take-set):hover{filter:brightness(1.08)}
 }
 html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set):active{
- transform:translateY(1px);
- box-shadow:inset 0 1px 0 #ffe5cb40,inset 0 -1px 0 #7d1d2145,0 2px 6px -4px #4c181b47
+ box-shadow:inset 0 2px 4px #58091870,0 1px 3px #21070b44
+}
+@media(prefers-reduced-motion:no-preference){
+ html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set):active{transform:translateY(2px)}
 }
 @media(prefers-reduced-motion:reduce){
- html body #screen-hero:not(.hidden) :is(#btn-start,#take-set){transition:none;transform:none}
+ html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){transition:none;transform:none}
 }
 
 html #screen-hero{--hero-control-stroke:rgba(244,229,190,.22)}
@@ -123,22 +125,6 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
   min-width:clamp(211px,18.4vw,300px);padding-inline:clamp(18px,2vw,35px)
  }
  #screen-hero .actions :is(#btn-start,#take-set,#btn-hero-create) svg{width:1.12em;height:1.12em;flex:none}
-}
-
-/* A small recessed wax highlight without an outer stroke; never changes the button box. */
-html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){
- border-radius:999px;color:#ffe0a2;
- background:linear-gradient(180deg,#d94432 0%,#bf281d 50%,#ae2118 100%);
- box-shadow:none
-}
-html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set):active{
- box-shadow:none
-}
-html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set)::before{
- content:'';inset:5px;border:1px solid #f7a47073;border-radius:inherit
-}
-html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set)::after{
- content:'';inset:7px;border:1px solid #70181252;border-radius:inherit
 }
 
 /* Mobile top controls: the same 34px face on each card screen, with a capsule for language. */
@@ -197,11 +183,4 @@ html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set)::after{
 }
 @media(max-width:800px) and (max-height:710px){
  #screen-hero .mail{margin-top:calc(1.45em + 6px)}
-}
-
-/* Restore the seal's wax colors, with the highlight centered on the mobile CTA. */
-@media(max-width:800px){
- html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){
-  background:radial-gradient(ellipse at center,#bb3929 0%,#bb3929 52%,#a82a20 84%)
- }
 }
