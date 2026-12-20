@@ -41,7 +41,7 @@ function peppermint(c,w,y){
   }
   c.restore();
 }
-function printCarton(c,{name,ink,paper},keyArt,i){
+function printCarton(c,{name,ink,paper},keyArt){
   c.fillStyle=ink;c.fillRect(0,0,420,560);
   peppermint(c,420,0);peppermint(c,420,545);
   c.strokeStyle='#f5cb78';c.lineWidth=4;c.strokeRect(10,23,400,514);
@@ -58,12 +58,12 @@ function printCarton(c,{name,ink,paper},keyArt,i){
   c.lineWidth=7;c.stroke();
   for(const x of [48,372])holly(c,x,178,.68);
   c.font='bold 24px Georgia';
-  c.fillText('CHRISTMAS   ✦   Nº 0'+(i+1),210,523);
+  c.fillText('CHRISTMAS EDITION',210,523);
 }
 
 // Positions use carton units. The camera crops the portrait shot to the stage,
 // leaving navigation and editor actions in the DOM.
-export function boxScene(r, imgs, design, keyArt, series) {
+export function boxScene(r, imgs, design, keyArt) {
   const {name, edition, ink, paper: stock} = design;
   const T = window.THREE;
   const scene = new T.Scene(),
@@ -179,43 +179,57 @@ export function boxScene(r, imgs, design, keyArt, series) {
     peppermint(c,w,0);
     peppermint(c,w,h-15);
     for(const x of [62,1136])letters(c,'✦','61px Georgia',x,84);
-    letters(c, 'VOL. '+String(series+1).padStart(2,'0')+'    ✦    CHRISTMAS EDITION', 'bold 39px Arial', 810, 103, stock);
+    letters(c, '✦   CHRISTMAS EDITION   ✦', 'bold 39px Arial', 810, 103, stock);
     c.font = 'bold 165px Georgia';
     c.fillText(name,810,268,699);
     letters(c, edition, '92px Pen', 799, 373, stock);
   });
   block(base, 3.78, 3.62, 0.12, 0, 1.82, -1.29, red);
   block(base, 3.77, 1.44, 0.05, 0, 2.94, -1.218, [gold, gold, gold, gold, board, red]);
+  // One common wrapper for every slot. Only the inner print varies.
+  const col = ink;
+  const top = tex(420,420,(c,w,h)=>{
+    paper(c,w,h,ink);
+    for(const x of [63,357])for(const y of [84,379])letters(c,'✦','51px Georgia',x,y,stock);
+    c.translate(210,210);
+    function satin(x1,y1,x2,y2){
+      const grad=c.createLinearGradient(x1,y1,x2,y2);
+      ['#965021','#ffc870','#fff0b2','#e4a04a','#a65c20','#ffdd84'].forEach((v,i)=>grad.addColorStop(i/5,v));
+      return grad;
+    }
+    for(let k=0;k<2;k++){
+      c.rotate(PI/2);
+      c.fillStyle=satin(0,-27,0,27);
+      c.fillRect(-210,-27,420,54);
+    }
+    c.rotate(PI);
+    c.translate(0,-17);
+    c.shadowColor='#321009aa';c.shadowBlur=10;c.shadowOffsetY=8;
+    for(const sign of [-1,1]){
+      c.save();
+      c.scale(sign,1);
+      c.fillStyle=satin(30,74,93,39);
+      c.fill(new Path2D('M0 0 Q60 16 140 129 L85 116 70 162 Q54 85 0 15Z'));
+      c.fillStyle=satin(0,-95,0,58);
+      c.fill(new Path2D('M0 0 C96 -98 154 -130 163 -6 C166 71 86 52 0 15Z'));
+      c.shadowColor='transparent';
+      c.fillStyle=satin(0,45,0,-90);
+      c.fill(new Path2D('M8 9 Q140 -43 150 17 Q121 58 8 9Z'));
+      c.restore();
+    }
+    c.fillStyle=satin(-30,0,30,0);
+    c.beginPath();c.roundRect(-31,-33,62,70,17);c.fill();
+  });
+  const side = tex(420,560,(c,w,h)=>{
+    paper(c,w,h,ink);
+    holly(c,210,158,1.27);
+    letters(c,'For you','109px Pen',202,310);
+    letters(c,'N O R T H   P O L E','bold 24px Arial',210,455);
+  });
+  const pic = tex(420,560,c=>printCarton(c,design,keyArt));
   const boxes = imgs.map((img, i) => {
-    let col = ink,
-      root = group(scene),
+    const root = group(scene),
       pos = new T.Vector3(((i%3)-1)*1.19, (i<3 ? .64 : .08)-1.71, i<3 ? -.61 : .61);
-    const top = tex(420,420,(c,w,h)=>{
-      paper(c,w,h,col);
-      // Crossed gift ribbon with a numbered enamel seal.
-      for(let k=0;k<2;k++){
-        c.save();
-        c.translate(210,210);c.rotate(k*Math.PI/2);
-        c.fillStyle='#f5cb78';c.fillRect(-210,-42,420,84);
-        c.fillStyle=ink==='#125343'||ink==='#294633'?'#ab1932':'#0b543c';
-        c.fillRect(-210,-36,420,72);
-        c.restore();
-      }
-      c.beginPath();c.arc(210,210,135,0,2*PI);
-      c.fillStyle=cream;c.fill();
-      c.lineWidth=10;c.strokeStyle=gold;c.stroke();
-      letters(c,'0'+(i+1),'bold 155px Georgia',210,266,ink);
-      holly(c,210,94,.99);
-      letters(c,'✦','50px Georgia',210,332,ink);
-      for(const x of [62,358])for(const y of [84,379])letters(c,'✦','60px Georgia',x,y,stock);
-    });
-    let side = tex(420, 560, (c, w, h) => {
-      paper(c, w, h, col);
-      holly(c,210,158,1.27);
-      letters(c, 'For you', '109px Pen', 202, 310);
-      letters(c, 'P O S T    •    0' + (i + 1), 'bold 24px Arial', 210, 455);
-    });
-    const pic = tex(420, 560, c => printCarton(c, design, keyArt, i));
     block(root, 1.12, 1.5, 0.023, 0, 0.75, 0.542, [gold, gold, gold, col, pic, inside]);
     block(root, 1.12, 1.5, 0.023, 0, 0.75, -0.542, [gold, gold, gold, col, inside, col]);
     block(root, 1.09, 0.03, 1.07, 0, 0.016, 0, inside);

@@ -19,7 +19,7 @@ function seal(button, i, design, keyArt) {
   face.setAttribute('aria-hidden','true');
   button.setAttribute('aria-label', design.name + ' · 0' + (i+1));
   button.append(face);
-  const paint = () => printCarton(face.getContext('2d'), design, keyArt, i);
+  const paint = () => printCarton(face.getContext('2d'), design, keyArt);
   if (keyArt.naturalWidth) paint();
   else keyArt.addEventListener('load', paint, {once:true});
 }
@@ -158,7 +158,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
             : ready
               ? full ? t('Set complete') : t('Tap a box or open the whole box')
               : phase === 'opening'
-                ? t('Opening box') + ' 0' + (chosen + 1)
+                ? t('Opening box')
                 : '';
     grid.hidden = !ready;
     grid.classList.toggle('keyboard-only', !!scene);
@@ -298,7 +298,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure) {
         renderer.setSize(390 * scale, 540 * scale, false);
       }
       if (renderer.getContext().isContextLost()) return fallback();
-      scene = boxScene(renderer, imgs, design, keyArt, series);
+      scene = boxScene(renderer, imgs, design, keyArt);
       ready();
     } catch {
       fallback();
