@@ -70,6 +70,7 @@ function installSeriesGesture(stage, canSwitch, change) {
 
 export function openCollection(slot, groups, art, t, edit, motion, measure, placeHeroAction) {
   let keyArt;
+  const frontOn = window.matchMedia('(max-width: 800px)');
   const dialog = document.createElement('dialog');
   dialog.id = 'holiday-box';
   dialog.setAttribute('aria-label', t('Box sets'));
@@ -222,7 +223,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     for (const btn of grid.children) btn.disabled = opened[series].has(+btn.value);
   }
   function draw() {
-    scene?.draw(elapsed, clock, chosen, opened[series]);
+    scene?.draw(elapsed, clock, chosen, opened[series], frontOn.matches);
   }
   function reveal() {
     cancelAnimationFrame(frame);
@@ -370,11 +371,13 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   prev.onclick = () => { stage.focus({ preventScroll: true }); switchSeries(-1); };
   next.onclick = () => { stage.focus({ preventScroll: true }); switchSeries(1); };
   const removeGesture = installSeriesGesture(stage, canSwitchSeries, switchSeries);
+  frontOn.addEventListener('change', draw);
   load();
   localize();
   return () => {
     removeAction();
     removeGesture();
+    frontOn.removeEventListener('change', draw);
     document.removeEventListener('xmas-language-change', localize);
     dispose();
     gallery.remove();

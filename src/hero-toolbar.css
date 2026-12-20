@@ -193,6 +193,9 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
   padding-block:10px;font-size:clamp(14px,4vw,16px);
   white-space:normal;overflow-wrap:anywhere
  }
+ html body .app-layer #screen-hero:not(.hidden) .actions #take-set{
+  background:linear-gradient(175deg,#af402e 0%,#a73727 55%,#983022 100%)
+ }
 }
 
 /* Give the mobile headline a clear break before the fanned cards. */

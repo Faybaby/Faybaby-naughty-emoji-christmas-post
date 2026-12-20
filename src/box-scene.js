@@ -269,7 +269,7 @@ export function boxScene(r, imgs, design, keyArt) {
     return { root, pos, wings, lid, tab, card };
   });
 
-  function draw(t, seconds, chosen, opened) {
+  function draw(t, seconds, chosen, opened, frontOn = false) {
     const f = (a, b) => at(t, a, b);
     // Release the selected box before pulling the display away.
     const lift = f(0.72, 1.74),
@@ -279,7 +279,8 @@ export function boxScene(r, imgs, design, keyArt) {
     const pull = f(4.06, 5.48),
       out = f(4.73, 5.78);
     tray.rotation.order = 'YXZ';
-    tray.rotation.set(0.56 + 0.035 * sin(seconds), -0.28 + 0.055 * sin(seconds * 1.6), 0, 'YXZ');
+    const yaw = frontOn ? 0 : -0.28 + 0.055 * sin(seconds * 1.6);
+    tray.rotation.set(0.56 + 0.035 * sin(seconds), yaw, 0, 'YXZ');
     tray.position.set(0, -0.19 - 9.6 * (zoom - back), -1.4 * (zoom - back));
     tray.updateMatrixWorld();
     boxes.forEach(({ root, pos, lid, wings, card, tab }, i) => {
