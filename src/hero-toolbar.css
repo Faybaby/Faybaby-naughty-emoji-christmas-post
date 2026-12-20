@@ -193,8 +193,8 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
   padding-block:10px;font-size:clamp(14px,4vw,16px);
   white-space:normal;overflow-wrap:anywhere
  }
- html body .app-layer #screen-hero:not(.hidden) .actions #take-set{
-  background:linear-gradient(175deg,#a7432f 0%,#9f3927 55%,#8f3122 100%)
+ html body .app-layer #screen-hero:not(.hidden) .actions :is(#btn-start,#take-set){
+  background:linear-gradient(175deg,#b3402f 0%,#aa3829 55%,#9b3123 100%)
  }
  /* Use the Winter Ballet carton ink for the envelope, not a second red. */
  #screen-hero .mail{
