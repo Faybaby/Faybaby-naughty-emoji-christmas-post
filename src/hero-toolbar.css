@@ -183,8 +183,10 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
  html body :is(#hero-preferences,#result-preferences,#builder-preferences,#screen-unwrap .friend-preview-controls,#globalLanguage,#folio,#folio #globalLanguage) .xmas-language::before{content:none}
 }
 
-/* Keep the shared ribbon style on phones, with a compact footprint. */
+/* Keep more space below the mobile header without pushing the CTA down. */
 @media(max-width:800px){
+ #screen-hero .intro{padding-top:8px}
+ #screen-hero .hero-pager{margin-top:-13px}
  #screen-hero:not(.hidden) .actions{display:flex;gap:5px;margin-top:0}
  html body .app-layer #screen-hero:not(.hidden) .actions :is(#btn-start,#take-set){
   width:min(100%,200px);min-width:0;min-height:53px;
