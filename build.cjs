@@ -436,10 +436,12 @@ const boxGroups=[[47,48],[52,44],[127,130]].map(([first,second])=>{
 const boxModule=writeHash('holiday-box','js',read('box-scene.js')+'\n'+read('holiday-box.js'));
 const boxLink='<div class="box-links"><button id="open-collection" type="button" aria-pressed="true">Box sets</button><button id="single-envelope" type="button" aria-pressed="false">Single draw</button></div>';
 site=site.replace('<div class="mail">',boxLink+'<div id="collection-slot"></div><div class="mail">')
- .replace('<section id="screen-hero" class="screen-enter">','<section id="screen-hero" class="screen-enter" data-boxes>')
+ .replace('<section id="screen-hero" class="screen-enter">',tag=>tag+'<script>'+read('hero-split.js')+'</script>')
+ .replace("function openBlindBox(avoidCurrentRole,event,preferredRole){","function openBlindBox(avoidCurrentRole,event,preferredRole){\n if(!isUnboxing&&!screenHero.classList.contains('hidden'))measureHero('single');")
+ .replace("function beginCard(recipientRole=null){","function beginCard(recipientRole=null){\n if(!recipientRole)measureHero('edit');")
  .replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n if(name!=="hero")closeCollection();else if(screenHero.hasAttribute("data-boxes"))setTimeout(showCollection,0);')
  .replace('</head>',()=>'<style>'+read('holiday-box.css')+'</style></head>')
- .replace(initCTA,()=>initCTA+'\n'+read('box-entry.js').replace('BOX_MODULE',boxModule).replace('BOX_GROUPS',json(boxGroups)));
+ .replace(initCTA,()=>initCTA+'\n'+read('hero-metrics.js')+'\n'+read('box-entry.js').replace('BOX_MODULE',boxModule).replace('BOX_GROUPS',json(boxGroups)));
 assert(site.includes('id="open-collection"')&&site.includes(boxModule));
 fs.writeFileSync(output+'site.webmanifest',JSON.stringify({
  name:'Animated Xmas Cards',short_name:'Animated Xmas Cards',start_url:'/',display:'standalone',

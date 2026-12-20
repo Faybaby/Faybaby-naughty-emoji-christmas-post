@@ -7,15 +7,15 @@ const sets = [
 const opened = sets.map(() => new Set());
 let series = 0;
 
-export function openCollection(slot, groups, art, t, edit, motion) {
+export function openCollection(slot, groups, art, t, edit, motion, measure) {
   const dialog = document.createElement('dialog');
   dialog.id = 'holiday-box';
   dialog.setAttribute('aria-label', t('Box sets'));
   dialog.innerHTML = `<div class="box-page">
  <div class="box-heading"><button data-close>×</button><small>✦　 NORTH POLE POST　 ✦</small></div>
  <div class="box-series"><button data-prev>‹</button><h2></h2><button data-next>›</button></div>
- <div class="box-stage"><canvas aria-hidden="true"></canvas><div class="box-grid"></div><img alt="" hidden></div>
- <div class="box-nav"><p role="status"></p><div class="box-numbers"></div><div class="box-buttons"><button data-back></button><button data-use></button></div></div>
+ <div class="box-stage"><span class="box-count"></span><canvas aria-hidden="true"></canvas><div class="box-grid"></div><img alt="" hidden></div>
+ <div class="box-nav"><p role="status"></p><button id="take-set" type="button"><span></span></button><div class="box-buttons"><button data-back></button><button data-use></button></div></div>
  </div>`;
   const page = dialog.firstElementChild;
   const el = (s) => page.querySelector(s);
@@ -26,10 +26,39 @@ export function openCollection(slot, groups, art, t, edit, motion) {
     grid = el('.box-grid'),
     image = el('img'),
     status = el('p'),
-    numbers = el('.box-numbers'),
+    count = el('.box-count'),
+    take = el('#take-set'),
     back = el('[data-back]'),
     use = el('[data-use]');
 
+  take.prepend(document.querySelector('#btn-start svg').cloneNode(true));
+  const gallery = document.createElement('dialog');
+  gallery.id = 'whole-set';
+  gallery.setAttribute('aria-labelledby','whole-set-title');
+  gallery.innerHTML = '<h2 id="whole-set-title"></h2><p></p><div></div><button type="button"></button>';
+  document.body.append(gallery);
+  gallery.querySelector('button').onclick = () => gallery.close();
+  take.onclick = () => {
+    if (phase !== 'ready') return;
+    measure('set');
+    gallery.querySelector('h2').textContent = sets[series][0];
+    gallery.querySelector('p').textContent = t('Choose a card to write');
+    gallery.querySelector('button').textContent = t('Back to box');
+    gallery.querySelector('div').replaceChildren(...groups[series].map((id,i) => {
+      const button = document.createElement('button');
+      const cover = new Image();
+      cover.src = art[id].src;
+      cover.alt = '';
+      button.append(cover,art[id].name);
+      button.onclick = () => {
+        opened[series].add(i);
+        gallery.close();
+        edit(id);
+      };
+      return button;
+    }));
+    gallery.showModal();
+  };
   let renderer,
     scene,
     frame,
@@ -48,6 +77,7 @@ export function openCollection(slot, groups, art, t, edit, motion) {
     prev.setAttribute('aria-label', t('Previous series'));
     next.setAttribute('aria-label', t('Next series'));
     use.textContent = t('Use this card');
+    take.querySelector('span').textContent = t('Take the whole set');
     mode(phase);
   }
   document.addEventListener('xmas-language-change', localize);
@@ -81,7 +111,10 @@ export function openCollection(slot, groups, art, t, edit, motion) {
       revealed = phase === 'revealed',
       full = opened[series].size === 6;
     prev.disabled = next.disabled = !ready && phase !== 'failed';
-    numbers.hidden = !ready || full;
+    take.hidden = !ready;
+    count.hidden = !ready;
+    count.textContent = opened[series].size + ' / 6';
+    count.setAttribute('aria-label', t('Opened') + ' ' + count.textContent);
     back.hidden = !revealed && phase !== 'opening' && phase !== 'failed' && !(ready && full);
     back.textContent = t(
       phase === 'failed' ? 'Retry' : phase === 'opening' ? 'Skip' : full ? 'Reset set' : 'Back to box',
@@ -95,14 +128,15 @@ export function openCollection(slot, groups, art, t, edit, motion) {
           : revealed
             ? art[groups[series][chosen]].name
             : ready
-              ? (full ? t('Set complete') : t('Pick a box')) + ' · ' + opened[series].size + '/6'
+              ? full ? t('Set complete') : t('Tap a box or take the whole set')
               : phase === 'opening'
                 ? t('Opening box') + ' 0' + (chosen + 1)
                 : '';
-    grid.hidden = !!scene || !ready;
+    grid.hidden = !ready;
+    grid.classList.toggle('keyboard-only', !!scene);
     image.hidden = !!scene || !revealed;
     canvas.hidden = !scene;
-    for (const btn of numbers.children) btn.disabled = opened[series].has(+btn.value);
+
     for (const btn of grid.children) btn.disabled = opened[series].has(+btn.value);
   }
   function draw() {
@@ -111,6 +145,7 @@ export function openCollection(slot, groups, art, t, edit, motion) {
   function reveal() {
     cancelAnimationFrame(frame);
     elapsed = 6.12;
+    opened[series].add(chosen);
     image.src = art[groups[series][chosen]].src;
     image.alt = art[groups[series][chosen]].name;
     mode('revealed');
@@ -143,6 +178,7 @@ export function openCollection(slot, groups, art, t, edit, motion) {
   }
   function choose(i) {
     if (phase !== 'ready' || i < 0 || opened[series].has(i)) return;
+    measure('pick');
     chosen = i;
     elapsed = 0.52;
     dialog.append(page);
@@ -196,20 +232,17 @@ export function openCollection(slot, groups, art, t, edit, motion) {
     const [name, colors] = sets[series];
     el('h2').textContent = name;
     grid.replaceChildren();
-    numbers.replaceChildren();
+
     mode('loading');
     const imgs = groups[series].map((id, i) => {
       const img = new Image();
       img.src = art[id].src;
       img.alt = art[id].name;
-      for (const parent of [grid, numbers]) {
-        const btn = document.createElement('button');
-        btn.value = i;
-        btn.onclick = () => choose(i);
-        if (parent === grid) btn.append(img);
-        else btn.textContent = '0' + (i + 1);
-        parent.append(btn);
-      }
+      const btn = document.createElement('button');
+      btn.value = i;
+      btn.onclick = () => choose(i);
+      btn.append(img);
+      grid.append(btn);
       return img;
     });
     try {
@@ -245,6 +278,7 @@ export function openCollection(slot, groups, art, t, edit, motion) {
   return () => {
     document.removeEventListener('xmas-language-change', localize);
     dispose();
+    gallery.remove();
     page.remove();
     dialog.remove();
   };

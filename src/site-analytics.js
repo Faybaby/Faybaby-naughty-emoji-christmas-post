@@ -7,6 +7,10 @@
  try{const r=new URL(document.referrer);if(/^https?:$/.test(r.protocol)&&r.origin!==location.origin)from=r.origin+'/'}catch{}
  const fields={page_location:page,page_referrer:from,page_title:'Animated Xmas Cards',send_to:id};
  const allowed=new Set(['card_start','card_link_copied','card_reveal_complete']);
+ for(const arm of ['box','single']){
+  for(const goal of ['view','click','switch','edit'])allowed.add('hero_'+arm+'_'+goal);
+ }
+ allowed.add('hero_box_pick');allowed.add('hero_box_set');
  const seen=new Set();
  let choice='',enabled=false,loaded=false,view=false;
  try{choice=localStorage.getItem(key)||''}catch{}
@@ -28,8 +32,10 @@
    document.head.append(s);
   }
   if(!view){view=true;send('event','page_view',fields)}
+  window.dispatchEvent?.(new Event('xmas-analytics-ready'));
  }
  function off(){
+  try{localStorage.removeItem("xmas-hero-v1")}catch{}
   if(!enabled)return;
   enabled=false;window['ga-disable-'+id]=true;
   send('consent','update',{analytics_storage:'denied'});
@@ -42,7 +48,7 @@
  }
  window.xmasMeasure=(event)=>{
   if(!enabled||!allowed.has(event)||seen.has(event))return;
-  seen.add(event);send('event',event,fields);
+  seen.add(event);send('event',event,fields);return true;
  };
  if(choice==='yes')activate();
  const button=(label,click)=>{

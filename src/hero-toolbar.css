@@ -49,25 +49,25 @@
 #screen-hero .mail .mini{-webkit-user-drag:none}
 
 /* Envelope and seal are the artwork; the action is deliberately borderless. */
-html body .app-layer #screen-hero:not(.hidden) #btn-start{
+html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){
  border:0;border-radius:10px;color:#fffdf8;
  background:linear-gradient(180deg,#e04030 0%,#b52218 100%);
  /* A short inset edge, like the Pick tab, rather than a dark detached base. */
  box-shadow:inset 0 1px 0 #ffe5cb66,inset 0 -2px 0 #7d1d214d,0 4px 10px -5px #4c181b63;
  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease
 }
-html body #screen-hero:not(.hidden) #btn-start::before,
-html body #screen-hero:not(.hidden) #btn-start::after{content:none}
-html body #screen-hero:not(.hidden) #btn-start svg{color:currentColor}
+html body #screen-hero:not(.hidden) :is(#btn-start,#take-set)::before,
+html body #screen-hero:not(.hidden) :is(#btn-start,#take-set)::after{content:none}
+html body #screen-hero:not(.hidden) :is(#btn-start,#take-set) svg{color:currentColor}
 @media(hover:hover){
- html body #screen-hero:not(.hidden) #btn-start:hover{filter:brightness(1.045);transform:translateY(-2px)}
+ html body #screen-hero:not(.hidden) :is(#btn-start,#take-set):hover{filter:brightness(1.045);transform:translateY(-2px)}
 }
-html body .app-layer #screen-hero:not(.hidden) #btn-start:active{
+html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set):active{
  transform:translateY(1px);
  box-shadow:inset 0 1px 0 #ffe5cb40,inset 0 -1px 0 #7d1d2145,0 2px 6px -4px #4c181b47
 }
 @media(prefers-reduced-motion:reduce){
- html body #screen-hero:not(.hidden) #btn-start{transition:none;transform:none}
+ html body #screen-hero:not(.hidden) :is(#btn-start,#take-set){transition:none;transform:none}
 }
 
 html #screen-hero{--hero-control-stroke:rgba(244,229,190,.22)}
@@ -94,7 +94,7 @@ main.app-layer #screen-hero .intro p{width:100%;max-width:450px;text-wrap:pretty
  @media(max-width:1020px){
   #screen-hero .actions #btn-hero-create{padding-inline:0;min-height:44px}
  }
- html body #screen-hero:not(.hidden) #btn-start{min-height:60px;padding-inline:clamp(18px,2vw,28px)}
+ html body #screen-hero:not(.hidden) :is(#btn-start,#take-set){min-height:60px;padding-inline:clamp(18px,2vw,28px)}
 }
 @media(max-width:800px){
  /* Follow the content on phones; avoid a viewport-height spacer before the Playbook. */
@@ -118,26 +118,26 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
  main.app-layer #screen-hero .intro p{font-size:clamp(16px,1.39vw,20px);line-height:1.55}
  html[lang="en"] main.app-layer #screen-hero .intro p{font-size:clamp(16px,1.39vw,20px)}
  #screen-hero .actions #btn-hero-create{font-size:clamp(15px,1.3vw,18.75px)}
- html body #screen-hero:not(.hidden) #btn-start{
+ html body #screen-hero:not(.hidden) :is(#btn-start,#take-set){
   font-size:clamp(16px,1.39vw,20px);min-height:clamp(60px,5.21vw,75px);
   min-width:clamp(211px,18.4vw,300px);padding-inline:clamp(18px,2vw,35px)
  }
- #screen-hero .actions :is(#btn-start,#btn-hero-create) svg{width:1.12em;height:1.12em;flex:none}
+ #screen-hero .actions :is(#btn-start,#take-set,#btn-hero-create) svg{width:1.12em;height:1.12em;flex:none}
 }
 
 /* A small recessed wax highlight without an outer stroke; never changes the button box. */
-html body .app-layer #screen-hero:not(.hidden) #btn-start{
+html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){
  border-radius:999px;color:#ffe0a2;
  background:linear-gradient(180deg,#d94432 0%,#bf281d 50%,#ae2118 100%);
  box-shadow:none
 }
-html body .app-layer #screen-hero:not(.hidden) #btn-start:active{
+html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set):active{
  box-shadow:none
 }
-html body .app-layer #screen-hero:not(.hidden) #btn-start::before{
+html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set)::before{
  content:'';inset:5px;border:1px solid #f7a47073;border-radius:inherit
 }
-html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
+html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set)::after{
  content:'';inset:7px;border:1px solid #70181252;border-radius:inherit
 }
 
@@ -186,7 +186,7 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
 
 /* Keep the mobile draw button a little shorter without squeezing its label. */
 @media(max-width:800px){
- html body .app-layer #screen-hero:not(.hidden) #btn-start{
+ html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){
   width:fit-content;min-width:min(100%,62vw,216px);max-width:100%
  }
 }
@@ -201,7 +201,7 @@ html body .app-layer #screen-hero:not(.hidden) #btn-start::after{
 
 /* Restore the seal's wax colors, with the highlight centered on the mobile CTA. */
 @media(max-width:800px){
- html body .app-layer #screen-hero:not(.hidden) #btn-start{
+ html body .app-layer #screen-hero:not(.hidden) :is(#btn-start,#take-set){
   background:radial-gradient(ellipse at center,#bb3929 0%,#bb3929 52%,#a82a20 84%)
  }
 }

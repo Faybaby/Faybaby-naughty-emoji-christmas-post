@@ -58,15 +58,24 @@ async function showCollection() {
         uiPhrase,
         writeFromBox,
         reduced,
+        measureHero,
       );
     }
   } catch (error) {
     console.warn(error);
+    measureHero('fallback');
     switchCollection(false);
     showToast(uiPhrase('Could not load the set.'));
   } finally {
     loadingBoxes = false;
   }
 }
-collectionButton.onclick = () => switchCollection(true);
-singleButton.onclick = () => switchCollection(false);
+function selectHero(show) {
+  if (show === screenHero.hasAttribute('data-boxes')) return;
+  measureHero('switch');
+  switchCollection(show);
+}
+collectionButton.onclick = () => selectHero(true);
+singleButton.onclick = () => selectHero(false);
+collectionButton.setAttribute('aria-pressed',String(screenHero.hasAttribute('data-boxes')));
+singleButton.setAttribute('aria-pressed',String(!screenHero.hasAttribute('data-boxes')));

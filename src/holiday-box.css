@@ -55,7 +55,6 @@ html:has(#holiday-box[open]) {
 }
 .box-heading,
 .box-series,
-.box-numbers,
 .box-buttons,
 .box-grid {
   display: flex;
@@ -164,9 +163,7 @@ html:has(#holiday-box[open]) {
   }
 }
 @media (max-width: 350px) {
-  :is(#holiday-box, #collection-slot) .box-numbers {
-    gap: 3px;
-  }
+
   :is(#holiday-box, #collection-slot) .box-buttons button {
     padding-inline: 10px;
   }
@@ -323,3 +320,37 @@ html[data-xmas-theme='day'] #collection-slot :is(p, h2, button) {
     margin: 6px auto;
   }
 }
+#collection-slot #take-set {
+ position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+ padding:12px 18px;min-height:53px;min-width:211px;font:600 16px/1.2 system-ui;
+}
+#collection-slot #take-set::before,#collection-slot #take-set::after{
+ position:absolute;pointer-events:none;
+}
+.box-count{
+ position:absolute;top:3px;right:6px;z-index:1;pointer-events:none;
+ background:#102e29e0;color:#ffe3a8;border:1px solid #e7ba6666;border-radius:20px;
+ padding:4px 9px;font:600 12px system-ui;
+}
+#collection-slot .box-nav p{font-size:14px}
+#collection-slot .box-grid.keyboard-only:not(:focus-within){
+ clip-path:inset(50%);width:1px;height:1px;pointer-events:none;
+}
+#collection-slot .box-grid.keyboard-only:focus-within{z-index:2;background:#103832}
+#collection-slot .box-nav:has([data-back]:not([hidden])){display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+#collection-slot .box-nav:has([data-back]:not([hidden])) p{width:100%;margin:0}
+#collection-slot .box-nav:has([data-back]:not([hidden])) #take-set{min-width:0}
+html:has(#whole-set[open]){overflow:hidden}
+#whole-set{
+ width:min(94vw,620px);max-height:92dvh;overflow:auto;margin:auto;
+ border:1px solid #dbb97b80;border-radius:20px;text-align:center;
+ padding:24px clamp(12px,4vw,28px);color:#ffefca;background:radial-gradient(ellipse at top,#28564a,#082622);
+}
+#whole-set::backdrop{background:#041a17de;backdrop-filter:blur(7px)}
+#whole-set h2{font:normal clamp(27px,6vw,40px) Georgia;margin:0}
+#whole-set p{margin:7px 0 20px;color:#efd39f}
+#whole-set div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px}
+#whole-set button{font:500 13px/1.3 system-ui;color:inherit;cursor:pointer;background:none;border:0;padding:0;align-self:start}
+#whole-set img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:5px;border:1px solid #ecc785;box-shadow:0 7px 14px #04171390;display:block;margin-bottom:9px}
+#whole-set button:is(:focus-visible,:hover) img{outline:2px solid #ffde96;outline-offset:3px}
+#whole-set>button{border:1px solid #dcb16fa8;border-radius:30px;padding:12px 24px;margin-top:24px;font-size:15px}

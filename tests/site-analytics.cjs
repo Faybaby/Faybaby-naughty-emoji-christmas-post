@@ -26,3 +26,40 @@ assert.equal(start('yes',{url:'file:///tmp/card.html'}).window.dataLayer,undefin
 assert(!fs.readFileSync('dist/card-source.txt','utf8').includes('G-5DWLN5C08H'));
 for(const file of ['dist/index.html','dist/snowfall-christmas-cards/index.html','dist/privacy/index.html'])assert(/site-analytics\.[a-f0-9]+\.js/.test(fs.readFileSync(file,'utf8')));
 console.log('Site analytics OK · opt-in, withdrawal, GPC, event allowlist and sanitized URLs; no offline tracking');
+
+// Exercise both sides of the threshold, consent, QA links, and switching.
+function hero(draw, {saved='yes',arm='',url='https://animatedxmascards.com/'}={}) {
+ const ctx=start(saved,{url});
+ const root={dataset:{},toggleAttribute:(k,v)=>{root.boxes=v},classList:{contains:()=>false},
+  querySelector:()=>({getBoundingClientRect:()=>({height:46,top:80,bottom:126})})};
+ if(arm)ctx.store.set('xmas-hero-v1',arm);
+ const listeners={};
+ ctx.window.addEventListener=(key,fn)=>{listeners[key]=fn};
+ ctx.window.dispatchEvent=event=>listeners[event.type]?.();
+ ctx.document.getElementById=()=>root;
+ ctx.document.addEventListener=()=>{};
+ Object.assign(ctx,{screenHero:root,innerHeight:800,URLSearchParams,Math:{random:()=>draw},
+  IntersectionObserver:class{constructor(fn){this.observe=fn}}});
+ vm.runInNewContext(readHero('split')+'\n'+readHero('metrics')+'\nthis.act=measureHero',ctx);
+ return {...ctx,root,events:()=>Array.from(ctx.window.dataLayer||[]).filter(e=>e[0]==='event').map(e=>e[1])};
+}
+function readHero(file){return fs.readFileSync('src/hero-'+file+'.js','utf8')}
+const boxes=hero(.4999);
+assert(boxes.root.boxes);
+boxes.act('set');boxes.act('pick');boxes.act('edit');
+assert.deepEqual(boxes.events(),['page_view','hero_box_view','hero_box_click','hero_box_set','hero_box_edit']);
+assert.equal(boxes.store.get('xmas-hero-v1'),'box');
+const single=hero(.5);
+assert(!single.root.boxes);
+single.act('single');single.act('single');
+assert.deepEqual(single.events(),['page_view','hero_single_view','hero_single_click']);
+const changed=hero(.8,{arm:'box'});
+changed.act('switch');changed.act('single');changed.act('switch');changed.act('pick');
+assert.deepEqual(changed.events(),['page_view','hero_box_view','hero_box_switch']);
+for(const path of ['/?hero=single','/?preset=crush','/c/','#card=abc','/share/rabbit/']){
+ const test=hero(.1,{url:new URL(path,'https://animatedxmascards.com/').href});
+ test.act('single');test.act('pick');assert.deepEqual(test.events(),['page_view']);
+}
+const denied=hero(.3,{saved:'no'});
+denied.act('pick');assert.deepEqual(denied.events(),[]);assert(!denied.store.has('xmas-hero-v1'));
+console.log('Hero split OK: 50/50 threshold, sticky arm, consent, attribution and QA exclusions.');
