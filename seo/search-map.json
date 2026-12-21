@@ -491,9 +491,26 @@
           "source": "proposed",
           "component": "native video player",
           "within": {
-            "start": "<figure><div class=\"watch-frame\"><video",
+            "start": "<figure><div class=\"watch-frame\"",
             "end": "</figure>",
             "answer": "/gameplay/box-demo-clear.mp4"
+          }
+        }
+      ]
+    },
+    {
+      "path": "/watch/christmas-card-emoji-clues/",
+      "topic": "watch a Christmas card emoji clue demonstration",
+      "mappings": [
+        {
+          "query": "watch a Christmas card emoji clue reveal",
+          "intent": "watch a short video of a Christmas card emoji clue",
+          "source": "proposed",
+          "component": "native video player",
+          "within": {
+            "start": "<figure><div class=\"watch-frame\"",
+            "end": "</figure>",
+            "answer": "/gameplay/emoji-demo-clear.mp4"
           }
         }
       ]

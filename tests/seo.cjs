@@ -61,18 +61,33 @@ const missing=fs.readFileSync('dist/404.html','utf8');
 a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
-const watch=require('../src/watch-pilot.cjs');
-a.equal((sitemap.match(/<loc>/g)||[]).length,23);
-const watchHtml=fs.readFileSync('dist'+watch.path+'index.html','utf8');
-const watchEntry=sitemap.split('</url>').find(s=>s.includes('<loc>'+origin+watch.path+'</loc>'));
-a.equal((sitemap.match(/<video:video>/g)||[]).length,1);
-a(watchEntry.includes('<video:content_loc>'+origin+watch.video.content+'</video:content_loc>'));
-a(watchEntry.includes('<video:thumbnail_loc>'+origin+watch.video.poster+'</video:thumbnail_loc>'));
-a.equal((watchHtml.match(/<video\b/g)||[]).length,1);
-a(watchHtml.includes('<video controls playsinline preload="metadata"')&&!watchHtml.includes('autoplay'));
-a(watchHtml.indexOf('<video')<watchHtml.indexOf('Make a card like this'));
-a(fs.existsSync('dist'+watch.video.content)&&fs.existsSync('dist'+watch.video.poster));
-a(!web.includes(watch.path),'Video pilot must not change the homepage');
+const {videos}=require('../src/watch-pilot.cjs');
+const {presetHref,readPreset}=require('../src/preset-links.cjs');
+a.equal((sitemap.match(/<loc>/g)||[]).length,24);
+a.equal((sitemap.match(/<video:video>/g)||[]).length,2);
+for(const watch of videos){
+ const watchHtml=fs.readFileSync('dist'+watch.path+'index.html','utf8');
+ const watchEntry=sitemap.split('</url>').find(s=>s.includes('<loc>'+origin+watch.path+'</loc>'));
+ a(watchEntry.includes('<video:content_loc>'+origin+watch.content+'</video:content_loc>'));
+ a(watchEntry.includes('<video:thumbnail_loc>'+origin+watch.poster+'</video:thumbnail_loc>'));
+ a(watchHtml.includes('<link rel="canonical" href="'+origin+watch.path+'">'));
+ a.equal((watchHtml.match(/<video\b/g)||[]).length,1);
+ a(watchHtml.includes('<video controls playsinline preload="metadata"')&&!watchHtml.includes('autoplay'));
+ a(watchHtml.indexOf('<video')<watchHtml.indexOf('Make a card like this'));
+ a(fs.existsSync('dist'+watch.content)&&fs.existsSync('dist'+watch.poster));
+ const guide=fs.readFileSync('dist'+watch.guide+'index.html','utf8');
+ a(guide.includes('href="'+watch.path+'"')&&!guide.includes(watch.content));
+ for(const nonWatch of [web,fs.readFileSync('dist/guides/index.html','utf8')])a(!nonWatch.includes(watch.content));
+}
+for(const [key,note,edition] of [['coworker','6',null],['sibling','0',null],['crush','s26','pearl']]){
+ const fresh=new URL(presetHref(key,note,edition).replaceAll('&amp;','&'),origin);
+ const legacy=new URL('/?'+fresh.hash.slice(1)+'#card-maker',origin);
+ a.equal(fresh.search,'');
+ a.deepEqual(readPreset(fresh),{key,note,edition});
+ a.deepEqual(readPreset(legacy),readPreset(fresh));
+ a.equal(readPreset(new URL('/?'+fresh.hash.slice(1)+'#card=abc',origin)),null);
+}
+a(!web.includes('href="/?preset='));
 const publishedPaths=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,link])=>new URL(link).pathname);
 for(const path of publishedPaths){
  const pageHead=fs.readFileSync('dist'+path+'index.html','utf8').split('</head>')[0];
@@ -160,16 +175,16 @@ for(const page of pages){
  a.equal((html.match(/<details>/g)||[]).length,3);
  if(page.key==='crush'){
   a.equal((html.match(/>Use this line</g)||[]).length,7);
-  a.equal((html.match(/edition=pearl#card-maker/g)||[]).length,8);
+  a.equal((html.match(/edition=pearl/g)||[]).length,8);
  }else {
   a(html.includes('class="inner-postcard"'));
   a(html.indexOf('class="inner-primary"')<html.indexOf('id="examples"'));
   a.equal((html.match(/>Use in card /g)||[]).length,page.key==='messages'?49:7);
  }
- const noteUrls=[...html.matchAll(/href="(\/\?preset=[^"]+)"/g)].map(m=>m[1]);
+ const noteUrls=[...html.matchAll(/href="(\/#preset=[^"]+)"/g)].map(m=>m[1]);
  a.equal(new Set(noteUrls).size,page.key==='messages'?50:8);
- for(const m of html.matchAll(/href="(\/\?preset=[^"]+)"/g)){
-  const query=new URL(m[1].replaceAll('&amp;','&'),origin).searchParams;
+ for(const m of html.matchAll(/href="(\/#preset=[^"]+)"/g)){
+  const query=new URLSearchParams(new URL(m[1].replaceAll('&amp;','&'),origin).hash.slice(1));
   a(Object.hasOwn(p,query.get('preset')));
  }
 }
@@ -230,7 +245,7 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 22 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 24 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
 
 // The same palette tokens serve the plain paper, printed text, and wax buttons.
 const daylight=fs.readFileSync('src/site-theme.css','utf8');

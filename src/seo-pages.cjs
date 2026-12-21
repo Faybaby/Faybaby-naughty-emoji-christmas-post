@@ -31,7 +31,8 @@ const faqFor=page=>[
  ['Can I send this card by text?','Yes. Use a sample in the maker, edit it if you like, then copy the full link into your chat. Your recipient opens it in a browser.'],
  [page.key==='family'?'Can I include a family photo?':'Can I hide the message until they open it?',page.key==='family'?'Export a PNG to include a local photo. The interactive link does not contain the photo.':'Choose Add foil in the maker to give the recipient a scratch-off reveal. Anyone with the complete link can open the card.']
 ];
-const exampleLink=(key,n,pearl=false)=>'/?preset='+key+'&amp;note='+n+(pearl?'&amp;edition=pearl':'')+'#card-maker';
+const {presetHref}=require('./preset-links.cjs');
+const exampleLink=(key,n,pearl=false)=>presetHref(key,n,pearl?'pearl':null);
 function render(page,seasonal,css){
  const isMessages=page.key==='messages',key=page.key==='funny'?'bestie':page.key;
  const special=page.key==='crush';

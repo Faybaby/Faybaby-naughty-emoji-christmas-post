@@ -66,8 +66,13 @@ for(const p of guides.pages.slice(1)){
  a(card.includes('data-demo-motion="'+p.key+'"'));
  a(!card.includes('/gameplay/'),'Thumbnail should not use a static video poster');
  const films=htmlFor(p.path).match(/<video\b[^>]*>/g)||[];
- a.equal(films.length,1,p.key+' detail page should keep its video');
- a(films[0].includes('data-demo-src="'+clipPath(p.key)+'"')&&films[0].includes('preload="none"'));
+ if(p.key==='box') {
+  a.equal(films.length,0);
+  a(htmlFor(p.path).includes('href="/watch/christmas-card-opening/"'));
+ } else {
+  a.equal(films.length,1,p.key+' detail page should keep its video');
+  a(films[0].includes('data-demo-src="'+clipPath(p.key)+'"')&&films[0].includes('preload="none"'));
+ }
 }
 a(!home.includes('<h3>Photos stay out of links</h3>'),'Old static feature panels should be removed');
 for(const p of guides.pages){
@@ -221,7 +226,7 @@ const petCases={crush:[8,131],coworker:[4,127]};
 const showcase=home.slice(home.indexOf('class="ax-showcase"'),home.indexOf('id="guide"'));
 for(const [role,[deck,image]] of Object.entries(petCases)){
  a(showcase.includes('src="/art/'+image+'.webp"'));
- a(showcase.includes('/?preset='+role+'&amp;note=0&amp;edition=sample#card-maker'));
+ a(showcase.includes('/#preset='+role+'&amp;note=0&amp;edition=sample'));
  a(covers.some(p=>p.id===deck&&p.image===image));
 }
 const showcaseSamples=Object.fromEntries(Object.entries(petCases).map(([role,[deck,image]])=>[role,[deck,covers.findIndex(p=>p.image===image)]]));
@@ -243,7 +248,7 @@ a(covers.some(x=>x.image===108&&x.id===28));
 
 const crushPage=htmlFor('/christmas-card-for-crush/');
 a(crushPage.includes('class="crush-letter"')&&crushPage.includes('/art/108.webp'));
-a(crushPage.includes('edition=pearl#card-maker'));
+a(crushPage.includes('edition=pearl'));
 a(home.includes('id="delivery-live" type="radio" name="delivery-format" checked'));
 a(home.includes('id="delivery-png" type="radio" name="delivery-format"'));
 a(home.includes('See the PNG steps'));

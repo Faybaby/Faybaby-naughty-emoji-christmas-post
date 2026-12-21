@@ -38,7 +38,7 @@ const sampleCovers={crush:131,coworker:127};
 const samples='<div class="ax-showcase"><h3>Two cards you can try</h3><div class="ax-grid-2">'+[
  ['crush',sampleCovers.crush,'A Christmas note for your crush','A playful opener you can send as a surprise.','sample'],
  ['coworker',sampleCovers.coworker,'A card for your work bestie','A stocking puppy for someone who’s ready to log off.','sample']
-].map(([key,source,title,description,edition])=>'<figure class="ax-card ax-sample"><img src="/art/'+source+'.webp" width="540" height="720" alt="'+e(title)+' cover" loading="lazy" decoding="async" class="ax-sample-cover"><figcaption><h4>'+e(title)+'</h4><p>'+e(description)+'</p><a href="/?preset='+key+ '&amp;note=0'+(edition?'&amp;edition='+edition:'')+'#card-maker">Try this card <span aria-hidden="true">→</span></a></figcaption></figure>').join('')+'</div></div>';
+].map(([key,source,title,description,edition])=>'<figure class="ax-card ax-sample"><img src="/art/'+source+'.webp" width="540" height="720" alt="'+e(title)+' cover" loading="lazy" decoding="async" class="ax-sample-cover"><figcaption><h4>'+e(title)+'</h4><p>'+e(description)+'</p><a href="'+require('./preset-links.cjs').presetHref(key,0,edition)+'">Try this card <span aria-hidden="true">→</span></a></figcaption></figure>').join('')+'</div></div>';
 const rackCoverAlt=[
  ...featuredRecipients.map(([, , ,alt])=>alt),
  'Niu Lai dressed as a Christmas tree against red and cream stripes',

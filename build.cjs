@@ -249,14 +249,22 @@ site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipie
 site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-eyebrow">FAQ<\/p>/,'$1');
 const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
 const fromUrl=`{
- const q=new URLSearchParams(location.search),key=q.get('preset'),note=q.get('note')||'';
- if(!location.hash.startsWith('#card=')&&Object.hasOwn(guidePresets,key)){
+ const readPreset=${require('./src/preset-links.cjs').readPreset.toString()};
+ function applyLinkedPreset(){
+ const preset=readPreset(location);
+ if(preset&&Object.hasOwn(guidePresets,preset.key)){
+   const {key,note,edition}=preset;
    const table=${json(presetNotes)};
    const seasonal=note.startsWith('s')?seasonalMessages[Number(note.slice(1))]:null;
    const text=seasonal?.keys.includes(key)?seasonal.message:/^[0-7]$/.test(note)?table[key]?.[Number(note)]:'';
-   if(text)guidePresets[key]={...guidePresets[key],message:text,emojis:seasonal?.emojis||guidePresets[key].emojis};
-   openGuidePreset(key,q.get('edition'));
+   const original=guidePresets[key];
+   if(text)guidePresets[key]={...original,message:text,emojis:seasonal?.emojis||original.emojis};
+   try { openGuidePreset(key,edition); }
+   finally { guidePresets[key]=original; }
  }
+ }
+ applyLinkedPreset();
+ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#preset='))applyLinkedPreset();});
 }`;
 const initialScreen="showScreen('hero');";
 const finalHero=site.lastIndexOf(initialScreen);
@@ -482,9 +490,11 @@ for(const page of seo.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',themedPage(seo.render(page,seasonalMessages,contentCss)));
 }
 const watchPilot=require('./src/watch-pilot.cjs');
-const watchOutput=output+watchPilot.path.slice(1);
-fs.mkdirSync(watchOutput,{recursive:true});
-fs.writeFileSync(watchOutput+'index.html',themedPage(watchPilot.render(contentCss)));
+for(const page of watchPilot.videos){
+ const watchOutput=output+page.path.slice(1);
+ fs.mkdirSync(watchOutput,{recursive:true});
+ fs.writeFileSync(watchOutput+'index.html',themedPage(watchPilot.render(page,contentCss)));
+}
 const motionCode=read('guide-motion.js');
 new vm.Script(motionCode);
 const motionJs=writeHash('guide-motion','js',motionCode);
@@ -494,10 +504,11 @@ new vm.Script(fs.readFileSync(output+practiceJs.slice(1),'utf8'));
 for(const page of playGuides.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
  let guideHtml=playGuides.render(page,contentCss,practiceJs,motionJs);
- if(page.path===watchPilot.guide){
-  const guideMarker='<h2 id="steps">Step by step</h2>';
-  assert(guideHtml.includes(guideMarker));
-  guideHtml=guideHtml.replace(guideMarker,guideMarker+'<p><a href="'+watchPilot.path+'">Watch the Christmas card opening demo</a></p>');
+ const watch=watchPilot.videos.find(entry=>entry.guide===page.path);
+ if(watch){
+  const marker=/<h2 id="steps">[^<]+<\/h2>/;
+  assert(marker.test(guideHtml));
+  guideHtml=guideHtml.replace(marker,heading=>heading+'<p><a href="'+watch.path+'">Watch the '+seo.e(watch.label)+'</a></p>');
  }
  fs.writeFileSync(dir+'index.html',themedPage(guideHtml));
 }
@@ -522,11 +533,11 @@ const indexed=[
  {path:'/',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,115,119]},
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
- {path:watchPilot.path,watch:true},
+ ...watchPilot.videos.map(watch=>({path:watch.path,watch})),
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
 ];
-fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'+indexed.map(({path,images,watch})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+(watch?watchPilot.sitemapXml():'')+'</url>').join('\n')+'\n</urlset>');
+fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'+indexed.map(({path,images,watch})=>'<url><loc>'+seo.origin+path+'</loc>'+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+(watch?watchPilot.sitemapXml(watch):'')+'</url>').join('\n')+'\n</urlset>');
 fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues are optional, with three sender-written choices and no timer. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
