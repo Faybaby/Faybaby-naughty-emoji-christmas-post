@@ -23,7 +23,7 @@
  toggleIcon.setAttribute('aria-hidden','true');
  toggle.append(toggleIcon);
  const syncButton=()=>{
-  toggleIcon.textContent=finished?'↻':running?'Ⅱ':'▶';
+  toggleIcon.textContent=finished?'↻':running?'Ⅱ':'▶︎';
   toggle.setAttribute('aria-label',finished?'Replay animations':running?'Pause automatic playback':'Play animations');
   toggle.title=toggle.getAttribute('aria-label');
  };
@@ -113,6 +113,17 @@
  section.querySelector('.ax-films-controls').hidden=false;
  update();
 
+ // A shared link to the box walkthrough should land on the right slide, paused.
+ function followBoxLink(){
+  if(location.hash!=='#film-title-box')return;
+  enabled=false;pauseInline();
+  show(sets.findIndex(set=>set.querySelector('#film-title-box')),false,true);
+  section.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ window.addEventListener('hashchange',followBoxLink);
+ if(document.readyState==='complete')followBoxLink();
+ else window.addEventListener('load',followBoxLink,{once:true});
+
  section.querySelector('.ax-try-box')?.addEventListener('click',event=>{
   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   const pick=document.querySelector('.hero-pager button:nth-child(2)');
@@ -133,13 +144,30 @@
   video.setAttribute('aria-labelledby',title);
   fallback.href=link.href;
   fallback.hidden=true;
-  video.poster=link.querySelector('img').src;
+  video.replaceChildren();
+  video.poster=link.dataset.poster||link.querySelector('img').src;
+  if(link.classList.contains('ax-set-guide')){
+   for(const [lang,label] of [['en','English'],['zh-CN','简体中文'],['ja','日本語'],['es','Español']]){
+    const track=document.createElement('track');
+    track.kind=lang==='en'?'captions':'subtitles';
+    track.srclang=lang;
+    track.label=label;
+    track.src='/gameplay/box-sharing.'+lang+'.vtt';
+    track.default=lang!=='en'&&lang===document.documentElement.lang;
+    video.append(track);
+   }
+  }
   video.src=link.href;
   // Native controls stay available if the platform requires another tap.
   video.play()?.catch(()=>{});
  }
+ // WebKit can skip a default track added to a reused player.
+ video.addEventListener('loadedmetadata',()=>{
+  const selected=video.querySelector('track[default]');
+  if(selected&&![...video.textTracks].some(track=>track.mode==='showing'))selected.track.mode='showing';
+ });
  video.addEventListener('ended',()=>{
-  if(!player.open||!video.ended||cinemaIndex>=sets.length-1)return;
+  if(!player.open||!video.ended||!edition||cinemaIndex>=sets.length-1)return;
   cinemaIndex++;
   show(cinemaIndex,true,true);
   loadCinema(sets[cinemaIndex].querySelector('.ax-film--'+edition));
@@ -150,7 +178,7 @@
    if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    event.preventDefault();
    cinemaIndex=sets.indexOf(link.closest('.ax-film-set'));
-   edition=link.classList.contains('ax-film--classic')?'classic':'illustrated';
+   edition=link.classList.contains('ax-set-guide')?'':link.classList.contains('ax-film--classic')?'classic':'illustrated';
    cinematic=true;pauseInline();
    video.muted=document.querySelector('.xmas-sfx')?.getAttribute('aria-pressed')==='false';
    player.showModal();
@@ -161,7 +189,9 @@
  player.addEventListener('click',event=>{if(event.target===player)player.close()});
  player.addEventListener('close',()=>{
   video.pause();
+  video.replaceChildren();
   video.removeAttribute('src');
+  video.removeAttribute('poster');
   video.load();
   cinematic=false;resumeInline();
  });

@@ -155,7 +155,7 @@ function openBoxResult(index, tray) {
   const panel = document.createElement('section');
   panel.className = 'box-drafts';
   panel.innerHTML = '<section class="tray-title"><strong></strong><span role="status"></span></section><div></div><section class="tray-actions"><small></small><button type="button"></button></section>';
-  resultTopbar.after(panel);
+  resultStage.before(panel);
   panel.querySelector('strong').textContent = tray.title;
   const proceed = panel.querySelector('.tray-actions button');
   const savedCount = () => drafts.filter(Boolean).length;

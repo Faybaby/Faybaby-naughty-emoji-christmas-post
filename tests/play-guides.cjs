@@ -29,7 +29,7 @@ for(const [,refs] of featured.matchAll(/aria-(?:labelledby|describedby|controls)
 for(const [i,mode] of ['ring','spring','envelope','box'].entries()){
  const slide=sets[i];
  a(slide.includes('id="film-title-'+mode+'"'));
- a.equal(slide.match(/data-recording/g).length,2);
+ a.equal(slide.match(/data-recording/g).length,mode==='box'?3:2);
  for(const edition of ['illustrated','classic']){
   const path='/gameplay/'+mode+'-'+edition;
   a(slide.includes('href="'+path+'.mp4"')&&slide.includes('src="'+path+'.webp"'));
@@ -44,6 +44,27 @@ for(const [i,mode] of ['ring','spring','envelope','box'].entries()){
   const seconds=film.readUInt32BE(mvhd+20)/film.readUInt32BE(mvhd+16);
   a(slide.includes('>'+seconds.toFixed(1)+' s</span>'),path+' duration label');
  }
+}
+// This walkthrough is requested explicitly, separate from the two short autoplay previews.
+const boxGuide=sets[3].match(/<a class="ax-set-guide"[^>]*>[\s\S]*?<\/a>/)?.[0];
+a(boxGuide?.includes('data-recording')&&boxGuide.includes('How to share'));
+a(boxGuide.includes('href="/gameplay/box-sharing.mp4"')&&boxGuide.includes('data-poster="/gameplay/box-sharing.webp"'));
+a(!boxGuide.includes('ax-film--illustrated')&&!boxGuide.includes('ax-film--classic'));
+const walkthrough=fs.readFileSync('dist/gameplay/box-sharing.mp4');
+a(walkthrough.includes('avc1')&&walkthrough.includes('mp4a'));
+a(walkthrough.indexOf('moov')>0&&walkthrough.indexOf('moov')<walkthrough.indexOf('mdat'));
+const header=walkthrough.indexOf('mvhd');
+a(header>0&&walkthrough[header+4]===0);
+const duration=walkthrough.readUInt32BE(header+20)/walkthrough.readUInt32BE(header+16);
+a.equal(duration,24);
+a(boxGuide.includes('>'+duration+' s</span>'));
+a.equal(fs.readFileSync('dist/gameplay/box-sharing.webp').toString('ascii',8,12),'WEBP');
+for(const lang of ['en','zh-CN','ja','es']){
+ const captions=fs.readFileSync('dist/gameplay/box-sharing.'+lang+'.vtt','utf8');
+ a(captions.startsWith('WEBVTT'));
+ const cues=[...captions.matchAll(/00:00:([\d.]+) --> 00:00:([\d.]+)/g)];
+ a(cues.length>=6);
+ a(cues.every(([,from,to],i)=>+from >= (i?+cues[i-1][2]:0) && +from < +to && +to <= duration));
 }
 const previewKeys=['box','emoji','voice','sharing'];
 a.deepEqual(Array.from(cards.matchAll(/data-demo-motion="([^"]+)"/g),m=>m[1]),previewKeys);
