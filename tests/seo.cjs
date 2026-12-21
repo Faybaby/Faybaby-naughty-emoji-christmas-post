@@ -23,6 +23,13 @@ for(const url of ['privacy','contact','terms','about']){
 a.equal(JSON.parse(fs.readFileSync('dist/site.webmanifest','utf8')).name,'Animated Xmas Cards');
 const head=web.split('</head>')[0];
 a(!/<link rel="icon" href="data:/.test(head));
+a.equal(head.match(/<title>([^<]+)<\/title>/)?.[1],'Free Animated Christmas Cards to Send by Text | Animated Xmas Cards');
+a.equal((head.match(/<meta name="description"/g)||[]).length,1);
+a(head.includes('<meta name="description" content="Create a free animated Christmas greeting card.'));
+a(head.includes('<link rel="canonical" href="https://animatedxmascards.com/">'));
+a(head.includes('<meta property="og:description" content="Make a free animated Christmas card.'));
+a(web.includes('Make a Christmas greeting card without signing up. Your friend can open it right in their browser.'));
+a(web.includes('href="/guides/christmas-blind-box/"'));
 a.equal((head.match(/<meta name="robots"/g)||[]).length,1);
 a(head.includes('max-image-preview:large'));
 a(head.includes('rel="apple-touch-icon" href="/apple-touch-icon.png"'));

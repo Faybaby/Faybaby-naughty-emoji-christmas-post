@@ -138,6 +138,7 @@ site=withSeasonalPool(site);
 const homepage='https://animatedxmascards.com/';
 const seoTitle='Free Animated Christmas Cards to Send by Text | Animated Xmas Cards';
 const seoDescription='Make a free animated Christmas card. Choose a surprise envelope, write a message and copy a link to share. No sign-up needed.';
+const searchDescription='Create a free animated Christmas greeting card. Pick a hand-illustrated design, add your message, and send a link your friend can open. No sign-up.';
 const ogTitle='Animated Xmas Cards | Open a Surprise Card';
 const ogImage=homepage+'animated-xmas-share.jpg';
 const schema={
@@ -148,7 +149,7 @@ const schema={
   description:seoDescription, offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}
 };
 site=site.replace('<title>Animated Xmas Cards · Christmas Post</title>', '<title>'+seoTitle+'</title>');
-site=site.replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+seoDescription+'">');
+site=site.replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+searchDescription+'">');
 const iconHead=[
  '<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">',
  '<link rel="icon" href="/favicon.ico" sizes="48x48">',

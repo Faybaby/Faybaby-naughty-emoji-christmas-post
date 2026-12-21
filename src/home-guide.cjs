@@ -57,7 +57,7 @@ const rack='<div class="ax-recipient-rack" data-recipient-rack><div class="ax-ra
 const snowyLink='<a href="/snowfall-christmas-cards/" style="display:block;width:fit-content;margin:16px auto 0;padding-block:10px;color:var(--ax-gold);text-decoration:underline;text-underline-offset:4px">Snowy Christmas Cards with Music</a>';
 // Keep recipient shortcuts out of the hero, and in ordinary document flow.
 const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+cardFilms()+
- section('how-it-works','How it works','Send an animated Christmas card in 3 steps','No account to make one. No separate app to open it.',renderTour())+
+ section('how-it-works','How it works','Send an animated Christmas card in 3 steps','Make a Christmas greeting card without signing up. Your friend can open it right in their browser.',renderTour())+
  section('card-ideas','From the postcard rack','Find a Christmas card for your person','Pick a preset to open the editor with the wish and emojis you see here.',rack+samples+snowyLink)+
  section('guide','Delivery','Send your card','',deliveryCompare())+
  section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
