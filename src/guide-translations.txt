@@ -148,5 +148,7 @@ Choose one card to share. Keep the full list private.|选一张单独分享。�
 Close|关闭|閉じる|Cerrar
 Christmas Cats|圣诞猫咪|クリスマスの猫|Gatos de Navidad
 Open a full set|拆开一整盒|セットを開ける|Abre una caja entera
-Six matching boxes open in a ripple. Pick a card for each friend and write a different wish inside.|六只小盒依次打开。给每个朋友挑一张，写下专属的祝福。|6つの箱が順に開きます。友達ごとに1枚ずつ選んで、メッセージを書きましょう。|Seis cajas se abren en secuencia. Elige una tarjeta para cada amigo y escribe un mensaje diferente.
+Write six different wishes, save the links together, then send each friend their own card.|写下六份不同的祝福，一次保存六条链接，再把每张卡分别发给对应的朋友。|6枚に別々のメッセージを書き、リンクをまとめて保存して、一人ずつに専用のカードを送りましょう。|Escribe seis mensajes, guarda todos los enlaces y envía a cada amigo su propia tarjeta.
+How to share|分送教程|送り方|Cómo enviar
 Try a box set|去拆整盒|セットを試す|Probar la caja
+24 s|24 秒|24 秒|24 s
