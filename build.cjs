@@ -373,9 +373,9 @@ soundPatch("if(activeId===e.pointerId||(useFlame&&e.pointerType==='mouse'&&activ
 site=site.replace('</head>','<style>.xmas-settings{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px}#screen-hero .xmas-settings{margin-bottom:11px}.xmas-sfx{appearance:none;border:1px solid #c9a667;border-radius:9px;padding:5px 9px;min-height:32px;background:#102f28;color:#fff5dc;font:600 13px/1.2 system-ui;cursor:pointer}.xmas-sfx:before{content:"🔊";margin-right:5px}.xmas-sfx[data-enabled=false]:before{content:"🔇"}.xmas-sfx:focus-visible{outline:2px solid #e9ce96;outline-offset:2px}.folio-btns{flex-wrap:wrap}</style></head>');
 return site;
 }
-const winterBalletInk=boxSeries.find(({name,edition})=>name==='Niu Lai'&&edition==='Winter Ballet')?.ink;
-assert(/^#[a-f0-9]{6}$/i.test(winterBalletInk),'Missing Winter Ballet carton ink');
-const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('WINTER_BALLET_INK',winterBalletInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+'</style></head>');
+// Keep the envelope ink stable when tuning the separate carton palette.
+const heroEnvelopeInk='#a43a2c';
+const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+'</style></head>');
 site=withToolbar(withSound(site));
 const forestScript=read('winter-forest.js'),forestCss=read('winter-forest.css');
 new vm.Script(forestScript);
