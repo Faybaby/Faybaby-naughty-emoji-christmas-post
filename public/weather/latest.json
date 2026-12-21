@@ -1,37 +1,37 @@
 {
   "version": 1,
-  "edition": "2026-12-20",
-  "publishedAt": "2026-12-20T17:39:04.869Z",
-  "heading": "Christmas Day is entering the forecast",
-  "lead": "Some city forecasts now cover part or all of December 25. Coverage varies by city, and the outlook can change before Christmas morning. Outlook status changed since our last edition for New York, NY; Boston, MA; Minneapolis, MN. 6 of 6 cities were verified for this edition.",
+  "edition": "2026-12-21",
+  "publishedAt": "2026-12-21T21:35:18.472Z",
+  "heading": "A Christmas snow signal in the city desk",
+  "lead": "New York, NY has a Christmas Day period mentioning snow. That is a forecast, not a guarantee of snow on the ground. Outlook status changed since our last edition for New York, NY. 6 of 6 cities were verified for this edition.",
   "briefs": [
     {
       "city": "New York, NY",
+      "summary": "Snow appears in a Christmas Day forecast period."
+    },
+    {
+      "city": "Chicago, IL",
       "summary": "No snow signal in the current full-day forecast."
     },
     {
-      "city": "Boston, MA",
-      "summary": "No snow signal in the current full-day forecast."
-    },
-    {
-      "city": "Minneapolis, MN",
+      "city": "Denver, CO",
       "summary": "No snow signal in the current full-day forecast."
     }
   ],
   "cities": {
     "new-york": {
       "name": "New York, NY",
-      "issued": "2026-12-20T06:20:20.000Z",
+      "issued": "2026-12-21T18:37:44.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=40.7829&lon=-73.9654",
       "today": {
-        "startTime": "2026-12-20T11:00:00.000Z",
-        "endTime": "2026-12-20T23:00:00.000Z",
+        "startTime": "2026-12-21T19:00:00.000Z",
+        "endTime": "2026-12-21T23:00:00.000Z",
         "description": "Sunny",
-        "temp": 43,
+        "temp": 51,
         "unit": "F",
         "pop": 0
       },
-      "christmas": "no-snow",
+      "christmas": "snow",
       "year": 2026,
       "coverage": {
         "from": "2026-12-25T05:00:00.000Z",
@@ -40,15 +40,15 @@
     },
     "chicago": {
       "name": "Chicago, IL",
-      "issued": "2026-12-20T15:36:01.000Z",
+      "issued": "2026-12-21T21:06:00.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=41.8781&lon=-87.6298",
       "today": {
-        "startTime": "2026-12-20T15:00:00.000Z",
-        "endTime": "2026-12-21T00:00:00.000Z",
+        "startTime": "2026-12-21T21:00:00.000Z",
+        "endTime": "2026-12-22T00:00:00.000Z",
         "description": "Partly Sunny",
-        "temp": 45,
+        "temp": 43,
         "unit": "F",
-        "pop": 9
+        "pop": 1
       },
       "christmas": "no-snow",
       "year": 2026,
@@ -59,15 +59,15 @@
     },
     "denver": {
       "name": "Denver, CO",
-      "issued": "2026-12-20T06:45:54.000Z",
+      "issued": "2026-12-21T18:45:47.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=39.7392&lon=-104.9903",
       "today": {
-        "startTime": "2026-12-20T13:00:00.000Z",
-        "endTime": "2026-12-21T01:00:00.000Z",
-        "description": "Mostly Cloudy",
-        "temp": 63,
+        "startTime": "2026-12-21T19:00:00.000Z",
+        "endTime": "2026-12-22T01:00:00.000Z",
+        "description": "Mostly Sunny",
+        "temp": 65,
         "unit": "F",
-        "pop": 0
+        "pop": 6
       },
       "christmas": "no-snow",
       "year": 2026,
@@ -78,15 +78,15 @@
     },
     "boston": {
       "name": "Boston, MA",
-      "issued": "2026-12-20T15:10:31.000Z",
+      "issued": "2026-12-21T21:14:28.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=42.3601&lon=-71.0589",
       "today": {
-        "startTime": "2026-12-20T15:00:00.000Z",
-        "endTime": "2026-12-20T23:00:00.000Z",
+        "startTime": "2026-12-21T21:00:00.000Z",
+        "endTime": "2026-12-21T23:00:00.000Z",
         "description": "Sunny",
-        "temp": 39,
+        "temp": 47,
         "unit": "F",
-        "pop": 1
+        "pop": 2
       },
       "christmas": "no-snow",
       "year": 2026,
@@ -97,15 +97,15 @@
     },
     "minneapolis": {
       "name": "Minneapolis, MN",
-      "issued": "2026-12-20T12:46:39.000Z",
+      "issued": "2026-12-21T18:26:25.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=44.9778&lon=-93.265",
       "today": {
-        "startTime": "2026-12-20T13:00:00.000Z",
-        "endTime": "2026-12-21T00:00:00.000Z",
-        "description": "Slight Chance Light Snow then Partly Sunny",
-        "temp": 41,
+        "startTime": "2026-12-21T18:00:00.000Z",
+        "endTime": "2026-12-22T00:00:00.000Z",
+        "description": "Mostly Cloudy",
+        "temp": 39,
         "unit": "F",
-        "pop": 15
+        "pop": 4
       },
       "christmas": "no-snow",
       "year": 2026,
@@ -116,15 +116,15 @@
     },
     "seattle": {
       "name": "Seattle, WA",
-      "issued": "2026-12-20T14:12:21.000Z",
+      "issued": "2026-12-21T18:26:54.000Z",
       "source": "https://forecast.weather.gov/MapClick.php?lat=47.6062&lon=-122.3321",
       "today": {
-        "startTime": "2026-12-20T14:00:00.000Z",
-        "endTime": "2026-12-21T02:00:00.000Z",
-        "description": "Rain And Snow",
+        "startTime": "2026-12-21T18:00:00.000Z",
+        "endTime": "2026-12-22T02:00:00.000Z",
+        "description": "Sunny",
         "temp": 40,
         "unit": "F",
-        "pop": 96
+        "pop": 7
       },
       "christmas": "no-snow",
       "year": 2026,
