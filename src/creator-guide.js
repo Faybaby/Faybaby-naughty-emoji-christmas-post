@@ -23,6 +23,10 @@ function resetMaker(){
  applied=null;
  refreshPhoto();
 }
+const guideInHeader=matchMedia('(min-width: 820px)');
+guideInHeader.addEventListener('change',()=>{
+ if(!screenResult.classList.contains('hidden'))showMakerStep();
+});
 function showMakerStep(){
  if(popup.open&&popup.classList.contains('creator-share')){
   makerGuide.show(popup,shareHint,3,{complete:!!handoff});
@@ -37,14 +41,14 @@ function showMakerStep(){
    }
   });
  }else if(!screenResult.classList.contains('hidden')){
-  const before=screenResult.querySelector('.box-drafts')||resultStage;
   const step=snapshot||!reviewed?2:3;
   let options;
   if(snapshot)options={prompt:'Tap the name, wish or signature. Choose Done to review.'};
   else if(handoff)options={complete:true,prompt:handoff,...continueAction()};
   else if(!reviewed)options={label:'Personalize this card',onAction:()=>btnResultCustomize.click()};
   else options={prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()};
-  makerGuide.show(screenResult,before,step,options);
+  if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
+  else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
  }else makerGuide.show(null);
 }
 function continueAction(){

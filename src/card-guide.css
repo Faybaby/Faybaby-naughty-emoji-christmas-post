@@ -31,7 +31,7 @@ html[data-xmas-theme=day] #screen-hero .card-path,#studio .card-path,.creator-sh
 .card-path [hidden]{display:none!important}
 #screen-hero .intro:has(.card-path) small{display:none}
 #screen-hero .card-path{max-width:340px}
-#screen-result>.card-path,#screen-unwrap>.card-path{margin:0 auto 10px;width:min(94%,365px)}
+#screen-result .result-viewport>.card-path,#screen-unwrap>.card-path{margin:0 auto 10px;width:min(94%,365px)}
 #screen-result.writing .desk-hint{display:none}
 #studio .card-path{margin:0 0 10px;max-width:355px}
 #picture.creator-share .card-path{margin:0 auto 6px;max-width:345px}
@@ -93,19 +93,45 @@ html[data-xmas-theme=day] #screen-hero .card-path,#studio .card-path,.creator-sh
 #picture.creator-share .creator-share-settings>#savePictureCard svg{height:18px;width:18px}
 #picture.creator-share :is(.share-next,#pictureCopyLink,.share-email)[hidden]{display:none!important}
 #picture:not(.creator-share) :is(.share-hint,.share-next,.card-path){display:none!important}
-html body.card-result-stage #screen-result>.result-toolbar{
- background:linear-gradient(#081c19f2,#0a211ee8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+/* Use the space between the left and right actions for progress on desktop. */
+html body.card-result-stage #screen-result>.result-toolbar:has(.card-path){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px) minmax(0,1fr);
+ padding-block:calc(6px + env(safe-area-inset-top)) 6px;
 }
-#screen-result:has(.box-drafts)>.card-path{margin-bottom:6px}
+#screen-result .result-toolbar>.card-path{grid-column:2;grid-row:1}
+#screen-result .result-toolbar:has(.card-path) #result-edit-title{display:none}
+#screen-result .result-toolbar #undoCard{justify-self:start}
+#screen-result:has(.box-drafts) .result-viewport>.card-path{margin-bottom:6px}
 #screen-result.writing:has(.box-drafts) .path-prompt{display:none}
-#screen-result>.box-drafts{box-sizing:border-box;flex:none;width:min(96%,438px);padding:9px 11px;margin:0 auto 6px;border-radius:12px}
-#screen-result>.box-drafts .tray-title{font-size:12px}
-#screen-result>.box-drafts .tray-title strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#screen-result>.box-drafts div{margin:9px 0 7px;gap:6px}
-#screen-result>.box-drafts div button{min-height:44px}
-#screen-result>.box-drafts img{height:clamp(38px,9vw,50px);aspect-ratio:auto;object-position:50% 30%}
-#screen-result>.box-drafts small{font:12px/1.3 system-ui;max-width:62%}
-#screen-result>.box-drafts .tray-actions button{font:600 13px system-ui;background:#f4dda8;color:#13362e;min-height:44px;max-width:42%}
+#screen-result .box-drafts{box-sizing:border-box;flex:none;width:min(96%,438px);padding:9px 11px;margin:0 auto 6px;border-radius:12px}
+#screen-result .box-drafts .tray-title{font-size:12px}
+#screen-result .box-drafts .tray-title strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-result .box-drafts div{margin:9px 0 7px;gap:6px}
+#screen-result .box-drafts div button{min-height:44px}
+#screen-result .box-drafts img{height:clamp(38px,9vw,50px);aspect-ratio:auto;object-position:50% 30%}
+#screen-result .box-drafts small{font:12px/1.3 system-ui;max-width:62%}
+#screen-result .box-drafts .tray-actions button{font:600 13px system-ui;background:#f4dda8;color:#13362e;min-height:44px;max-width:42%}
+/* On narrow screens the finished card comes first. The dock also has Next/Review. */
+@media(max-width:1023px){
+ #screen-result:not(.writing) .result-viewport>.box-drafts{order:1;margin-bottom:14px}
+}
+/* Leave the card centered over its dock, with drafts beside it when they fit. */
+@media(min-width:1024px){
+ #screen-result .result-viewport:has(>.box-drafts){
+  display:grid;grid-template-columns:1fr minmax(0, min(750px,100% - 524px)) 1fr;
+  gap:18px;align-items:center;
+ }
+ body:not(.wide) #screen-result .result-viewport:has(>.box-drafts){grid-template-columns:1fr 448px 1fr}
+ #screen-result .result-viewport>.box-drafts{
+  justify-self:end;width:min(100%,294px);margin:12px 0;padding:13px;
+ }
+ #screen-result .box-drafts div{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+ #screen-result .box-drafts img{height:auto;aspect-ratio:3/4}
+ #screen-result .box-drafts .tray-title{flex-wrap:wrap}
+ #screen-result .box-drafts .tray-actions{flex-direction:column-reverse;gap:10px}
+ #screen-result .box-drafts .tray-actions button,#screen-result .box-drafts small{max-width:100%;width:100%;text-align:center}
+ #screen-result .result-viewport:has(>.box-drafts)>.card-result-stage-content{justify-self:center}
+}
 .review-set{
  box-sizing:border-box;margin:auto;padding:18px;width:min(94%,432px);max-height:92dvh;overscroll-behavior:contain;
  border:1px solid #dab977;border-radius:20px;background:#fcf5e7;color:#19392d;
@@ -125,7 +151,7 @@ html body.card-result-stage #screen-result>.result-toolbar{
 .review-set form button{border:0;font-size:22px;width:44px}
 .review-set .download-set{width:100%;margin-top:10px;background:#183629;color:#fff7df}
 @media(max-width:365px){
- #screen-result>.box-drafts{width:98%;padding:8px}
- #screen-result>.box-drafts div{gap:4px}
- #screen-result>.box-drafts small{font-size:11px}
+ #screen-result .box-drafts{width:98%;padding:8px}
+ #screen-result .box-drafts div{gap:4px}
+ #screen-result .box-drafts small{font-size:11px}
 }

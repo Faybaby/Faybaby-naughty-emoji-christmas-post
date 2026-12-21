@@ -29,7 +29,7 @@ const env = {
   coverNames: Array.from({length:6}, (_,i) => 'Card ' + i),
   design: 'default', applied: null, selection: 0, scratchMode: false, manualLayout: null,
   uiPhrase: key => key, quizLabel(elem, key) { elem.textContent = key; },
-  resultTopbar: { after(node) { panel = node; } },
+  resultStage: { before(node) { panel = node; } },
   btnDrawBlindbox: {lastChild:{replaceWith(){}}},
   btnResultRedraw: {lastElementChild: new Element()},
   refreshPhoto(){}, setPostmark(){}, setCoverIndex(){}, setDesign(){}, showScreen(){}, showMakerStep(){},

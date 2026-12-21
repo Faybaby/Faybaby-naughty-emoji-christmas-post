@@ -699,9 +699,11 @@ const switcher=document.createElement('div');switcher.id='layoutSwitch';
 switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Card layout');
 switcher.innerHTML='<button type="button">Portrait</button><button type="button">Landscape</button>';
 const resultTopbar=screenResult.querySelector('.result-toolbar');
+const resultViewport=document.createElement('div');resultViewport.className='result-viewport';
 const resultStage=document.createElement('div');resultStage.className='card-result-stage-content';
 resultStage.append(switcher,...[...screenResult.children].filter(child=>child!==resultTopbar));
-resultTopbar.after(resultStage);
+resultViewport.append(resultStage);
+resultTopbar.after(resultViewport);
 function formatCard(v){
  wide=!!v;
  document.body.classList.toggle('wide',wide);
@@ -1346,6 +1348,7 @@ function renderResult(opening=false) {
         } else if (name === 'result') {
           clearInterval(heroInterval);
           screenResult.classList.remove('hidden');
+          resultViewport.scrollTop=0;
           renderResult(opening);
         } else if (name === 'unwrap') {
           clearInterval(heroInterval);
@@ -2804,14 +2807,7 @@ recipient.oninput=()=>{
 };
 const row=document.createElement('div');row.className='editRow';
 const talking=screenResult.querySelector('.voiceBtn');
-talking.before(row);row.append(btnResultCustomize,talking);
-if(typeof ResizeObserver==='function'){
- new ResizeObserver(()=>{
-  if(!screenResult.matches(':not(.writing,.locked,.hidden)'))return;
-  const height=row.offsetHeight;
-  if(height>0)resultStage.style.setProperty('--result-dock-height',height+'px');
- }).observe(row,{box:'border-box'});
-}
+screenResult.append(row);row.append(btnResultCustomize,talking);
 btnResultCustomize.textContent=uiPhrase('Edit');
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
 const titles=['Recipient','Message','Signature'], limits=[28,null,32];
@@ -2939,6 +2935,7 @@ function beginCard(recipientRole=null){
  renderBuilder();
  paintDraft(values);
  showMakerStep();
+ resultViewport.scrollTop=0;
  lift();
 }
 function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('To:', 'To'),state.message,state.sender]){
@@ -2990,6 +2987,7 @@ function endCard(save){
  renderResult();
  if(save){reviewed=true;handoff='';boxSession?.store()}
  showMakerStep();
+ resultViewport.scrollTop=0;
  return true
 }
 document.body.append(cropBox);btnResultCustomize.onclick=()=>snapshot?endCard(true):beginCard();

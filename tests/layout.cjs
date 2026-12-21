@@ -147,7 +147,12 @@ for(const page of [html,offline]){
  a(!page.includes("id:'result-action-panel'"));
  a(page.includes("draftFoil.checked=scratchMode")&&page.includes("scratchMode=draftFoil.checked"));
  a(page.includes("quizLabel(btnResultPreview.lastElementChild,'Preview')"));
- a(page.includes("resultTopbar.after(resultStage)"));
+ a(page.includes("resultTopbar.after(resultViewport)"));
+ a(page.includes("resultViewport.append(resultStage)"));
+ a(page.includes("screenResult.append(row)"));
+ a(page.includes("makerGuide.show(resultTopbar,byId('result-preferences')"));
+ a(page.includes("makerGuide.show(resultViewport,"));
+ a(!page.includes('resultStage.style.setProperty(\'--result-dock-height\''));
  a(page.includes("resultStage.append(switcher,...[...screenResult.children]"));
  a(page.includes("justify-content:flex-start;\n min-height:100dvh;padding-top:0"));
  a(page.includes("Portrait")&&page.includes("竖版")&&page.includes("横版"));
