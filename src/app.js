@@ -965,7 +965,7 @@ function heroOpeningGroup(){return document.documentElement?.dataset.xmasTheme==
 // The holiday-first opening is the same for automatic and manual browsing.
 function heroRotation(start){
  const order=heroCoverGroups.map((_,i)=>(i+start)%heroCoverGroups.length);
- ['Christmas Express','Winter Lodge'].forEach((name,position)=>{
+ ['Christmas Express','Gingerbread','Winter Lodge'].forEach((name,position)=>{
   const at=order.findIndex(i=>heroCoverTitle(heroCoverGroups[i][2])===name);
   if(at>=0)order.splice(position+1,0,order.splice(at,1)[0]);
  });
