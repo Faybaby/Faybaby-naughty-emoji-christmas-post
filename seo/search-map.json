@@ -76,12 +76,12 @@
         {
           "query": "will it snow on christmas",
           "intent": "check whether a city has a Christmas Day snow forecast",
-          "source": "proposed",
+          "source": "prior_research",
           "component": "city forecast and date coverage",
           "within": {
             "start": "id=\"wx-tool-head\"",
             "end": "</div>",
-            "answer": "If Christmas Day is out of range, we show it as unknown."
+            "answer": "Choose one of six U.S. cities to check the Christmas Day snow forecast."
           }
         },
         {
@@ -90,9 +90,31 @@
           "source": "proposed",
           "component": "local Christmas countdown",
           "within": {
-            "start": "id=\"wx-clock-zone\"",
+            "start": "id=\"wx-clock-guide\"",
             "end": "</p>",
-            "answer": "Midnight on December 25"
+            "answer": "Counts down to midnight on December 25 in your selected city."
+          }
+        },
+        {
+          "query": "christmas day snow forecast",
+          "intent": "check the Christmas Day snowfall outlook for a city",
+          "source": "prior_research",
+          "component": "city selector",
+          "within": {
+            "start": "<label for=\"wx-city\">",
+            "end": "</label>",
+            "answer": "Christmas Day Snow Forecast by City"
+          }
+        },
+        {
+          "query": "christmas snow forecast",
+          "intent": "check the Christmas Day snowfall outlook for a city",
+          "source": "prior_research",
+          "component": "city selector",
+          "within": {
+            "start": "<label for=\"wx-city\">",
+            "end": "</label>",
+            "answer": "Christmas Day Snow Forecast by City"
           }
         }
       ]
@@ -109,13 +131,13 @@
           "within": {
             "start": "id=\"sample\"",
             "end": "</div>",
-            "answer": "Scratch the gold foil to reveal a wish. Play a little Christmas music while the snow falls."
+            "answer": "Send a snowy Christmas card with falling snow and music. Add your own message, then share it by text or WhatsApp."
           }
         },
         {
-          "query": "animated christmas cards with music",
+          "query": "christmas cards with music",
           "intent": "listen to the card before choosing whether to include music",
-          "source": "proposed",
+          "source": "prior_research",
           "component": "music preview",
           "within": {
             "start": "<h3>Try the sample</h3>",
@@ -124,14 +146,14 @@
           }
         },
         {
-          "query": "snowy christmas ecard",
+          "query": "snowy christmas cards",
           "intent": "personalize the snowy sample for a friend",
-          "source": "proposed",
+          "source": "prior_research",
           "component": "sample to editor",
           "within": {
             "start": "<h3>Write your wish</h3>",
             "end": "</li>",
-            "answer": "Choose Make this card. Add a name, a wish and your signature."
+            "answer": "Choose Use This Card. Add a name, a wish and your signature."
           }
         },
         {
@@ -142,7 +164,7 @@
           "within": {
             "start": "<h3>Share your card</h3>",
             "end": "</li>",
-            "answer": "Preview your snowy Christmas ecard, copy the link and send it by text or WhatsApp."
+            "answer": "Preview your card, copy the link and send it by text or WhatsApp."
           }
         },
         {

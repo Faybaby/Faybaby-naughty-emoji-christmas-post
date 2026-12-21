@@ -30,7 +30,7 @@ function openCard(hash='',prefs={},analytics={}){
    addEventListener(k,fn){(listeners[k]??=new Set()).add(fn)},
    removeEventListener(k,fn){listeners[k]?.delete(fn)},
    fire(k,payload=true){listeners[k]?.forEach(fn=>fn(typeof payload==='object'?payload:{isTrusted:payload}))},
-   focus(){},scrollIntoView(){},setCustomValidity(){},select(){},setSelectionRange(){}
+   append(){},before(){},showModal(){this.open=true},close(){this.open=false},focus(){},scrollIntoView(){},setCustomValidity(){},select(){},setSelectionRange(){}
   };
  }
  const el=id=>elements[id]??=element();
@@ -118,6 +118,24 @@ async function check(){
  assert.match(carousel.el('snow-art').src,/snow-card-rose-ribbon/);
  cardEl.fire('keydown',{target:cardEl,key:'ArrowRight',preventDefault(){}});
  assert.match(carousel.el('snow-art').src,/snow-card-golden-wish/);
+ assert.match(html,/>Preview a Snowy Card<\/button>/);
+ assert.match(html,/>Use This Card<\/span>/);
+ const chosenArt=carousel.el('snow-art').src;
+ const sampleMessage=carousel.el('words').textContent;
+ carousel.el('snow-preview').onclick();
+ assert.equal(carousel.el('snow-try').open,true);
+ assert.equal(carousel.el('editor').hidden,true);
+ assert.equal(carousel.audio.length,0);
+ carousel.el('snow-next').onclick();
+ assert.equal(carousel.el('snow-art').src,chosenArt);
+ carousel.el('snow-try').fire('cancel',{preventDefault(){}});
+ assert.equal(carousel.el('snow-try').open,false);
+ carousel.el('snow-preview').onclick();
+ carousel.el('make').onclick();
+ assert.equal(carousel.el('snow-try').open,false);
+ assert.equal(carousel.el('wish').value,sampleMessage);
+ assert.equal(carousel.el('snow-art').src,chosenArt);
+ carousel.el('back').onclick();
  const swiped=carousel.preview(['A friend','Happy holidays!','Me'],false);
  const friend=openCard(new URL(swiped).hash);
  assert.equal(friend.el('snow-rack').hidden,true);

@@ -27,7 +27,14 @@ a(!snow.includes('id="wx-city"')&&!snow.includes('id="daily-edition"'));
 a.match(html,/<h1 id="wx-title">Will it snow on Christmas\?<\/h1>/);
 a.match(html,/href="https:\/\/animatedxmascards\.com\/christmas-snow-forecast\/"/);
 a.match(html,/href="\/snowfall-christmas-cards\/#studio" id="wx-open"/);
-a(html.indexOf('id="wx-city"')<html.indexOf('id="daily-edition"'));
+a.match(html,/<label for="wx-city">Christmas Day Snow Forecast by City<\/label>/);
+a.match(html,/>Send a Snowy Christmas Card<\/a>/);
+a.match(snow,/Check Your City’s Christmas Snow Forecast/);
+const resultOrder=['wx-title','wx-quick-answer','wx-city','wx-christmas','wx-target','wx-stamp','wx-refresh','wx-open','daily-edition'];
+for(let i=1;i<resultOrder.length;i++){
+ const index=id=>html.indexOf('id="'+id+'"');
+ a(index(resultOrder[i-1])>=0&&index(resultOrder[i-1])<index(resultOrder[i]),'city, result and issuance precede the paper');
+}
 a.equal((html.match(/<option value=/g)||[]).length,weatherCities.length);
 const js=fs.readFileSync('dist'+html.match(/src="([^"]+christmas-weather[^"]+)"/)[1],'utf8');
 a.match(js,/location.hash.startsWith\('#card='\)\)\{post.hidden=true;return;\}/);
@@ -67,17 +74,20 @@ a.equal(validForecastPeriod({description:'Legacy snapshot'},afterMidnight,pacifi
  const verifiedIssue={version:1,edition:'2026-12-18',publishedAt:iso(issueCreated),
   heading:'Fixture issue',lead:'Fixture report',briefs:[],
   cities:{seattle:{...overnight,today:undated}}};
- const core=fs.readFileSync('src/christmas-weather-core.cjs','utf8');
- async function desk({now,issues,livePeriods=[],fail=false}){
-  const calls=[],before=[],handlers={},els=new Map();
-  const elem=()=>({children:[],dataset:{},querySelectorAll:()=>[],replaceChildren(){this.children=[]},append(...args){this.children.push(...args)},addEventListener(name,fn){handlers[name]=fn}});
+ const core=fs.readFileSync('src/christmas-weather-core.cjs','utf8')+'\n'+fs.readFileSync('src/christmas-hourly.js','utf8');
+ async function desk({now,issues,livePeriods=[],fail=false,manualFetch}){
+  const calls=[],before=[],els=new Map();
+  const elem=()=>({children:[],events:{},dataset:{},querySelectorAll:()=>[],querySelector:()=>null,
+   replaceChildren(){this.children=[]},append(...args){this.children.push(...args)},setAttribute(name,val){this[name]=val},
+   addEventListener(name,fn){this.events[name]=fn}});
   const get=id=>{if(!els.has(id))els.set(id,elem());return els.get(id)};
   get('wx-city').value='seattle';
   const Clock=class extends Date{static now(){return now}};
   vm.runInNewContext(core+'\n'+fs.readFileSync('src/christmas-weather.js','utf8'),{
    document:{querySelector:()=>get('weather'),getElementById:get,createElement:elem,addEventListener(){},hidden:false},
    Date:Clock,location:{hash:''},window:{},AbortSignal,URL,setInterval(fn,ms){before.push([fn,ms])},
-   async fetch(input){const url=String(input);calls.push(url);
+   async fetch(input,options){const url=String(input);calls.push(url);
+    if(options.cache==='no-store'&&manualFetch)return manualFetch(url);
     if(url.includes('latest.json'))return {ok:true,json:()=>issues};
     if(fail)return {ok:false};
     if(url.includes('/points/'))return {ok:true,json:()=>({properties:{forecast:'https://api.weather.gov/gridpoints/SEW/124,68/forecast'}})};
@@ -88,6 +98,60 @@ a.equal(validForecastPeriod({description:'Legacy snapshot'},afterMidnight,pacifi
   await flush();
   return {calls,get,async advance(at){now=at;before.find(([,ms])=>ms===15000)[0]();await flush()}};
  }
+ const asOf=Date.parse('2026-12-24T22:00:00Z');
+ const full=Array.from({length:40},(_,i)=>period(iso(asOf+i*3600000),iso(asOf+(i+1)*3600000),
+  [17,18,19,24].includes(i)?'Chance Rain And Snow':'Cloudy'));
+ let outage=false,delayed;
+ const response=body=>({ok:true,json:()=>body});
+ function manualFetch(url){
+  if(outage)return {ok:false};
+  if(url.includes('/points/'))return response({properties:{forecastHourly:'https://api.weather.gov/forecast/hourly',observationStations:'https://api.weather.gov/stations'}});
+  if(url.endsWith('/stations'))return response({features:[{properties:{name:'Nearby station',stationIdentifier:'KBFI'}}]});
+  if(url.endsWith('/observations/latest'))return response({properties:{timestamp:iso(asOf-60000),textDescription:'Light Rain',temperature:{unitCode:'wmoUnit:degC',value:0}}});
+  a(url.endsWith('/forecast/hourly'));
+  if(delayed)return delayed;
+  return response({properties:{updateTime:iso(asOf),periods:full}});
+ }
+ const realtime=await desk({now:asOf,issues:null,fail:true,manualFetch});
+ const widget=id=>realtime.get('wx-'+id);
+ const click=id=>widget(id).events.click();
+ a.equal(widget('christmas').textContent,'The forecast is temporarily unavailable.');
+ await click('refresh');
+ a.equal(widget('condition').textContent,'Light Rain · 32°F');
+ a.match(widget('observed').textContent,/PST.*Nearby station/);
+ a.equal(widget('christmas').textContent,'Snow is possible on Christmas Day in Seattle.');
+ a.equal(widget('hours').children.length,24);
+ a.match(widget('timing').textContent,/Dec 25 7 AM–10 AM, Dec 25 2 PM–3 PM/);
+ a.equal(widget('stamp').textContent,'NWS updated Dec 24, 2026, 2:00 PM PST');
+ click('next-day');a.equal(widget('next-day')['aria-pressed'],'true');
+ a.match(widget('timing').textContent,/Dec 25 7 AM–10 AM\.$/);
+ await click('refresh');a.equal(widget('refresh-note').textContent,'No newer report yet.');
+ a.equal(realtime.calls.filter(url=>url.endsWith('/observations/latest')).length,2,'manual refresh bypasses the automatic cache');
+ outage=true;
+ await click('refresh');
+ a.match(widget('stamp').textContent,/Last NWS update/);
+ a.match(widget('refresh-note').textContent,/unavailable.*last verified/);
+ a.equal(widget('hours').children.length,24,'do not erase the last good hourly data');
+ outage=false;
+ let release;
+ delayed=new Promise(resolve=>{release=resolve});
+ const slow=click('refresh');
+ a.equal(widget('refresh').disabled,true);
+ widget('city').value='new-york';
+ const changed=widget('city').events.change();
+ a(!widget('christmas').textContent.includes('Seattle'));
+ a.equal(widget('live').hidden,true);
+ a.equal(widget('hours').children.length,0);
+ release(response({properties:{updateTime:iso(asOf),periods:full}}));
+ await Promise.all([slow,changed]);
+ a.equal(widget('christmas').textContent,'The forecast is temporarily unavailable.');
+ a.match(widget('target').textContent,/New York/);
+ a.equal(widget('refresh').disabled,false);
+ const dry=await desk({now:asOf,issues:null,livePeriods:full.map(p=>({...p,shortForecast:'Sunny'}))});
+ a.equal(dry.get('wx-christmas').textContent,'The current forecast doesn’t show snow on Christmas Day.');
+ const some=await desk({now:asOf,issues:null,livePeriods:[full[12]]});
+ a.match(some.get('wx-christmas').textContent,/still unclear/);
+ a.equal(some.get('wx-coverage').hidden,false);
  const p0=period('2026-12-18T00:00:00-08:00','2026-12-18T06:00:00-08:00','Clear');
  p0.probabilityOfPrecipitation.value=0;
  const current=await desk({now:afterMidnight,issues:verifiedIssue,livePeriods:[p0,period('2026-12-18T06:00:00-08:00','2026-12-18T18:00:00-08:00','Partly Sunny')]});
@@ -98,12 +162,12 @@ a.equal(validForecastPeriod({description:'Legacy snapshot'},afterMidnight,pacifi
  a.match(current.get('wx-today').textContent,/Partly Sunny/);
  const unavailable=await desk({now:afterMidnight,issues:verifiedIssue,fail:true});
  a.match(unavailable.get('wx-today').textContent,/unavailable/);
- a.match(unavailable.get('wx-christmas').textContent,/isn’t in the forecast yet/);
+ a.match(unavailable.get('wx-christmas').textContent,/not yet in the forecast window/);
  const holiday=await desk({now:endOfEast,issues:null,livePeriods:[period('2026-12-25T18:00:00-08:00','2026-12-26T00:00:00-08:00','Snow')]});
- a.match(holiday.get('wx-christmas').textContent,/Snow appears/);
+ a.match(holiday.get('wx-christmas').textContent,/Snow is possible on Christmas Day in Seattle/);
  a.equal(holiday.get('wx-holiday').hidden,false);
  await holiday.advance(Date.parse('2026-12-26T08:01:00Z'));
- a.match(holiday.get('wx-christmas').textContent,/December 1–25/);
+ a.match(holiday.get('wx-christmas').textContent,/not yet in the forecast window/);
  a.equal(holiday.get('wx-holiday').hidden,true);
  console.log('Weather desk UI: legacy/expired periods, fallback and failure, zero precipitation, and Seattle’s local holiday rollover.');
 })().catch(err=>{console.error(err);process.exitCode=1});

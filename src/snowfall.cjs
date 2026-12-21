@@ -114,7 +114,7 @@ function renderWeather(css,js,art){
 <script type="application/ld+json">${JSON.stringify(graph)}</script><script defer src="${js}"></script></head>
 <body class="wx-tool-page">
 <a class="wx-skip" href="#weather-post">Skip to city weather</a>
-<header class="wx-tool-nav"><a href="/" class="brand">${flake}Animated Xmas Cards</a><nav aria-label="Christmas weather"><a href="#daily-edition">Daily paper</a><a href="${path}#studio">Snowy cards</a></nav></header>
+<header class="wx-tool-nav"><a href="/" class="brand">${flake}Animated Xmas Cards</a><nav aria-label="Christmas weather"><a href="#daily-edition">Daily paper</a></nav></header>
 <main class="paper">${weatherPost(art,weatherIssue,path+'#studio')}</main>
 ${renderFooter()}
 </body></html>`;
@@ -136,7 +136,7 @@ ${meta()}
  <div class="intro">
   <div id="sample">
    <h1>Animated Christmas Cards <em>with Falling Snow</em></h1>
-   <p class="lead">Scratch the gold foil to reveal a wish. Play a little Christmas music while the snow falls.</p>
+   <p class="lead">Send a snowy Christmas card with falling snow and music. Add your own message, then share it by text or WhatsApp.</p>
   </div>
   <div id="received" hidden><h2 tabindex="-1">A Christmas card <em>for you</em></h2>
    <p class="lead">Scratch the gold foil to read your wish.</p></div>
@@ -162,10 +162,17 @@ ${meta()}
   <button id="snow-next" type="button" aria-label="Next snowy wish card">${svg('<path d="m9.5 5 7 7-7 7"/>')}</button>
  </div>
  </div>
- <div class="actions">
+ <div class="actions" id="snow-actions">
+  <div class="card-options">
+   <button type="button" id="snow-preview" aria-haspopup="dialog" aria-controls="snow-try">Preview a Snowy Card</button>
+   <button type="button" id="make" class="primary"><span>Use This Card</span> ${arrow}</button>
+  </div>
   ${controls}
-  <button id="make" class="primary"><span>Make this card</span> ${arrow}</button>
  </div>
+ <dialog id="snow-try" aria-labelledby="try-title">
+  <div class="try-head"><h2 id="try-title">Card preview</h2><button id="try-close" type="button" aria-label="Close preview">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div>
+  <div id="try-content"></div>
+ </dialog>
  <form id="editor" autocomplete="off" hidden>
   <h2 tabindex="-1">Make it yours</h2>
   ${editorFields()}
@@ -194,16 +201,16 @@ ${meta()}
  <section id="weather-post" class="wx-invite" aria-labelledby="weather-invite-heading">
   <a href="${weatherPath}" class="wx-invite-link">
    <img src="${weatherArt.small}" width="640" height="427" loading="lazy" decoding="async" alt="">
-   <span><span class="wx-invite-kicker">North Pole Weather Post</span><span class="wx-invite-heading" id="weather-invite-heading">Will it snow on Christmas?</span><span class="wx-invite-copy">Check six U.S. cities, count down to Christmas, and read the daily paper.</span><span class="wx-invite-action">Check the Christmas forecast</span></span>
+   <span><span class="wx-invite-kicker">North Pole Weather Post</span><span class="wx-invite-heading" id="weather-invite-heading">Check Your City’s Christmas Snow Forecast</span><span class="wx-invite-copy">See the forecast and local countdown for six U.S. cities.</span></span>
   </a>
  </section>
  ${wallpapers()}
  <section id="steps">
   <h2>Send a snowy Christmas card with music</h2>
   <ol>
-   <li>${icon('foil')}<h3>Try the sample</h3><p>Drag across the foil or tap it once. Press Play music to hear a short music box tune.</p></li>
-   <li>${icon('edit')}<h3>Write your wish</h3><p>Choose Make this card. Add a name, a wish and your signature. Leave music on to give your friend the option to play it.</p></li>
-   <li>${icon('send')}<h3>Share your card</h3><p>Preview your snowy Christmas ecard, copy the link and send it by text or WhatsApp. Your friend gets the same snowy scene with your wish hidden under fresh foil.</p></li>
+   <li>${icon('foil')}<h3>Try the sample</h3><p>Choose Preview a Snowy Card and scratch or tap the foil. Press Play music to hear a short music box tune.</p></li>
+   <li>${icon('edit')}<h3>Write your wish</h3><p>Choose Use This Card. Add a name, a wish and your signature. Leave music on to give your friend the option to play it.</p></li>
+   <li>${icon('send')}<h3>Share your card</h3><p>Preview your card, copy the link and send it by text or WhatsApp. Your friend gets the same snowy scene with your wish hidden under fresh foil.</p></li>
   </ol>
  </section>
  <section id="questions"><h2>Common questions</h2><div>
@@ -237,7 +244,7 @@ function build(output,{writeHash,hostedMusic,guideFont}){
  fs.copyFileSync(__dirname+'/fonts/cormorant/OFL.txt',dir+'cormorant-license.txt');
  const css=writeHash('snowfall','css',type+guideFont+read('site-footer.css')+read('snowfall.css')+read('christmas-weather.css'));
  const js=writeHash('snowfall','js',script);
- const weatherScript="(()=>{'use strict';\n"+read('christmas-weather-core.cjs')+'\n'+read('christmas-weather.js')+'\n})();';
+ const weatherScript="(()=>{'use strict';\n"+read('christmas-weather-core.cjs')+'\n'+read('christmas-hourly.js')+'\n'+read('christmas-weather.js')+'\n})();';
  new vm.Script(weatherScript);
  const weatherJs=writeHash('christmas-weather','js',weatherScript);
  const weatherArt={large:writeHash('weather-post-goose','webp',fs.readFileSync(__dirname+'/art/weather-post-goose.webp')),small:writeHash('weather-post-goose-small','webp',fs.readFileSync(__dirname+'/art/weather-post-goose-small.webp'))};

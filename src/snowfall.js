@@ -192,10 +192,11 @@ function scene(view,card,keepMusic=false){
  studio.dataset.view=view;
  for(const id of ['sample','received','editor','sharing'])byId(id).hidden=id!==view;
  byId('make').hidden=view==='sharing'||view==='editor';
+ byId('snow-preview').hidden=view!=='sample'||personal;
  byId('snow-rack').hidden=view!=='sample'||personal;
  byId('snow-card').tabIndex=view==='sample'&&!personal?0:-1;
  showArt(card.design);
- byId('make').querySelector('span').textContent=received?'Make your own card':'Make this card';
+ byId('make').querySelector('span').textContent=received?'Make your own card':'Use This Card';
  for(const id of ['play','mute','track'])byId(id).hidden=!card.music;
  showWords(card);
  const sealed=view==='sample'||view==='received';
@@ -218,7 +219,31 @@ function startEditing(){
  byId('editor').querySelector('h2').focus({preventScroll:true});
  studio.scrollIntoView({block:'start'});
 }
+// Move the working postcard, not a copy. The selected print, foil, music and
+// snow controls stay attached to the same nodes in and out of the preview.
+const previewDialog=byId('snow-try'),stage=byId('snow-stage'),actions=byId('snow-actions');
+function closePreview(){
+ if(!previewDialog.open)return;
+ previewDialog.close();
+ previewDialog.before(stage,actions);
+ byId('snow-preview').hidden=false;
+ byId('snow-rack').hidden=false;
+ byId('snow-preview').focus({preventScroll:true});
+}
+byId('snow-preview').onclick=()=>{
+ if(personal||studio.dataset.view!=='sample'||previewDialog.open)return;
+ scene('sample',sampleAt(sampleDesign),true);
+ byId('try-title').textContent=snowDesigns[sampleDesign].name;
+ byId('snow-preview').hidden=true;
+ byId('snow-rack').hidden=true;
+ byId('try-content').append(stage,actions);
+ previewDialog.showModal();
+ paintLeaf();
+};
+byId('try-close').onclick=closePreview;
+previewDialog.addEventListener('cancel',event=>{event.preventDefault();closePreview()});
 byId('make').onclick=()=>{
+ closePreview();
  window.xmasMeasure?.('card_start');
  // A recipient starts fresh, without automatically forwarding the sender's text.
  fields[0].value=fields[2].value='';
@@ -277,7 +302,7 @@ home();
 snowfall(byId('flakes'),byId('snow'),()=>shownDesign===0);
 
 function moveSnowRack(delta){
- if(personal||studio.dataset.view!=='sample')return;
+ if(personal||previewDialog.open||studio.dataset.view!=='sample')return;
  sampleDesign=(sampleDesign+delta+snowDesigns.length)%snowDesigns.length;
  const card=byId('snow-card');
  scene('sample',sampleAt(sampleDesign),true);
