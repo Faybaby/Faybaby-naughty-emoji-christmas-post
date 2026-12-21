@@ -62,7 +62,6 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 const {videos}=require('../src/watch-pilot.cjs');
-const {presetHref,readPreset}=require('../src/preset-links.cjs');
 a.equal((sitemap.match(/<loc>/g)||[]).length,24);
 a.equal((sitemap.match(/<video:video>/g)||[]).length,2);
 for(const watch of videos){
@@ -79,15 +78,6 @@ for(const watch of videos){
  a(guide.includes('href="'+watch.path+'"')&&!guide.includes(watch.content));
  for(const nonWatch of [web,fs.readFileSync('dist/guides/index.html','utf8')])a(!nonWatch.includes(watch.content));
 }
-for(const [key,note,edition] of [['coworker','6',null],['sibling','0',null],['crush','s26','pearl']]){
- const fresh=new URL(presetHref(key,note,edition).replaceAll('&amp;','&'),origin);
- const legacy=new URL('/?'+fresh.hash.slice(1)+'#card-maker',origin);
- a.equal(fresh.search,'');
- a.deepEqual(readPreset(fresh),{key,note,edition});
- a.deepEqual(readPreset(legacy),readPreset(fresh));
- a.equal(readPreset(new URL('/?'+fresh.hash.slice(1)+'#card=abc',origin)),null);
-}
-a(!web.includes('href="/?preset='));
 const publishedPaths=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,link])=>new URL(link).pathname);
 for(const path of publishedPaths){
  const pageHead=fs.readFileSync('dist'+path+'index.html','utf8').split('</head>')[0];
@@ -175,16 +165,16 @@ for(const page of pages){
  a.equal((html.match(/<details>/g)||[]).length,3);
  if(page.key==='crush'){
   a.equal((html.match(/>Use this line</g)||[]).length,7);
-  a.equal((html.match(/edition=pearl/g)||[]).length,8);
+  a.equal((html.match(/edition=pearl#card-maker/g)||[]).length,8);
  }else {
   a(html.includes('class="inner-postcard"'));
   a(html.indexOf('class="inner-primary"')<html.indexOf('id="examples"'));
   a.equal((html.match(/>Use in card /g)||[]).length,page.key==='messages'?49:7);
  }
- const noteUrls=[...html.matchAll(/href="(\/#preset=[^"]+)"/g)].map(m=>m[1]);
+ const noteUrls=[...html.matchAll(/href="(\/\?preset=[^"]+)"/g)].map(m=>m[1]);
  a.equal(new Set(noteUrls).size,page.key==='messages'?50:8);
- for(const m of html.matchAll(/href="(\/#preset=[^"]+)"/g)){
-  const query=new URLSearchParams(new URL(m[1].replaceAll('&amp;','&'),origin).hash.slice(1));
+ for(const m of html.matchAll(/href="(\/\?preset=[^"]+)"/g)){
+  const query=new URL(m[1].replaceAll('&amp;','&'),origin).searchParams;
   a(Object.hasOwn(p,query.get('preset')));
  }
 }

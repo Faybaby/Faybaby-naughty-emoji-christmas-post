@@ -1,5 +1,4 @@
 const {origin,e,layout}=require('./seo-pages.cjs');
-const {presetHref}=require('./preset-links.cjs');
 const videos=[
  {path:'/watch/christmas-card-opening/',guide:'/guides/christmas-blind-box/',guideName:'Christmas blind-box guide',label:'Christmas card opening demo',
   title:'Watch an Animated Christmas Card Open',description:'Watch a sealed Christmas envelope open. An illustrated card unfolds to reveal an emoji greeting.',
@@ -44,7 +43,7 @@ function render(page,css){
  const body='<article class="watch-demo"><p class="watch-kicker">Christmas Post · Video demo</p><h1>'+e(title)+'</h1>'+
  '<figure><div class="watch-frame" style="--watch-ratio:'+(height/width*100).toFixed(4)+'%"><video controls playsinline preload="metadata" width="'+width+'" height="'+height+'" poster="'+poster+'" aria-label="'+e(label)+'" aria-describedby="watch-description"><source src="'+content+'" type="video/mp4">Your browser doesn’t support embedded video. <a href="'+content+'">Open the MP4</a>.</video></div>'+
  '<figcaption id="watch-description">'+e(description)+' <a href="'+content+'">Open MP4</a></figcaption></figure>'+
- '<div class="watch-actions"><a class="watch-cta" href="'+presetHref('crush')+'">Make a card like this</a></div>'+
+ '<div class="watch-actions"><a class="watch-cta" href="'+(path===videos[0].path?'/?preset=crush#card-maker':'/#card-maker')+'">Make a card like this</a></div>'+
  '<section class="watch-details" aria-labelledby="watch-scenes"><h2 id="watch-scenes">What to look for</h2><ol>'+details.map(d=>'<li>'+e(d)+'</li>').join('')+'</ol><p>Want the interactive version? Read the <a href="'+guide+'">'+e(guideName)+'</a> or <a href="/">browse the free animated card maker</a>.</p></section></article>';
  return layout(path,title,description,body,[crumbs],css,{crumb:label})
   .replace(origin+'/animated-xmas-share.jpg',origin+poster)

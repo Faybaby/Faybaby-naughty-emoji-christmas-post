@@ -249,22 +249,14 @@ site=site.replace(/(<button class="ax-tpl-btn" type="button" data-select-recipie
 site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-eyebrow">FAQ<\/p>/,'$1');
 const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
 const fromUrl=`{
- const readPreset=${require('./src/preset-links.cjs').readPreset.toString()};
- function applyLinkedPreset(){
- const preset=readPreset(location);
- if(preset&&Object.hasOwn(guidePresets,preset.key)){
-   const {key,note,edition}=preset;
+ const q=new URLSearchParams(location.search),key=q.get('preset'),note=q.get('note')||'';
+ if(!location.hash.startsWith('#card=')&&Object.hasOwn(guidePresets,key)){
    const table=${json(presetNotes)};
    const seasonal=note.startsWith('s')?seasonalMessages[Number(note.slice(1))]:null;
    const text=seasonal?.keys.includes(key)?seasonal.message:/^[0-7]$/.test(note)?table[key]?.[Number(note)]:'';
-   const original=guidePresets[key];
-   if(text)guidePresets[key]={...original,message:text,emojis:seasonal?.emojis||original.emojis};
-   try { openGuidePreset(key,edition); }
-   finally { guidePresets[key]=original; }
+   if(text)guidePresets[key]={...guidePresets[key],message:text,emojis:seasonal?.emojis||guidePresets[key].emojis};
+   openGuidePreset(key,q.get('edition'));
  }
- }
- applyLinkedPreset();
- window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#preset='))applyLinkedPreset();});
 }`;
 const initialScreen="showScreen('hero');";
 const finalHero=site.lastIndexOf(initialScreen);
