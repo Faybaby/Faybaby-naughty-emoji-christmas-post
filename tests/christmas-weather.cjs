@@ -46,10 +46,14 @@ a.match(weatherWink({cities:{denver:{christmas:'snow'}}}),/guest list/);
 a.match(html,/data-wx-ink="mono" aria-pressed="true"/);
 a.match(html,/data-wx-ink="color" aria-pressed="false"/);
 a.match(js,/north-pole-paper-ink/);
-const gooseArt=html.match(/src="([^"]+weather-post-goose\.[^"]+\.webp)" srcset="([^"]+weather-post-goose-small\.[^"]+\.webp) 640w/);
-a(gooseArt,'the newspaper has its own responsive goose art');
-for(const href of gooseArt.slice(1)) a(fs.statSync('dist'+href).size<400000,'weather illustration is compressed for its viewport');
-a.match(html,/A giant goose glares into the lens/);
+const prints=JSON.parse(html.match(/data-prints="([^"]+)"/)[1].replaceAll('&quot;','"'));
+a.equal(new Set(prints.map(p=>p.src)).size,18);
+a.equal(prints.filter(p=>p.grumpy).length,7);
+for(const print of prints){
+ a(print.alt&&print.caption);
+ a(fs.statSync('dist'+print.src).size<400000);
+}
+a.match(html,/A laughing goose leads/);
 a.match(snow,/Snow falls over a pink carousel, twinkling Christmas tree and lamplit city street/);
 
 const {isChristmasForecastSeason,validForecastPeriod}=require('../src/christmas-weather-core.cjs');
@@ -75,17 +79,18 @@ a.equal(validForecastPeriod({description:'Legacy snapshot'},afterMidnight,pacifi
   heading:'Fixture issue',lead:'Fixture report',briefs:[],
   cities:{seattle:{...overnight,today:undated}}};
  const core=fs.readFileSync('src/christmas-weather-core.cjs','utf8')+'\n'+fs.readFileSync('src/christmas-hourly.js','utf8');
- async function desk({now,issues,livePeriods=[],fail=false,manualFetch}){
+ async function desk({now,issues,livePeriods=[],fail=false,manualFetch,href}){
   const calls=[],before=[],els=new Map();
   const elem=()=>({children:[],events:{},dataset:{},querySelectorAll:()=>[],querySelector:()=>null,
    replaceChildren(){this.children=[]},append(...args){this.children.push(...args)},setAttribute(name,val){this[name]=val},
    addEventListener(name,fn){this.events[name]=fn}});
   const get=id=>{if(!els.has(id))els.set(id,elem());return els.get(id)};
   get('wx-city').value='seattle';
+  get('wx-scene').dataset.prints=JSON.stringify(prints);
   const Clock=class extends Date{static now(){return now}};
   vm.runInNewContext(core+'\n'+fs.readFileSync('src/christmas-weather.js','utf8'),{
    document:{querySelector:()=>get('weather'),getElementById:get,createElement:elem,addEventListener(){},hidden:false},
-   Date:Clock,location:{hash:''},window:{},AbortSignal,URL,setInterval(fn,ms){before.push([fn,ms])},
+   Date:Clock,location:{hash:'',href,pathname:'/christmas-snow-forecast/',origin:'https://animatedxmascards.com'},history:{replaceState(){}},window:{},AbortSignal,URL,setInterval(fn,ms){before.push([fn,ms])},
    async fetch(input,options){const url=String(input);calls.push(url);
     if(options.cache==='no-store'&&manualFetch)return manualFetch(url);
     if(url.includes('latest.json'))return {ok:true,json:()=>issues};
@@ -237,19 +242,33 @@ a.equal(validForecastPeriod({description:'Legacy snapshot'},afterMidnight,pacifi
  const some=await desk({now:asOf,issues:null,livePeriods:[full[12]]});
  a.match(some.get('wx-christmas').textContent,/still unclear/);
  a.equal(some.get('wx-coverage').hidden,false);
+
+ const picture=async(city,now)=>(await desk({now,issues:verifiedIssue,fail:true,href:'https://animatedxmascards.com/?city='+city})).get('wx-print-art').src;
+ const daily=await Promise.all(weatherCities.map(([key])=>picture(key,afterMidnight)));
+ a.equal(new Set(daily).size,6);
+ a.notEqual(await picture('seattle',afterMidnight+86400000),daily[5]);
+ const shared=await desk({now:afterMidnight,issues:verifiedIssue,fail:true,href:'https://animatedxmascards.com/christmas-snow-forecast/?city=seattle&ink=color'});
+ a.equal(shared.get('weather').dataset.ink,'color');
+ a.match(shared.get('wx-clock-zone').textContent,/Seattle/);
  const p0=period('2026-12-18T00:00:00-08:00','2026-12-18T06:00:00-08:00','Clear');
  p0.probabilityOfPrecipitation.value=0;
  const current=await desk({now:afterMidnight,issues:verifiedIssue,livePeriods:[p0,period('2026-12-18T06:00:00-08:00','2026-12-18T18:00:00-08:00','Partly Sunny')]});
  a(current.calls.some(url=>url.includes('/points/')),'untimed editions must use NWS fallback');
+ a.equal(current.get('wx-scene').dataset.mood,'no-snow');
+ a.match(current.get('wx-print-art').src,/grumpy-/);
  a.match(current.get('wx-today').textContent,/Clear.*0% chance.*Dec 18/);
  a.doesNotMatch(current.get('wx-today').textContent,/Light Rain|Today:/);
  await current.advance(Date.parse('2026-12-18T14:01:00Z'));
  a.match(current.get('wx-today').textContent,/Partly Sunny/);
  const unavailable=await desk({now:afterMidnight,issues:verifiedIssue,fail:true});
+ a.equal(unavailable.get('wx-scene').dataset.mood,'waiting');
  a.match(unavailable.get('wx-today').textContent,/unavailable/);
  a.match(unavailable.get('wx-christmas').textContent,/not yet in the forecast window/);
  const holiday=await desk({now:endOfEast,issues:null,livePeriods:[period('2026-12-25T18:00:00-08:00','2026-12-26T00:00:00-08:00','Snow')]});
  a.match(holiday.get('wx-christmas').textContent,/Snow is possible on Christmas Day in Seattle/);
+
+ a.equal(holiday.get('wx-scene').dataset.mood,'snow');
+ a.doesNotMatch(holiday.get('wx-print-art').src,/grumpy-/);
  a.equal(holiday.get('wx-holiday').hidden,false);
  await holiday.advance(Date.parse('2026-12-26T08:01:00Z'));
  a.match(holiday.get('wx-christmas').textContent,/not yet in the forecast window/);

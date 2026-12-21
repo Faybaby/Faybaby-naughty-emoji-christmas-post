@@ -41,7 +41,7 @@ function paintLocalizedInterface(){
  document.querySelectorAll(roots.join(',')).forEach(element=>{
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
     const p=n.parentElement;
-    return p&&!p.closest('svg, script, style, [contenteditable], #globalLanguage, textarea, .post-message')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+    return p&&!p.closest('svg, script, style, [translate=no], [contenteditable], #globalLanguage, textarea, .post-message')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
   }});
   for(let node=walker.nextNode();node;node=walker.nextNode()){
    const previous=uiOriginals.get(node);

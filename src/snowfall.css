@@ -293,3 +293,13 @@ body:has(#snow-try[open]){overflow:hidden}
  #studio[data-view=sample] .snow-rack{left:-38px;right:-38px}
  #studio[data-view=sample]>.snow-stage{width:min(78%,max(194px,calc(76svh - 240px)))}
 }
+
+#snow-prints{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 3px 10px}
+#snow-prints button{border-radius:9px;overflow:hidden;box-shadow:0 4px 10px #693c2c19}
+#snow-prints img{display:block;width:100%;height:clamp(72px,9vw,115px);object-fit:cover}
+#snow-prints button[aria-pressed=true]{outline:3px solid #9f4248;outline-offset:3px}
+.print-meta{display:flex;justify-content:space-between;font-size:14px;color:#704238}
+#snow-test,#snow-again{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+#snow-again{margin-top:10px}
+#sharing .channels{flex-wrap:wrap}
+#sharing .channels a{padding-inline:12px;flex:auto}

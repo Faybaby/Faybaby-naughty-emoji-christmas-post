@@ -120,3 +120,6 @@ html:has(.ax-cinema[open]){overflow:hidden}
 }
 .ax-films .ax-film-inline[hidden]{display:none}
 .ax-films-controls .ax-film-auto{width:36px;height:36px;font:700 14px/1 system-ui}
+.ax-films-note .ax-try-box{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:8px;margin-top:9px;font:650 .95rem/1.3 system-ui;color:var(--ax-gold);text-decoration:none}
+.ax-try-box::after{content:'→'}
+.ax-try-box:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}

@@ -1,7 +1,7 @@
 const icons=require('./guide-icons.cjs');
 const steps=[
  ['Pick a recipient','Pick','Draw a Christmas blind box or choose a relationship preset below.','Choose a recipient','#card-ideas','envelope','gold'],
- ['Make it yours','Write','Edit the wish and emoji clue. Choose Add foil from the card’s More actions menu to make a scratch-off card.','Open the editor','#card-maker','edit','rose'],
+ ['Make it yours','Write','Edit the wish on the card. Choose Text for scratch-off foil or Emoji for a clue.','Open the editor','#card-maker','edit','rose'],
  ['Copy the link and send it','Send','Paste the card link into iMessage, SMS, WhatsApp, or another chat. Your friend opens it in a browser.','See sharing options','/guides/sharing-help/','send','mint']
 ];
 const art=(n)=>[

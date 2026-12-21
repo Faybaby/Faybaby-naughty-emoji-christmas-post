@@ -57,15 +57,32 @@ module.exports=(art,issue,cardHref)=>`
    <p class="wx-small" id="wx-clock-zone">December 25 · New York, NY local time</p>
    <div class="wx-clock" id="wx-clock" aria-live="off"><span><b>–</b>Days</span><span><b>–</b>Hours</span><span><b>–</b>Minutes</span><span><b>–</b>Seconds</span></div>
    <p id="wx-holiday" hidden>It’s Christmas!</p>
-   <p class="wx-clock-note">Santa has not responded to our requests for an extension.</p>
+   <div class="wx-tools">
+    <button id="wx-focus" type="button">Clock view</button>
+    <button id="wx-copy" type="button">Copy city link</button>
+    <button id="wx-print" type="button">Print edition</button>
+   </div>
+   <input id="wx-url" aria-label="City link" readonly hidden>
+   <p id="wx-status" role="status"></p>
+   <dialog id="wx-reader" aria-label="Christmas countdown"><form method="dialog"><button>Close ×</button></form>
+    <p class="wx-label">The North Pole Weather Post</p><h2>Christmas countdown</h2>
+    <p id="wx-local"></p><div id="wx-display" class="wx-clock"></div>
+   </dialog>
   </div>
  </div>
  <article class="wx-newspaper" id="daily-edition" aria-labelledby="wx-paper-title">
  <div class="wx-dateline"><span>December dispatch</span><time id="wx-date">${escape(issue?.edition||'U.S. Edition')}</time><span>North Pole Post</span></div>
  <h2 class="wx-masthead" id="wx-paper-title">The North Pole Weather Post</h2>
  <div class="wx-edition-bar"><span class="wx-edition-slogan">All the news that’s fit to flurry.</span><div class="wx-ink-switch" id="wx-ink-switch" role="group" aria-label="Newspaper ink edition" hidden><button type="button" data-wx-ink="mono" aria-pressed="true">Black &amp; white</button><button type="button" data-wx-ink="color" aria-pressed="false">Holiday color</button></div></div>
+
  <div class="wx-top">
-  <figure class="wx-photo"><img src="${art.large}" srcset="${art.small} 640w, ${art.large} 1152w" sizes="(max-width: 700px) 86vw, 540px" loading="lazy" decoding="async" width="1152" height="768" alt="A giant goose glares into the lens while a line of scarf-wearing geese marches past a snowy carousel"><figcaption>Illustration · We asked one goose about the snow. The whole queue insisted on giving a statement.</figcaption></figure>
+  <figure class="wx-photo">
+   <div class="wx-scene" id="wx-scene" data-prints="${escape(JSON.stringify(art.prints))}">
+    <img id="wx-print-art" src="${art.large}" loading="lazy" decoding="async" width="620" height="410" alt="${escape(art.prints[0].alt)}">
+    <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+   </div>
+   <figcaption><strong id="wx-byline">Illustration</strong> · <span id="wx-caption">${escape(art.prints[0].caption)}</span></figcaption>
+  </figure>
   <div class="wx-headline">
    <p class="wx-label" id="wx-edition-label">${issue?.edition?'Last verified edition':'The Christmas outlook'}</p>
    <h3 id="wx-joke">${escape(weatherWink(issue))}</h3>

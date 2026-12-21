@@ -30,16 +30,17 @@ function openCard(hash='',prefs={},analytics={}){
    addEventListener(k,fn){(listeners[k]??=new Set()).add(fn)},
    removeEventListener(k,fn){listeners[k]?.delete(fn)},
    fire(k,payload=true){listeners[k]?.forEach(fn=>fn(typeof payload==='object'?payload:{isTrusted:payload}))},
-   append(){},before(){},showModal(){this.open=true},close(){this.open=false},focus(){},scrollIntoView(){},setCustomValidity(){},select(){},setSelectionRange(){}
+   insertBefore(){},querySelectorAll(){return []},toggleAttribute(){},remove(){},append(){},before(){},showModal(){this.open=true},close(){this.open=false},focus(){},scrollIntoView(){},setCustomValidity(){},select(){},setSelectionRange(){}
   };
  }
  const el=id=>elements[id]??=element();
  ids.forEach((id,i)=>el(id).maxLength=limits[i]);
  el('words').textContent='A sample wish';
  el('studio').dataset.track=track;
- const document={...element(),getElementById:el,querySelectorAll:()=>[],visibilityState:'visible',
+ const document={...element(),documentElement:element(),getElementById:el,querySelectorAll:()=>[],visibilityState:'visible',
   body:{appendChild(node){audio.push(node)}},execCommand:()=>false,
   createElement(tag){
+   if(tag==='div')return element();
    if(tag==='canvas')return {getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})};
    assert.equal(tag,'audio');
    return {...element(),play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true},load(){},remove(){}};
@@ -105,6 +106,18 @@ async function check(){
   assert.deepEqual(events,[]);assert.deepEqual(audio,[]);
  }
 
+ const editor=openCard();
+ editor.el('make').onclick();
+ editor.el('wish').value='Keep my words';
+ editor.el('snow-prints').onclick({target:{closest:()=>({dataset:{print:'2'}})}});
+ editor.el('editor').onsubmit({preventDefault(){}});
+ const recipientLink=editor.el('snow-test').href;
+ assert.equal(recipientLink,editor.el('link').value);
+ assert(decodeURIComponent(editor.el('snow-mail').href).endsWith(recipientLink));
+ const opened=openCard(new URL(recipientLink).hash);
+ assert.match(opened.el('snow-art').src,/rose-ribbon/);
+ opened.el('foil').onclick({detail:1});
+ assert.equal(opened.el('words').textContent,'Keep my words');
  const carousel=openCard();
  const cardEl=carousel.el('snow-card');
  const pointer=(x,y,secret=false)=>({isPrimary:true,button:0,pointerId:6,clientX:x,clientY:y,target:{closest:()=>secret?{}:null}});

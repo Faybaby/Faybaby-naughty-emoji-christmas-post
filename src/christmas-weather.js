@@ -23,6 +23,33 @@ const seen=new Map(),verifiedRows=new Map(),hourlyRows=new Map(),observations=ne
 let currentIssue=null,revision=0;
 const longDate=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 const editorialZone='America/New_York';
+// A single edition date keeps all six cities distinct across time zones.
+const prints=JSON.parse(get('scene').dataset.prints||'[]');
+// Prefer the holiday outlook. Until it is complete, use the local forecast period.
+function printForecast(outlook,period){
+ if(outlook==='snow'||outlook==='no-snow')return {mood:outlook,label:'Dec 25'};
+ const text=period?.description?.trim();
+ if(!text||/\b(?:wintry mix|sleet|snow level|unknown|unavailable)\b/i.test(text))
+  return {mood:'waiting',label:'Awaiting forecast'};
+ return {mood:/\b(?:snow(?:fall|y|storms?)?|flurries|blizzard)\b/i.test(text)?'snow':'no-snow',label:'Local forecast'};
+}
+let forecast=printForecast();
+function drawPrint(){
+ if(!prints.length)return;
+ const day=Date.parse(localDay(Date.now(),editorialZone))/86400000;
+ const city=paperCity();
+ const pool=prints.filter(p=>p.grumpy===(forecast.mood==='no-snow'));
+ const print=pool[(day+weatherCities.indexOf(city)*2)%pool.length];
+ get('scene').dataset.mood=forecast.mood;
+ const detail=forecast.mood==='waiting'?'':forecast.mood==='snow'?' · Snow possible':' · No snow forecast';
+ get('byline').textContent=city[1].split(',')[0]+' · '+forecast.label+detail;
+ const image=get('print-art');
+ if(image.dataset.file===print.src)return;
+ image.dataset.file=print.src;
+ image.src=print.src;
+ image.alt=print.alt;
+ get('caption').textContent=print.caption;
+}
 let displayedPeriod=null,displayedDay=null;
 const source=city=>'https://forecast.weather.gov/MapClick.php?lat='+city[3]+'&lon='+city[4];
 function paintIssue(issue){
@@ -110,6 +137,8 @@ function paintCity(city,row,{pending=false,previous=null}={}){
   ' · '+time.formatRange(Date.parse(t.startTime),Date.parse(t.endTime))+' local time.':pending?'Checking the current forecast period…':'Current forecast period unavailable.';
  const inSeason=isChristmasForecastSeason(now,zone);
  const dated=row?.year===local.year?row:null;
+ forecast=printForecast(inSeason?dated?.christmas:null,t);
+ drawPrint();
  get('christmas').textContent=pending&&!dated&&inSeason?'Checking the Christmas Day forecast…':christmasAnswer(city,dated,inSeason);
  get('target').textContent='December 25, '+local.year+' · '+city[1];
  const issued=Date.parse((row||previous)?.issued);
@@ -293,19 +322,63 @@ function tick(){
  get('holiday').hidden=!target.christmas;
  get('clock').hidden=target.christmas;
  const units=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];
- Array.from(get('clock').querySelectorAll('b')).forEach((b,i)=>b.textContent=String(units[i]).padStart(2,'0'));
+ const display=get('display');
+ if(get('reader').open){
+  get('local').textContent=get('clock-zone').textContent;
+  if(target.christmas)display.textContent=get('holiday').textContent;
+  else if(!display.childElementCount)
+   display.replaceChildren(...Array.from(get('clock').children,el=>el.cloneNode(true)));
+ }
+ for(const clock of get('reader').open?[get('clock'),display]:[get('clock')]){
+  Array.from(clock.querySelectorAll('b')).forEach((b,i)=>b.textContent=String(units[i]).padStart(2,'0'));
+ }
 }
 function refreshIfChanged(){
+ drawPrint();
  const city=paperCity(),now=Date.now();
  if(get('refresh').disabled||!displayedDay)return;
  if(now>displayedObservationExpiry)paintObservation(city);
  if(now>=displayedHourExpiry||displayedDay!==localDay(now,city[2])||
     (displayedPeriod&&!validForecastPeriod(displayedPeriod,now,city[2])))showCity();
 }
+if(location.href){
+ const params=new URL(location.href).searchParams;
+ let city=params.get('city');
+ if(!city)try{city=localStorage.getItem('wx-city')}catch{}
+ if(weatherCities.some(c=>c[0]===city))select.value=city;
+ if(['mono','color'].includes(params.get('ink')))paintInk(params.get('ink'));
+}
+function cityLink(){
+ const url=new URL(location.pathname,location.origin);
+ url.searchParams.set('city',select.value);
+ url.searchParams.set('ink',post.dataset.ink);
+ return url.href;
+}
+function syncLink(){
+ get('url').hidden=true;
+ get('status').textContent='';
+ history.replaceState(null,'',cityLink());
+}
+inkButtons.forEach(button=>button.addEventListener('click',syncLink));
 select.addEventListener('change',()=>{
+ try{localStorage.setItem('wx-city',select.value)}catch{}
+ syncLink();
  range=cityHours(paperCity())?.christmas==='not-yet'?'next':'christmas';
- showCity();
+ return showCity();
 });
+get('focus').onclick=()=>{get('reader').showModal();tick()};
+get('print').onclick=()=>window.print();
+get('copy').onclick=async()=>{
+ const url=cityLink();
+ try{
+  await navigator.clipboard.writeText(url);
+  if(cityLink()===url)get('status').textContent='City link copied.';
+ }catch{
+  const field=get('url');
+  field.hidden=false;field.value=cityLink();field.select();
+  get('status').textContent='Copy the selected link.';
+ }
+};
 get('refresh').addEventListener('click',()=>showCity(true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();refreshIfChanged()}});
 setInterval(()=>{if(!document.hidden)refreshIfChanged()},15000);

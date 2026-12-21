@@ -113,6 +113,15 @@
  section.querySelector('.ax-films-controls').hidden=false;
  update();
 
+ section.querySelector('.ax-try-box')?.addEventListener('click',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const pick=document.querySelector('.hero-pager button:nth-child(2)');
+  if(!pick)return;
+  event.preventDefault();
+  pick.click();
+  pick.focus({preventScroll:true});
+  document.querySelector('#screen-hero').scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+ });
  const player=section.querySelector('dialog');
  if(!player?.showModal)return;
  const video=player.querySelector('video'),fallback=player.querySelector('[data-film-fallback]');

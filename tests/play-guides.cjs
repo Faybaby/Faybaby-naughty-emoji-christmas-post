@@ -19,13 +19,14 @@ const player=featured.match(/<video\b[^>]*>/)[0];
 a(player.includes('preload="none"')&&player.includes('controls')&&player.includes('playsinline')&&!player.includes('src='));
 a.equal(featured.match(/<video\b/g).length,1,'share one on-demand player');
 const sets=featured.match(/<article class="ax-film-set"[\s\S]*?<\/article>/g);
-a.equal(sets.length,3);
+a.equal(sets.length,4);
+a(sets[3].includes('Try a box set')&&sets[3].includes('Winter Ballet')&&sets[3].includes('Christmas Cats'));
 const ids=[...featured.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 a.equal(new Set(ids).size,ids.length);
 for(const [,refs] of featured.matchAll(/aria-(?:labelledby|describedby|controls)="([^"]+)"/g)){
  for(const id of refs.split(' '))a(ids.includes(id),'Missing gallery label '+id);
 }
-for(const [i,mode] of ['ring','spring','envelope'].entries()){
+for(const [i,mode] of ['ring','spring','envelope','box'].entries()){
  const slide=sets[i];
  a(slide.includes('id="film-title-'+mode+'"'));
  a.equal(slide.match(/data-recording/g).length,2);
@@ -233,14 +234,14 @@ const showcaseSamples=Object.fromEntries(Object.entries(petCases).map(([role,[de
 a(appFiles.includes('const showcaseSamples='+JSON.stringify(showcaseSamples)+';'));
 const showcaseStart=appFiles.indexOf('const showcaseSamples='), showcaseEnd=appFiles.indexOf("byId('ax-home-guide').addEventListener",showcaseStart);
 for(const [key,[deck,index]] of Object.entries(showcaseSamples)){
- const ctx={state:{},guidePresets:{[key]:{message:'old',emojis:[]}},ROLES:{[key]:{}},drawStationery(){ctx.state.classic=true},loadRoleTemplate(){},pairArtwork(id,i){ctx.design=id;ctx.index=i},localNote:x=>x,uiPhrase:x=>x,sceneNotes:new Map([[deck,[{message:'pet wish',emojis:['🎁']}]]]),matchedMessages:new Map(),showScreen(){},beginCard(){}};
+ const ctx={state:{recipient:'Previous'},resetMaker(){ctx.state.recipient=''},guidePresets:{[key]:{message:'old',emojis:[]}},ROLES:{[key]:{}},drawStationery(){ctx.state.classic=true},loadRoleTemplate(){},pairArtwork(id,i){ctx.design=id;ctx.index=i},localNote:x=>x,uiPhrase:x=>x,sceneNotes:new Map([[deck,[{message:'pet wish',emojis:['🎁']}]]]),matchedMessages:new Map(),showScreen(){},beginCard(){}};
  vm.runInNewContext('const KEYWORD_MAP=[];'+fs.readFileSync('src/wish-emoji.js','utf8')+appFiles.slice(showcaseStart,showcaseEnd)+'openGuidePreset('+JSON.stringify(key)+',"sample")',ctx);
  a.equal(ctx.design,deck);a.equal(ctx.index,index);a.equal(ctx.state.classic,false);
- a.equal(ctx.state.message,'pet wish');a.equal(ctx.state.emojis.length,5);a.equal(ctx.matchedMessages.get('pet wish'),deck);
+ a.equal(ctx.state.recipient,'');a.equal(ctx.state.message,'pet wish');a.equal(ctx.state.emojis.length,5);a.equal(ctx.matchedMessages.get('pet wish'),deck);
 }
 for(const key of ['santa','self']){
  const preset=require('../src/recipient-wish-presets.json')[key][1];
- const ctx={state:{},activeLanguage:'zh-CN',recipientWishPresets:{[key]:[null,preset]},guidePresets:{[key]:{message:'first wish',emojis:[]}},rackSamples:extraRack,ROLES:{[key]:{}},drawStationery(){},loadRoleTemplate(){},pairArtwork(id){ctx.design=id},uiPhrase:x=>x,matchedMessages:new Map(),showScreen(){},beginCard(){}};
+ const ctx={state:{recipient:'Previous'},resetMaker(){ctx.state.recipient=''},activeLanguage:'zh-CN',recipientWishPresets:{[key]:[null,preset]},guidePresets:{[key]:{message:'first wish',emojis:[]}},rackSamples:extraRack,ROLES:{[key]:{}},drawStationery(){},loadRoleTemplate(){},pairArtwork(id){ctx.design=id},uiPhrase:x=>x,matchedMessages:new Map(),showScreen(){},beginCard(){}};
  vm.runInNewContext('const KEYWORD_MAP=[];'+fs.readFileSync('src/wish-emoji.js','utf8')+appFiles.slice(showcaseStart,showcaseEnd)+'openGuidePreset('+JSON.stringify(key)+',"rack-alternate")',ctx);
  a.equal(ctx.state.message,preset.message['zh-CN']);
 }

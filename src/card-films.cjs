@@ -2,6 +2,9 @@ const sparkle='<svg viewBox="0 0 40 24" width="40" height="24" fill="currentColo
 const play='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.6a1.1 1.1 0 0 1 1.7-.9l11 7.4a1.1 1.1 0 0 1 0 1.8l-11 7.4a1.1 1.1 0 0 1-1.7-.9z"/></svg>';
 const star='<path d="M50 13Q51 26 60 27Q51 28 50 41Q49 28 40 27Q49 26 50 13Z" fill="currentColor"/>';
 const ornaments={
+ box:`<path d="M18 18h64v34H18zM18 30h64M39 18v34M61 18v34M18 18V5h64v13M9 26h6m70 0h6"/>
+ <path d="M24 24h10m10 0h12m10 0h10M24 41h10m10 0h12m10 0h10M29 36v10m21-10v10m21-10v10"/>
+ <path d="M50 2v13M40 9h20"/>`,
  spring:`<path d="M32 51 15 19Q14 17 16 16L31 8M68 51 85 19Q86 17 84 16L69 8M29 34 7 34M71 34H93M10 31V37M90 31V37"/>
  <rect x="34" y="4" width="32" height="46" rx="3"/>
  <rect x="37" y="7" width="26" height="40" rx="1" opacity=".6"/>${star}`,
@@ -16,9 +19,13 @@ const films=[
  {id:'spring',title:'The secret shuffle',duration:'8.7 s',
   story:'The cards spring apart, fan out and fall like dominoes. Just one floats up for a tarot-style flip.'},
  {id:'envelope',title:'A burst of confetti',duration:'4.9 s',
-  story:'The seal pops and confetti flies. A card rises from the envelope and turns in a halo of stars.'}
+  story:'The seal pops and confetti flies. A card rises from the envelope and turns in a halo of stars.'},
+ {id:'box',title:'Open a full set',duration:'3.5 s',
+  story:'Six matching boxes open in a ripple. Pick a card for each friend and write a different wish inside.'}
 ];
 const posterAlt={
+ 'box-illustrated':'Six Niu Lai Winter Ballet boxes opening to reveal their Christmas cards',
+ 'box-classic':'Christmas Cats cards emerging from their matching red cartons',
  'spring-illustrated':'Four Christmas cards fanned across a dark green background',
  'spring-classic':'Pink, gold, blue and red Christmas cards tumbling vertically',
  'ring-illustrated':'A circle of colorful Christmas cards around a gold compass rose',
@@ -41,9 +48,10 @@ function slide(film){
   <div class="ax-films-note">
    <svg width="100" height="58" viewBox="0 0 100 58" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ornaments[id]}</svg>
    <p id="film-story-${id}">${story}</p>
+   ${id==='box'?'<a class="ax-try-box" href="/?hero=box#card-maker">Try a box set</a>':''}
   </div>
-  ${recording(film,'illustrated','Illustrated cover',1280,800)}
-  ${recording(film,'classic','Classic cover',720,1440)}
+  ${recording(film,'illustrated',id==='box'?'Winter Ballet':'Illustrated cover',1280,800)}
+  ${recording(film,'classic',id==='box'?'Christmas Cats':'Classic cover',720,1440)}
  </article>`;
 }
 function arrow(direction,label){

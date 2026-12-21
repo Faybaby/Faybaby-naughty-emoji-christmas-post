@@ -1,0 +1,45 @@
+/* Independent transforms leave the flip, fan and drawer timelines intact. */
+:root{--tap-rise:-2px;--tap-scale:.97;--art-rise:-3px;--control-ease:155ms;--control-ring:#edb95a}
+:root[data-soft-effects]{--tap-rise:-1px;--tap-scale:.99;--art-rise:-1px;--control-ease:110ms}
+:where(button,a,summary,[role=button]):focus-visible{outline:3px solid var(--control-ring);outline-offset:3px}
+:is(.path-guide,.review-set,#picture,#studio) :is(button,a,summary):focus-visible{outline:3px solid #2e7260;outline-offset:3px}
+:where(button:disabled,[aria-disabled=true]){cursor:default}
+:root:not([data-still-fields]) :is(#editorDock,#editor,#sharing) :is(input,textarea,select):focus-visible,
+:root:not([data-still-fields]) .stationery-card [contenteditable=true]:focus-visible{
+ outline:2px solid #db9945;outline-offset:3px;box-shadow:0 0 0 5px #edbd5530;border-radius:5px
+}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-still-buttons]) :is(.hero-pager,.actions,.editRow,.result-toolbar,.path-guide,.card-path,#picture,.review-set,.box-drafts,.desk-tools,.desk-tray,.channels,#whole-set footer,.ax-films-controls,.creator-opening-row) :is(button,a):not(:disabled){
+  transition-property:translate,scale,box-shadow,background-color,color,border-color;
+  transition-duration:var(--control-ease);transition-timing-function:ease-out
+ }
+ :root:not([data-still-art]) :is(#album,#whole-set:not([data-opening]),.prints,.ax-rack,.box-drafts) :is(.print,.set-grid button,.box-drafts div button,.ax-rack-card,img){
+  transition:translate .22s ease,box-shadow .22s ease
+ }
+ :root:not([data-still-fields]) :is(#editorDock,#editor,.stationery-card) :is(input,textarea,select,[contenteditable=true]){
+  transition:background-color .14s,box-shadow .14s
+ }
+ :root:not([data-still-buttons]) :is(.review-set,.path-guide,#picture.creator-share)[open]{
+  animation:guide-arrive .19s ease-out
+ }
+ @keyframes guide-arrive{from{opacity:.2;translate:0 9px}to{opacity:1;translate:0 0}}
+}
+@media(hover:hover) and (pointer:fine){
+ :root:not([data-still-buttons]) :is(.hero-pager,.editRow,.result-toolbar,.path-guide,.card-path,#picture,.review-set,.box-drafts,.desk-tools,.desk-tray,#whole-set footer,.ax-films-controls,.actions,.channels) :is(button,a):not(:disabled,[aria-disabled=true]):hover{
+  translate:0 var(--tap-rise);box-shadow:0 4px 10px #06282028
+ }
+ :root:not([data-still-buttons]) :is(.post-footer,.ax-section,.paper,.post-office) :is(a:not(:has(img,svg)),summary):hover{
+  text-decoration:underline;text-underline-offset:.2em
+ }
+ :root:not([data-still-art]) :is(#whole-set:not([data-opening]) .set-grid button,.ax-rack-card,.prints .print,#album button:not(:disabled)) :is(img,canvas):hover{
+  translate:0 var(--art-rise);box-shadow:0 7px 18px #101a1630
+ }
+ :root:not([data-still-fields]) .stationery-card [contenteditable=true]:hover{background-color:#ffda801c;box-shadow:inset 0 -2px #a7744066}
+}
+:root:not([data-still-buttons]) :is(.actions,.hero-pager,.editRow,.result-toolbar,.path-guide,.card-path,#picture,.review-set,.box-drafts,.desk-tools,.desk-tray,#whole-set,.ax-films-controls,.channels) :is(button,a):not(:disabled,[aria-disabled=true]):active{
+ scale:var(--tap-scale);translate:0 0
+}
+@media(prefers-reduced-motion:reduce){
+ :root{--tap-rise:0px;--tap-scale:1;--art-rise:0px}
+}
+:root[data-still-buttons] .path-steps i:before{transition:none}
