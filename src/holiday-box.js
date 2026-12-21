@@ -27,31 +27,64 @@ function seal(button, i, design, keyArt) {
   else keyArt.addEventListener('load', paint, {once:true});
 }
 
-// Swipe or drag without turning the end of the gesture into a box click.
-function installSeriesGesture(stage, canSwitch, change) {
-  let start, suppressClick = false;
+// A quick drag switches sets; a stationary desktop hold grabs the 3D tray.
+function installSeriesGesture(stage, canSwitch, change, orbit = null) {
+  let start, hold, suppressClick = false;
   const events = new AbortController();
   const options = { signal: events.signal };
+  function clearHold() {
+    if (hold !== undefined) clearTimeout(hold);
+    hold = undefined;
+  }
+  function finish() {
+    clearHold();
+    const current = start;
+    start = undefined;
+    if (current?.rotating) {
+      suppressClick = true;
+      orbit.render(null);
+      if (stage.hasPointerCapture?.(current.id))stage.releasePointerCapture(current.id);
+    }
+    return current;
+  }
   stage.addEventListener('pointerdown', event => {
     if (start || !event.isPrimary || event.button !== 0) return;
     suppressClick = false;
-    if (canSwitch() && !event.target.closest('.box-series-access')) {
-      start = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    }
+    if (!canSwitch() || event.target.closest('.box-series-access')) return;
+    const current = start = { id: event.pointerId, x: event.clientX, y: event.clientY, rotating: false };
+    if (event.pointerType !== 'mouse' || !orbit?.canStart(event.target)) return;
+    hold = setTimeout(() => {
+      hold = undefined;
+      if (start !== current || !orbit.canStart(event.target)) return;
+      current.rotating = true;
+      current.turnWidth = Math.max(220, Math.min(360, stage.clientWidth || 320));
+      suppressClick = true;
+      try { stage.setPointerCapture?.(current.id); } catch {}
+      orbit.render(0);
+    }, 420);
+  }, options);
+  window.addEventListener('pointermove', event => {
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x, dy = event.clientY - start.y;
+    if (start.rotating) {
+      if (!orbit.canStart()) { finish(); return; }
+      orbit.render(dx / start.turnWidth * 2 * Math.PI);
+    } else if (Math.hypot(dx, dy) > 8) clearHold();
   }, options);
   window.addEventListener('pointerup', event => {
     if (start?.id !== event.pointerId) return;
-    const dx = event.clientX - start.x, dy = event.clientY - start.y;
-    start = undefined;
+    const current = finish();
+    if (current.rotating) return;
+    const dx = event.clientX - current.x, dy = event.clientY - current.y;
     suppressClick = Math.hypot(dx, dy) > 10;
     if (Math.abs(dx) >= 38 && Math.abs(dx) >= 1.4 * Math.abs(dy) && canSwitch()) {
       change(dx < 0 ? 1 : -1);
     }
   }, options);
-  window.addEventListener('pointercancel', event => {
-    if (start?.id === event.pointerId) start = undefined;
-  }, options);
-  window.addEventListener('blur', () => { start = undefined; }, options);
+  const cancel = event => { if (start?.id === event.pointerId) finish(); };
+  window.addEventListener('pointercancel', cancel, options);
+  stage.addEventListener('lostpointercapture', cancel, options);
+  window.addEventListener('blur', finish, options);
   stage.addEventListener('click', event => {
     if (!suppressClick || event.detail === 0) return;
     suppressClick = false;
@@ -61,11 +94,13 @@ function installSeriesGesture(stage, canSwitch, change) {
   stage.addEventListener('dragstart', event => event.preventDefault(), options);
   stage.addEventListener('keydown', event => {
     const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-    if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !canSwitch()) return;
+    if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !canSwitch() || start?.rotating) return;
     event.preventDefault();
     if (!event.repeat) change(step);
   }, options);
-  return () => events.abort();
+  const stop = () => { finish(); events.abort(); };
+  stop.reset = finish;
+  return stop;
 }
 
 export function openCollection(slot, groups, art, t, edit, motion, measure, placeHeroAction) {
@@ -109,6 +144,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   let returnToSet=false;
   take.onclick = () => {
     if (phase !== 'ready') return;
+    removeGesture.reset();
     measure('set');
     showSet();
   };
@@ -141,6 +177,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     }));
     gallery.showModal();
   }
+  let orbitAngle = null;
   let renderer,
     scene,
     frame,
@@ -160,6 +197,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     next.textContent = t('Next series');
     seriesName.textContent = seriesTitle();
     stage.setAttribute('aria-label', t('Box sets') + ' · ' + seriesName.textContent);
+    if (canvas.hasAttribute('title'))canvas.title = t('Hold and drag to rotate the box');
     use.textContent = t('Use this card');
     take.querySelector('span').textContent = t('Open All');
     mode(phase);
@@ -223,7 +261,11 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     for (const btn of grid.children) btn.disabled = opened[series].has(+btn.value);
   }
   function draw() {
-    scene?.draw(elapsed, clock, chosen, opened[series], frontOn.matches);
+    const canOrbit = !!scene && !frontOn.matches && phase === 'ready' && page.parentNode === slot && !gallery.open;
+    stage.toggleAttribute('data-box-orbit', canOrbit);
+    if (canOrbit)canvas.title = t('Hold and drag to rotate the box');
+    else canvas.removeAttribute('title');
+    scene?.draw(elapsed, clock, chosen, opened[series], frontOn.matches, canOrbit ? orbitAngle : null);
   }
   function reveal() {
     cancelAnimationFrame(frame);
@@ -262,6 +304,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   }
   function choose(i) {
     if (phase !== 'ready' || i < 0 || opened[series].has(i)) return;
+    removeGesture.reset();
     measure('pick');
     chosen = i;
     elapsed = 0.52;
@@ -273,6 +316,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     animate();
   }
   function fallback() {
+    removeGesture.reset();
     measure('box_2d_fallback');
     cancelAnimationFrame(frame);
     scene?.dispose();
@@ -365,19 +409,30 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   }
   function switchSeries(step) {
     if (!canSwitchSeries()) return;
+    removeGesture.reset();
     series = (series + step + groups.length) % groups.length;
     load();
   }
   prev.onclick = () => { stage.focus({ preventScroll: true }); switchSeries(-1); };
   next.onclick = () => { stage.focus({ preventScroll: true }); switchSeries(1); };
-  const removeGesture = installSeriesGesture(stage, canSwitchSeries, switchSeries);
-  frontOn.addEventListener('change', draw);
+  const canOrbit = target => (target === undefined || target === canvas) &&
+    !frontOn.matches && !!scene && phase === 'ready' && canSwitchSeries();
+  const removeGesture = installSeriesGesture(stage, canSwitchSeries, switchSeries, {
+    canStart: canOrbit,
+    render(angle) {
+      orbitAngle = angle;
+      stage.toggleAttribute('data-box-grabbed', angle !== null);
+      draw();
+    },
+  });
+  const resize = () => { removeGesture.reset(); draw(); };
+  frontOn.addEventListener('change', resize);
   load();
   localize();
   return () => {
     removeAction();
     removeGesture();
-    frontOn.removeEventListener('change', draw);
+    frontOn.removeEventListener('change', resize);
     document.removeEventListener('xmas-language-change', localize);
     dispose();
     gallery.remove();

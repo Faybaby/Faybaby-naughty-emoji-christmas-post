@@ -380,3 +380,8 @@ html[data-xmas-theme=day] #screen-hero .hero-pager {color:#194739}
 @media(max-width:800px){
  #screen-hero :is(#collection-slot,#single-slot){background-position:center;background-size:auto min(94vw,45svh)}
 }
+
+@media (min-width: 801px) and (any-pointer: fine) {
+  #collection-slot .box-stage[data-box-orbit] > canvas { cursor: grab; }
+  #collection-slot .box-stage[data-box-grabbed] > canvas { cursor: grabbing; }
+}

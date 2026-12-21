@@ -21,6 +21,7 @@ All|全部|すべて|Todo
 Animals|小动物|動物|Animales
 Winter|冬日|冬|Invierno
 Niu Lai|牛来|ニウライ|Niu Lai
+Hold and drag to rotate the box|长按并左右拖动可旋转盒子|長押しして左右にドラッグすると箱が回転します|Mantén pulsado y arrastra para girar la caja
 Winter Ballet|冬日芭蕾|冬のバレエ|Ballet de invierno
 Christmas Lights|圣诞灯火|クリスマスの灯り|Luces de Navidad
 Nailong|奶龙|ナイロン|Nailong
