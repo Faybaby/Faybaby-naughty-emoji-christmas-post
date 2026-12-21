@@ -45,7 +45,7 @@ async function showCollection() {
         BOX_GROUPS,
         covers.map((src, i) => ({ src, name: coverNames[i] })),
         uiPhrase,
-        writeFromBox,
+        openBoxResult,
         reduced,
         measureHero,
         placeHeroAction,
@@ -142,3 +142,105 @@ function placeHeroAction(button) {
   return () => button.remove();
 }
 const stopHeroRotation = installHeroRotation();
+
+// One deal lives for this page visit. Never put the rest of the box in a shared card.
+const boxDrafts = new WeakMap();
+function openBoxResult(index, tray) {
+  const drafts = boxDrafts.get(tray.ids) || new Array(tray.ids.length);
+  boxDrafts.set(tray.ids, drafts);
+  const panel = document.createElement('section');
+  panel.className = 'box-drafts';
+  panel.innerHTML = '<section class="tray-title"><strong></strong><span></span></section><div></div><section class="tray-actions"><small></small><button type="button"></button><button type="button"></button></section>';
+  resultTopbar.after(panel);
+  panel.querySelector('strong').textContent = tray.title;
+  const [copy,mail] = panel.querySelectorAll('.tray-actions button');
+  copy.textContent = uiPhrase('Copy link');
+  mail.textContent = uiPhrase('Email card');
+  panel.querySelector('small').textContent = uiPhrase('Drafts stay in this tab until reload.');
+  const download = document.createElement('button');
+  download.type = 'button';
+  download.className = 'download-set';
+  download.textContent = uiPhrase('Download six private links');
+  panel.append(download);
+  let pos = tray.index;
+  function paint() {
+    download.hidden = drafts.filter(Boolean).length !== tray.ids.length;
+    panel.querySelector('.tray-title span').textContent = drafts.filter(Boolean).length + '/6 ' + uiPhrase('Saved');
+    panel.querySelector('div').replaceChildren(...tray.ids.map((id,i)=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(i===pos));
+      if (tray.opened.has(i)) {
+        const img = new Image();
+        img.src = covers[id];
+        img.alt = coverNames[id];
+        b.append(img);
+      } else b.append('✦');
+      const label = document.createElement('span');
+      label.textContent = drafts[i]?.state.recipient || uiPhrase(drafts[i]?'Saved':tray.opened.has(i)?'Write':'Reveal');
+      b.append(label);
+      if (drafts[i]) b.dataset.saved = 'true';
+      b.onclick = ()=>{
+        if (i===pos || !finish()) return;
+        tray.opened.add(i);
+        pos=i;
+        loadCard();
+      };
+      return b;
+    }));
+  }
+  function store(){
+    drafts[pos] = {url:getCurrentCardUrl(cardData()),state:JSON.parse(JSON.stringify({...state,unwrapData:null})),design,applied,selection,scratchMode,manualLayout};
+    paint();
+  }
+  function finish(){
+    if(snapshot)return endCard(true);
+    if(drafts[pos])store();
+    return true;
+  }
+  function loadCard(){
+    const d=drafts[pos];
+    selection=d?.selection??0;
+    manualLayout=d?.manualLayout??null;
+    if(d){
+      Object.assign(state,d.state,{emojis:[...d.state.emojis]});
+      scratchMode=d.scratchMode;
+      applied=d.applied;
+      setPostmark(state.postmark);
+      setCoverIndex(state.coverIndex);
+      setDesign(d.design);
+      refreshPhoto();
+      showScreen('result');
+      beginCard();
+    }else{
+      state.rich=null;
+      writeFromBox(tray.ids[pos]);
+    }
+    snapshot.fromHero=false;
+    paint();
+  }
+  boxSession={store,leave(){panel.remove();boxSession=null;}};
+  download.onclick=()=>{
+    if(!finish())return;
+    if(drafts.some(d=>needsCardFile(d.url)))return showToast(uiPhrase('Save long cards individually as files.'));
+    if(!confirm(uiPhrase('This file contains all six wishes. Keep it private. Photos are excluded.')))return;
+    const lines=drafts.map(d=>(d.state.recipient||coverNames[d.state.coverIndex])+'\n'+d.url);
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/plain;charset=utf-8'}));
+    link.download='christmas-card-links.txt';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  };
+  copy.onclick=event=>{
+    if(snapshot&&!endCard(true))return;
+    shareCard(event);
+  };
+  mail.onclick=()=>{
+    if(snapshot&&!endCard(true))return;
+    if(applied&&!confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
+    const url=getCurrentCardUrl(cardData());
+    if(url.length>1800)return showToast(uiPhrase('Use Copy link for longer messages.'));
+    location.href='mailto:?subject=Merry%20Christmas&body='+encodeURIComponent(url);
+  };
+  loadCard();
+}

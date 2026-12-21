@@ -239,9 +239,6 @@ details p{padding-bottom:20px}
 .snow-stage .postcard[data-design="2"] .greeting{color:#964b54}
 .snow-stage .postcard[data-design="3"] .greeting{color:#81562d}
 .snow-rack{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:11px auto 0;width:min(100%,345px);color:#303f39;user-select:none}
-/* The original single-card composition stays in flow. Swipe still works;
-   the equivalent tab-focus controls appear only while being used. */
-.snow-rack:not(:focus-within){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .snow-rack button{display:grid;place-items:center;border:1px solid #34524a65;border-radius:50%;width:44px;height:44px;background:#fffcf7;transition:background .18s,color .18s;touch-action:manipulation}
 .snow-rack button:hover{background:#234f45;color:white}
 .snow-rack-label{text-align:center;min-width:0}
@@ -253,3 +250,12 @@ details p{padding-bottom:20px}
  #studio[data-view=editor] .snow-stage .postcard{margin-top:0}
 }
 @media(prefers-reduced-motion:reduce){.snow-rack button{transition:none}}
+#snow-prints{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 3px 10px}
+#snow-prints button{border-radius:9px;overflow:hidden;box-shadow:0 4px 10px #693c2c19}
+#snow-prints img{display:block;width:100%;height:clamp(72px,9vw,115px);object-fit:cover}
+#snow-prints button[aria-pressed=true]{outline:3px solid #9f4248;outline-offset:3px}
+.print-meta{display:flex;justify-content:space-between;font-size:14px;color:#704238}
+#snow-test,#snow-again{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+#snow-again{margin-top:10px}
+#sharing .channels{flex-wrap:wrap}
+#sharing .channels a{padding-inline:12px;flex:auto}

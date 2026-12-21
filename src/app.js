@@ -222,6 +222,7 @@
       // =========================================================
       // 2. APP STATE
       // =========================================================
+      let boxSession;
       const state = {
         role: 'mom',
         templateIdx: 0,
@@ -1270,6 +1271,7 @@ function blindBoxRole(avoidCurrentRole,preferredRole,currentRole,random=Math.ran
 }
 function openBlindBox(avoidCurrentRole,event,preferredRole){
  if(isUnboxing)return;
+ boxSession?.leave();
  window.xmasMeasure?.('card_start');
  christmasMusic.open(event,true);
  stopPencilPreview?.();
@@ -1325,6 +1327,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
+ if(name==='hero')boxSession?.leave();
  document.body.classList.toggle('card-result-stage',name==='result');
  document.body.classList.toggle('card-recipient-stage',name==='unwrap');
  if(wide!==activeCardWide())fitDevice();
@@ -2766,6 +2769,7 @@ function renderUnwrap() {
       btnDrawBlindbox.addEventListener('click', event => {if(endCard(true))openBlindBox(true,event)});
 
       btnResultHome.addEventListener('click', () => {
+        if(boxSession&&snapshot&&!endCard(true))return;
         try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
         showScreen('hero');
       });
@@ -2911,7 +2915,7 @@ function beginCard(recipientRole=null){
  }
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
  const values=[resultRoleHeading.textContent,state.message.trim()||resultMessageDisplay.textContent.slice(1,-1),state.sender.trim()||ROLES[state.role].defaultSign];
- snapshot={applied,design,fromHero,original:{...state,emojis:[...state.emojis]}};
+ snapshot={applied,design,fromHero,fromCollection:!!boxSession,original:{...state,emojis:[...state.emojis]}};
  updateBookTools();activeText=storedRange=null;
  screenResult.classList.add('writing');
  editorHeader.append(btnResultCustomize);
@@ -2969,6 +2973,7 @@ function endCard(save){
  stopPencilPreview?.();screenResult.classList.remove('writing');
  snapshot=null;row.prepend(btnResultCustomize);btnResultCustomize.textContent=uiPhrase('Edit');
  renderResult();
+ if(save)boxSession?.store();
  return true
 }
 document.body.append(cropBox);btnResultCustomize.onclick=()=>snapshot?endCard(true):beginCard();

@@ -212,7 +212,24 @@ function home(){
 function current(){
  return {to:fields[0].value.trim(),wish:fields[1].value.trim(),from:fields[2].value.trim(),music:include.checked,design:editingDesign};
 }
+const prints=byId('snow-prints');
+prints.innerHTML=snowDesigns.map((d,i)=>'<button type="button" data-print="'+i+'"><img alt="'+d.name+'" src="'+d.file+'"></button>').join('');
+function updatePrint(){
+ byId('print-name').textContent=snowDesigns[editingDesign].name;
+ byId('wish-count').textContent=fields[1].value.length+' / 350';
+ for(const button of document.querySelectorAll('#snow-prints button')){
+  button.setAttribute('aria-pressed',String(Number(button.dataset.print)===editingDesign));
+ }
+}
+prints.onclick=event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ editingDesign=Number(button.dataset.print);
+ showArt(editingDesign);
+ updatePrint();
+};
 function startEditing(){
+ updatePrint();
  byId('invalid').hidden=true;
  scene('editor',current());
  byId('editor').querySelector('h2').focus({preventScroll:true});
@@ -232,6 +249,7 @@ byId('make').onclick=()=>{
 byId('edit').onclick=startEditing;
 byId('back').onclick=()=>{home();byId('make').focus({preventScroll:true})};
 byId('editor').oninput=()=>{
+ updatePrint();
  fields[1].setCustomValidity('');
  showWords(current());
 };
@@ -246,6 +264,14 @@ byId('editor').onsubmit=event=>{
  byId('link').value=url;
  const body=encodeURIComponent('A snowy Christmas card for you! '+url);
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ byId('snow-test').href=url;
+ byId('snow-mail').href='mailto:?subject=A%20snowy%20Christmas%20wish&body='+body;
+ byId('snow-again').onclick=()=>{
+  fields[0].value='';
+  fields[1].value=sampleAt(editingDesign).wish;
+  startEditing();
+  fields[0].focus();
+ };
  byId('sms').href=(ios?'sms:&body=':'sms:?body=')+body;
  byId('whatsapp').href='https://wa.me/?text='+body;
  byId('copy-status').textContent='';

@@ -105,6 +105,18 @@ async function check(){
   assert.deepEqual(events,[]);assert.deepEqual(audio,[]);
  }
 
+ const editor=openCard();
+ editor.el('make').onclick();
+ editor.el('wish').value='Keep my words';
+ editor.el('snow-prints').onclick({target:{closest:()=>({dataset:{print:'2'}})}});
+ editor.el('editor').onsubmit({preventDefault(){}});
+ const recipientLink=editor.el('snow-test').href;
+ assert.equal(recipientLink,editor.el('link').value);
+ assert(decodeURIComponent(editor.el('snow-mail').href).endsWith(recipientLink));
+ const opened=openCard(new URL(recipientLink).hash);
+ assert.match(opened.el('snow-art').src,/rose-ribbon/);
+ opened.el('foil').onclick({detail:1});
+ assert.equal(opened.el('words').textContent,'Keep my words');
  const carousel=openCard();
  const cardEl=carousel.el('snow-card');
  const pointer=(x,y,secret=false)=>({isPrimary:true,button:0,pointerId:6,clientX:x,clientY:y,target:{closest:()=>secret?{}:null}});

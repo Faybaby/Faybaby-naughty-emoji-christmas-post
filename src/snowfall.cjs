@@ -168,6 +168,8 @@ ${meta()}
  </div>
  <form id="editor" autocomplete="off" hidden>
   <h2 tabindex="-1">Make it yours</h2>
+  <div id="snow-prints" role="group" aria-label="Choose a winter scene"></div>
+  <div class="print-meta"><span id="print-name"></span><span id="wish-count"></span></div>
   ${editorFields()}
   <label class="check"><input id="include-music" type="checkbox" checked>Include music in the card</label>
   <button id="preview" class="primary" type="submit">Preview card ${arrow}</button>
@@ -177,13 +179,16 @@ ${meta()}
   <h2 tabindex="-1">Your preview</h2>
   <p id="preview-note"></p>
   <button id="edit">${icon('edit')} Edit card</button>
+  <a id="snow-test" target="_blank" rel="noopener noreferrer">Open as recipient ↗</a>
   <label for="link">Your card link</label>
   <div class="link-row"><input id="link" readonly><button class="primary" id="copy">${icon('link')} Copy link</button></div>
   <p id="copy-status" role="status"></p>
   <div class="channels">
+   <a id="snow-mail">Email</a>
    <a id="sms">${svg('<path d="M3 4h18v13H9l-5 4v-4H3zM7 9h10M7 12h6"/>')}Text message</a>
    <a id="whatsapp" target="_blank" rel="noopener noreferrer">${icon('send')} WhatsApp</a>
   </div>
+  <button type="button" id="snow-again">Write another card</button>
   <p class="privacy">Anyone with the full link can read your wish.</p>
  </section>
  <noscript>Enable JavaScript to scratch the foil, play music and make your own card.</noscript>
@@ -240,7 +245,10 @@ function build(output,{writeHash,hostedMusic,guideFont}){
  const weatherScript="(()=>{'use strict';\n"+read('christmas-weather-core.cjs')+'\n'+read('christmas-weather.js')+'\n})();';
  new vm.Script(weatherScript);
  const weatherJs=writeHash('christmas-weather','js',weatherScript);
- const weatherArt={large:writeHash('weather-post-goose','webp',fs.readFileSync(__dirname+'/art/weather-post-goose.webp')),small:writeHash('weather-post-goose-small','webp',fs.readFileSync(__dirname+'/art/weather-post-goose-small.webp'))};
+ const printsForPaper=require('./weather-prints.cjs').map(([name,alt,caption])=>({
+  grumpy:name.startsWith('grumpy-'),src:writeHash('weather-post-'+name,'webp',fs.readFileSync(__dirname+'/art/'+(name==='grumpy-goose'?'weather-post-goose-small':'weather/'+name)+'.webp')),alt,caption
+ }));
+ const weatherArt={large:printsForPaper[0].src,small:printsForPaper[0].src,prints:printsForPaper};
  const weatherDir=output+weatherPath.slice(1);
  fs.mkdirSync(weatherDir,{recursive:true});
  fs.writeFileSync(weatherDir+'index.html',renderWeather(css,weatherJs,weatherArt));

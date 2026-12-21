@@ -104,3 +104,15 @@ Tap a sealed box to reveal its card|轻点未拆的小盒，揭晓里面的贺�
 Opened|已拆|開封済み|Abiertas
 Play carousel|播放轮播|スライドショーを再生|Reproducir carrusel
 Pause carousel|暂停轮播|スライドショーを一時停止|Pausar carrusel
+Reveal all cards|全部拆开|すべて開ける|Abrir todas
+Choose a card to write|选一张卡写祝福|カードを選んで書く|Elige una tarjeta para escribir
+Reset this set and discard its drafts?|重新抽取会清空这盒的草稿，继续吗？|下書きを破棄してリセットしますか？|¿Reiniciar y descartar borradores?
+Email card|邮件发送|メールで送る|Enviar por correo
+Drafts stay in this tab until reload.|刷新前可在本页找回草稿。|更新までこのタブに保存。|Borradores hasta recargar.
+Saved|已保存|保存済み|Guardadas
+Write|写祝福|書く|Escribir
+Reveal|拆开|開く|Abrir
+Use Copy link for longer messages.|长祝福请使用复制链接。|長文はリンクをコピーしてください。|Copia el enlace para mensajes largos.
+Download six private links|下载六张卡的专属链接|6枚のリンクを保存|Descargar los seis enlaces
+Save long cards individually as files.|超长贺卡请单独保存为文件。|長いカードは個別に保存してください。|Guarda las tarjetas largas por separado.
+This file contains all six wishes. Keep it private. Photos are excluded.|文件包含全部六份祝福，请勿转发整个文件。链接不含照片。|写真を除く全員分のメッセージを含みます。ファイルは非公開にしてください。|Contiene los seis mensajes sin fotos. No compartas el archivo.

@@ -153,9 +153,23 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     return groups.some((g,i)=>i!==series && g.name===name)
       ? t(name)+' · '+t(edition) : t(name);
   }
+  const revealAll=document.createElement('button');
+  revealAll.className='open-remaining';
+  revealAll.textContent=t('Reveal all cards');
+  gallery.append(revealAll);
+  revealAll.onclick=()=>{
+    deals[series].forEach((_,i)=>opened[series].add(i));
+    mode('ready');
+    showSet();
+    gallery.querySelector('div button').focus();
+  };
+  function editSlot(index){
+    edit(deals[series][index],{ids:deals[series],opened:opened[series],title:seriesTitle(),index});
+  }
   function showSet(){
+    revealAll.hidden=opened[series].size===6;
     gallery.querySelector('h2').textContent = seriesTitle();
-    gallery.querySelector('p').textContent = t(opened[series].size===6 ? 'Set complete' : 'Tap a sealed box to reveal its card');
+    gallery.querySelector('p').textContent = t(opened[series].size===6 ? 'Choose a card to write' : 'Tap a sealed box to reveal its card');
     gallery.querySelector('button').textContent = t('Back to box');
     gallery.querySelector('div').replaceChildren(...deals[series].map((id,i) => {
       const button = document.createElement('button');
@@ -169,13 +183,13 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
       }
       button.onclick = () => {
         gallery.close();
-        if(opened[series].has(i))return edit(id);
+        if(opened[series].has(i))return editSlot(i);
         returnToSet=true;
         choose(i);
       };
       return button;
     }));
-    gallery.showModal();
+    if(!gallery.open)gallery.showModal();
   }
   let orbitAngle = null;
   let renderer,
@@ -336,6 +350,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     if (phase === 'failed') return load();
     if (phase === 'opening') return reveal();
     if (phase === 'ready') {
+      if(!window.confirm(t('Reset this set and discard its drafts?')))return;
       opened[series].clear();
       delete deals[series];
       return load();
@@ -352,7 +367,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     if (phase !== 'revealed') return;
     opened[series].add(chosen);
     dialog.close();
-    edit(deals[series][chosen]);
+    editSlot(chosen);
   };
   async function load() {
     const current = ++token;
