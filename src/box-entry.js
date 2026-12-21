@@ -49,6 +49,7 @@ async function showCollection() {
         reduced,
         measureHero,
         placeHeroAction,
+        (ids,i)=>!!boxDrafts.get(ids)?.[i],
       );
     }
   } catch (error) {
@@ -143,54 +144,56 @@ function placeHeroAction(button) {
 }
 const stopHeroRotation = installHeroRotation();
 
-// One deal lives for this page visit. Never put the rest of the box in a shared card.
+// Only the selected draft is encoded in a shared link. The deal and the other
+// five drafts live in this tab, including when the maker returns to the tray.
 const boxDrafts = new WeakMap();
 function openBoxResult(index, tray) {
+  if(index!==tray.ids[tray.index])return;
   const drafts = boxDrafts.get(tray.ids) || new Array(tray.ids.length);
   boxDrafts.set(tray.ids, drafts);
+  let pos = tray.index;
   const panel = document.createElement('section');
   panel.className = 'box-drafts';
-  panel.innerHTML = '<section class="tray-title"><strong></strong><span></span></section><div></div><section class="tray-actions"><small></small><button type="button"></button><button type="button"></button></section>';
+  panel.innerHTML = '<section class="tray-title"><strong></strong><span role="status"></span></section><div></div><section class="tray-actions"><small></small><button type="button"></button></section>';
   resultTopbar.after(panel);
   panel.querySelector('strong').textContent = tray.title;
-  const [copy,mail] = panel.querySelectorAll('.tray-actions button');
-  copy.textContent = uiPhrase('Copy link');
-  mail.textContent = uiPhrase('Email card');
-  panel.querySelector('small').textContent = uiPhrase('Drafts stay in this tab until reload.');
-  const download = document.createElement('button');
-  download.type = 'button';
-  download.className = 'download-set';
-  download.textContent = uiPhrase('Download six private links');
-  panel.append(download);
-  let pos = tray.index;
+  const proceed = panel.querySelector('.tray-actions button');
+  const savedCount = () => drafts.filter(Boolean).length;
+  const nextLabel = () => savedCount() === drafts.length ? 'Review set' : 'Next card';
+  const blindLabel = document.createElement('span');
+  btnDrawBlindbox.lastChild.replaceWith(blindLabel);
+  const nameOf = d => d.state.recipient || coverNames[d.state.coverIndex];
   function paint() {
-    download.hidden = drafts.filter(Boolean).length !== tray.ids.length;
-    panel.querySelector('.tray-title span').textContent = drafts.filter(Boolean).length + '/6 ' + uiPhrase('Saved');
+    panel.querySelector('small').textContent = uiPhrase('Drafts stay in this tab until reload.');
+    panel.querySelector('.tray-title span').textContent = savedCount() + '/' + drafts.length + ' ' + uiPhrase('Saved');
+    quizLabel(proceed, nextLabel());
+    quizLabel(blindLabel, nextLabel());
+    quizLabel(btnResultRedraw.lastElementChild, nextLabel());
     panel.querySelector('div').replaceChildren(...tray.ids.map((id,i)=>{
       const b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('aria-pressed', String(i===pos));
       if (tray.opened.has(i)) {
         const img = new Image();
-        img.src = covers[id];
-        img.alt = coverNames[id];
+        img.src = covers[drafts[i]?.state.coverIndex ?? id];
+        img.alt = coverNames[drafts[i]?.state.coverIndex ?? id];
         b.append(img);
       } else b.append('✦');
       const label = document.createElement('span');
+      label.translate = false;
       label.textContent = drafts[i]?.state.recipient || uiPhrase(drafts[i]?'Saved':tray.opened.has(i)?'Write':'Reveal');
       b.append(label);
       if (drafts[i]) b.dataset.saved = 'true';
       b.onclick = ()=>{
         if (i===pos || !finish()) return;
-        tray.opened.add(i);
-        pos=i;
-        loadCard();
+        loadCard(i);
       };
       return b;
     }));
   }
   function store(){
-    drafts[pos] = {url:getCurrentCardUrl(cardData()),state:JSON.parse(JSON.stringify({...state,unwrapData:null})),design,applied,selection,scratchMode,manualLayout};
+    const url=getCurrentCardUrl(cardData());
+    drafts[pos] = {url,state:JSON.parse(JSON.stringify({...state,unwrapData:null,cameFromBuilder:false})),design,applied,selection,scratchMode,manualLayout};
     paint();
   }
   function finish(){
@@ -198,12 +201,16 @@ function openBoxResult(index, tray) {
     if(drafts[pos])store();
     return true;
   }
-  function loadCard(){
+  function loadCard(i,edit=true){
+    pos=i;
+    tray.opened.add(i);
+    reviewed=!edit;
+    handoff='';
     const d=drafts[pos];
     selection=d?.selection??0;
     manualLayout=d?.manualLayout??null;
     if(d){
-      Object.assign(state,d.state,{emojis:[...d.state.emojis]});
+      Object.assign(state,JSON.parse(JSON.stringify(d.state)));
       scratchMode=d.scratchMode;
       applied=d.applied;
       setPostmark(state.postmark);
@@ -211,36 +218,72 @@ function openBoxResult(index, tray) {
       setDesign(d.design);
       refreshPhoto();
       showScreen('result');
-      beginCard();
+      if(edit)beginCard();
     }else{
       state.rich=null;
       writeFromBox(tray.ids[pos]);
     }
-    snapshot.fromHero=false;
+    if(snapshot)snapshot.fromHero=false;
     paint();
+    showMakerStep();
   }
-  boxSession={store,leave(){panel.remove();boxSession=null;}};
-  download.onclick=()=>{
-    if(!finish())return;
+  function downloadLinks(){
     if(drafts.some(d=>needsCardFile(d.url)))return showToast(uiPhrase('Save long cards individually as files.'));
     if(!confirm(uiPhrase('This file contains all six wishes. Keep it private. Photos are excluded.')))return;
-    const lines=drafts.map(d=>(d.state.recipient||coverNames[d.state.coverIndex])+'\n'+d.url);
+    const lines=drafts.map(d=>nameOf(d)+'\n'+d.url);
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/plain;charset=utf-8'}));
     link.download='christmas-card-links.txt';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-  };
-  copy.onclick=event=>{
-    if(snapshot&&!endCard(true))return;
-    shareCard(event);
-  };
-  mail.onclick=()=>{
-    if(snapshot&&!endCard(true))return;
-    if(applied&&!confirm(uiPhrase("Your photo stays on this device. The link won’t include it. Use Save PNG to keep it on the card. Copy the link anyway?")))return;
-    const url=getCurrentCardUrl(cardData());
-    if(url.length>1800)return showToast(uiPhrase('Use Copy link for longer messages.'));
-    location.href='mailto:?subject=Merry%20Christmas&body='+encodeURIComponent(url);
-  };
-  loadCard();
+  }
+  function review(){
+    const dialog=document.createElement('dialog');
+    dialog.className='review-set';
+    dialog.setAttribute('aria-labelledby','review-set-title');
+    dialog.innerHTML='<form method="dialog"><button type="submit" autofocus>×</button><h2 id="review-set-title"></h2></form><p></p><ol></ol><button type="button" class="download-set"></button>';
+    dialog.querySelector('h2').textContent=uiPhrase('Review set');
+    dialog.querySelector('form button').setAttribute('aria-label',uiPhrase('Close'));
+    dialog.querySelector('p').textContent=uiPhrase('Choose one card to share. Keep the full list private.');
+    const download=dialog.querySelector('.download-set');
+    download.textContent=uiPhrase('Download six private links');
+    download.onclick=downloadLinks;
+    for(const [i,d] of drafts.entries()){
+      const item=document.createElement('li');
+      item.innerHTML='<img alt=""><div><strong dir="auto"></strong><small dir="auto"></small></div><button type="button"></button>';
+      item.querySelector('img').src=covers[d.state.coverIndex];
+      item.querySelector('strong').textContent=nameOf(d);
+      item.querySelector('small').textContent=d.state.message;
+      const share=item.querySelector('button');
+      share.textContent=uiPhrase('Share');
+      share.setAttribute('aria-label',uiPhrase('Share')+' · '+nameOf(d));
+      share.onclick=()=>{
+        dialog.close();
+        loadCard(i,false);
+        imageButton.click();
+      };
+      dialog.querySelector('ol').append(item);
+    }
+    document.body.append(dialog);
+    dialog.onclose=()=>dialog.remove();
+    dialog.showModal();
+  }
+  function next(){
+    if(!finish())return;
+    for(let offset=1;offset<=drafts.length;offset++){
+      const i=(pos+offset)%drafts.length;
+      if(!drafts[i])return loadCard(i);
+    }
+    review();
+  }
+  proceed.onclick=next;
+  document.addEventListener('xmas-language-change',paint);
+  boxSession={store,next,nextLabel,leave(){
+    document.removeEventListener('xmas-language-change',paint);
+    quizLabel(btnResultRedraw.lastElementChild,'Redraw');
+    quizLabel(blindLabel,'Draw Blind Box');
+    panel.remove();
+    boxSession=null;
+  }};
+  loadCard(pos);
 }

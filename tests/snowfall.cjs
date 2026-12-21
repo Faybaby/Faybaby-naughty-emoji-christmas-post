@@ -30,16 +30,17 @@ function openCard(hash='',prefs={},analytics={}){
    addEventListener(k,fn){(listeners[k]??=new Set()).add(fn)},
    removeEventListener(k,fn){listeners[k]?.delete(fn)},
    fire(k,payload=true){listeners[k]?.forEach(fn=>fn(typeof payload==='object'?payload:{isTrusted:payload}))},
-   focus(){},scrollIntoView(){},setCustomValidity(){},select(){},setSelectionRange(){}
+   insertBefore(){},querySelectorAll(){return []},toggleAttribute(){},remove(){},focus(){},scrollIntoView(){},setCustomValidity(){},select(){},setSelectionRange(){}
   };
  }
  const el=id=>elements[id]??=element();
  ids.forEach((id,i)=>el(id).maxLength=limits[i]);
  el('words').textContent='A sample wish';
  el('studio').dataset.track=track;
- const document={...element(),getElementById:el,querySelectorAll:()=>[],visibilityState:'visible',
+ const document={...element(),documentElement:element(),getElementById:el,querySelectorAll:()=>[],visibilityState:'visible',
   body:{appendChild(node){audio.push(node)}},execCommand:()=>false,
   createElement(tag){
+   if(tag==='div')return element();
    if(tag==='canvas')return {getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})};
    assert.equal(tag,'audio');
    return {...element(),play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true},load(){},remove(){}};

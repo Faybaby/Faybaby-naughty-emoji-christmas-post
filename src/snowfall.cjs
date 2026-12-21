@@ -231,7 +231,7 @@ function build(output,{writeHash,hostedMusic,guideFont}){
     width:852,height:i===1?1846:1847};
   })
  ];
- const source='const snowDesigns='+JSON.stringify(snowDesigns)+';\n'+['card-foil','card-packing','snowfall-audio','snowfall'].map(name=>read(name+'.js')).join('\n');
+ const source='const snowDesigns='+JSON.stringify(snowDesigns)+';\n'+['card-foil','card-packing','snowfall-audio','card-guide','snowfall'].map(name=>read(name+'.js')).join('\n');
  const script="(()=>{\n'use strict';\n"+source+'\n})();';
  new vm.Script(script);
  const type=[[600,'normal'],[500,'italic']].map(([weight,style])=>{
@@ -240,7 +240,7 @@ function build(output,{writeHash,hostedMusic,guideFont}){
   return '@font-face{font-family:Cormorant;font-display:swap;font-weight:'+weight+';font-style:'+style+';src:url('+url+')}';
  }).join('');
  fs.copyFileSync(__dirname+'/fonts/cormorant/OFL.txt',dir+'cormorant-license.txt');
- const css=writeHash('snowfall','css',type+guideFont+read('site-footer.css')+read('snowfall.css')+read('christmas-weather.css'));
+ const css=writeHash('snowfall','css',type+guideFont+read('site-footer.css')+read('snowfall.css')+read('christmas-weather.css')+read('card-guide.css')+read('control-feedback.css'));
  const js=writeHash('snowfall','js',script);
  const weatherScript="(()=>{'use strict';\n"+read('christmas-weather-core.cjs')+'\n'+read('christmas-weather.js')+'\n})();';
  new vm.Script(weatherScript);

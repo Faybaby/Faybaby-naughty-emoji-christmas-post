@@ -187,7 +187,18 @@ function showWords(card){
  byId('words').textContent=card.wish;
  byId('signed').textContent=card.from?'— '+card.from:'';
 }
+const snowGuide=createCardGuide(text=>text,[
+ 'Swipe the card or use the arrows to choose a scene.',
+ 'Write a wish, choose music and preview the card. You can change the scene without losing your words.',
+ 'Open the recipient view to try the scratch foil. Then copy your link or choose a messaging app.'
+]);
+function snowProgress(view,complete=false){
+ if(view==='received')return snowGuide.show(null);
+ const host=byId(view);
+ snowGuide.show(host,host.querySelector('h1,h2'),view==='sample'?1:view==='editor'?2:3,{complete});
+}
 function scene(view,card,keepMusic=false){
+ snowProgress(view);
  if(!keepMusic)music.stop();
  studio.dataset.view=view;
  for(const id of ['sample','received','editor','sharing'])byId(id).hidden=id!==view;
@@ -288,7 +299,8 @@ byId('copy').onclick=async()=>{
   field.focus();field.select();field.setSelectionRange(0,url.length);
   try{copied=document.execCommand('copy')}catch{}
  }
- if(copied)window.xmasMeasure?.('card_link_copied')
+ if(copied)window.xmasMeasure?.('card_link_copied');
+ if(copied&&field.value===url&&studio.dataset.view==='sharing')snowProgress('sharing',true);
  if(field.value===url)byId('copy-status').textContent=copied?'Link copied. Paste it into your message.':'Select and copy the link above.';
 };
 

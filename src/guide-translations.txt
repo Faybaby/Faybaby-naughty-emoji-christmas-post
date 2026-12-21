@@ -22,7 +22,6 @@ Open the editor|打开编辑器|編集画面を開く|Abrir el editor
 See sharing options|查看分享方式|共有方法を見る|Ver formas de compartir
 See how it opens|看看贺卡怎么拆|開け方を見る|Ver cómo se abre
 Compare sharing options|比较分享方式|共有方法を比べる|Comparar formas de compartir
-Use this card|用这张卡|このカードを使う|Usar esta tarjeta
 Swipe to browse|左右滑动挑贺卡|スワイプして選ぶ|Desliza para explorar
 
 Play|玩法|ゲーム|Jugar
@@ -110,9 +109,44 @@ Reset this set and discard its drafts?|重新抽取会清空这盒的草稿，�
 Email card|邮件发送|メールで送る|Enviar por correo
 Drafts stay in this tab until reload.|刷新前可在本页找回草稿。|更新までこのタブに保存。|Borradores hasta recargar.
 Saved|已保存|保存済み|Guardadas
-Write|写祝福|書く|Escribir
 Reveal|拆开|開く|Abrir
 Use Copy link for longer messages.|长祝福请使用复制链接。|長文はリンクをコピーしてください。|Copia el enlace para mensajes largos.
 Download six private links|下载六张卡的专属链接|6枚のリンクを保存|Descargar los seis enlaces
 Save long cards individually as files.|超长贺卡请单独保存为文件。|長いカードは個別に保存してください。|Guarda las tarjetas largas por separado.
 This file contains all six wishes. Keep it private. Photos are excluded.|文件包含全部六份祝福，请勿转发整个文件。链接不含照片。|写真を除く全員分のメッセージを含みます。ファイルは非公開にしてください。|Contiene los seis mensajes sin fotos. No compartas el archivo.
+View set|查看整盒|セットを見る|Ver caja
+Opening the set…|正在拆开整盒…|セットを開封中…|Abriendo la caja…
+Choose|选卡|選ぶ|Elegir
+Card progress|制卡进度|カードの進み具合|Progreso de la tarjeta
+Card guide|制卡指南|カードの作り方|Guía de la tarjeta
+Got it|知道了|わかりました|Entendido
+Interaction effects|交互动效|操作の効果|Efectos de interacción
+Enable feedback|启用交互动效|操作の効果を有効にする|Activar efectos
+Buttons and links|按钮和链接|ボタンとリンク|Botones y enlaces
+Cards and pictures|卡片和图片|カードと画像|Tarjetas e imágenes
+Editing tools|编辑工具|編集ツール|Herramientas de edición
+Gentle effects|轻柔动效|控えめな効果|Efectos suaves
+Draw a card, open a set, or start with Make a card.|抽一张、开整盒，或点「制作贺卡」直接写。|1枚引くか、セットを開くか、「カードを作る」から始めます。|Saca una tarjeta, abre una caja o elige Crear una tarjeta.
+Tap the name, wish or signature to edit. Use Text for foil and Emoji for a clue. Choose Done to review.|点卡上的称呼、祝福或署名即可编辑。在「文字」里加刮刮层，在「表情」里加谜题。点「完成」检查贺卡。|名前、メッセージ、署名をタップして編集します。「文字」でスクラッチを、「絵文字」でヒントを追加し、「完了」で確認します。|Toca el nombre, el mensaje o la firma. Añade una capa para rascar en Texto o una pista en Emoji. Elige Listo para revisar.
+Preview the opening, then copy the link into a chat. For a personal photo, share the PNG instead.|先预览开场动画，再复制链接到聊天里。若要保留上传的照片，请分享 PNG 图片。|開封を確認してリンクをチャットに貼り付けます。写真付きならPNG画像を送ってください。|Prueba la apertura y pega el enlace en el chat. Para incluir una foto personal, comparte el PNG.
+Recipient preview|收件人视角|受信者の画面|Vista del destinatario
+Tap the name, wish or signature. Choose Done to review.|点称呼、祝福或署名即可改，写好点「完成」。|名前、メッセージ、署名をタップし、「完了」で確認。|Toca el nombre, el mensaje o la firma. Pulsa Listo para revisar.
+Personalize this card|写下我的祝福|カードを編集|Personalizar la tarjeta
+Ready to share?|准备好分享了吗？|シェアしますか？|¿Todo listo para compartir?
+Make another|再做一张|もう1枚作る|Crear otra
+Send from your mail app, or copy the link into a chat.|请在邮件应用中发送，或把链接粘贴到聊天里。|メールアプリから送るか、リンクをチャットに貼り付けてください。|Envía desde tu correo o pega el enlace en el chat.
+Your photo travels with the PNG only.|只有 PNG 图片会保留上传的照片。|写真が入るのはPNG画像だけです。|Solo el PNG incluye tu foto.
+Save the interactive card file and attach it to a message.|保存互动贺卡文件，再作为附件发送。|カードのファイルを保存し、添付して送ってください。|Guarda la tarjeta interactiva y adjúntala al mensaje.
+Copy the link and paste it into your chat.|复制链接，粘贴到聊天里发送。|リンクをコピーしてチャットに貼り付けてください。|Copia el enlace y pégalo en el chat.
+Link copied. Paste it into your chat.|链接已复制，粘贴到聊天里就能发。|コピーしました。チャットに貼り付けてください。|Enlace copiado. Pégalo en el chat.
+Image shared.|图片已分享。|画像を共有しました。|Imagen compartida.
+Image copied. Paste it into your message.|图片已复制，请粘贴到消息里。|画像をコピーしました。メッセージに貼り付けてください。|Imagen copiada. Pégala en el mensaje.
+Download started. Attach the file to your message.|下载已开始，请将文件作为附件发送。|ダウンロードを開始しました。添付して送ってください。|Descarga iniciada. Adjunta el archivo al mensaje.
+Review set|核对整盒|セット確認|Revisar caja
+Next card|下一张|次のカード|Siguiente
+Choose one card to share. Keep the full list private.|选一张单独分享。请勿转发整份清单。|共有するカードを1枚選びます。一覧は非公開にしてください。|Elige una tarjeta para compartir. No compartas la lista completa.
+Close|关闭|閉じる|Cerrar
+Christmas Cats|圣诞猫咪|クリスマスの猫|Gatos de Navidad
+Open a full set|拆开一整盒|セットを開ける|Abre una caja entera
+Six matching boxes open in a ripple. Pick a card for each friend and write a different wish inside.|六只小盒依次打开。给每个朋友挑一张，写下专属的祝福。|6つの箱が順に開きます。友達ごとに1枚ずつ選んで、メッセージを書きましょう。|Seis cajas se abren en secuencia. Elige una tarjeta para cada amigo y escribe un mensaje diferente.
+Try a box set|去拆整盒|セットを試す|Probar la caja

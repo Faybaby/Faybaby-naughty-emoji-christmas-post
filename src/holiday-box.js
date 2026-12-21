@@ -103,7 +103,7 @@ function installSeriesGesture(stage, canSwitch, change, orbit = null) {
   return stop;
 }
 
-export function openCollection(slot, groups, art, t, edit, motion, measure, placeHeroAction) {
+export function openCollection(slot, groups, art, t, edit, motion, measure, placeHeroAction, hasDraft) {
   let keyArt;
   const frontOn = window.matchMedia('(max-width: 800px)');
   const dialog = document.createElement('dialog');
@@ -138,58 +138,116 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   const gallery = document.createElement('dialog');
   gallery.id = 'whole-set';
   gallery.setAttribute('aria-labelledby','whole-set-title');
-  gallery.innerHTML = '<h2 id="whole-set-title"></h2><p></p><div></div><button type="button"></button>';
+  gallery.innerHTML = `<h2 id="whole-set-title"></h2>
+    <p role="status"></p><div class="set-grid"></div>
+    <footer><button type="button" data-return></button><button type="button" class="open-remaining"></button><button type="button" data-replay></button><button type="button" data-reset></button></footer>`;
   document.body.append(gallery);
-  gallery.querySelector('button').onclick = () => gallery.close();
-  let returnToSet=false;
+  const cards = gallery.querySelector('.set-grid');
+  const setLabel = gallery.querySelector('p');
+  const revealAll = gallery.querySelector('.open-remaining');
+  const returnButton = gallery.querySelector('[data-return]');
+  const replaySet = gallery.querySelector('[data-replay]');
+  const resetSet = gallery.querySelector('[data-reset]');
+  replaySet.onclick=()=>showSet(true,true);
+  resetSet.onclick=()=>{
+    if(!window.confirm(t('Reset this set and discard its drafts?')))return;
+    gallery.close();
+    opened[series].clear();
+    delete deals[series];
+    load();
+  };
+  let returnToSet = false, revealTimer;
+  returnButton.onclick = () => gallery.close();
+  gallery.onclose = () => {
+    clearTimeout(revealTimer);
+    gallery.removeAttribute('data-opening');
+    if (alive()) mode(phase);
+  };
   take.onclick = () => {
     if (phase !== 'ready') return;
     removeGesture.reset();
     measure('set');
-    showSet();
+    showSet(true);
   };
   function seriesTitle(){
     const {name,edition} = groups[series];
     return groups.some((g,i)=>i!==series && g.name===name)
       ? t(name)+' · '+t(edition) : t(name);
   }
-  const revealAll=document.createElement('button');
-  revealAll.className='open-remaining';
-  revealAll.textContent=t('Reveal all cards');
-  gallery.append(revealAll);
-  revealAll.onclick=()=>{
-    deals[series].forEach((_,i)=>opened[series].add(i));
-    mode('ready');
-    showSet();
-    gallery.querySelector('div button').focus();
-  };
   function editSlot(index){
     edit(deals[series][index],{ids:deals[series],opened:opened[series],title:seriesTitle(),index});
   }
-  function showSet(){
-    revealAll.hidden=opened[series].size===6;
+  function finishSet() {
+    clearTimeout(revealTimer);
+    if (!gallery.open || !gallery.hasAttribute('data-opening')) return;
+    showSet();
+    cards.querySelector('button').focus({preventScroll:true});
+  }
+  revealAll.onclick = () => gallery.hasAttribute('data-opening') ? finishSet() : showSet(true);
+  const onMotion = () => { if (motion.matches) finishSet(); };
+  motion.addEventListener('change',onMotion);
+  function showSet(unseal=false,replay=false){
+    const ids=deals[series], openedHere=opened[series];
+    const sealed=ids.map((_,i)=>i).filter(i=>replay||!openedHere.has(i));
+    const animate=unseal&&sealed.length>0&&!motion.matches;
+    if(unseal){
+      sealed.forEach(i=>openedHere.add(i));
+      mode('ready');
+      draw();
+    }
+    const full=openedHere.size===ids.length;
+    gallery.toggleAttribute('data-opening',animate);
+    gallery.style.setProperty('--carton',groups[series].ink);
     gallery.querySelector('h2').textContent = seriesTitle();
-    gallery.querySelector('p').textContent = t(opened[series].size===6 ? 'Choose a card to write' : 'Tap a sealed box to reveal its card');
-    gallery.querySelector('button').textContent = t('Back to box');
-    gallery.querySelector('div').replaceChildren(...deals[series].map((id,i) => {
+    setLabel.textContent=t(animate?'Opening the set…':full?'Choose a card to write':'Tap a sealed box to reveal its card');
+    revealAll.textContent=t(animate?'Skip':'Reveal all cards');
+    revealAll.hidden=full&&!animate;
+    returnButton.textContent=t('Back to box');
+    returnButton.hidden=animate;
+    replaySet.hidden=animate||!full||motion.matches;
+    replaySet.textContent=t('Replay');
+    resetSet.hidden=animate||!full;
+    resetSet.textContent=t('Reset set');
+    cards.inert=animate;
+    cards.replaceChildren(...ids.map((id,i) => {
       const button = document.createElement('button');
-      if(opened[series].has(i)){
+      button.type='button';
+      if(openedHere.has(i)){
         const cover = new Image();
         cover.src = art[id].src;
         cover.alt = '';
-        button.append(cover,art[id].name);
+        const label=document.createElement('span');
+        label.textContent=(hasDraft?.(ids,i)?'✓ ':'')+art[id].name;
+        button.append(cover,label);
+        if(animate&&sealed.includes(i)){
+          // Use the actual carton print and the same dealt cover at every frame.
+          const shell=document.createElement('span');
+          shell.className='set-carton';
+          seal(shell,i,groups[series],keyArt);
+          shell.setAttribute('aria-hidden','true');
+          button.append(shell);
+          button.className='unsealing';
+          button.style.setProperty('--wait',sealed.indexOf(i)*115+'ms');
+          button.style.setProperty('--lean',(i%3-1)*5+'deg');
+        }
       } else {
         seal(button,i,groups[series],keyArt);
       }
       button.onclick = () => {
+        if(cards.inert)return;
         gallery.close();
-        if(opened[series].has(i))return editSlot(i);
+        if(openedHere.has(i))return editSlot(i);
         returnToSet=true;
         choose(i);
       };
       return button;
     }));
     if(!gallery.open)gallery.showModal();
+    mode(phase);
+    if(animate){
+      revealAll.focus({preventScroll:true});
+      revealTimer=setTimeout(finishSet,1300+(sealed.length-1)*115);
+    }
   }
   let orbitAngle = null;
   let renderer,
@@ -207,13 +265,14 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   function localize() {
     dialog.setAttribute('aria-label', t('Box sets'));
     close.setAttribute('aria-label', t('Close'));
-    prev.textContent = t('Previous series');
-    next.textContent = t('Next series');
+    prev.setAttribute('aria-label',t('Previous series'));
+    next.setAttribute('aria-label',t('Next series'));
+    prev.textContent='‹';
+    next.textContent='›';
     seriesName.textContent = seriesTitle();
     stage.setAttribute('aria-label', t('Box sets') + ' · ' + seriesName.textContent);
     if (canvas.hasAttribute('title'))canvas.title = t('Hold and drag to rotate the box');
     use.textContent = t('Use this card');
-    take.querySelector('span').textContent = t('Open All');
     mode(phase);
   }
   document.addEventListener('xmas-language-change', localize);
@@ -250,9 +309,10 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     prev.disabled = next.disabled = !canSwitchSeries();
     stage.tabIndex = canSwitchSeries() ? 0 : -1;
     take.hidden = !ready;
-    back.hidden = !revealed && phase !== 'opening' && phase !== 'failed' && !(ready && full);
+    take.querySelector('span').textContent=t(full?'View set':'Open All');
+    back.hidden = !revealed && phase !== 'opening' && phase !== 'failed' && !(ready && !full && opened[series].size);
     back.textContent = t(
-      phase === 'failed' ? 'Retry' : phase === 'opening' ? 'Skip' : ready && full ? 'Reset set' : 'Back to box',
+      phase === 'failed' ? 'Retry' : phase === 'opening' ? 'Skip' : ready ? 'View set' : 'Back to box',
     );
     use.hidden = !revealed;
     status.textContent =
@@ -263,19 +323,30 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
           : revealed
             ? art[deals[series][chosen]].name
             : ready
-              ? full ? t('Set complete') : ''
+              ? ''
               : phase === 'opening'
                 ? t('Opening box')
                 : '';
     grid.hidden = !ready;
-    grid.classList.toggle('keyboard-only', !!scene);
+    grid.classList.toggle('keyboard-only', !!scene&&!full);
     image.hidden = !!scene || !revealed;
-    canvas.hidden = !scene;
+    canvas.hidden = !scene || (ready&&full);
 
-    for (const btn of grid.children) btn.disabled = opened[series].has(+btn.value);
+    for (const btn of grid.children) {
+      const index=+btn.value;
+      btn.disabled=!full&&opened[series].has(index);
+      if(ready&&full&&!btn.querySelector('img')){
+        const print=art[deals[series][index]];
+        const img=new Image();
+        img.src=print.src;
+        img.alt=print.name;
+        btn.removeAttribute('aria-label');
+        btn.replaceChildren(img);
+      }
+    }
   }
   function draw() {
-    const canOrbit = !!scene && !frontOn.matches && phase === 'ready' && page.parentNode === slot && !gallery.open;
+    const canOrbit = !!scene && !canvas.hidden && !frontOn.matches && phase === 'ready' && page.parentNode === slot && !gallery.open;
     stage.toggleAttribute('data-box-orbit', canOrbit);
     if (canOrbit)canvas.title = t('Hold and drag to rotate the box');
     else canvas.removeAttribute('title');
@@ -349,12 +420,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   back.onclick = () => {
     if (phase === 'failed') return load();
     if (phase === 'opening') return reveal();
-    if (phase === 'ready') {
-      if(!window.confirm(t('Reset this set and discard its drafts?')))return;
-      opened[series].clear();
-      delete deals[series];
-      return load();
-    }
+    if (phase === 'ready') return showSet();
     if (phase !== 'revealed') return;
     opened[series].add(chosen);
     if (!scene || motion.matches) return ready();
@@ -391,7 +457,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
 
       const btn = document.createElement('button');
       btn.value = i;
-      btn.onclick = () => choose(i);
+      btn.onclick = () => opened[series].has(i)?editSlot(i):choose(i);
       seal(btn,i,design,keyArt);
       grid.append(btn);
       return img;
@@ -450,6 +516,8 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     frontOn.removeEventListener('change', resize);
     document.removeEventListener('xmas-language-change', localize);
     dispose();
+    clearTimeout(revealTimer);
+    motion.removeEventListener('change',onMotion);
     gallery.remove();
     page.remove();
     dialog.remove();

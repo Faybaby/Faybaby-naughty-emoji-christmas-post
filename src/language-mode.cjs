@@ -191,7 +191,7 @@ Guess their message before scratching (optional)...|刮开前先猜一句（可�
 How it works|玩法|遊び方|Cómo funciona
 Make a Christmas greeting card without signing up. Your friend can open it right in their browser.|制作圣诞贺卡不用注册，朋友用浏览器就能打开。|登録せずにクリスマスカードを作れます。受け取った人はブラウザでそのまま開けます。|Crea una tarjeta de Navidad sin registrarte. Quien la reciba podrá abrirla en su navegador.
 Draw a Christmas blind box or choose a relationship preset below.|打开圣诞盲盒随机抽一张，或在下面按收件人挑一张。|クリスマス福袋を引くか、下から贈る相手に合ったカードを選びましょう。|Abre una caja sorpresa de Navidad o elige abajo una tarjeta según el destinatario.
-Edit the wish and emoji clue. Choose Add foil from the card’s More actions menu to make a scratch-off card.|换上自己的祝福和 Emoji 暗号。还可以加一层金箔，让朋友刮开看。|メッセージと絵文字のヒントを変えましょう。スクラッチ箔を追加すれば、削って読めるカードになります。|Personaliza el mensaje y la pista de emojis. Añade una lámina para que tu amigo la rasque y descubra el mensaje.
+Edit the wish on the card. Choose Text for scratch-off foil or Emoji for a clue.|直接在卡上改祝福。在「文字」里加刮刮层，在「表情」里加谜题。|カードの文を編集し、「文字」でスクラッチを、「絵文字」でヒントを加えます。|Edita el mensaje en la tarjeta. Elige Texto para la capa de rascar o Emoji para una pista.
 Paste the card link into iMessage, SMS, WhatsApp, or another chat. Your friend opens it in a browser.|把贺卡链接发到 iMessage、短信、WhatsApp 或其他聊天里。朋友点开链接，就能在浏览器里看贺卡。|リンクを iMessage、SMS、WhatsApp などで送りましょう。相手はブラウザでカードを開けます。|Envía el enlace por iMessage, SMS, WhatsApp u otro chat. Tu amigo podrá abrir la tarjeta en su navegador.
 To: my favorite human|送给我最喜欢的人|大好きな人へ|Para mi persona favorita
 Send an animated Christmas card in 3 steps|三步发送动画圣诞贺卡|アニメーションカードを送る3ステップ|Envía una tarjeta animada en 3 pasos

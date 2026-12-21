@@ -208,7 +208,7 @@ site=site.replace(initCTA,()=>initCTA+`
       function openGuidePreset(key,edition=null) {
         if(!Object.hasOwn(guidePresets,key)||!Object.hasOwn(ROLES,key)) return;
         let choice=guidePresets[key];
-        state.recipient=''; state.unwrapData=null; state.cameFromBuilder=false; state.opening='ring';
+        resetMaker();
         drawStationery();
         loadRoleTemplate(key,0,true);
         if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});
@@ -375,7 +375,7 @@ return site;
 }
 // Keep the envelope ink stable when tuning the separate carton palette.
 const heroEnvelopeInk='#a43a2c';
-const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+'</style></head>');
+const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+read('card-guide.css')+read('control-feedback.css')+'</style></head>');
 site=withToolbar(withSound(site));
 const forestScript=read('winter-forest.js'),forestCss=read('winter-forest.css');
 new vm.Script(forestScript);
