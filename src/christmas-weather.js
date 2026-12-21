@@ -19,7 +19,8 @@ inkButtons.forEach(b=>b.addEventListener('click',()=>{
 }));
 const select=get('city'), paperCity=()=>weatherCities.find(c=>c[0]===select.value)||weatherCities[0];
 const fresh=ms=>Number.isFinite(ms)&&ms<=Date.now()+600000&&Date.now()-ms<36*3600000;
-const seen=new Map(),verifiedRows=new Map();let currentIssue=null,revision=0;
+const seen=new Map(),verifiedRows=new Map(),hourlyRows=new Map(),observations=new Map();
+let currentIssue=null,revision=0;
 const longDate=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 const editorialZone='America/New_York';
 let displayedPeriod=null,displayedDay=null;
@@ -61,24 +62,16 @@ const pointUrl=city=>'https://api.weather.gov/points/'+city[3]+','+city[4];
 async function observe(stationsUrl){
  const stations=await nws(stationsUrl,true);
  // The NWS station list is ordered by proximity to this forecast grid point.
+ let latest=null;
  for(const feature of stations.features.slice(0,2)){
-  const {stationIdentifier:id,name}=feature.properties;
+  const {stationIdentifier:id,name}=feature?.properties||{};
   if(!/^[A-Z0-9]{3,8}$/.test(id))continue;
   const report=await nws('https://api.weather.gov/stations/'+id+'/observations/latest',true).catch(()=>null);
   const data=stationReport(name||id,report?.properties,Date.now());
-  if(data)return data;
+  if(data&&(!latest||data.at>latest.at))latest=data;
+  if(latest&&Date.now()-latest.at<=2*3600000)break;
  }
- return null;
-}
-async function checkLive(city){
- const point=await json(pointUrl(city),true).catch(()=>null);
- if(!point?.properties)return {};
- const {forecastHourly,observationStations}=point.properties;
- const [forecast,observation]=await Promise.all([
-  nws(forecastHourly,true).then(r=>hourlyOutlook(city,r.properties,Date.now())).catch(()=>null),
-  observe(observationStations).catch(()=>null)
- ]);
- return {forecast,observation};
+ return latest;
 }
 async function live(city){
  const key=city[0];
@@ -129,22 +122,30 @@ function paintCity(city,row,{pending=false,previous=null}={}){
  get('coverage').hidden=!showCoverage;
  get('coverage').textContent=showCoverage?'Forecast period: '+time.formatRange(start,end)+' local time.':'';
 }
-function cityRow(city){
- const snapshot=currentIssue?.cities?.[city[0]],verified=verifiedRows.get(city[0]);
- const year=christmasClock(Date.now(),city[2]).year;
- if(verified?.year===year&&verified.hours?.some(h=>h.end>Date.now())&&fresh(Date.parse(verified.issued))){
-  // Re-evaluate the remaining hours as local midnight or an hour boundary passes.
-  if(!validForecastPeriod(verified.today,Date.now(),city[2])){
-   const next=hourlyOutlook(city,{updateTime:verified.issued,periods:verified.hours},Date.now());
-   verifiedRows.set(city[0],next);
-   return next;
-  }
-  return verified;
+function cityHours(city){
+ const key=city[0],now=Date.now();
+ let row=hourlyRows.get(key);
+ if(!row)return null;
+ if(!fresh(Date.parse(row.issued))||!row.hours.some(h=>h.end>now)){
+  hourlyRows.delete(key);
+  return null;
  }
- return [verified,snapshot].filter(r=>r?.year===year&&fresh(Date.parse(r.issued)))
-  .sort((a,b)=>Date.parse(b.issued)-Date.parse(a.issued))[0];
+ // Re-evaluate the remaining hours at local midnight or after an hour expires.
+ if(row.hours[0].end<=now||row.year!==christmasClock(now,city[2]).year){
+  row=hourlyOutlook(city,{updateTime:row.issued,periods:row.hours},now);
+  hourlyRows.set(key,row);
+ }
+ return row;
 }
-const observations=new Map();
+function cityRow(city){
+ const year=christmasClock(Date.now(),city[2]).year;
+ // The day/night forecast can extend beyond the hourly horizon. Keep both
+ // timestamps, using the latest source that actually covers the holiday.
+ const rows=[cityHours(city),verifiedRows.get(city[0]),currentIssue?.cities?.[city[0]]]
+  .filter(r=>r?.year===year&&fresh(Date.parse(r.issued)))
+  .sort((a,b)=>Date.parse(b.issued)-Date.parse(a.issued));
+ return rows.find(r=>r.christmas!=='not-yet')||rows[0];
+}
 let range='christmas';
 function paintHours(city,row){
  const zone=city[2],now=Date.now();
@@ -197,23 +198,30 @@ for(const [id,step] of [['earlier',-1],['later',1]]){
   hourList.scrollLeft+=step*stride*Math.max(1,Math.floor(hourList.clientWidth/stride));
  });
 }
-function paintLive(city,row,requested=false){
+let displayedObservationExpiry=Infinity,displayedHourExpiry=Infinity;
+function paintObservation(city,waiting=false){
  const observation=observations.get(city[0]);
  const age=Date.now()-observation?.at;
  const report=age<=6*3600000?observation:null;
- const hourly=row?.hours?.some(h=>h.end>Date.now());
- get('live').hidden=!requested&&!report&&!hourly;
- get('hourly').hidden=!hourly;
- get('condition').textContent=report?report.conditions:'Current observation unavailable.';
+ displayedObservationExpiry=report?report.at+(age>2*3600000?6:2)*3600000:Infinity;
+ get('condition').textContent=report?report.conditions:waiting?'Checking local station…':'Current observation unavailable.';
  const time=new Intl.DateTimeFormat('en-US',{timeZone:city[2],month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
  get('observed').textContent=report?(age>2*3600000?'Last observation: ':'Observed ')+time.format(report.at)+' · '+report.station:'';
- if(hourly)paintHours(city,row);
+ return !!report;
+}
+function paintLive(city,waiting=false){
+ const report=paintObservation(city,waiting);
+ const hourly=cityHours(city);
+ get('live').hidden=!report&&!hourly;
+ get('hourly').hidden=!hourly;
+ displayedHourExpiry=hourly?Math.min(hourly.hours[0].end,Date.parse(hourly.issued)+36*3600000):Infinity;
+ if(hourly)paintHours(city,hourly);
  else get('hours').replaceChildren();
 }
 for(const [id,period] of [['next-day','next'],['dec-25','christmas']]){
  get(id).addEventListener('click',()=>{
   range=period;
-  const city=paperCity(),row=cityRow(city);
+  const city=paperCity(),row=cityHours(city);
   if(row?.hours)paintHours(city,row);
  });
 }
@@ -221,6 +229,45 @@ function refreshing(active,note=''){
  get('refresh').disabled=active;
  get('refresh-label').textContent=active?'Updating…':'Refresh live weather';
  get('refresh-note').textContent=note;
+}
+async function refreshLive(city,token){
+ const key=city[0],previous=cityHours(city),oldObservation=observations.get(key);
+ const point=await json(pointUrl(city),true).catch(()=>null);
+ if(token!==revision)return;
+ const {forecastHourly,observationStations}=point?.properties||{};
+ // Paint each result as it arrives. A slow fallback station must not block
+ // the snow timeline, and a late station report must not reset a user's swipe.
+ let waitingForStation=true;
+ const hourlyRequest=nws(forecastHourly,true)
+  .then(r=>hourlyOutlook(city,r.properties,Date.now())).catch(()=>null)
+  .then(row=>{
+   if(token!==revision||!row)return null;
+   if(!previous||Date.parse(row.issued)>=Date.parse(previous.issued)){
+    hourlyRows.set(key,row);
+    if(!previous&&row.christmas==='not-yet')range='next';
+    paintCity(city,cityRow(city));
+    paintLive(city,waitingForStation);
+   }
+   return row;
+  });
+ const stationRequest=observe(observationStations).catch(()=>null).then(report=>{
+  if(token!==revision)return null;
+  waitingForStation=false;
+  if(report&&(!oldObservation||report.at>=oldObservation.at))observations.set(key,report);
+  paintObservation(city);
+  get('live').hidden=false;
+  return report;
+ });
+ const [forecast,observation]=await Promise.all([hourlyRequest,stationRequest]);
+ if(token!==revision)return;
+ const row=cityRow(city);
+ if(!forecast)paintCity(city,row,{previous:row||currentIssue?.cities?.[key]});
+ const newer=forecast&&(!previous||Date.parse(forecast.issued)>Date.parse(previous.issued))||
+  observation&&(!oldObservation||observation.at>oldObservation.at);
+ let note=newer?'Weather updated.':'No newer report yet.';
+ if(!forecast)note='Hourly forecast unavailable.'+(row?' Showing the last verified forecast.':'');
+ if(!observation&&oldObservation)note+=' Unable to refresh the station report.';
+ refreshing(false,note);
 }
 async function showCity(manual=false){
  const token=++revision,city=paperCity(),key=city[0];
@@ -231,30 +278,14 @@ async function showCity(manual=false){
  // Clear every city-specific field before awaiting a network response.
  refreshing(manual,manual?'Checking local observations and hourly forecasts…':'');
  paintCity(city,previous,{pending:!available});
- paintLive(city,previous);
- if(available&&!manual)return;
- const {forecast,observation}=manual?await checkLive(city):{forecast:await live(city)};
+ paintLive(city,manual);
+ if(manual)return refreshLive(city,token);
+ if(available)return;
+ const forecast=await live(city);
  if(token!==revision)return;
- // Don't replace a freshly checked hourly forecast with a coarse day/night
- // summary or an older provider response that arrived later.
- if(forecast&&(!previous||manual&&!previous.hours||
-     Date.parse(forecast.issued)>=Date.parse(previous.issued)&&(!previous.hours||manual))){
-  verifiedRows.set(key,forecast);
- }
+ if(forecast)verifiedRows.set(key,forecast);
  const row=cityRow(city);
- const last=!forecast&&(row||currentIssue?.cities?.[key]);
- paintCity(city,row,{previous:last});
- if(!manual){paintLive(city,row);return;}
- if(row?.christmas==='not-yet'&&!previous?.hours)range='next';
- const oldObservation=observations.get(key);
- if(observation&&(!oldObservation||observation.at>=oldObservation.at))observations.set(key,observation);
- paintLive(city,row,true);
- const newer=forecast&&(!previous||Date.parse(row?.issued)>Date.parse(previous.issued))||
-  observation&&(!oldObservation||observation.at>oldObservation.at);
- let note=newer?'Weather updated.':'No newer report yet.';
- if(!forecast)note='Hourly forecast unavailable.'+(row?' Showing the last verified forecast.':'');
- if(!observation&&oldObservation)note+=' Unable to refresh the station report.';
- refreshing(false,note);
+ paintCity(city,row,{previous:!forecast&&(row||currentIssue?.cities?.[key])});
 }
 function tick(){
  const city=paperCity(), target=christmasClock(Date.now(),city[2]),s=target.seconds;
@@ -266,10 +297,15 @@ function tick(){
 }
 function refreshIfChanged(){
  const city=paperCity(),now=Date.now();
- if(!get('refresh').disabled&&displayedDay&&(displayedDay!==localDay(now,city[2])||
-  (displayedPeriod&&!validForecastPeriod(displayedPeriod,now,city[2]))))showCity();
+ if(get('refresh').disabled||!displayedDay)return;
+ if(now>displayedObservationExpiry)paintObservation(city);
+ if(now>=displayedHourExpiry||displayedDay!==localDay(now,city[2])||
+    (displayedPeriod&&!validForecastPeriod(displayedPeriod,now,city[2])))showCity();
 }
-select.addEventListener('change',()=>{range='christmas';showCity()});
+select.addEventListener('change',()=>{
+ range=cityHours(paperCity())?.christmas==='not-yet'?'next':'christmas';
+ showCity();
+});
 get('refresh').addEventListener('click',()=>showCity(true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();refreshIfChanged()}});
 setInterval(()=>{if(!document.hidden)refreshIfChanged()},15000);

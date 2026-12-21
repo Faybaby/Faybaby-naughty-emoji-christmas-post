@@ -135,6 +135,91 @@ a.equal(validForecastPeriod({description:'Legacy snapshot'},afterMidnight,pacifi
  outage=false;
  let release;
  delayed=new Promise(resolve=>{release=resolve});
+ // A live station result can arrive before the hourly grid, or vice versa.
+ const turn=()=>new Promise(resolve=>setImmediate(resolve));
+ let slowStation=false, releaseStation, stationAge=60, stamp=asOf;
+ const gated=await desk({now:asOf,issues:null,fail:true,manualFetch(url){
+  if(url.endsWith('/observations/latest')){
+   if(slowStation)return new Promise(resolve=>{releaseStation=resolve});
+   return response({properties:{timestamp:iso(asOf-stationAge*1000),textDescription:'Light Snow'}});
+  }
+  if(url.endsWith('/forecast/hourly')&&!delayed)
+   return response({properties:{updateTime:iso(stamp),periods:full}});
+  return manualFetch(url);
+ }});
+ const field=id=>gated.get('wx-'+id);
+ const update=()=>field('refresh').events.click();
+ const stationFirst=update();
+ await turn();
+ a.equal(field('refresh').disabled,true);
+ a.equal(field('condition').textContent,'Light Snow');
+ a.equal(field('live').hidden,false);
+ a.equal(field('hourly').hidden,true);
+ release(response({properties:{updateTime:iso(stamp),periods:full}}));
+ await stationFirst;
+ delayed=null;
+ slowStation=true;
+ stamp+=120000;
+ const hourlyFirst=update();
+ await turn();
+ a.equal(field('refresh').disabled,true);
+ a.match(field('hour-stamp').textContent,/2:02 PM PST/);
+ a.equal(field('hours').children.length,24);
+ field('hours').scrollLeft=280;
+ releaseStation({ok:false});
+ await hourlyFirst;
+ a.equal(field('hours').scrollLeft,280,'a late station response must not reset the timeline');
+ a.match(field('refresh-note').textContent,/Unable to refresh/);
+ a.equal(field('condition').textContent,'Light Snow');
+ slowStation=false;
+ stamp=asOf;
+ stationAge=120;
+ await update();
+ a.match(field('hour-stamp').textContent,/2:02 PM PST/,'ignore superseded weather reports');
+ a.match(field('observed').textContent,/1:59 PM PST/);
+ await gated.advance(asOf+3600000);
+ a.match(field('today').textContent,/3:00/);
+ await gated.advance(asOf+3*3600000);
+ a.match(field('observed').textContent,/Last observation/);
+ await gated.advance(asOf+7*3600000);
+ a.match(field('condition').textContent,/unavailable/);
+ a.equal(field('observed').textContent,'');
+ // An old city's late station report must not touch the newly selected city.
+ slowStation=true;
+ const obsolete=update();
+ await turn();
+ field('city').value='chicago';
+ field('city').events.change();
+ releaseStation(response({properties:{timestamp:iso(asOf+7*3600000),textDescription:'Wrong city'}}));
+ await obsolete;
+ a.equal(field('live').hidden,true);
+ a.doesNotMatch(field('condition').textContent,/Wrong city/);
+ // A stale nearby station should yield to a fresher one in the same area.
+ const alternative=await desk({now:asOf,issues:null,fail:true,manualFetch(url){
+  if(url.endsWith('/stations'))return response({features:['KBFI','KSEA'].map(id=>({properties:{stationIdentifier:id,name:id}}))});
+  if(url.includes('KBFI/'))return response({properties:{timestamp:iso(asOf-4*3600000),textDescription:'Cloudy'}});
+  if(url.includes('KSEA/'))return response({properties:{timestamp:iso(asOf-300000),textDescription:'Light Snow'}});
+  return manualFetch(url);
+ }});
+ await alternative.get('wx-refresh').events.click();
+ a.match(alternative.get('wx-observed').textContent,/KSEA/);
+ a.equal(alternative.get('wx-condition').textContent,'Light Snow');
+ // Switching back to an out-of-window city should still show the next 24 hours.
+ const early=await desk({now:asOf,issues:null,fail:true,manualFetch(url){
+  if(url.endsWith('/forecast/hourly'))return response({properties:{updateTime:iso(asOf),periods:full.slice(0,8)}});
+  return manualFetch(url);
+ }});
+ const earlyGet=id=>early.get('wx-'+id);
+ await earlyGet('refresh').events.click();
+ a.equal(earlyGet('next-day')['aria-pressed'],'true');
+ for(const city of ['chicago','seattle']){
+  earlyGet('city').value=city;
+  earlyGet('city').events.change();
+  await turn();
+ }
+ a.equal(earlyGet('hours').children.length,8);
+ a.equal(earlyGet('next-day')['aria-pressed'],'true');
+ delayed=new Promise(resolve=>{release=resolve});
  const slow=click('refresh');
  a.equal(widget('refresh').disabled,true);
  widget('city').value='new-york';
