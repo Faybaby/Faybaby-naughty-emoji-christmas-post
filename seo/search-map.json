@@ -70,6 +70,23 @@
       ]
     },
     {
+      "path": "/animated-christmas-cards-for-whatsapp/",
+      "topic": "send an interactive Christmas card in WhatsApp",
+      "mappings": [
+        {
+          "query": "free animated christmas cards for whatsapp",
+          "intent": "make and send an animated Christmas card in a WhatsApp chat",
+          "source": "prior_research",
+          "component": "sending steps",
+          "within": {
+            "start": "id=\"whatsapp-steps\"",
+            "end": "id=\"whatsapp-formats\"",
+            "answer": "Paste the full link into a WhatsApp chat or family group."
+          }
+        }
+      ]
+    },
+    {
       "path": "/christmas-snow-forecast/",
       "topic": "check the Christmas Day snow forecast by U.S. city",
       "mappings": [

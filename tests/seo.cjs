@@ -68,7 +68,7 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 const {videos}=require('../src/watch-pilot.cjs');
-a.equal((sitemap.match(/<loc>/g)||[]).length,24);
+a.equal((sitemap.match(/<loc>/g)||[]).length,25);
 a.equal((sitemap.match(/<video:video>/g)||[]).length,2);
 for(const watch of videos){
  const watchHtml=fs.readFileSync('dist'+watch.path+'index.html','utf8');
@@ -314,3 +314,19 @@ for (const route of ['/', '/c/', '/share/rabbit/']) {
  }
  a(js.includes("fetch('/card-source.txt'"),'Offline download must also work for '+route);
 }
+
+const waPath='/animated-christmas-cards-for-whatsapp/';
+const wa=fs.readFileSync('dist'+waPath+'index.html','utf8');
+a.equal((wa.match(/<h1\b/g)||[]).length,1);
+a(wa.includes('<h1>Free Animated Christmas Cards for WhatsApp</h1>'));
+a(wa.includes('<link rel="canonical" href="'+origin+waPath+'">'));
+a(wa.includes('href="/?preset=coworker&amp;note=0&amp;edition=sample#card-maker"'));
+a.equal((wa.match(/class="inner-primary"/g)||[]).length,1);
+const waGraph=JSON.parse(wa.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+a.equal(waGraph['@context'],'https://schema.org');
+const waFaq=waGraph['@graph'].find(node=>node['@type']==='FAQPage').mainEntity;
+a.equal(waFaq.length,5);
+for(const {name,acceptedAnswer:{text}} of waFaq)a(wa.includes('<summary>'+require('../src/seo-pages.cjs').e(name)+'</summary><p>'+require('../src/seo-pages.cjs').e(text)+'</p>'));
+a(web.includes('<a href="'+waPath+'">animated Christmas cards for WhatsApp</a>'));
+a(fs.readFileSync('dist/guides/sharing-help/index.html','utf8').includes('href="'+waPath+'"'));
+a(sitemap.includes('<loc>'+origin+waPath+'</loc><lastmod>2026-12-22</lastmod>'));

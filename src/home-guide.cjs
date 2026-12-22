@@ -22,7 +22,7 @@ const roles=[
 ];
 const faq=[
  ['Are these animated Christmas cards free with no sign-up?','Yes. You can make and share a card without creating an account or entering payment details.'],
- ['How do I send a Christmas card by text or WhatsApp?','Make a card, copy its link, then paste it into iMessage, SMS, WhatsApp, or another chat. The recipient taps the link to open the card.'],
+ ['How do I send a Christmas card by text or WhatsApp?','Make a card, copy its link, then paste it into iMessage, SMS, WhatsApp, or another chat. The recipient taps the link to open the card. For more tips, see animated Christmas cards for WhatsApp.'],
  ['Why doesn’t the link include my selected photo?','The card link does not carry your photo. Use Save PNG or Share image to include it in an image you send separately.'],
  ['Does the recipient need an app?','No separate app is required. Open the link in a browser with JavaScript enabled. If a chat preview does not open properly, try opening the link in your browser.'],
  ['How do emoji clues and Chemistry Match work?','Choose emojis to hint at your wish. In scratch mode, a friend can enter a guess before revealing the message. The score appears only if they entered a guess.'],
@@ -60,7 +60,7 @@ const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+cardFi
  section('how-it-works','How it works','Send an animated Christmas card in 3 steps','Make a Christmas greeting card without signing up. Your friend can open it right in their browser.',renderTour())+
  section('card-ideas','From the postcard rack','Find a Christmas card for your person','Pick a preset to open the editor with the wish and emojis you see here.',rack+samples+snowyLink)+
  section('guide','Delivery','Send your card','',deliveryCompare())+
- section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</div>')+
+ section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a).replace('animated Christmas cards for WhatsApp','<a href="/animated-christmas-cards-for-whatsapp/">animated Christmas cards for WhatsApp</a>')+'</p></details>').join('')+'</div>')+
  '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+
  renderFooter(true)+'</div>';
 module.exports={faq,payload,body,sampleCovers,rackAlternateCovers,presetCovers:Object.fromEntries(roles.map(([key],i)=>[key,roleCovers[i]]))};
