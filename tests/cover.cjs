@@ -28,7 +28,9 @@ for(const src of [main,raw]){
   if(!holders[id])holders[id]={hidden:id==='jacket',isConnected:true,complete:true,style:{setProperty(key,value){this[key]=value}},focus(){},contains(){return false},classList:{toggle(){},add(){},remove(){},contains(){return false}},querySelector:element};
   return holders[id];
  }
- const document={activeElement:element('focus'),querySelector:element,querySelectorAll:()=>Array.from(src.matchAll(/<img class="mini"/g),()=>({getAttribute(){return null},setAttribute(){}})),addEventListener(){},removeEventListener(){},getElementById:element};
+ const artSlot=element('.bound');
+ artSlot.append=img=>{assert(!artSlot.image);artSlot.image=img};
+ const document={createElement(tag){assert.equal(tag,'img');return {complete:true,remove(){assert.equal(artSlot.image,this);delete artSlot.image}}},activeElement:element('focus'),querySelector:element,querySelectorAll:()=>Array.from(src.matchAll(/<img class="mini"/g),()=>({getAttribute(){return null},setAttribute(){}})),addEventListener(){},removeEventListener(){},getElementById:element};
  let openedWithSound=0;
  const ctx=vm.createContext({xmasSfx:{play(kind,event){assert.equal(kind,"envelope");assert(event.isTrusted);openedWithSound++}},document,window:{addEventListener(){}},state:{role:'bestie'},design:10,ROLE_KEYS:['bestie'],isUnboxing:false,unboxOverlay:element('overlay'),Image:class {},performance:{now:()=>clock},
  requestAnimationFrame:f=>{frames.set(++no,f);return no},cancelAnimationFrame:j=>frames.delete(j)});
@@ -37,7 +39,7 @@ for(const src of [main,raw]){
    ctx.state.coverIndex=i;let calls=0;
    ctx.present(()=>calls++);
    assert(!element('jacket').hidden&&ctx.isUnboxing);
-   assert.equal(element('img').src,ctx.urls[i]);
+   assert.equal(artSlot.image?.src,ctx.urls[i]);
    const foldStyle=element('outside').style;
    const foldURL=ctx.urls[i];
    assert.equal(foldStyle.backgroundImage,'url("'+foldURL+'")');
@@ -55,19 +57,19 @@ for(const src of [main,raw]){
    for(let f=0;f<200;f++)step();
    assert.equal(calls,1);
    assert(element('jacket').hidden&&!ctx.isUnboxing&&!element('main').inert);
+   assert(!artSlot.image,'remove the cover image when the reveal ends');
  }
  assert.equal(openedWithSound,Math.ceil(ctx.urls.length/2));
  // Test a solid cover after a printed one. An unloaded illustration must never stall this opening.
- element('img').removeAttribute=k=>delete element('img')[k];
  ctx.state.classic=true;let calls=0;
- element('img').complete=false;
  ctx.present(()=>calls++);
- assert.equal(element('img').src,undefined);
+ assert.equal(artSlot.image,undefined);
  assert.equal(element('outside').style.backgroundImage,'none');
  assert.equal(element('outside').style['--fold-cover-art'],undefined);
  for(let f=0;f<125;f++)step();
  assert.equal(calls,1);
  assert(element('jacket').hidden&&!ctx.isUnboxing&&!element('main').inert);
+   assert(!artSlot.image,'remove the cover image when the reveal ends');
  ctx.state.classic=false;ctx.state.coverIndex=3;ctx.syncFoldFace();
  assert(element('outside').style.backgroundImage.includes(ctx.urls[3]));
  // The exact chosen back stays mounted until the reveal finishes or is skipped.
@@ -80,9 +82,10 @@ for(const src of [main,raw]){
  ctx.christmasMusic={open(event){assert(event.isTrusted)}};
  ctx.present(()=>finished++,true,back);
  assert.equal(faceDown,back);assert(classes.has('tarot'));
+ artSlot.image.complete=false;
  document.hidden=true;step();assert(!classes.has('turning'));
  document.hidden=false;step();assert(!classes.has('turning'),'wait for the print to load');
- element('img').complete=true;step();assert(classes.has('turning'));
+ artSlot.image.complete=true;step();assert(classes.has('turning'));
  for(let f=0;f<40;f++)step();
  assert.equal(turnCount,1);assert.equal(finished,0);
  element('button').onclick({isTrusted:true});

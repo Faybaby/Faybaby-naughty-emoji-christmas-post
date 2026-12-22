@@ -1077,7 +1077,7 @@ if(document.documentElement&&typeof MutationObserver==='function'){
 }
 paintHeroCovers();
 const jacket=document.getElementById('jacket');
-const artwork=jacket.querySelector('img');
+const jacketArtSlot=jacket.querySelector('.bound');
 const stampTitles=['Tinsel tree','Santa’s sleigh','Gingerbread','Holiday mailbox','Snowy cottage','Snowman','Wreath','Stockings','Toy soldier','Snow globe','Gifts','Fir tree','Kitten','Christmas car','Bells','Fox','Candy canes','Penguin'];
 const bookTools=document.createElement('div');
 bookTools.id='bookTools';
@@ -1134,11 +1134,13 @@ const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
  const mounted=performance.now();
  let job=0,last=null,elapsed=0,ended=false,turnSound=false;
  isUnboxing=true;
+ let artwork=null;
  if(state.classic){
-  artwork.removeAttribute('src');artwork.alt='';
   jacket.style.setProperty('--classic-color',classicHue(state.unwrapData?.k||state.role));
  }else{
+  artwork=document.createElement('img');
   artwork.alt=coverNames[index];artwork.src=covers[index];
+  jacketArtSlot.append(artwork);
  }
  if(tarotBack){
   tarotBack.className='tarot-back';
@@ -1158,7 +1160,7 @@ const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
   ended=true;cancelAnimationFrame(job);
   turn.onclick=null;
   document.removeEventListener('keydown',key);
-  jacket.hidden=true;isUnboxing=false;
+  jacket.hidden=true;artwork?.remove();isUnboxing=false;
   if(tarotBack){
    tarotBack.remove();
    jacket.classList.remove('tarot','turning');
@@ -1173,7 +1175,7 @@ const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
  document.addEventListener('keydown',key);
  turn.onclick=finish;
  function tick(now){
-  if(document.hidden||(!state.classic&&!artwork.complete&&now-mounted<2200))last=null;
+  if(document.hidden||(artwork&&!artwork.complete&&now-mounted<2200))last=null;
   else {
    if(last!==null)elapsed+=Math.min(90,now-last);
    last=now;
@@ -1562,7 +1564,7 @@ function previewCard(from,event,data=cardData()){
       // =========================================================
       // 9. UNWRAP RENDER & SCRATCH REVEAL
       // =========================================================
-      const popup=document.querySelector('#picture'), photo=popup.querySelector('img'), save=popup.querySelector('a'), send=popup.querySelector('#sendPNG'), note=popup.querySelector('.picture-note');
+      const popup=document.querySelector('#picture'), save=popup.querySelector('a'), send=popup.querySelector('#sendPNG'), note=popup.querySelector('.picture-note');
 const saveCardFile=popup.querySelector('#savePictureCard'),pictureStatus=popup.querySelector('#picture-status'),pictureCopyLink=popup.querySelector('#pictureCopyLink');
 const pictureActions=popup.querySelector('.picture-actions'),pictureHeading=popup.querySelector('b');
 pictureHeading.id='picture-heading';
@@ -1590,13 +1592,13 @@ const openingName=data=>openingNames[data?.opening]||openingNames.envelope;
 function updateShareOpening(){openingTitle.textContent=uiPhrase('Opening')+': '+uiPhrase(openingName(pictureData))}
 const animateButton=popup.querySelector('#makeCardVideo'),clipPlayer=popup.querySelector('#cardVideoPreview'),
  clipSave=popup.querySelector('#saveCardVideo'),clipProgress=popup.querySelector('#cardVideoProgress');
-let videoJob=null,clipUrl=null;
+let videoJob=null,clipUrl=null,photo=null;
 function releaseCardVideo(){
  videoJob?.abort();videoJob=null;
  clipPlayer.pause();clipPlayer.removeAttribute('src');clipPlayer.load();clipPlayer.hidden=true;
  if(clipUrl)URL.revokeObjectURL(clipUrl);
  clipUrl=null;clipSave.removeAttribute('href');clipSave.hidden=true;
- clipProgress.hidden=true;photo.hidden=!file||popup.classList.contains('creator-share');animateButton.disabled=false;
+ clipProgress.hidden=true;if(photo)photo.hidden=!file||popup.classList.contains('creator-share');animateButton.disabled=false;
 }
 /* @embed download-animation.js */
 animateButton.onclick=async()=>{
@@ -1612,7 +1614,7 @@ animateButton.onclick=async()=>{
   if(videoJob!==job||!popup.open)return;
   const ext=blob.type==='video/mp4'?'MP4':'WebM';
   clipUrl=URL.createObjectURL(blob);
-  clipPlayer.src=clipUrl;clipPlayer.hidden=false;photo.hidden=true;
+  clipPlayer.src=clipUrl;clipPlayer.hidden=false;if(photo)photo.hidden=true;
   clipSave.href=clipUrl;clipSave.download='Christmas-Card.'+ext.toLowerCase();clipSave.hidden=false;
   quizLabel(clipSave,ext==='MP4'?'Save MP4':'Save WebM');
   quizLabel(pictureStatus,'Animation ready. This video has no sound.');
@@ -1674,7 +1676,7 @@ popup.onclose=()=>{
  pictureRequest++;pictureFailed=false;
  releaseCardVideo();
  if(save.href)URL.revokeObjectURL(save.href);
- save.removeAttribute('href');photo.removeAttribute('src');file=null;pictureData=null;pictureIsRecipient=false;pictureStatus.textContent='';
+ save.removeAttribute('href');photo?.remove();photo=null;file=null;pictureData=null;pictureIsRecipient=false;pictureStatus.textContent='';
 };
 send.onclick=async()=>{
  const request=pictureRequest;
@@ -2176,7 +2178,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
    btnCopyResult.classList.add('preview-copy-text');
    pictureActions.after(btnCopyResult);
   }
-  photo.hidden=true;
+  if(photo)photo.hidden=true;
   quizLabel(pictureStatus,'Preparing image…');
   note.hidden=creator;
   quizLabel(note,'The PNG is a still image. The card file keeps the interactive card.');
@@ -2186,8 +2188,14 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
     const blob=await makePicture(data);
     if(request!==pictureRequest||!popup.open)return;
     file=new File([blob],'Christmas-Card.png',{type:'image/png'});
-    photo.src=save.href=URL.createObjectURL(blob);
-    if(clipPlayer.hidden&&!creator)photo.hidden=false;
+    const imageUrl=URL.createObjectURL(blob);
+    save.href=imageUrl;
+    if(!creator){
+     photo=document.createElement('img');
+     photo.alt='Christmas card with the revealed message';
+     photo.src=imageUrl;photo.hidden=!clipPlayer.hidden;
+     clipPlayer.before(photo);
+    }
     if(!videoJob&&clipSave.hidden){pictureStatus.removeAttribute('data-quiz-label');pictureStatus.textContent=''}
   }catch(e){
     if(request!==pictureRequest||!popup.open)return;

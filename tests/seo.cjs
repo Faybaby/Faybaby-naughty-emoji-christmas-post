@@ -23,9 +23,9 @@ for(const url of ['privacy','contact','terms','about']){
 a.equal(JSON.parse(fs.readFileSync('dist/site.webmanifest','utf8')).name,'Animated Xmas Cards');
 const head=web.split('</head>')[0];
 a(!/<link rel="icon" href="data:/.test(head));
-a.equal(head.match(/<title>([^<]+)<\/title>/)?.[1],'Free Animated Christmas Cards to Send by Text | Animated Xmas Cards');
+a.equal(head.match(/<title>([^<]+)<\/title>/)?.[1],'Free Animated Christmas Cards (No Sign-Up) — Send by Text');
 a.equal((head.match(/<meta name="description"/g)||[]).length,1);
-a(head.includes('<meta name="description" content="Create a free animated Christmas greeting card.'));
+a(head.includes('<meta name="description" content="Send free animated Christmas cards with no sign-up or app.'));
 a(head.includes('<link rel="canonical" href="https://animatedxmascards.com/">'));
 a(head.includes('<meta property="og:description" content="Make a free animated Christmas card.'));
 a(web.includes('Make a Christmas greeting card without signing up. Your friend can open it right in their browser.'));
@@ -48,6 +48,12 @@ const manifest=JSON.parse(fs.readFileSync('dist/site.webmanifest','utf8'));
 a.deepEqual(manifest.icons.map(x=>[x.src,x.sizes]),[['/icon-192.png','192x192'],['/icon-512.png','512x512'],['/favicon.svg','any']]);
 a(head.includes('"logo":"'+origin+'/icon-512.png"'));
 const imgs=[...web.matchAll(/<img\b[^>]*>/g)].map(x=>x[0]);
+a(!web.match(/<dialog id="picture"[\s\S]*?<\/dialog>/)[0].includes('<img'), 'Export image mounts only after generation');
+a(!web.match(/<span class="bound">[\s\S]*?<span class="prompt">/)[0].includes('<img'), 'Illustrated cover mounts only on reveal');
+const appSchema=JSON.parse(head.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'].find(node=>node['@type']==='WebApplication');
+a.deepEqual(appSchema.image,[origin+'/animated-xmas-share.jpg',...[127,134,131].map(id=>origin+'/art/'+id+'.webp')]);
+for(const image of appSchema.image)a(fs.existsSync('dist'+new URL(image).pathname),image);
+
 for(const image of imgs.filter(s=>/class="(?:ax-rack-img|mini)"|src="\/gameplay\//.test(s))){
  a(/alt="[^"]+"/.test(image),image);
  a(/src="\//.test(image),image);
@@ -99,7 +105,7 @@ const snowPath='/snowfall-christmas-cards/',snowCover='/snowfall-share.jpg';
 const ideas=web.match(/<section id="card-ideas"[^>]*>[\s\S]*?<\/section>/)?.[0];
 a.equal(web.split('href="'+snowPath+'"').length-1,1,'Keep a single homepage link to the snow card');
 a.match(ideas,/<a\b[^>]*href="\/snowfall-christmas-cards\/"[^>]*>Snowy Christmas Cards with Music<\/a>/);
-a(web.includes('<title>Free Animated Christmas Cards to Send by Text | Animated Xmas Cards</title>'));
+a(web.includes('<title>Free Animated Christmas Cards (No Sign-Up) — Send by Text</title>'));
 a(web.includes('<h1>Free Animated<br><span>Christmas Cards</span></h1>'));
 const snowEntry=sitemap.split('</url>').find(entry=>entry.includes('<loc>'+origin+snowPath+'</loc>'));
 a(snowEntry?.includes('<image:loc>'+origin+snowCover+'</image:loc>'));

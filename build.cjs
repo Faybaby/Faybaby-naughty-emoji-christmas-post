@@ -136,17 +136,17 @@ return site;
 }
 site=withSeasonalPool(site);
 const homepage='https://animatedxmascards.com/';
-const seoTitle='Free Animated Christmas Cards to Send by Text | Animated Xmas Cards';
+const seoTitle='Free Animated Christmas Cards (No Sign-Up) — Send by Text';
 const seoDescription='Make a free animated Christmas card. Choose a surprise envelope, write a message and copy a link to share. No sign-up needed.';
-const searchDescription='Create a free animated Christmas greeting card. Pick a hand-illustrated design, add your message, and send a link your friend can open. No sign-up.';
+const searchDescription='Send free animated Christmas cards with no sign-up or app. Pick a hand-illustrated blind box, write a personal wish, and share a link by text or WhatsApp.';
 const ogTitle='Animated Xmas Cards | Open a Surprise Card';
 const ogImage=homepage+'animated-xmas-share.jpg';
 const schema={
   '@context':'https://schema.org',
   '@type':'WebApplication',
-  name:'Animated Xmas Cards', url:homepage, image:ogImage, operatingSystem:'Any',
+  name:'Animated Xmas Cards', url:homepage, image:[ogImage,...heroCoverImageGroups[0].map(id=>homepage+'art/'+id+'.webp')], operatingSystem:'Any',
   applicationCategory:'DesignApplication', browserRequirements:'Requires JavaScript',
-  description:seoDescription, offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}
+  description:searchDescription, offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}
 };
 site=site.replace('<title>Animated Xmas Cards · Christmas Post</title>', '<title>'+seoTitle+'</title>');
 site=site.replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+searchDescription+'">');
