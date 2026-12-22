@@ -392,6 +392,31 @@
         "ja": "宇宙人に火星の豪邸をプレゼントされた。\n\nでも君がいないと愚痴もつまらないから、二人分お願いした。",
         "es": "Unos extraterrestres me ofrecieron una mansión en Marte.\n\nPregunté si podías venir, porque cotillear sin ti no tiene gracia."
       }
+    },
+    {
+      "id": "9-bestie",
+      "title": {
+        "en": "Christmas Express",
+        "zh-CN": "圣诞特快专递",
+        "ja": "クリスマスの速達便",
+        "es": "Envío exprés de Navidad"
+      },
+      "emojis": [
+        "🎄",
+        "🔔",
+        "💌",
+        "🌌",
+        "⭐",
+        "🔭",
+        "✨",
+        "❤️"
+      ],
+      "message": {
+        "en": "🎄 Ding-dong! A Christmas express delivery from me to you.\n\nI went up to pick you a star\nand nearly got caught by the Astronomy Bureau.\n\nI told them it was for you.\nThey said, “Take two more, then.”\n\nMerry Christmas! I hope every day brings you a surprise.\n\nToday’s surprise is on me. ❤️",
+        "ja": "🎄 ピンポーン！私からクリスマスの速達便です。\n\n君に星をひとつ贈ろうと空まで取りに行ったら、\n天文局に捕まりかけた。\n\n「大切な人に贈るんです」と説明したら、\n「じゃあ、あとふたつ持っていきなさい」だって。\n\nメリークリスマス。毎日がサプライズでいっぱいになりますように。\n\n今日のサプライズは、私に任せて。 ❤️",
+        "es": "🎄 ¡Ding, dong! Te traigo un envío exprés de Navidad.\n\nSubí al cielo a buscarte una estrella\ny casi me atrapa la Agencia Astronómica.\n\nLes dije que era para ti.\n«Pues llévate dos más», dijeron.\n\n¡Feliz Navidad! Que cada día te traiga una sorpresa.\n\nLa de hoy corre por mi cuenta. ❤️",
+        "zh-CN": "🎄 叮咚！你有一份来自我的圣诞特快专递。\n\n刚刚去天上给你摘了颗星星，\n差点被天文局抓走。\n\n幸好我解释了一下，说是送给你的。\n他们说，那再多拿两颗。\n\n圣诞快乐呀。希望你天天都有惊喜。\n\n今天的惊喜我先承包了。 ❤️"
+      }
     }
   ],
   "lover": [
