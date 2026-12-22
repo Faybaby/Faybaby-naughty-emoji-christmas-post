@@ -13,8 +13,8 @@ const rackOrder=recipients.map(([,slug])=>slug);
 function renderFooter(home=false){
  const anchor=id=>(home?'':'/')+'#'+id;
  const groups=[
-  ['Play',[['How to play',anchor('how-it-works')],['Game guides','/guides/'],['Card ideas',anchor('card-ideas')],['FAQ',anchor('faq')],['Funny messages','/funny-christmas-card-messages/'],['Funny cards','/funny-animated-christmas-cards/']]],
-  ['Find a card',recipients.map(([name,slug])=>[name,['santa','self'].includes(slug)?anchor('card-idea-'+slug):'/christmas-card-for-'+slug+'/'])],
+  ['Play',[['How to play',anchor('how-it-works')],['Game guides','/guides/'],['Card ideas',anchor('card-ideas')],['FAQ',anchor('faq')],['Funny messages','/funny-christmas-card-messages/'],['Funny cards','/funny-animated-christmas-cards/'],['WhatsApp cards','/animated-christmas-cards-for-whatsapp/'],['Thank-you cards','/christmas-thank-you-cards/'],['New Year cards','/animated-new-year-cards/']]],
+  ['Find a card',recipients.map(([name,slug])=>[name,slug==='santa'?'/letter-to-santa/':slug==='self'?'/christmas-card-for-myself/':'/christmas-card-for-'+slug+'/'])],
   ['Site info',[['About','/about/'],['Contact','/contact/'],['Privacy','/privacy/'],['Terms','/terms/']]]
  ];
  const top=home?`<a class="post-footer-top" href="#card-maker"><span>Back to top</span>

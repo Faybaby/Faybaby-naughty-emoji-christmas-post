@@ -2,6 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const homeGuide=require('./src/home-guide.cjs');
 const playGuides=require('./src/play-guides.cjs');
+const occasionPages=require('./src/occasion-pages.cjs');
 const {utility}=require('./src/inner-pages.cjs');
 const theme=require('./src/site-theme.cjs');
 const {shotPath}=require('./src/guide-postcards.cjs');
@@ -250,7 +251,19 @@ site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-ey
 const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
 const fromUrl=`{
  const q=new URLSearchParams(location.search),key=q.get('preset'),note=q.get('note')||'';
- if(!location.hash.startsWith('#card=')&&Object.hasOwn(guidePresets,key)){
+ const collection=q.get('collection'),group=${json(occasionPages.openingPresets)},example=q.get('example')||'0';
+ const pick=Object.hasOwn(group,collection)&&/^[0-4]$/.test(example)?group[collection][Number(example)]:null;
+ if(pick&&!location.hash.startsWith('#card=')){
+  resetMaker();drawStationery();
+  const role=ROLES[pick.role];
+  loadRoleTemplate(pick.role,0,true);
+  state.classic=false;pairArtwork(pick.deck,pick.coverIndex);
+  state.message=pick.message;state.emojis=[...pick.emojis];state.emojiManual=true;state.ref='';
+  state.occasion=pick.occasion;scratchMode=pick.scratch;
+  state.recipient=role.toLabel.replace('To:', 'To');
+  if(pick.role==='self'||pick.role==='santa')state.sender='';
+  showScreen('result');beginCard();
+ }else if(!location.hash.startsWith('#card=')&&Object.hasOwn(guidePresets,key)){
    const table=${json(presetNotes)};
    const seasonal=note.startsWith('s')?seasonalMessages[Number(note.slice(1))]:null;
    const text=seasonal?.keys.includes(key)?seasonal.message:/^[0-7]$/.test(note)?table[key]?.[Number(note)]:'';
@@ -485,6 +498,10 @@ const whatsApp=require('./src/whatsapp-page.cjs');
 const whatsAppDir=output+whatsApp.path.slice(1);
 fs.mkdirSync(whatsAppDir,{recursive:true});
 fs.writeFileSync(whatsAppDir+'index.html',themedPage(whatsApp.render(contentCss)));
+for(const page of occasionPages.pages){
+ const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
+ fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss)));
+}
 const watchPilot=require('./src/watch-pilot.cjs');
 for(const page of watchPilot.videos){
  const watchOutput=output+page.path.slice(1);
@@ -530,12 +547,13 @@ const indexed=[
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
  {path:whatsApp.path,images:[whatsApp.art],lastmod:whatsApp.updated},
+ ...occasionPages.pages.map(p=>({path:p.path,images:[p.art],lastmod:occasionPages.lastmod})),
  ...watchPilot.videos.map(watch=>({path:watch.path,watch})),
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
 ];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'+indexed.map(({path,images,watch,lastmod})=>'<url><loc>'+seo.origin+path+'</loc>'+(lastmod?'<lastmod>'+lastmod+'</lastmod>':'')+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+(watch?watchPilot.sitemapXml(watch):'')+'</url>').join('\n')+'\n</urlset>');
-fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues are optional, with three sender-written choices and no timer. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
+fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues are optional, with three sender-written choices and no timer. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,...occasionPages.pages,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
 site=rewriteHomeTheme(site);

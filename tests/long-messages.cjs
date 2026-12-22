@@ -11,6 +11,13 @@ for(const htmlFile of ['dist/c/index.html','dist/card-source.txt']){
  const card={m:text,k:'bestie',to:'小兔子',e:['🎄','🎁','🌟','🐰','❤️'],foldFormat:'portrait'};
  const raw=api.encodePayload(card);
  a.equal(api.decodePayload(raw).m,text);a.equal(api.decodePayload(raw).foldFormat,'portrait');
+ a.equal(api.decodePayload(raw).occasion,undefined);
+ for(const occasion of ['thanks','new-year']){
+  const parsed=api.decodePayload(api.encodePayload({...card,occasion}));
+  a.equal(parsed.occasion,occasion);a.equal(parsed.m,text);a.equal(parsed.foldFormat,'portrait');
+ }
+ a.equal(api.encodePayload({...card,occasion:'invalid'}),raw);
+ a.equal(api.decodePayload(Buffer.from(JSON.stringify({...card,occasion:'invalid'})).toString('base64url')).occasion,undefined);
  a(api.readLongCard(card));a(!api.readLongCard({...card,m:'Merry Christmas'}));
  const massive=Array.from({length:24000},(_,i)=>String.fromCodePoint(0x4e00+i%17000)).join('')+text;
  const big={...card,m:massive};

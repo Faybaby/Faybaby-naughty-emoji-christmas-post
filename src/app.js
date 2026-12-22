@@ -444,10 +444,28 @@
       // final colour is omitted when the card still uses the role's default.
       /* @embed optional-clue.js */
       const shareOpenings=['envelope','shuffle','ring','direct'];
+      // Existing flags (0–9) and field order stay unchanged for ordinary Christmas cards.
+      const cardOccasions=['','thanks','new-year'];
+      const normalizeOccasion=value=>cardOccasions.includes(value)?value:'';
+      function occasionWords(occasion){
+        if(occasion==='thanks')return {title:'Thank You',date:'HOLIDAY THANKS',stamp:'THANKS'};
+        if(occasion==='new-year')return {title:'Happy New Year',date:'NORTH POLE · 01 JAN · EXPRESS',stamp:'01 JAN'};
+        return {title:'Merry Christmas',date:'NOEL  /  25 DEC',stamp:'DEC 25'};
+      }
+      function paintOccasion(card,occasion){
+        const selected=normalizeOccasion(occasion), words=occasionWords(selected);
+        if(selected)card.setAttribute('data-occasion',selected);
+        else card.removeAttribute('data-occasion');
+        const set=(selector,value)=>{const node=card.querySelector(selector);if(node)node.textContent=value};
+        set('.post-greeting',words.title);
+        set('.post-date',words.date);
+        set('.postage-stamp span:last-child',words.stamp);
+      }
+
       function compactCard(obj){
         const flags=(obj.wide===true?1:0)|(obj.auto===true?2:0)|(obj.scratch===true?4:0)
           |(obj.classic===true?8:0)|(obj.voice===true?16:0)|(typeof obj.wide==='boolean'?32:0)
-          |(obj.cardStyle==='editorial'?64:0)|(Math.max(0,shareOpenings.indexOf(obj.opening))<<7)|(obj.foldFormat==='portrait'?512:0);
+          |(obj.cardStyle==='editorial'?64:0)|(Math.max(0,shareOpenings.indexOf(obj.opening))<<7)|(obj.foldFormat==='portrait'?512:0)|(cardOccasions.indexOf(normalizeOccasion(obj.occasion))<<10);
         const role=Math.max(0,ROLE_KEYS.indexOf(obj.k));
         const signed=typeof obj.f==='string'&&obj.f!==ROLES[ROLE_KEYS[role]]?.defaultSign?obj.f:'';
         const fields=[2,role,flags,obj.deck??null,obj.postmark??0,obj.coverIndex??0,obj.e,obj.m,
@@ -458,11 +476,11 @@
       function expandCard(fields){
         if(![2,3].includes(fields[0])||fields.length<8||fields.length>15)return null;
         const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor,clue]=fields;
-        if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>1023)return null;
+        if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>3071)return null;
         return {k:ROLE_KEYS[role],wide:flags&32?!!(flags&1):undefined,auto:!!(flags&2),scratch:!!(flags&4),
           classic:!!(flags&8),voice:!!(flags&16),cardStyle:flags&64?'editorial':undefined,
           deck,postmark,coverIndex,e,m:fields[0]===3?(Number.isInteger(m)&&m>=0?sharePresets[m]:undefined):m,
-          to,f,r,v:v??0,rich:rich??undefined,classicColor,clue,opening:shareOpenings[(flags>>7)&3],...((flags&512)?{foldFormat:'portrait'}:{})};
+          to,f,r,v:v??0,rich:rich??undefined,classicColor,clue,opening:shareOpenings[(flags>>7)&3],...((flags&512)?{foldFormat:'portrait'}:{}),...(flags>>10?{occasion:cardOccasions[flags>>10]}:{})};
       }
       function encodePayload(obj) {
         const encoder=new TextEncoder(),fields=compactCard(obj);
@@ -499,7 +517,9 @@
           const checkedIndex=(value,count)=>Number.isInteger(value)&&value>=0&&value<count?value:0;
           const postmark=checkedIndex(parsed.postmark,postmarkCount);
           const coverIndex=checkedIndex(parsed.coverIndex,coverCount);
-          return {...parsed,k,postmark,coverIndex,clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
+          const {occasion,...safeCard}=parsed;
+          const selected=normalizeOccasion(occasion);
+          return {...safeCard,...(selected?{occasion:selected}:{}),k,postmark,coverIndex,clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
             classicColor:parsed.classic===true?classicInk(parsed.classicColor):null,to:field('to',56),f:field('f',64)||ROLES[k].defaultSign,r:field('r',100)};
         } catch (e) {
           return null;
@@ -1297,6 +1317,7 @@ let heroInterval=null;
 function renderResult(opening=false) {
         const role = ROLES[state.role] || ROLES.bestie;
         applyCardTheme(resultCard, role.key);
+        paintOccasion(resultCard,state.occasion);
         resultRarityPill.textContent = `✦ ${role.name}`;
         resultRoleHeading.textContent = state.recipient||role.toLabel.replace('To:', 'To');
         resultRoleSub.textContent = role.subtitle;
@@ -1501,7 +1522,7 @@ function renderResult(opening=false) {
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
-   opening:state.opening||'ring',foldFormat:automaticFoldFormat(message),clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
+   opening:state.opening||'ring',...(state.occasion?{occasion:state.occasion}:{}),foldFormat:automaticFoldFormat(message),clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
    e:[...state.emojis],m:message,
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
@@ -1729,7 +1750,7 @@ function drawCover(){
  if(greeting.checked){
  const fade=brush.createLinearGradient(0,0,0,H*.64);fade.addColorStop(0,'#050d1fa8');fade.addColorStop(1,'#050d1f00');
  brush.fillStyle=fade;brush.fillRect(0,0,W,H*.64);
- brush.save();brush.fillStyle='#fff9e9';brush.font='137px Pen,serif';brush.textAlign='center';brush.shadowColor='#231911ba';brush.shadowBlur=14;brush.fillText('Merry Christmas',720,175,1250);brush.restore()
+ brush.save();brush.fillStyle='#fff9e9';brush.font='137px Pen,serif';brush.textAlign='center';brush.shadowColor='#231911ba';brush.shadowBlur=14;brush.fillText(occasionWords(state.occasion).title,720,175,1250);brush.restore()
  }
 }
 function editCover(item){
@@ -1774,6 +1795,7 @@ function measureCard(data,portrait=false,letterOnly=false){
 }
 function measureCardLayout(data,portrait,letterOnly=false){
  const card=resultCard.cloneNode(true);
+ paintOccasion(card,data.occasion);
  card.classList.remove('asking','solved');
  if(letterOnly)card.classList.add('full-fold-letter-measure');
  card.querySelectorAll('canvas,.riddle,#inlinePhoto').forEach(el=>el.remove());
@@ -2679,6 +2701,7 @@ function renderUnwrap() {
         };
         const role = ROLES[data.k] || ROLES.bestie;
         applyCardTheme(unwrapCard, role.key);
+        paintOccasion(unwrapCard,data.occasion);
         unwrapRoleTag.textContent = `${role.icon} ${role.name}`;
         screenUnwrap.querySelector('.voice-wand span').textContent=uiPhrase(data.voice===true?'Play voice card':'Voice card');
         unwrapFromBadge.textContent = `From ${data.f}`;
@@ -2765,7 +2788,7 @@ function renderUnwrap() {
           unwrapRevealedArea.classList.add('hidden');
         }
 
-        if (!silentOpen)christmasMusic.openedAfter(celebrateLandedCard(unwrapCard,screenUnwrap,role.confettiColors));
+        if (!silentOpen)christmasMusic.openedAfter(celebrateLandedCard(unwrapCard,screenUnwrap,data.occasion==='new-year'?['#ffe4ac','#fff5df','#87dabb','#aedaff','#ff9dba']:role.confettiColors));
       }
 
       // =========================================================
@@ -3449,10 +3472,13 @@ async function unfold(friend=false,prePicture=null){
    const artPage=document.createElement('div');artPage.className='full-fold-inside';
    const header=document.createElement('div');header.className='full-fold-heading';
    const titles=document.createElement('div');
-   const greeting=document.createElement('p');greeting.className='full-fold-greeting';greeting.textContent='MERRY CHRISTMAS';
+   const greeting=document.createElement('p');greeting.className='full-fold-greeting';greeting.textContent=occasionWords(data.occasion).title.toUpperCase();
    const name=document.createElement('p');name.className='full-fold-recipient';
    paintRich([name],data.rich,[data.to||role.toLabel.replace('To:', 'To')]);
    titles.append(greeting,name);
+   if(data.occasion==='new-year'){
+    const date=document.createElement('small');date.className='full-fold-occasion-date';date.textContent=occasionWords(data.occasion).date;titles.append(date);
+   }
    const post=document.createElement('span');post.className='full-fold-postmark';
    for(const src of [pic.foldStamp?.src,pic.foldStamp?.cancel]){
     if(!src)continue;

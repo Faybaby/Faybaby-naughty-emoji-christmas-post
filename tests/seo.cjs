@@ -68,7 +68,7 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 const {videos}=require('../src/watch-pilot.cjs');
-a.equal((sitemap.match(/<loc>/g)||[]).length,25);
+a.equal((sitemap.match(/<loc>/g)||[]).length,29);
 a.equal((sitemap.match(/<video:video>/g)||[]).length,2);
 for(const watch of videos){
  const watchHtml=fs.readFileSync('dist'+watch.path+'index.html','utf8');
@@ -241,7 +241,7 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 24 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 29 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
 
 // The same palette tokens serve the plain paper, printed text, and wax buttons.
 const daylight=fs.readFileSync('src/site-theme.css','utf8');
@@ -330,3 +330,17 @@ for(const {name,acceptedAnswer:{text}} of waFaq)a(wa.includes('<summary>'+requir
 a(web.includes('<a href="'+waPath+'">animated Christmas cards for WhatsApp</a>'));
 a(fs.readFileSync('dist/guides/sharing-help/index.html','utf8').includes('href="'+waPath+'"'));
 a(sitemap.includes('<loc>'+origin+waPath+'</loc><lastmod>2026-12-22</lastmod>'));
+
+for(const topic of require('../src/occasion-pages.cjs').pages){
+ const doc=fs.readFileSync('dist'+topic.path+'index.html','utf8');
+ a(doc.includes('<h1>'+topic.title+'</h1>'),topic.path);
+ a(doc.includes('<link rel="canonical" href="'+origin+topic.path+'">'),topic.path);
+ a(doc.includes('href="/?collection='+topic.key+'#card-maker"'),topic.path);
+ a.equal((doc.match(/class="inner-primary"/g)||[]).length,1,topic.path);
+ a(web.includes('href="'+topic.path+'"'),topic.path);
+ const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+ a.equal(graph.find(item=>item['@type']==='FAQPage').mainEntity.length,topic.faq.length);
+ if(topic.key==='santa')a(doc.includes('No automatic reply is sent.'));
+}
+
+for(const entries of Object.values(require('../src/occasion-pages.cjs').openingPresets))for(const preset of entries){a.equal(new Set(preset.emojis).size,5);a(preset.message);}

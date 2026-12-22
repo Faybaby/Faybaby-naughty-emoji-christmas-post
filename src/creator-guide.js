@@ -17,6 +17,7 @@ function resetMaker(){
  manualLayout=null;
  state.clue=null;
  state.opening='ring';
+ state.occasion='';
  recipient.value='';
  selection=0;
  scratchMode=false;

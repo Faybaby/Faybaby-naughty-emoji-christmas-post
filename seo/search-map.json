@@ -87,6 +87,74 @@
       ]
     },
     {
+      "path": "/christmas-thank-you-cards/",
+      "topic": "thank someone for a gift or for hosting",
+      "mappings": [
+        {
+          "query": "free animated christmas thank you cards",
+          "intent": "thank someone for a gift or for hosting",
+          "source": "prior_research",
+          "component": "occasion intro",
+          "within": {
+            "start": "id=\"occasion-intro\"",
+            "end": "id=\"occasion-wishes\"",
+            "answer": "Send a little thank-you after Christmas."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/animated-new-year-cards/",
+      "topic": "make an interactive New Year greeting",
+      "mappings": [
+        {
+          "query": "free animated new year cards",
+          "intent": "make an interactive New Year greeting",
+          "source": "prior_research",
+          "component": "occasion intro",
+          "within": {
+            "start": "id=\"occasion-intro\"",
+            "end": "id=\"occasion-wishes\"",
+            "answer": "Give your New Year message an envelope of its own."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/christmas-card-for-myself/",
+      "topic": "save a year-end note to yourself",
+      "mappings": [
+        {
+          "query": "christmas card to myself",
+          "intent": "save a year-end note to yourself",
+          "source": "prior_research",
+          "component": "occasion intro",
+          "within": {
+            "start": "id=\"occasion-intro\"",
+            "end": "id=\"occasion-wishes\"",
+            "answer": "Write the little note you wish someone had sent you."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/letter-to-santa/",
+      "topic": "write a pretend letter to Santa",
+      "mappings": [
+        {
+          "query": "free online letter to santa",
+          "intent": "write a pretend letter to Santa",
+          "source": "prior_research",
+          "component": "occasion intro",
+          "within": {
+            "start": "id=\"occasion-intro\"",
+            "end": "id=\"occasion-wishes\"",
+            "answer": "not a delivery service."
+          }
+        }
+      ]
+    },
+    {
       "path": "/christmas-snow-forecast/",
       "topic": "check the Christmas Day snow forecast by U.S. city",
       "mappings": [
