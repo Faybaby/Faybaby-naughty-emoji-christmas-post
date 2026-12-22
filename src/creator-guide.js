@@ -4,7 +4,6 @@ const makerGuide=createCardGuide(uiPhrase,[
  'Tap the name, wish or signature to edit. Use Text for foil and Emoji for a clue. Choose Done to review.',
  'Preview the opening, then copy the link into a chat. For a personal photo, share the PNG instead.'
 ]);
-const heroIntro=screenHero.querySelector('.intro');
 let reviewed=false, handoff='';
 function resetMaker(){
  reviewed=false;
@@ -32,7 +31,7 @@ function showMakerStep(){
  if(popup.open&&popup.classList.contains('creator-share')){
   makerGuide.show(popup,shareHint,3,{complete:!!handoff});
  }else if(!screenHero.classList.contains('hidden')){
-  makerGuide.show(heroIntro,heroIntro.querySelector('h1'),1);
+  makerGuide.show(null);
  }else if(!screenUnwrap.classList.contains('hidden')){
   if(!state.cameFromBuilder)return makerGuide.show(null);
   makerGuide.show(screenUnwrap,screenUnwrap.querySelector(':scope > .friend-preview-header ~ :not(.card-path)'),3,{
