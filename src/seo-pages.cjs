@@ -29,7 +29,7 @@ const descriptions=(page)=>page.key==='messages'?'Pick a funny Christmas card me
 const faqFor=page=>[
  [page.key==='messages'?'Can I change a message before sending?':'What should I write '+(names[page.key]?'to '+names[page.key]:'in a funny card')+'?',page.tip],
  ['Can I send this card by text?','Yes. Use a sample in the maker, edit it if you like, then copy the full link into your chat. Your recipient opens it in a browser.'],
- [page.key==='family'?'Can I include a family photo?':'Can I hide the message until they open it?',page.key==='family'?'Export a PNG to include a local photo. The interactive link does not contain the photo.':'Choose Add foil in the maker to give the recipient a scratch-off reveal. Anyone with the complete link can open the card.']
+ [page.key==='family'?'Can I include a family photo?':'Can I hide the message until they open it?',page.key==='family'?'Export a PNG to include a local photo. The interactive link does not contain the photo.':'When editing a card, enable the scratch-off option to cover the wish. Anyone with the complete link can open the card.']
 ];
 const exampleLink=(key,n,pearl=false)=>'/?preset='+key+'&amp;note='+n+(pearl?'&amp;edition=pearl':'')+'#card-maker';
 function render(page,seasonal,css){

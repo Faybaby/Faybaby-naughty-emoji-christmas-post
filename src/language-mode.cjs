@@ -322,7 +322,7 @@ The card link does not carry your photo. Use Save PNG or Share image to include 
 No separate app is required. Open the link in a browser with JavaScript enabled. If a chat preview does not open properly, try opening the link in your browser.|不需要下载 App。在启用了 JavaScript 的浏览器里打开链接即可。如果聊天预览打不开，就用浏览器打开。
 Choose emojis to hint at your wish. In scratch mode, a friend can enter a guess before revealing the message. The score appears only if they entered a guess.|选几个 Emoji 暗示你写的祝福。刮刮乐模式下，朋友可以先猜再揭晓；填过猜测才会显示默契分数。
 Open Talking Letter to try Tiny Voice, Secret Whisper, or Elf Courier playback. Custom messages use the device’s available speech engine, so voices vary.|打开「有声贺卡」可以试试软萌奶音、贴耳密语或精灵报信。自定义祝福使用设备自带的朗读功能，声音因设备而异。
-Yes. Open a Blind Box Back starts a new card. Your friend can customize it and send its link back in your chat.|可以。点「回赠一张」就能做一张新贺卡，写完再把链接发回来。
+Yes. Send Back starts a new card. Your friend can customize it and send its link back in your chat.|可以。点「回赠一张」就能做一张新贺卡，写完再把链接发回来。
 “All I want for Christmas is an excuse to text you first. Scratch the foil if you agree.”|“圣诞节我只想要个先给你发消息的理由。你要是同意，就把金箔刮开。”
 “Merry Christmas to the only person who knows all my bad decisions and still defends me.”|“圣诞快乐，送给那个知道我干过所有糊涂事，却还站我这边的人。”
 “You’re still my favorite gift under the tree—even when you steal all the blankets.”|“你还是树下我最喜欢的礼物。就算你把被子全抢走了，也是。”

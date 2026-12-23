@@ -1,4 +1,5 @@
 const icon=require('./guide-icons.cjs');
+const {renderWritingHelp}=require('./card-writing-help.cjs');
 const covers=require('./covers.json');
 const stamp={
  bestie:['A Christmas card for your bestie','A roast with a little love.','friends','berry'],
@@ -30,7 +31,7 @@ function renderCard(page,seasonal,faq,related,exampleLink,e){
  '<div class="inner-sample"><h2 id="sample-title">Start with this line</h2><blockquote>“'+e(lead.line)+'”</blockquote></div>'+
  '<div class="inner-actions"><a class="inner-primary" href="'+lead.url+'">'+icon('edit')+' Make this card '+arrow+'</a><a class="inner-secondary" href="#examples">'+(collection?'Browse all categories':'See more lines')+'</a></div></section>'+
  '<section class="inner-section" id="examples"><h2>'+(collection?'Messages by recipient':'More messages to try')+'</h2><p class="inner-section-note" id="writing-tip">'+e(page.tip)+'</p>'+groups+'</section>'+
- '<section class="inner-section"><h2>Before you send it</h2>'+faq.map(([q,a])=>'<details><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</section>'+
+ renderWritingHelp(page.key)+'<section class="inner-section"><h2>Before you send it</h2>'+faq.map(([q,a])=>'<details><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</section>'+
  '<section class="inner-section"><h2>More card ideas</h2><nav class="inner-jumps" aria-label="Related card ideas">'+related.map(q=>'<a href="'+q.path+'">'+e(shortNames[q.key])+arrow+'</a>').join('')+'</nav></section></article>';
 }
 const utilityMark={about:'book',privacy:'link',terms:'book',contact:'envelope',missing:'gift'};

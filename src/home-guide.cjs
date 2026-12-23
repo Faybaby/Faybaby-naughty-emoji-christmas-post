@@ -27,7 +27,7 @@ const faq=[
  ['Does the recipient need an app?','No separate app is required. Open the link in a browser with JavaScript enabled. If a chat preview does not open properly, try opening the link in your browser.'],
  ['How do emoji clues and Chemistry Match work?','Choose emojis to hint at your wish. In scratch mode, a friend can enter a guess before revealing the message. The score appears only if they entered a guess.'],
  ['Can the card read my wish aloud?','Open Talking Letter to try Tiny Voice, Secret Whisper, or Elf Courier playback. Custom messages use the device’s available speech engine, so voices vary.'],
- ['Can my friend send a card back?','Yes. Open a Blind Box Back starts a new card. Your friend can customize it and send its link back in your chat.']
+ ['Can my friend send a card back?','Yes. Send Back starts a new card. Your friend can customize it and send its link back in your chat.']
 ];
 const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const marks={'how-it-works-title':'envelope','features-title':'foil','card-ideas-title':'friends','guide-title':'book','faq-title':'question'};

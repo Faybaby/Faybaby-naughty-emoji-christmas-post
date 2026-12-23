@@ -40,11 +40,14 @@ function render(page,css){
   {'@type':'ListItem',position:1,name:'Home',item:origin+'/'},
   {'@type':'ListItem',position:2,name:label,item:url}
  ]};
+ const extra=path===videos[0].path?
+ ['This short recording shows the opening sequence from sealed envelope to unfolded illustration. It is a demonstration of one card, not a live random draw; the cover and wish in your own card can be different.','To try it, open the maker, use Draw a Card for a surprise or Make a card for a chosen message. After editing, preview the card and copy the full link. The recipient can let the opening animation play or use the visible skip control. If you prefer a still keepsake, choose Save PNG instead of sending a recording.']:
+ ['This recording demonstrates an optional sender-written emoji clue. On an interactive card, compare the whole row of icons with the three meanings rather than guessing from one symbol. The example in the video is not your personal card or a live quiz.','In the editor, choose Add an emoji clue when you want the recipient to guess. Include one correct answer and two different alternatives. Your friend can try a choice or use Read the card to see the greeting without guessing. For a simple Christmas wish, leave the clue off.'];
  const body='<article class="watch-demo"><p class="watch-kicker">Christmas Post · Video demo</p><h1>'+e(title)+'</h1>'+
  '<figure><div class="watch-frame" style="--watch-ratio:'+(height/width*100).toFixed(4)+'%"><video controls playsinline preload="metadata" width="'+width+'" height="'+height+'" poster="'+poster+'" aria-label="'+e(label)+'" aria-describedby="watch-description"><source src="'+content+'" type="video/mp4">Your browser doesn’t support embedded video. <a href="'+content+'">Open the MP4</a>.</video></div>'+
  '<figcaption id="watch-description">'+e(description)+' <a href="'+content+'">Open MP4</a></figcaption></figure>'+
  '<div class="watch-actions"><a class="watch-cta" href="'+(path===videos[0].path?'/?preset=crush#card-maker':'/#card-maker')+'">Make a card like this</a></div>'+
- '<section class="watch-details" aria-labelledby="watch-scenes"><h2 id="watch-scenes">What to look for</h2><ol>'+details.map(d=>'<li>'+e(d)+'</li>').join('')+'</ol><p>Want the interactive version? Read the <a href="'+guide+'">'+e(guideName)+'</a> or <a href="/">browse the free animated card maker</a>.</p></section></article>';
+ '<section class="watch-details" aria-labelledby="watch-scenes"><h2 id="watch-scenes">What to look for</h2><ol>'+details.map(d=>'<li>'+e(d)+'</li>').join('')+'</ol>'+extra.map(text=>'<p>'+e(text)+'</p>').join('')+'<p>Want the interactive version? Read the <a href="'+guide+'">'+e(guideName)+'</a> or <a href="/">browse the free animated card maker</a>.</p></section></article>';
  return layout(path,title,description,body,[crumbs],css,{crumb:label})
   .replace(origin+'/animated-xmas-share.jpg',origin+poster)
   .replace('</head>','<style>'+style+'</style></head>');

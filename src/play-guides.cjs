@@ -1,4 +1,5 @@
 const seo=require('./seo-pages.cjs');
+const {renderGuideHelp}=require('./guide-reading-help.cjs');
 const icon=require('./guide-icons.cjs');
 const {arrow}=require('./inner-pages.cjs');
 const {gallery,screenshots,shotPath,video,toggle}=require('./guide-postcards.cjs');
@@ -27,10 +28,10 @@ const practice=[
 ];
 const play={
  box:[
-  ['Choose a recipient or leave it random','On the homepage, press Open blind box for a random card. For a particular person, scroll below the main card and open Draw for someone, then choose a recipient. The cover reveals what you drew; it is not a purchase.'],
+  ['Choose a recipient or leave it random','On the homepage, press Draw a Card for a random cover. For a particular person, choose Make a card, or scroll to the postcard rack and choose Use this card on a recipient’s card. The cover reveals what you drew; it is free and no purchase is involved.'],
   ['Open the cover','Tap the cover to open it sooner, or let the opening animation finish. In the next view you can read the greeting as it appears. Use Skip if you want to go straight to the card.'],
-  ['Reveal the wish','If the sender added a clue, choose Guess the emoji clue or Read the card. If a candle or gold foil covers the wish, swipe or use the visible reveal control.'],
-  ['Finish or draw again','After the message is visible, continue to the static card. Use the red gift button to draw again. If you received a card, Open a Blind Box Back starts a separate card you can send back yourself.']
+  ['Reveal the wish','If the sender added a clue, choose Guess the emoji clue or Read the card. If gold foil covers the wish, scratch it or use the visible Reveal control.'],
+  ['Finish or draw again','After the message is visible, continue to the static card. Use the red gift button to draw again. If you received a card, Send Back starts a separate card you can personalize and send back yourself.']
  ],
  voice:[
   ['Open the voice player','Open the greeting, then use Read letter or Voice card when available. If the device starts silently, tap a voice or the Play button. Chat app previews can require opening the link in Safari or Chrome first.'],
@@ -46,7 +47,7 @@ const play={
 };
 const faqs={
  box:[['Do I need an account?','No. You can draw, edit, and share a card without signing up.'],['Can I skip the animation?','Yes. Use Skip on the opening screen or during the unfolding.']],
- emoji:[['How do I add a clue?','In Edit card, open Emoji and turn on Add an emoji clue. Add your emoji and enter one correct answer and two different alternatives.'],['Do I have to guess?','No. Use Read the card. The practice round below is separate from any private message.']],
+ emoji:[['How do I add a clue?','In the card editor, turn on Add an emoji clue. Add your emoji and enter one correct answer and two different alternatives.'],['Do I have to guess?','No. Use Read the card. The practice round below is separate from any private message.']],
  voice:[['Will everyone hear exactly the same voice?','Built-in readings use the available recordings. Custom text uses the recipient’s device speech support, so pronunciation and voices may vary.'],['Is a talking card an audio attachment?','No. Share voice card copies an interactive link, not a recording file.']],
  sharing:[['Why did my photo disappear from the link?','Your local photo is not included in the interactive link. Use Save PNG or Share image to send it.'],['Is a card link private?','Anyone with the complete link can open it. The contents are encoded, not encrypted.']]
 };
@@ -75,7 +76,7 @@ function render(page,style,js,motionJs){
  const hubArt=(k==='hub'||k==='emoji')?'<figure><img class="field-cover" src="/art/'+page.art+'.webp" width="540" height="720" alt="Original Christmas card cover used by the game" decoding="async"><figcaption>Original card art from Animated Xmas Cards.</figcaption></figure>':'';
  const headline={hub:'The Christmas Playbook',box:'Open the Christmas Blind Box',emoji:'Guess the emoji clue',voice:'Play a Talking Letter',sharing:'Send a Christmas card'}[k];
  const mark={hub:'book',box:'gift',emoji:'wink',voice:'voice',sharing:'send'}[k];
- const body='<article class="field-guide"><header class="field-hero'+(shot?' field-hero--with-capture':'')+'"><div><p class="field-kicker">'+icon(mark)+' North Pole field guide</p><h1>'+e(headline)+'</h1><p id="quick-answer">'+e(intro)+'</p>'+links+'</div>'+hubArt+evidence+'</header>'+steps+whatsAppLink+questions+(k==='hub'?'':'<section><h2>Keep exploring</h2><nav class="post-guide-links" aria-label="Other gameplay guides"><a href="/guides/">All guides <span aria-hidden="true">↗</span></a>'+related(k)+'</nav></section>')+'</article>';
+ const body='<article class="field-guide"><header class="field-hero'+(shot?' field-hero--with-capture':'')+'"><div><p class="field-kicker">'+icon(mark)+' North Pole field guide</p><h1>'+e(headline)+'</h1><p id="quick-answer">'+e(intro)+'</p>'+links+'</div>'+hubArt+evidence+'</header>'+steps+renderGuideHelp(k)+whatsAppLink+questions+(k==='hub'?'':'<section><h2>Keep exploring</h2><nav class="post-guide-links" aria-label="Other gameplay guides"><a href="/guides/">All guides <span aria-hidden="true">↗</span></a>'+related(k)+'</nav></section>')+'</article>';
  const trail=[['Home','/']].concat(k==='hub'?[]:[['Gameplay guides','/guides/']],[[page.title,page.path]]);
  const graph=[{'@type':'BreadcrumbList',itemListElement:trail.map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:origin+path}))}];
  if(sectionFAQ.length)graph.push({'@type':'FAQPage',mainEntity:sectionFAQ.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))});
