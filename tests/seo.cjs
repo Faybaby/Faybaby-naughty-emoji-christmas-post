@@ -333,11 +333,18 @@ a(sitemap.includes('<loc>'+origin+waPath+'</loc><lastmod>2026-12-22</lastmod>'))
 
 for(const topic of require('../src/occasion-pages.cjs').pages){
  const doc=fs.readFileSync('dist'+topic.path+'index.html','utf8');
- a(doc.includes('<h1>'+topic.title+'</h1>'),topic.path);
+ a.deepEqual([...doc.matchAll(/<h1>(.*?)<\/h1>/gs)].map(([,title])=>title.replace(/<\/?em>/g,'')),[topic.title],topic.path);
  a(doc.includes('<link rel="canonical" href="'+origin+topic.path+'">'),topic.path);
  a(doc.includes('href="/?collection='+topic.key+'#card-maker"'),topic.path);
  a.equal((doc.match(/class="inner-primary"/g)||[]).length,1,topic.path);
- a(web.includes('href="'+topic.path+'"'),topic.path);
+ a(ideas.includes('href="'+topic.path+'"'),topic.path+' should appear in the card ideas section');
+ a.equal((doc.match(/data-print="/g)||[]).length,3);
+ a.equal((doc.match(/data-copy hidden/g)||[]).length,topic.notes.length);
+ a.deepEqual(topic.groups.map((_,i)=>topic.notes.filter(n=>n.group===i).length),[2,2,2,2]);
+ const examples=[...topic.notes,...topic.lessons.map(l=>l.draft)];
+ a.deepEqual(require('../src/occasion-pages.cjs').openingPresets[topic.key].map(p=>p.message),examples.map(n=>n.message));
+ examples.forEach((_,i)=>a(doc.includes('data-start href="/?collection='+topic.key+(i?'&amp;example='+i:'')+'#card-maker"'),topic.path+' example '+i));
+ topic.prints.forEach(({art},i)=>a(doc.includes('data-print="'+i+'"')&&doc.includes('src="/art/'+art+'.webp"')));
  const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
  a.equal(graph.find(item=>item['@type']==='FAQPage').mainEntity.length,topic.faq.length);
  if(topic.key==='santa')a(doc.includes('No automatic reply is sent.'));

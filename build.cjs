@@ -252,16 +252,19 @@ const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>
 const fromUrl=`{
  const q=new URLSearchParams(location.search),key=q.get('preset'),note=q.get('note')||'';
  const collection=q.get('collection'),group=${json(occasionPages.openingPresets)},example=q.get('example')||'0';
- const pick=Object.hasOwn(group,collection)&&/^[0-4]$/.test(example)?group[collection][Number(example)]:null;
+ const prints=${json(occasionPages.printChoices)},paper=q.get('print')||'0';
+ const pick=Object.hasOwn(group,collection)&&/^(0|[1-9][0-9]?)$/.test(example)?group[collection][Number(example)]:null;
  if(pick&&!location.hash.startsWith('#card=')){
   resetMaker();drawStationery();
   const role=ROLES[pick.role];
   loadRoleTemplate(pick.role,0,true);
-  state.classic=false;pairArtwork(pick.deck,pick.coverIndex);
+  const choices=prints[collection];
+  const choice=/^[0-9]$/.test(paper)&&choices[Number(paper)]||choices[0];
+  state.classic=false;pairArtwork(...choice);
   state.message=pick.message;state.emojis=[...pick.emojis];state.emojiManual=true;state.ref='';
   state.occasion=pick.occasion;scratchMode=pick.scratch;
-  state.recipient=role.toLabel.replace('To:', 'To');
-  if(pick.role==='self'||pick.role==='santa')state.sender='';
+  state.recipient=pick.to||role.toLabel.replace('To:', 'To');
+  state.sender=pick.from||role.defaultSign;
   showScreen('result');beginCard();
  }else if(!location.hash.startsWith('#card=')&&Object.hasOwn(guidePresets,key)){
    const table=${json(presetNotes)};
@@ -498,9 +501,19 @@ const whatsApp=require('./src/whatsapp-page.cjs');
 const whatsAppDir=output+whatsApp.path.slice(1);
 fs.mkdirSync(whatsAppDir,{recursive:true});
 fs.writeFileSync(whatsAppDir+'index.html',themedPage(whatsApp.render(contentCss)));
+// Load the stationery styles and interactions only on the four collection pages.
+const occasionJs=read('occasion-pages.js');
+new vm.Script(occasionJs);
+const occasionAssets={
+ brand:read('index.html').match(/<header class="hero-header">\s*<strong>(<svg.*?<\/svg>)/)[1],
+ css:writeHash('occasion','css',read('occasion-pages.css')
+  .replace('KALAM_FONT',writeHash('type','woff2',fs.readFileSync('src/fonts/kalam.ttf')))
+  .replace('DISPLAY_FONT',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))),
+ js:writeHash('occasion','js',occasionJs)
+};
 for(const page of occasionPages.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
- fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss)));
+ fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss,occasionAssets)));
 }
 const watchPilot=require('./src/watch-pilot.cjs');
 for(const page of watchPilot.videos){
@@ -553,7 +566,7 @@ const indexed=[
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
  {path:whatsApp.path,images:[whatsApp.art],lastmod:whatsApp.updated},
- ...occasionPages.pages.map(p=>({path:p.path,images:[p.art],lastmod:occasionPages.lastmod})),
+ ...occasionPages.pages.map(p=>({path:p.path,images:p.prints.map(print=>print.art),lastmod:occasionPages.lastmod})),
  ...watchPilot.videos.map(watch=>({path:watch.path,watch})),
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
