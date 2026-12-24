@@ -99,7 +99,7 @@ export async function handle(request,env){
  }
  if(action==='open'||action==='sticker'){
   if(typeof body.id!=='string'||body.id.length!==36||action==='sticker'&&!validEmoji(body.value))return reply(400,{error:'letter'});
-  const op=uuid(), e={type:action,id:body.id,...(action==='sticker'?{value:body.value}:{})};
+  const op=uuid(), e={type:action,id:body.id,...(action==='sticker'?{value:body.value}:{automatic:body.automatic===true})};
   const r=await db.batch([
    q("UPDATE sessions SET activity=?,seen=?,operation=? WHERE id=? AND state='matched' AND EXISTS(SELECT 1 FROM letters l WHERE l.id=? AND l.recipient=? AND l.sender=sessions.partner AND (?='open' OR l.opened=1))",now,now,op,id,body.id,id,action),
    q("UPDATE letters SET opened=1 WHERE id=? AND recipient=? AND EXISTS(SELECT 1 FROM sessions WHERE id=? AND operation=?) AND ?='open'",body.id,id,id,op,action),

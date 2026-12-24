@@ -60,7 +60,7 @@ export function createRelay({idleMs=15*60*1000, maxSessions=200}={}){
    const m=p.messages.get(b.id);
    if(!m||m.direction!=='in')return reply(res,400,{error:'unknown letter'});
    if(action==='sticker'&&!isAcceptedEmoji(b.value))return reply(res,400,{error:'unsupported sticker'});
-   p.lastActivity=now();emit(q,{type:action,id:b.id,...(action==='sticker'?{value:b.value}:{})});
+   p.lastActivity=now();emit(q,{type:action,id:b.id,...(action==='sticker'?{value:b.value}:{automatic:b.automatic===true})});
    return reply(res,200,{ok:true});
   }
   return reply(res,404,{error:'route'});

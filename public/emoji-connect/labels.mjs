@@ -44,3 +44,8 @@ Object.assign(es,{messageTooLong:'La carta admite hasta 48 emojis. Divide el tex
 Object.assign(en,{moreEmoji:'More emoji ↓'});Object.assign(zh,{moreEmoji:'更多表情 ↓'});Object.assign(ja,{moreEmoji:'もっと表示 ↓'});Object.assign(es,{moreEmoji:'Más emojis ↓'});
 
 Object.assign(en,{replaceEmoji:'Choose an emoji to replace the selection, or delete it.'});Object.assign(zh,{replaceEmoji:'选择下方表情替换，或点撤销删除选中表情。'});Object.assign(ja,{replaceEmoji:'下の絵文字で置き換えるか、削除してください。'});Object.assign(es,{replaceEmoji:'Elige un emoji para sustituir el seleccionado o elimínalo.'});
+
+Object.assign(en,{autoRevealed:'↪ Auto-revealed',tapCard:'Tap to open card'});
+Object.assign(zh,{autoRevealed:'↪ 自动展开',tapCard:'点击打开贺卡'});
+Object.assign(ja,{autoRevealed:'↪ 自動で表示',tapCard:'カードを開く'});
+Object.assign(es,{autoRevealed:'↪ Revelado auto.',tapCard:'Abrir tarjeta'});
