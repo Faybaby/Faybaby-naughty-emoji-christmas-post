@@ -2924,10 +2924,10 @@ editable.forEach((el,i)=>{
  el.onbeforeinput=e=>{if(snapshot&&!e.isComposing&&['insertParagraph','insertLineBreak'].includes(e.inputType)){e.preventDefault();if(i===1)document.execCommand('insertLineBreak');else el.blur()}}
 });
 /* @embed writing-desk.js */
-const flightTrigger=document.createElement('button');
-flightTrigger.type='button';flightTrigger.id='flight-trigger';
-flightTrigger.setAttribute('aria-haspopup','dialog');
-desk.append(flightTrigger);
+const flightTrigger=document.createElement('a');
+flightTrigger.id='global-connect-entry';flightTrigger.href='/emoji-connect/';
+flightTrigger.target='_blank';flightTrigger.rel='noopener';
+if(!localFile)desk.append(flightTrigger);
 /* @embed emoji-globe.js */
 /* @embed emoji-flight.js */
 const directEmoji=resultEmojiDisplay;
@@ -3238,7 +3238,7 @@ function syncFriendDock(preview){
         state.unwrapData = null;
         try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
         if(reverse){
-          showScreen('hero');beginCard('bestie');emojiFlight.start(reverse);return;
+          showScreen('hero');beginCard('bestie');state.flight=null;emojiFlight.refresh();return;
         }
         openBlindBox(false,event);
       });
@@ -4091,7 +4091,7 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
 
       showScreen('hero');
       if(!localFile&&location.pathname==='/'&&new URLSearchParams(location.search).get('flight')==='1'){
-        beginCard('bestie');emojiFlight.start(null);
+        location.replace('/emoji-connect/');
       }
     })();
   
