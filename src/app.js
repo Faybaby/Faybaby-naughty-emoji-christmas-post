@@ -728,7 +728,14 @@ const desktopLayout=matchMedia('(min-width: 768px), (min-width: 520px) and (orie
 let wide=desktopLayout.matches,manualLayout=null;
 const switcher=document.createElement('div');switcher.id='layoutSwitch';
 switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Card layout');
-switcher.innerHTML='<button type="button">Portrait</button><button type="button">Landscape</button>';
+switcher.innerHTML='<button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M9 17h6" stroke-linecap="round"/></svg><span class="layout-label">Portrait</span></button><button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M15 13.5h3" stroke-linecap="round"/></svg><span class="layout-label">Landscape</span></button>';
+function updateLayoutLabels(){
+ for(const [i,name] of ['Portrait','Landscape'].entries()){
+  const button=switcher.children[i],label=uiPhrase(name);
+  button.title=label;button.setAttribute('aria-label',label);
+ }
+}
+updateLayoutLabels();document.addEventListener('xmas-language-change',updateLayoutLabels);
 const resultTopbar=screenResult.querySelector('.result-toolbar');
 const resultViewport=document.createElement('div');resultViewport.className='result-viewport';
 const resultStage=document.createElement('div');resultStage.className='card-result-stage-content';

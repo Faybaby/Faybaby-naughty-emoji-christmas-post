@@ -209,3 +209,10 @@ html[data-xmas-theme=day] .maker-post-bar strong{color:#24503e}
 #maker-post-view.post-view-ready .maker-post-bar{display:none}
 #maker-post-view #globalLanguage{display:none!important}
 #maker-post-view .maker-post-back:focus-visible{outline:2px solid #779b8d;outline-offset:-3px}
+
+/* Orientation icons replace the words, while the labels remain available to assistive technology. */
+#screen-result .result-format-row #layoutSwitch button{position:relative;width:40px;min-width:40px;height:33px;min-height:33px;padding:0;gap:0}
+#screen-result .result-format-row #layoutSwitch button::before{display:none;content:none}
+#screen-result .result-format-row #layoutSwitch button svg{width:21px;height:21px;flex:none;display:block}
+#layoutSwitch .layout-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
+@media(max-width:360px){#screen-result .result-format-row #layoutSwitch button{width:36px;min-width:36px}#screen-result .result-format-row #layoutSwitch button svg{width:20px;height:20px}}
