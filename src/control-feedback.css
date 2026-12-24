@@ -43,3 +43,13 @@
  :root{--tap-rise:0px;--tap-scale:1;--art-rise:0px}
 }
 :root[data-still-buttons] .path-steps i:before{transition:none}
+
+/* Touch screens shouldn't show an oversized gold ring after a tap. Retain
+   keyboard focus on all devices; on touch devices use restrained inset ink. */
+@media(hover:none),(pointer:coarse){
+ :is(button,a,summary,[role=button],select,input,textarea):focus-visible{
+  outline-color:#829e91!important;outline-offset:-2px!important
+ }
+ #jacket button:focus-visible .prompt{outline:none!important;text-decoration:underline;text-underline-offset:4px}
+ #whole-set button:focus-visible :is(img,.box-seal){outline-color:#829e91!important;outline-offset:-2px!important}
+}

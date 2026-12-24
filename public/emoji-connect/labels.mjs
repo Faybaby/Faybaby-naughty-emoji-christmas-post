@@ -42,3 +42,5 @@ Object.assign(ja,{messageTooLong:'一通は48絵文字まで。文章を短く�
 Object.assign(es,{messageTooLong:'La carta admite hasta 48 emojis. Divide el texto en partes.',wishPartial:'Cada ❓ representa una palabra o frase que no se pudo reconocer.'});
 
 Object.assign(en,{moreEmoji:'More emoji ↓'});Object.assign(zh,{moreEmoji:'更多表情 ↓'});Object.assign(ja,{moreEmoji:'もっと表示 ↓'});Object.assign(es,{moreEmoji:'Más emojis ↓'});
+
+Object.assign(en,{replaceEmoji:'Choose an emoji to replace the selection, or delete it.'});Object.assign(zh,{replaceEmoji:'选择下方表情替换，或点撤销删除选中表情。'});Object.assign(ja,{replaceEmoji:'下の絵文字で置き換えるか、削除してください。'});Object.assign(es,{replaceEmoji:'Elige un emoji para sustituir el seleccionado o elimínalo.'});
