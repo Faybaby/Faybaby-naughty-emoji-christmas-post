@@ -64,6 +64,10 @@ export async function handle(request,env){
   const pending=await q("SELECT id,payload FROM events WHERE recipient=? AND created>=? ORDER BY created,id LIMIT 100",id,now-idle).all();
   return reply(200,{state:'matched',events:[{type:'matched',animal:peer.animal,flag:peer.flag},...pending.results.map(r=>({...JSON.parse(r.payload),eventId:r.id}))]});
  }
+ if(action==='cancel_wait'){
+  const removed=await q("DELETE FROM sessions WHERE id=? AND state='waiting' AND partner IS NULL",id).run();
+  return removed.meta.changes===1?reply(200,{ok:true}):reply(409,{error:'already matched or ended'});
+ }
  if(action==='leave'){
   await db.batch([q("UPDATE sessions SET state='ended' WHERE partner=?",id),q("DELETE FROM events WHERE recipient=? OR recipient IN(SELECT id FROM sessions WHERE partner=?)",id,id),q("DELETE FROM letters WHERE sender=? OR recipient=?",id,id),q("DELETE FROM sessions WHERE id=?",id)]);
   return reply(200,{ok:true});

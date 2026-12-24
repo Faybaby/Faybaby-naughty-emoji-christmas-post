@@ -192,3 +192,9 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
  #hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+.helper-button{display:block;min-height:44px;padding:8px 14px;width:100%;margin-top:12px;color:#255445;border:1px solid #b5a27c;background:#fff7e5;border-radius:10px;font-weight:650;font-size:14px}
+.helper-button:hover{background:#f3e1b9}.helper-hint{font-size:13px!important;margin:7px 0!important}
+.match-label{display:grid;min-width:0;gap:2px}.practice-badge{font-size:11px;color:var(--gold);line-height:1.2;white-space:normal}
+#real-match{color:var(--gold);font-size:12px;line-height:1.2;white-space:normal;max-width:104px}
+@media(max-width:480px){#real-match{max-width:76px;padding-inline:7px;font-size:11px}.roomhead{gap:5px}#match{gap:7px}.match-label strong{font-size:14px!important}.practice-badge{font-size:10px}}

@@ -39,6 +39,7 @@ export function createRelay({idleMs=15*60*1000, maxSessions=200}={}){
   if(!p)return reply(res,404,{error:'session ended'});
   p.last=now();
   if(action==='poll')return reply(res,200,{state:p.state,events:p.events.splice(0)});
+  if(action==='cancel_wait'){if(p.state!=='waiting'||p.partner)return reply(res,409,{error:'already matched or ended'});end(p);return reply(res,200,{ok:true});}
   if(action==='leave'){end(p);return reply(res,200,{ok:true});}
   const q=peers.get(p.partner);
   if(!q||p.state!=='matched')return reply(res,409,{error:'not matched'});
