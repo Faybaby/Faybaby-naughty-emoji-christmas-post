@@ -1,7 +1,9 @@
-const animals=['🐱','🐰','🐶','🦊','🐻','🐼','🐹','🦌'];
+const animals=["🐱","🐰","🐶","🦊","🐻","🐼","🐹","🦌","🎅","🎄","🧦","🍟","🐦"];
 const flags=['','🇺🇸','🇨🇦','🇬🇧','🇦🇺','🇨🇳','🇯🇵','🇪🇸','🇫🇷','🇩🇪','🇧🇷','🇮🇳','🇰🇷','🇲🇽'];
 const cards=[127,131,134,115,108,114];
-const allowed=new Set(['🎄','🎅','🎁','❄️','☃️','🦌','🧦','🔔','⭐','🕯️','🛷','🍪','❤️','💛','💚','💙','💜','💌','✨','🌟','🥰','🤗','💖','🫶','🐱','🐰','🐶','🐻','🦊','🐼','🐹','🐧','🦉','🐨','🐥','😀','😂','🥹','😊','😉','😎','😍','🥳','🤩','🙌','👏','👋']);
+const allowed=new Set(["🎄","🎅","🎁","❄️","☃️","🦌","🧦","🔔","⭐","🕯️","🛷","🍪","❤️","💛","💚","💙","💜","💌","✨","🌟","🥰","🤗","💖","🫶","🐱","🐰","🐶","🐻","🦊","🐼","🐹","🐧","🦉","🐨","🐥","😀","😂","🥹","😊","😉","😎","😍","🥳","🤩","🙌","👏","👋","❗","❓","‼️","⁉️","❕","❔","💢","💥","✅","❌","🚫","💯","🧸","🙏","➡️","📦","👉","👈","🎮","🏔️","🎿","⛄","🎒","✈️","👨‍👩‍👧‍👦","🍗","🍽️","🥂","🏠","💤","🎀","🥺","🍟","🥕","🦴","🐦","💨","🌊","🐾","🪽","🧂","🧼","🫧","🥛","🅰","🅱","🅲","🅳","🅴","🅵","🅶","🅷","🅸","🅹","🅺","🅻","🅼","🅽","🅾","🅿","🆀","🆁","🆂","🆃","🆄","🆅","🆆","🆇","🆈","🆉","⚡","🪄","🎨","👹","🍞","🧠","🐊","😤","👄","🌿","2️⃣","💪","😴","🌙","💑","💕","👫","📱","💻","🎧","📷","📚","📖","✍️","🏆","💼","💰","🔑","🚗","🌷","💗","🧥","🧣","👟","☕","🍰","🍫","🎶","🎤","🏖️","🕊️","🤍","🎉","🤢"]);
+const brandAlphabet=Array.from({length:26},(_,i)=>String.fromCodePoint(0x1F170+i));
+function validBrandRuns(icons){let run='';const flush=()=>{const ok=!run||/^(?:JELLYCAT|MCHUGS|POPMART|NINTENDOSWITCH|HARRYPOTTER|HIRONO|LABUBU|MCDONALDS)+$/.test(run);run='';return ok};for(const icon of icons){const i=brandAlphabet.indexOf(icon);if(i>=0)run+=String.fromCharCode(65+i);else if(!flush())return false}return flush()}
 const allowedHosts=new Set(['https://animatedxmascards.com','https://www.animatedxmascards.com']);
 const idle=900000,heartbeat=45000,maxSessions=100;
 const uuid=()=>crypto.randomUUID();
@@ -74,10 +76,10 @@ export async function handle(request,env){
  }
  if(action==='send'){
   let value;
-  if(body.kind==='emoji'&&Array.isArray(body.value)&&body.value.length>=1&&body.value.length<=20&&body.value.every(x=>allowed.has(x)))value=body.value;
+  if(body.kind==='emoji'&&Array.isArray(body.value)&&body.value.length>=1&&body.value.length<=48&&body.value.every(x=>allowed.has(x))&&validBrandRuns(body.value))value=body.value;
   else if(body.kind==='card'&&cards.includes(body.value))value=body.value;
   else return reply(400,{error:'unsupported content'});
-  const op=uuid(),letter={type:'letter',id:uuid(),kind:body.kind,value,huge:body.huge===true};
+  const op=uuid(),letter={type:'letter',id:uuid(),kind:body.kind,value,huge:body.huge===true&&body.kind==='emoji'&&value.length===1};
   const r=await db.batch([
    q("UPDATE sessions SET sent=?,seen=?,activity=?,operation=? WHERE id=? AND state='matched' AND sent<=? AND EXISTS(SELECT 1 FROM sessions p WHERE p.id=sessions.partner AND p.state='matched' AND p.partner=? AND p.seen>=?) AND (SELECT COUNT(*) FROM events WHERE recipient=sessions.partner)<100",now,now,now,op,id,now-700,id,now-heartbeat),
    q("INSERT INTO letters(id,sender,recipient,created) SELECT ?,id,partner,? FROM sessions WHERE id=? AND operation=?",letter.id,now,id,op),

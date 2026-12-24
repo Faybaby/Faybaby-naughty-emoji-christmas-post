@@ -6,7 +6,7 @@ try{
  const [s2,b]=await post('join',{animal:'🐶',flag:'🇯🇵'});assert.equal(s2,200);assert.equal(b.state,'matched');
  const [,pa]=await post('poll',{token:a.token});assert.equal(pa.events[0].animal,'🐶');const [,pb]=await post('poll',{token:b.token});assert.equal(pb.events[0].animal,'🐰');
  assert.equal((await post('send',{token:a.token,kind:'emoji',value:['private text']}))[0],400);
- assert.equal((await post('send',{token:a.token,kind:'emoji',value:Array(21).fill('🎄')}))[0],400);
+ assert.equal((await post('send',{token:a.token,kind:'emoji',value:Array(49).fill('🎄')}))[0],400);
  const [sent,letter]=await post('send',{token:a.token,kind:'emoji',value:Array(20).fill('🎄'),huge:true});assert.equal(sent,200);
  const [,msg]=await post('poll',{token:b.token});assert.deepEqual(msg.events[0].value,Array(20).fill('🎄'));
  assert.equal((await post('open',{token:b.token,id:letter.letter.id}))[0],200);

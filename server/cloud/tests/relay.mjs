@@ -12,8 +12,9 @@ assert.equal((await post('cancel_wait',{token:a})).status,409);
 const pB=await post('poll',{token:b});assert.equal(pB.data.events[0].animal,'🐱');
 assert.equal((await post('send',{token:a,kind:'written',value:127,wish:'free text'})).status,400);
 assert.equal((await post('send',{token:a,kind:'emoji',value:['test text']})).status,400);
-assert.equal((await post('send',{token:a,kind:'emoji',value:Array(21).fill('🎄')})).status,400);
-const send=await post('send',{token:a,kind:'emoji',value:Array(20).fill('🎄')});assert.equal(send.status,200,JSON.stringify(send.data));
+assert.equal((await post('send',{token:a,kind:'emoji',value:Array(49).fill('🎄')})).status,400);
+assert.equal((await post('send',{token:a,kind:'emoji',value:['🅰']})).status,400);
+const send=await post('send',{token:a,kind:'emoji',value:[...Array(17).fill('🎄'),'❗','‼️','⁉️']});assert.equal(send.status,200,JSON.stringify(send.data));
 const msg=(await post('poll',{token:b})).data.events[1];assert.equal(msg.value.length,20);
 const repeated=(await post('poll',{token:b})).data.events[1];assert.equal(repeated.eventId,msg.eventId);
 assert.equal((await post('poll',{token:b,ack:[msg.eventId]})).data.events.length,1);
@@ -29,7 +30,7 @@ assert.equal((await post('poll',{token:a})).data.events[0].type,'left');
 assert.equal(db.prepare("SELECT count(*) n FROM letters").get().n,0);
 assert.equal(db.prepare("SELECT count(*) n FROM events").get().n,0);
 await post('leave',{token:a});
-const pairs=await Promise.all([join('🐱'),join('🐶'),join('🦊'),join('🐻')]);for(const t of pairs){const p=await post('poll',{token:t});assert.equal(p.data.state,'matched');}
+const pairs=await Promise.all([join('🎅'),join('🎄'),join('🍟'),join('🐦')]);for(const t of pairs){const p=await post('poll',{token:t});assert.equal(p.data.state,'matched');}
 const rows=db.prepare("SELECT id,partner FROM sessions WHERE state='matched'").all();assert.equal(rows.length,4);
 for(const row of rows)assert.equal(rows.find(r=>r.id===row.partner).partner,row.id);
 for(const t of pairs)await post('leave',{token:t});

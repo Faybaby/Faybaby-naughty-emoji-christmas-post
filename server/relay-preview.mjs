@@ -3,7 +3,8 @@ import {randomBytes} from 'node:crypto';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {animals,flags,cards,allowed} from '../public/emoji-connect/catalog.mjs';
+import {animals,flags,cards,allowed,MAX_EMOJI} from '../public/emoji-connect/catalog.mjs';
+import {validBrandRuns} from '../public/emoji-connect/wish.mjs';
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 export function createRelay({idleMs=15*60*1000, maxSessions=200}={}){
  const peers=new Map();
@@ -46,7 +47,7 @@ export function createRelay({idleMs=15*60*1000, maxSessions=200}={}){
   if(action==='send'){
    if(now()-p.lastSend<700)return reply(res,429,{error:'slow down'});
    const m={type:'letter',id:id(),kind:b.kind,huge:b.huge===true};
-   if(b.kind==='emoji'&&Array.isArray(b.value)&&b.value.length>=1&&b.value.length<=20&&b.value.every(x=>allowed.has(x)))m.value=b.value;
+   if(b.kind==='emoji'&&Array.isArray(b.value)&&b.value.length>=1&&b.value.length<=MAX_EMOJI&&b.value.every(x=>allowed.has(x))&&validBrandRuns(b.value))m.value=b.value;
    else if(b.kind==='card'&&cards.includes(b.value))m.value=b.value;
    else return reply(res,400,{error:'unsupported content'});
    p.lastSend=now();p.lastActivity=now();p.messages.set(m.id,{direction:'out'});

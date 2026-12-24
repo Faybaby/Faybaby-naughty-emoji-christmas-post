@@ -8,3 +8,20 @@ Object.assign(en,{practiceNow:'Meet a holiday helper (automatic)',fallbackHint:'
 Object.assign(zh,{practiceNow:'立即见节日伙伴（自动回信）',fallbackHint:'8 秒没有真人匹配，就会由自动节日伙伴来回信。',autoLabel:'自动回信伙伴',practiceTip:'这是自动回信的节日角色，不是真人。一起拆开火漆信件！',realMatch:'匹配真人'});
 Object.assign(ja,{practiceNow:'自動のホリデー仲間に会う',fallbackHint:'8 秒間相手が見つからなければ、自動の仲間が返信します。',autoLabel:'自動キャラクター',practiceTip:'本物の利用者ではなく、自動のキャラクターです。封蝋を開けよう！',realMatch:'人を探す'});
 Object.assign(es,{practiceNow:'Conoce a un personaje automático',fallbackHint:'Si no hay una pareja en 8 segundos, responderá un personaje automático.',autoLabel:'Personaje automático',practiceTip:'Es un personaje automático, no una persona real. ¡Abre sus cartas!',realMatch:'Buscar personas'});
+
+Object.assign(en,{wishTool:'✨ Words → Emoji',wishTitle:'A Christmas wish in Emoji',santaOpening:'Oh, my dear child 🤗! Christmas wishes belong in Christmas emoji language 🎁🎅. So your Christmas wish is 👉',wishLabel:'Write your wish in any language',wishPrivacy:'Your words stay on this device. Only Emoji you choose to send will leave it.',convertWish:'Convert to Emoji',applyWish:'Use these Emoji',wishReview:'Review the suggestion and edit the emojis before sending.',wishPartial:'Some details are not recognized. Add the missing objects with the emoji picker.'});
+Object.assign(zh,{wishTool:'✨ 文字转 Emoji',wishTitle:'用圣诞语许愿',santaOpening:'哦我亲爱的好孩子🤗，圣诞节要用圣诞语表达圣诞愿望🎁🎅，所以你的圣诞愿望是👉',wishLabel:'用任意语言写下你的愿望',wishPrivacy:'输入文字只留在当前设备。你确认寄出的只有 Emoji。',convertWish:'转成 Emoji',applyWish:'使用这些表情',wishReview:'检查转换结果，寄出前可以编辑表情。',wishPartial:'部分愿望细节未识别，请通过表情盘补充具体内容。'});
+Object.assign(ja,{wishTool:'✨ 文字から絵文字',wishTitle:'絵文字でクリスマスの願いを',santaOpening:'大切な子よ🤗、クリスマスの願いは絵文字でサンタに伝えよう🎁🎅。君の願いは👉',wishLabel:'どの言語でも願いを入力',wishPrivacy:'文字は端末に留まり、選んだ絵文字だけが送られます。',convertWish:'絵文字に変換',applyWish:'絵文字を使う',wishReview:'送る前に絵文字を確認・編集できます。',wishPartial:'認識できない詳細があります。絵文字を追加してください。'});
+Object.assign(es,{wishTool:'✨ Texto → Emoji',wishTitle:'Un deseo navideño en emojis',santaOpening:'¡Oh, mi querido pequeño! 🤗 Esta Navidad cuenta tu deseo en emojis a Papá Noel 🎁🎅. Tu deseo es 👉',wishLabel:'Escribe tu deseo en cualquier idioma',wishPrivacy:'El texto permanece en tu dispositivo. Solo se envían los emojis elegidos.',convertWish:'Convertir a emojis',applyWish:'Usar estos emojis',wishReview:'Revisa y edita los emojis antes de enviarlos.',wishPartial:'Algunos detalles no se reconocieron. Añade los emojis que faltan.'});
+
+Object.assign(en,{animal:'Choose your character',selectedRole:'You are:',humanLabel:'Real visitor · roleplay'});
+Object.assign(zh,{animal:'选择你的扮演角色',selectedRole:'你的角色：',humanLabel:'真人扮演'});
+Object.assign(ja,{animal:'キャラクターを選ぶ',selectedRole:'あなたの役：',humanLabel:'実際の利用者'});
+Object.assign(es,{animal:'Elige tu personaje',selectedRole:'Tu personaje:',humanLabel:'Persona real interpretando un papel'});
+
+Object.assign(en,{wishExample:'A Jellycat teddy bear, dinner with family, a snowy vacation…'});Object.assign(zh,{wishExample:'Jellycat 小熊、和家人团聚、去雪地旅行……'});Object.assign(ja,{wishExample:'ジェリーキャットのぬいぐるみ、家族とのディナー、雪の旅行…'});Object.assign(es,{wishExample:'Un osito Jellycat, una cena familiar, vacaciones en la nieve…'});
+
+Object.assign(en,{openEnvelope:'Tap to open this sealed letter',humanOpened:'✓ Opened by recipient',autoOpened:'✦ Opened by automatic character'});
+Object.assign(zh,{openEnvelope:'点击拆开火漆信封',humanOpened:'✓ 对方已拆封',autoOpened:'✦ 自动角色已拆封'});
+Object.assign(ja,{openEnvelope:'封蝋を開ける',humanOpened:'✓ 相手が開封済み',autoOpened:'✦ 自動キャラクターが開封'});
+Object.assign(es,{openEnvelope:'Toca para abrir la carta sellada',humanOpened:'✓ Abierto por la otra persona',autoOpened:'✦ Abierto por el personaje automático'});
