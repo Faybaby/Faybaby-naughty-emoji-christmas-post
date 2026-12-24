@@ -320,7 +320,15 @@ const wa=fs.readFileSync('dist'+waPath+'index.html','utf8');
 a.equal((wa.match(/<h1\b/g)||[]).length,1);
 a(wa.includes('<h1>Free Animated Christmas Cards for WhatsApp</h1>'));
 a(wa.includes('<link rel="canonical" href="'+origin+waPath+'">'));
-a(wa.includes('href="/?preset=coworker&amp;note=0&amp;edition=sample#card-maker"'));
+a(wa.includes('class="inner-primary" href="/#card-maker"'));
+a(!wa.includes('href="/?preset=coworker&amp;note=0&amp;edition=sample#card-maker"'));
+a.equal((wa.match(/class="wa-card"/g)||[]).length,6);
+a(wa.includes('href="/watch/christmas-card-opening/"'));
+a(wa.includes('href="#wa-gallery"'));
+for (const key of ['mom','bestie','crush','coworker','family','lover']) {
+ const page=require('../src/seo-pages.cjs').p[key];
+ a(wa.includes('src="/art/'+page.art+'.webp"')&&wa.includes('href="'+page.path+'"'), key);
+}
 a.equal((wa.match(/class="inner-primary"/g)||[]).length,1);
 const waGraph=JSON.parse(wa.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
 a.equal(waGraph['@context'],'https://schema.org');
@@ -329,7 +337,7 @@ a.equal(waFaq.length,5);
 for(const {name,acceptedAnswer:{text}} of waFaq)a(wa.includes('<summary>'+require('../src/seo-pages.cjs').e(name)+'</summary><p>'+require('../src/seo-pages.cjs').e(text)+'</p>'));
 a(web.includes('<a href="'+waPath+'">animated Christmas cards for WhatsApp</a>'));
 a(fs.readFileSync('dist/guides/sharing-help/index.html','utf8').includes('href="'+waPath+'"'));
-a(sitemap.includes('<loc>'+origin+waPath+'</loc><lastmod>2026-12-22</lastmod>'));
+a(sitemap.includes('<loc>'+origin+waPath+'</loc><lastmod>2026-12-24</lastmod>'));
 
 for(const topic of require('../src/occasion-pages.cjs').pages){
  const doc=fs.readFileSync('dist'+topic.path+'index.html','utf8');
