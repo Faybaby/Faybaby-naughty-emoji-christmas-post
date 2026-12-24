@@ -26,6 +26,7 @@ export function createRelay({idleMs=15*60*1000, maxSessions=200}={}){
   let raw='';for await(const c of req){raw+=c;if(raw.length>4096)return reply(res,413,{error:'too large'});}
   let b={};try{b=JSON.parse(raw||'{}')}catch{return reply(res,400,{error:'invalid JSON'});}
   const action=u.pathname.split('/').pop();
+  if(action==='country')return reply(res,200,{country:null});
   if(action==='join'){
    if(peers.size>=maxSessions)return reply(res,503,{error:'busy'});
    if(!animals.includes(b.animal)||!flags.includes(b.flag))return reply(res,400,{error:'profile'});

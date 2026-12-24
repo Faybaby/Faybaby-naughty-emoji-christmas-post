@@ -4,6 +4,9 @@ const D1={prepare(sql){return {bind(...args){const st=()=>db.prepare(sql);return
 const origin='https://animatedxmascards.com',base='https://relay.example';
 const post=async(action,payload,from=origin)=>{const r=await handle(new Request(base+'/api/emoji/'+action,{method:'POST',headers:{Origin:from,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify(payload)}),{DB:D1});return {status:r.status,data:await r.json(),headers:r.headers}};
 const join=async(animal,flag='')=>{const r=await post('join',{animal,flag});assert.equal(r.status,200,JSON.stringify(r));return r.data.token};
+const geo=await handle(new Request(base+'/api/emoji/country',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-IPCountry':'NZ'},body:'{}'}),{DB:D1});assert.equal((await geo.json()).country,'NZ');
+assert.equal((await post('country',{})).data.country,null);
+const unknown=await join('👵','🏳️');assert.equal((await post('cancel_wait',{token:unknown})).status,200);
 const waiting=await join('🐱');assert.equal((await post('cancel_wait',{token:waiting})).status,200);assert.equal((await post('poll',{token:waiting})).status,404);
 const a=await join('🐱');const b=await join('🐰','🇯🇵');
 assert.equal((await post('join',{animal:'🐶',flag:'',mode:'words'})).status,400);

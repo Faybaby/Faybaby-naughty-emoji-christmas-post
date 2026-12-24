@@ -48,7 +48,7 @@ h1::before,h1::after{content:'✦';font:normal .3em Georgia;vertical-align:middl
 .paper p,dialog p{color:var(--muted);margin:12px 0 20px;font-size:15px;line-height:1.55}
 fieldset{min-width:0;padding:0;border:0;margin:0 0 18px}
 label,legend{display:block;padding:0;font-size:14px;font-weight:700;margin-bottom:9px}
-#animals{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#animals{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .avatar,.searching b{position:relative;flex:none;display:grid;place-items:center;border-radius:50%;background:#ebe0c7;box-shadow:inset 0 0 0 1px #ac8b5933;line-height:1}
 #animals .avatar{width:100%;aspect-ratio:1;font-size:clamp(20px,2.3vw,29px)}
 #animals .avatar[aria-pressed=true]{background:#ffe6bb;outline:2px solid var(--red);outline-offset:1px}
@@ -233,3 +233,9 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 @keyframes paper-rise{to{transform:translateY(-32px) rotate(-3deg)}}
 @keyframes letter-appear{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.envelope.opening *,.revealed-letter{animation:none!important}}
+
+.country-auto{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 9px;color:#526153;font-size:13px}
+#country-hide{min-height:34px;padding:4px 9px;border:1px solid #c9b998;font-size:12px;white-space:nowrap}
+#country-status{font-weight:650}
+
+.unknown-flag::after{content:'?';font-size:11px;font-weight:800;color:#755523;position:absolute;right:0;top:-5px;background:#fff9eb;border-radius:9px;padding:0 2px}

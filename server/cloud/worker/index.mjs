@@ -1,5 +1,7 @@
-const animals=["🐱","🐰","🐶","🦊","🐻","🐼","🐹","🦌","🎅","🎄","🧦","🍟","🐦"];
-const flags=['','🇺🇸','🇨🇦','🇬🇧','🇦🇺','🇨🇳','🇯🇵','🇪🇸','🇫🇷','🇩🇪','🇧🇷','🇮🇳','🇰🇷','🇲🇽'];
+const animals=["🧑","👩","👨","👧","👦","👵","👴","🐱","🐰","🐶","🦊","🐻","🐼","🐹","🦌","🎅","🎄","🧦","🍟","🐦"];
+const regions=new Set('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' '));
+const regionFlag=code=>regions.has(code)?String.fromCodePoint(...[...code].map(c=>0x1F1E6+c.charCodeAt(0)-65)):'🏳️';
+const flags=['','🏳️',...[...regions].map(regionFlag)];
 const cards=[127,131,134,115,108,114];
 const allowed=new Set(["🎄","🎅","🎁","❄️","☃️","🦌","🧦","🔔","⭐","🕯️","🛷","🍪","❤️","💛","💚","💙","💜","💌","✨","🌟","🥰","🤗","💖","🫶","🐱","🐰","🐶","🐻","🦊","🐼","🐹","🐧","🦉","🐨","🐥","😀","😂","🥹","😊","😉","😎","😍","🥳","🤩","🙌","👏","👋","❗","❓","‼️","⁉️","❕","❔","💢","💥","✅","❌","🚫","💯","🧸","🙏","➡️","📦","👉","👈","🎮","🏔️","🎿","⛄","🎒","✈️","👨‍👩‍👧‍👦","🍗","🍽️","🥂","🏠","💤","🎀","🥺","🍟","🥕","🦴","🐦","💨","🌊","🐾","🪽","🧂","🧼","🫧","🥛","🅰","🅱","🅲","🅳","🅴","🅵","🅶","🅷","🅸","🅹","🅺","🅻","🅼","🅽","🅾","🅿","🆀","🆁","🆂","🆃","🆄","🆅","🆆","🆇","🆈","🆉","⚡","🪄","🎨","👹","🍞","🧠","🐊","😤","👄","🌿","2️⃣","💪","😴","🌙","💑","💕","👫","📱","💻","🎧","📷","📚","📖","✍️","🏆","💼","💰","🔑","🚗","🌷","💗","🧥","🧣","👟","☕","🍰","🍫","🎶","🎤","🏖️","🕊️","🤍","🎉","🤢"]);
 const brandAlphabet=Array.from({length:26},(_,i)=>String.fromCodePoint(0x1F170+i));
@@ -20,6 +22,10 @@ export async function handle(request,env){
  let body;try{const text=await request.text();if(text.length>8192)return reply(413,{error:'too large'});body=JSON.parse(text);if(!body||Array.isArray(body)||typeof body!=='object')return reply(400,{error:'body'})}catch{return reply(400,{error:'body'})}
  const db=env.DB,now=Date.now(),q=(sql,...args)=>db.prepare(sql).bind(...args);
  const action=url.pathname.slice('/api/emoji/'.length);
+ if(action==='country'){
+  const code=String(request.cf?.country||request.headers.get('CF-IPCountry')||'').toUpperCase();
+  return reply(200,{country:regions.has(code)?code:null});
+ }
  const cleanup=async()=>{
   await db.batch([
    q("UPDATE sessions SET state='ended' WHERE state='matched' AND (seen<? OR NOT EXISTS(SELECT 1 FROM sessions p WHERE p.id=sessions.partner AND p.seen>=? AND MAX(p.activity,sessions.activity)>=?))",now-heartbeat,now-heartbeat,now-idle),

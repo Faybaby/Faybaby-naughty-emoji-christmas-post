@@ -1,23 +1,23 @@
-import {animals,flags,cards,groups,MAX_EMOJI} from './catalog.mjs';
+import {humanAvatars,regionFlag,cards,groups,MAX_EMOJI} from './catalog.mjs';
 import {labels} from './labels.mjs';
 import {flyEmoji} from './globe.js';
 import {helpers,pickHelper,response,helperNames,shouldSurprise} from './practice.mjs';
 import {translateWish} from './wish.mjs';
 const $=id=>document.getElementById(id);
 const RELAY=['localhost','127.0.0.1'].includes(location.hostname)?'':'https://emoji-post-match-relay.workspace-223531.chatgpt.site';
-let language=localStorage.getItem('emoji-post-language')||'en',animal=animals[0],token='',partner=null,phase='setup',draft=[],huge=false,pollTimer,practiceTimer,practiceJob,epoch=0,busy=false,practice=null,lastHelper='',practiceTurn=0,practiceRewarded=false;
+let language=localStorage.getItem('emoji-post-language')||'en',animal=humanAvatars[0],token='',partner=null,phase='setup',draft=[],huge=false,pollTimer,practiceTimer,practiceJob,epoch=0,busy=false,practice=null,lastHelper='',practiceTurn=0,practiceRewarded=false;
 const history=[], letters=new Map(),seenEvents=new Set(),acks=new Set();
-let stickerTarget=null,encodedWish=[];
+let stickerTarget=null,encodedWish=[],countryCode=null,countrySource='unknown',flagHidden=false;
 const T=k=>labels[language]?.[k]||labels.en[k]||k;
 const status=s=>{$('status').textContent=s;clearTimeout(status.t);status.t=setTimeout(()=>$('status').textContent='',3500)};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n}
 function button(text,fn,label){const b=el('button','',text);b.type='button';if(label)b.setAttribute('aria-label',label);b.onclick=fn;return b}
-function avatar(a,f=''){const p=el('span','avatar',a);if(f)p.append(el('span','flag',f));return p}
+function avatar(a,f=''){const p=el('span','avatar',a);if(f){const mark=el('span','flag'+(f==='🏳️'?' unknown-flag':''),f);if(f==='🏳️')mark.setAttribute('aria-label',T('unknownRegion'));p.append(mark)}return p}
 function characterName(key){return helperNames[language]?.[key]||helperNames.en[key]}
 function roleName(a){const role=helpers.find(h=>h.animal===a);return role?characterName(role.key):T('stranger')}
 function updateSelected(){const role=helpers.find(h=>h.animal===animal);$('selected-character').textContent=role?T('selectedRole')+' '+characterName(role.key):'';for(const b of $('animals').children)b.setAttribute('aria-label',b.textContent+' '+roleName(b.textContent));}
-function updatePartner(){if(!partner)return;const title=practice?characterName(practice.key):roleName(partner.animal);const text=el('span','match-label');text.append(el('strong','',title));text.append(el('small','practice-badge',practice?T('autoLabel'):T('humanLabel')));$('match').replaceChildren(avatar(partner.animal,partner.flag),text);$('real-match').hidden=!practice;$('room-tip').textContent=practice?(practice.key==='santa'?T('santaOpening'):T('practiceTip')):T('tip')}
-function localize(){$('language').value=language;document.documentElement.lang=language==='zh'?'zh-CN':language;document.querySelectorAll('[data-text]').forEach(e=>e.textContent=T(e.dataset.text));$('country').options[0].textContent=T('noFlag');$('wish-input').placeholder=T('wishExample');updateSelected();updatePartner()}
+function updatePartner(){if(!partner)return;const title=practice?characterName(practice.key):T('stranger');const text=el('span','match-label');text.append(el('strong','',title));text.append(el('small','practice-badge',practice?T('autoLabel'):T('humanLabel')));$('match').replaceChildren(avatar(partner.animal,partner.flag),text);$('real-match').hidden=!practice;$('room-tip').textContent=practice?(practice.key==='santa'?T('santaOpening'):T('practiceTip')):T('tip')}
+function localize(){$('language').value=language;document.documentElement.lang=language==='zh'?'zh-CN':language;document.querySelectorAll('[data-text]').forEach(e=>e.textContent=T(e.dataset.text));updateCountry();$('wish-input').placeholder=T('wishExample');updateSelected();updatePartner()}
 function show(state){phase=state;$('setup').hidden=state!=='setup';$('waiting').hidden=state!=='waiting';$('lobby').hidden=state==='room';$('room').hidden=state!=='room';document.body.classList.toggle('chatting',state==='room')}
 function renderDraft(){$('draft').textContent=draft.join(' ');$('count').textContent=draft.length+'/'+MAX_EMOJI;$('send').disabled=!draft.length||busy;$('undo').disabled=!draft.length;$('draft').classList.toggle('large',huge)}
 function picker(i){$('picker').classList.toggle('prints',i==='cards');$('picker').replaceChildren();if(i==='cards'){for(const id of cards){const b=button('',()=>send('card',id),'Illustrated card '+id),im=el('img');im.src='/art/'+id+'.webp';im.alt='Christmas card';b.append(im);$('picker').append(b)}}else for(const emoji of (practice&&i===0?[...new Set([...groups[i],'🍟','🥕','🦴','💨','🤢','🐦','🌊','🐾','🪽','🧂','🧼','🫧','🥛'])]:groups[i]))$('picker').append(button(emoji,()=>{if(draft.length<MAX_EMOJI){draft.push(emoji);renderDraft()}},emoji));$('cards').setAttribute('aria-pressed',String(i==='cards'));Array.from($('groups').children).forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)))}
@@ -75,11 +75,33 @@ function practiceSend(kind,value){
 async function poll(n){if(!token||n!==epoch)return;try{const sent=[...acks].slice(0,100);const r=await api('poll',{ack:sent});if(n!==epoch)return;sent.forEach(x=>acks.delete(x));for(const e of r.events){if(e.eventId){acks.add(e.eventId);if(seenEvents.has(e.eventId))continue;seenEvents.add(e.eventId);if(seenEvents.size>300)seenEvents.delete(seenEvents.values().next().value)}if(e.type==='matched'){if(phase==='room'&&partner)continue;clearTimeout(practiceTimer);partner=e;updatePartner();show('room')}else if(e.type==='letter')renderLetter(e,false);else if(e.type==='open'){const m=letters.get(e.id);if(m&&m.mine){m.receipt.textContent=T('humanOpened');m.receipt.classList.add('confirmed')}}else if(e.type==='sticker')renderSticker(e.id,e.value);else if(e.type==='left'){leaveLocal();status(T('ended'));return}}
  pollTimer=setTimeout(()=>poll(n),phase==='waiting'?4000:2200);
  }catch{if(n===epoch){const wasWaiting=phase==='waiting';leaveLocal();if(wasWaiting)beginPractice(true);else status(T('error'))}}}
-for(const a of animals){const b=button(a,()=>{animal=a;Array.from($('animals').children).forEach(x=>x.setAttribute('aria-pressed',String(x.textContent===a)));updateSelected()},a);b.className='avatar';b.setAttribute('aria-pressed',String(a===animal));$('animals').append(b)}
-for(const f of flags){const o=el('option','',f||'No flag');o.value=f;$('country').append(o)}
+for(const a of humanAvatars){const b=button(a,()=>{animal=a;Array.from($('animals').children).forEach(x=>x.setAttribute('aria-pressed',String(x.textContent===a)));updateSelected()},a);b.className='avatar';b.setAttribute('aria-pressed',String(a===animal));$('animals').append(b)}
+function updateCountry(){
+ const label=countryCode?new Intl.DisplayNames([language==='zh'?'zh-CN':language],{type:'region'}).of(countryCode):T('unknownRegion');
+ const flag=countryCode?regionFlag(countryCode):'🏳️';
+ $('country').value=flagHidden?'':flag;
+ $('country-status').textContent=flagHidden?T('flagHidden'):flag+' '+label+(countrySource==='browser'?' · '+T('browserRegion'):'');
+ $('country-hide').textContent=T(flagHidden?'showFlag':'hideFlag');
+}
+function fallbackCountry(){
+ try{const code=new Intl.Locale(navigator.language).region;if(code&&regionFlag(code)!=='🏳️'){countryCode=code;countrySource='browser'}}catch{}
+ updateCountry();
+}
+fallbackCountry();
+const countryDetection=(async()=>{
+ try{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1200);
+  try{
+   const r=await fetch(RELAY+'/api/emoji/country',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:controller.signal});
+   const data=await r.json();
+   if(r.ok&&data.country&&regionFlag(data.country)!=='🏳️'){countryCode=data.country;countrySource='network';updateCountry()}
+  }finally{clearTimeout(timer)}
+ }catch{}
+})();
+$('country-hide').onclick=()=>{flagHidden=!flagHidden;updateCountry()};
 groups.forEach((g,i)=>$('groups').append(button(g[0],()=>picker(i),g[0])));
 $('cards').onclick=()=>picker('cards');$('big').onclick=()=>{huge=!huge;$('big').setAttribute('aria-pressed',String(huge));renderDraft()};$('undo').onclick=()=>{draft.pop();renderDraft()};$('send').onclick=()=>send('emoji',[...draft]);
-async function startFind(forceReal=false){if(busy)return;if(!forceReal&&shouldSurprise()){beginPractice(true);return}busy=true;const n=++epoch;$('waitingAnimal').textContent=animal;show('waiting');try{const r=await api('join',{animal,flag:$('country').value});if(n!==epoch){await api('leave',{},r.token);return}token=r.token;busy=false;poll(n);practiceTimer=setTimeout(()=>beginPractice(false),8000)}catch{if(n===epoch){leaveLocal();$('notice').textContent=T('error');beginPractice(true)}}}
+async function startFind(forceReal=false){if(busy)return;if(!forceReal&&shouldSurprise()){await countryDetection;beginPractice(true);return}busy=true;const n=++epoch;$('waitingAnimal').textContent=animal;show('waiting');try{await countryDetection;if(n!==epoch)return;const r=await api('join',{animal,flag:$('country').value});if(n!==epoch){await api('leave',{},r.token);return}token=r.token;busy=false;poll(n);practiceTimer=setTimeout(()=>beginPractice(false),8000)}catch{if(n===epoch){leaveLocal();$('notice').textContent=T('error');beginPractice(true)}}}
 $('find').onclick=()=>startFind(false);
 $('real-match').onclick=async()=>{await disconnect();startFind(true)};$('cancel').onclick=disconnect;$('leave').onclick=()=>$('quit').showModal();$('confirm').onclick=()=>disconnect();$('reply').onclick=()=>{$('viewer').close();picker('cards');$('cards').focus()};$('language').onchange=()=>{language=$('language').value;localStorage.setItem('emoji-post-language',language);localize()};
 
