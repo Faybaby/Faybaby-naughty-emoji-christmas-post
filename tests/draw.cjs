@@ -64,6 +64,11 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    const withClue={...sample,clue:['Harry Potter Hirono','A Switch','A cozy blanket']};
    assert.deepEqual([...saved(withClue).clue],withClue.clue);
    assert.equal(decodePayload(old).clue,null);
+   const flight=['newyork','paris',0];
+   assert.deepEqual([...saved({...sample,flight}).flight],flight);
+   assert.equal(saved({...sample,flight:['newyork','newyork',0]}).flight,null);
+   assert.equal(saved({...sample,flight:['newyork','paris',100]}).flight,null);
+   assert.equal(decodePayload(old).flight,null);
    assert.equal(saved({...sample,clue:['Same','same','Something else']}).clue,null);
    const now=encodePayload(sample);
    assert(now.length<old.length*.72);

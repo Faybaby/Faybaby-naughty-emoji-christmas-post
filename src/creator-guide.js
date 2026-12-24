@@ -15,6 +15,7 @@ function resetMaker(){
  state.rich=null;
  manualLayout=null;
  state.clue=null;
+ state.flight=null;
  state.opening='ring';
  state.occasion='';
  recipient.value='';

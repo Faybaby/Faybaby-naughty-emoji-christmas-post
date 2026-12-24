@@ -68,7 +68,7 @@ for(const [role,back] of Object.entries(shuffleBacks)){
   back.image='data:image/'+type+';base64,'+asBase64(back.image);
  }
 }
-const embed={shuffleBacks,foldFocus:pairs.map(p=>p.foldFocus??50),coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const embed={flightCities:require('./src/flight-cities.json'),shuffleBacks,foldFocus:pairs.map(p=>p.foldFocus??50),coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(scenes[id].image??id+44)+'.webp)}').join('\n');
 const template=read('index.html')
@@ -97,6 +97,10 @@ assert(!raw.includes('/* @embed'));
 
 // The online build fetches its portable card file only when requested.
 let site=template;
+// Keep the chat a separate online experience. No socket, chat scripts or
+// matching controls are added to the portable greeting card.
+site=site.replace(/<button id="btn-hero-create".*?<\/button>/,button=>
+ '<div class="hero-secondary">'+button+'<a class="hero-post" href="/emoji-connect/"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg><span>Emoji Post</span></a></div>');
 const groupCounts={Friends:15,Bestie:10,'Crush & Lover':8,Work:7,Family:10};
 let group='';
 const seasonalMessages=read('random-messages.txt').trim().split(/\r?\n/).flatMap(line=>{
@@ -391,7 +395,7 @@ return site;
 }
 // Keep the envelope ink stable when tuning the separate carton palette.
 const heroEnvelopeInk='#a43a2c';
-const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+read('card-guide.css')+read('control-feedback.css')+'</style></head>');
+const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('emoji-flight.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+read('card-guide.css')+read('control-feedback.css')+'</style></head>');
 site=withToolbar(withSound(site));
 const forestScript=read('winter-forest.js'),forestCss=read('winter-forest.css');
 new vm.Script(forestScript);
@@ -405,6 +409,13 @@ const unwrapAnchor='<div id="unwrap-back-edit-wrap"';
 assert(site.includes(unwrapAnchor));
 site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);
 fs.cpSync('public',output,{recursive:true});
+const postDir=output+'emoji-connect/';
+fs.writeFileSync(postDir+'globe.js',read('emoji-globe.js')+'\nexport {flyEmoji};\n');
+const postBrand=read('index.html').match(/<header class="hero-header">\s*<strong>(<svg.*?<\/svg>)/)[1];
+fs.writeFileSync(postDir+'index.html',readFileForPost());
+function readFileForPost(){
+ return fs.readFileSync(postDir+'index.html','utf8').replace('<img src="/favicon.svg" width="36" height="36" alt="">',postBrand);
+}
 
 site=site.replace("const originalDocument='<!DOCTYPE html>\\n'+document.documentElement.outerHTML;",'let originalDocument=null;');
 assert(site.includes('let originalDocument=null;'));
@@ -563,6 +574,7 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
 const snowfall=require('./src/snowfall.cjs');
 const indexed=[
  {path:'/',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,115,119]},
+ {path:'/emoji-connect/',images:[131,127]},
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
  {path:whatsApp.path,images:[whatsApp.art],lastmod:whatsApp.updated},
@@ -623,7 +635,7 @@ const analyticsCss=writeHash('site-analytics','css',read('site-analytics.css'));
 new vm.Script(read('site-analytics.js'));
 for(const item of fs.readdirSync(output,{withFileTypes:true})){
  const file=item.isDirectory()?output+item.name+'/index.html':item.name==='index.html'?output+item.name:null;
- if(!file||!fs.existsSync(file))continue;
+ if(!file||!fs.existsSync(file)||item.name==='emoji-connect')continue;
  const html=fs.readFileSync(file,'utf8');
  if(!html.includes('</head>'))continue;
  const tags='<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+analyticsCss+'"><script defer src="'+analyticsSrc+'"></script>';

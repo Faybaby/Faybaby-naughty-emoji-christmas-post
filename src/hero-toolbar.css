@@ -222,3 +222,13 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
 @media(max-width:800px) and (max-height:710px){
  #screen-hero .mail{margin-top:calc(1.45em + 6px)}
 }
+
+#screen-hero .actions .hero-secondary{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;order:1}
+#screen-hero .hero-secondary::after{content:'';order:2;width:1px;height:17px;background:currentColor;opacity:.35}
+#screen-hero .hero-post{order:3;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#f4ce8e;
+ min-height:46px;padding:10px 20px;text-decoration:none;font:600 15px/1.25 system-ui}
+#screen-hero .hero-post:hover span{text-decoration:underline;text-underline-offset:5px}
+html[data-xmas-theme=day] #screen-hero .hero-post{color:#833222}
+@media(max-width:800px){
+ #screen-hero .hero-post{padding-inline:9px;font-size:clamp(12px,3vw,14px);gap:5px}
+}

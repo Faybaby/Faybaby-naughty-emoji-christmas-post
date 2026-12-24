@@ -68,7 +68,7 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 const {videos}=require('../src/watch-pilot.cjs');
-a.equal((sitemap.match(/<loc>/g)||[]).length,29);
+a.equal((sitemap.match(/<loc>/g)||[]).length,30);
 a.equal((sitemap.match(/<video:video>/g)||[]).length,2);
 for(const watch of videos){
  const watchHtml=fs.readFileSync('dist'+watch.path+'index.html','utf8');
@@ -241,7 +241,7 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 29 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 30 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
 
 // The same palette tokens serve the plain paper, printed text, and wax buttons.
 const daylight=fs.readFileSync('src/site-theme.css','utf8');

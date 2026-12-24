@@ -621,6 +621,23 @@
           }
         }
       ]
+    },
+    {
+      "path": "/emoji-connect/",
+      "topic": "anonymous one-to-one Christmas greetings",
+      "mappings": [
+        {
+          "query": "anonymous Christmas emoji greetings",
+          "intent": "exchange preset emoji and illustrated cards with a stranger",
+          "source": "proposed",
+          "component": "matching introduction",
+          "within": {
+            "start": "<div id=\"setup\">",
+            "end": "<fieldset>",
+            "answer": "Meet one stranger at a time. Swap emoji and Christmas cards, sealed with wax."
+          }
+        }
+      ]
     }
   ]
 }

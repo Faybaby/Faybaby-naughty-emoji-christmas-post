@@ -225,6 +225,7 @@
       let boxSession;
       const state = {
         role: 'mom',
+         flight:null,
         templateIdx: 0,
         emojis: [...ROLES.mom.templates[0].emojis],
         message: ROLES.mom.templates[0].message,
@@ -444,6 +445,16 @@
       // final colour is omitted when the card still uses the role's default.
       /* @embed optional-clue.js */
       const shareOpenings=['envelope','shuffle','ring','direct'];
+      const flightCities=/* @embed flightCities */[];
+      const flightPlaces=new Map(flightCities.map(c=>[c[0],c]));
+      const flightIcons=['💌','🤗','🎄','🎁','❤️','⭐','❄️','🦌'];
+      function cleanFlight(value){
+        if(!Array.isArray(value)||value.length!==3||value[0]===value[1]||!flightPlaces.has(value[0])||!flightPlaces.has(value[1])||!Number.isInteger(value[2])||value[2]<0||value[2]>=flightIcons.length)return null;
+        return [...value];
+      }
+      function reverseFlight(value){return cleanFlight(value)?[value[1],value[0],value[2]]:null;}
+
+
       // Existing flags (0–9) and field order stay unchanged for ordinary Christmas cards.
       const cardOccasions=['','thanks','new-year'];
       const normalizeOccasion=value=>cardOccasions.includes(value)?value:'';
@@ -469,18 +480,18 @@
         const role=Math.max(0,ROLE_KEYS.indexOf(obj.k));
         const signed=typeof obj.f==='string'&&obj.f!==ROLES[ROLE_KEYS[role]]?.defaultSign?obj.f:'';
         const fields=[2,role,flags,obj.deck??null,obj.postmark??0,obj.coverIndex??0,obj.e,obj.m,
-          obj.to||'',signed,obj.r||'',obj.v||0,obj.rich||null,obj.classic===true?classicInk(obj.classicColor):null,cleanCardClue(obj.clue)];
+          obj.to||'',signed,obj.r||'',obj.v||0,obj.rich||null,obj.classic===true?classicInk(obj.classicColor):null,cleanCardClue(obj.clue),cleanFlight(obj.flight)];
         while(fields.length>8&&['',0,null].includes(fields.at(-1)))fields.pop();
         return fields;
       }
       function expandCard(fields){
-        if(![2,3].includes(fields[0])||fields.length<8||fields.length>15)return null;
-        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor,clue]=fields;
+        if(![2,3].includes(fields[0])||fields.length<8||fields.length>16)return null;
+        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor,clue,flight]=fields;
         if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>3071)return null;
         return {k:ROLE_KEYS[role],wide:flags&32?!!(flags&1):undefined,auto:!!(flags&2),scratch:!!(flags&4),
           classic:!!(flags&8),voice:!!(flags&16),cardStyle:flags&64?'editorial':undefined,
           deck,postmark,coverIndex,e,m:fields[0]===3?(Number.isInteger(m)&&m>=0?sharePresets[m]:undefined):m,
-          to,f,r,v:v??0,rich:rich??undefined,classicColor,clue,opening:shareOpenings[(flags>>7)&3],...((flags&512)?{foldFormat:'portrait'}:{}),...(flags>>10?{occasion:cardOccasions[flags>>10]}:{})};
+          to,f,r,v:v??0,rich:rich??undefined,classicColor,clue,flight:cleanFlight(flight),opening:shareOpenings[(flags>>7)&3],...((flags&512)?{foldFormat:'portrait'}:{}),...(flags>>10?{occasion:cardOccasions[flags>>10]}:{})};
       }
       function encodePayload(obj) {
         const encoder=new TextEncoder(),fields=compactCard(obj);
@@ -519,7 +530,7 @@
           const coverIndex=checkedIndex(parsed.coverIndex,coverCount);
           const {occasion,...safeCard}=parsed;
           const selected=normalizeOccasion(occasion);
-          return {...safeCard,...(selected?{occasion:selected}:{}),k,postmark,coverIndex,clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
+          return {...safeCard,...(selected?{occasion:selected}:{}),k,postmark,coverIndex,flight:cleanFlight(parsed.flight),clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
             classicColor:parsed.classic===true?classicInk(parsed.classicColor):null,to:field('to',56),f:field('f',64)||ROLES[k].defaultSign,r:field('r',100)};
         } catch (e) {
           return null;
@@ -1522,13 +1533,13 @@ function renderResult(opening=false) {
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
-   opening:state.opening||'ring',...(state.occasion?{occasion:state.occasion}:{}),foldFormat:automaticFoldFormat(message),clue:state.clue,rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
+   opening:state.opening||'ring',...(state.occasion?{occasion:state.occasion}:{}),foldFormat:automaticFoldFormat(message),clue:state.clue,flight:cleanFlight(state.flight),rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
    e:[...state.emojis],m:message,
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
 }
 function getCurrentCardUrl(data){
- return 'https://animatedxmascards.com/c/#card='+encodePayload(data);
+ return (typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)?location.origin:'https://animatedxmascards.com')+'/c/#card='+encodePayload(data);
 }
 /* @embed share-opening.js */
 // Limit the transport, not the message. Over-budget messages are sent as files.
@@ -1567,7 +1578,12 @@ function downloadInteractiveCard(data,filename){
  setTimeout(()=>URL.revokeObjectURL(url),60000);
  return true;
 }
-function playRecipientOpening(data){
+ function playRecipientOpening(data){
+ const play=()=>playRecipientOpeningBase(data);
+ if(data.flight)return emojiFlight.arrive(data.flight,play);
+ play();
+ }
+ function playRecipientOpeningBase(data){
  const unwrap=()=>showScreen('unwrap');
  if(data.opening==='direct'||reduced.matches){showCover(unwrap,true,null,true);return}
  const mode=data.opening==='shuffle'?'accordion':data.opening==='ring'?'on':false;
@@ -2908,6 +2924,12 @@ editable.forEach((el,i)=>{
  el.onbeforeinput=e=>{if(snapshot&&!e.isComposing&&['insertParagraph','insertLineBreak'].includes(e.inputType)){e.preventDefault();if(i===1)document.execCommand('insertLineBreak');else el.blur()}}
 });
 /* @embed writing-desk.js */
+const flightTrigger=document.createElement('button');
+flightTrigger.type='button';flightTrigger.id='flight-trigger';
+flightTrigger.setAttribute('aria-haspopup','dialog');
+desk.append(flightTrigger);
+/* @embed emoji-globe.js */
+/* @embed emoji-flight.js */
 const directEmoji=resultEmojiDisplay;
 directEmoji.dataset.hint='Add emoji';
 directEmoji.onpaste=e=>{if(snapshot){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/[\r\n]+/g,' '))}};
@@ -2965,6 +2987,7 @@ function beginCard(recipientRole=null){
  draftFoil.checked=scratchMode;
  renderBuilder();
  paintDraft(values);
+ emojiFlight.refresh();
  showMakerStep();
  resultViewport.scrollTop=0;
  lift();
@@ -3066,7 +3089,7 @@ previousActions.remove();exportRow.remove();
 function receivedCardLink(data,path,hash,preview){
  // Forward an existing card intact, including its original framing and share art.
  if(!preview&&['/','/c/','/share/rabbit/'].includes(path)&&/^#card=[A-Za-z0-9_-]+$/.test(hash))
-  return 'https://animatedxmascards.com'+path+hash;
+  return (typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)?location.origin:'https://animatedxmascards.com')+path+hash;
  return getCurrentCardUrl(data);
 }
 const friendRow=byId('recipient-actions');
@@ -3211,8 +3234,12 @@ function syncFriendDock(preview){
         }
         if(snapshot)endCard(false);
         state.cameFromBuilder = false;
+        const reverse=reverseFlight(state.unwrapData?.flight);
         state.unwrapData = null;
         try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+        if(reverse){
+          showScreen('hero');beginCard('bestie');emojiFlight.start(reverse);return;
+        }
         openBlindBox(false,event);
       });
 
@@ -4028,7 +4055,23 @@ async function unfold(friend=false,prePicture=null){
 
 
 const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
-      const packed=hashMatch?.[1]||includedCard;
+      function postPreset(){
+        if(localFile||location.pathname!=='/c/')return;
+        const image=location.hash.match(/^#post=(\d{2,3})$/)?.[1];
+        if(!image)return;
+        const coverIndex=covers.indexOf('/art/'+image+'.webp');
+        if(coverIndex<0)return;
+        const deck=pairedIllustration(coverIndex);
+        const original=sceneNotes.get(deck)?.find(activeSceneWish);
+        if(!original)return;
+        const {message,emojis}=localNote(original);
+        if(window.parent!==window)btnRoastBack.addEventListener('click',e=>{
+          e.stopImmediatePropagation();window.parent.postMessage('emoji-post-reply',location.origin);
+        },true);
+        return encodePayload({deck,coverIndex,k:'bestie',auto:true,cardStyle:'editorial',opening:'direct',
+          m:message,e:fillCardEmojis(emojis,message),f:'💌',to:'🎄'});
+      }
+      const packed=hashMatch?.[1]||includedCard||postPreset();
       if(packed){
         const decoded=decodePayload(packed,localFile&&packed===includedCard&&!hashMatch);
         if(decoded){
@@ -4047,5 +4090,8 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
       }
 
       showScreen('hero');
+      if(!localFile&&location.pathname==='/'&&new URLSearchParams(location.search).get('flight')==='1'){
+        beginCard('bestie');emojiFlight.start(null);
+      }
     })();
   
