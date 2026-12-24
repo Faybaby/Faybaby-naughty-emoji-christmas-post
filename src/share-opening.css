@@ -202,3 +202,12 @@ html:has(#picture.creator-share[open]){overflow:hidden}
 #picture.creator-share #picture-heading:focus{outline:none;box-shadow:none}
 
 #share-opening .opening-fold-mode{grid-column:1/-1;margin:2px 0;color:#614927;font:600 .8rem/1.35 system-ui}
+
+/* Destination choice is in the first Share panel; the card and action tray stay unchanged. */
+#share-destination[hidden],#picture:not(.creator-share) #share-destination{display:none!important}
+#picture.creator-share #share-destination{margin:10px 0 3px;line-height:1.25}
+#share-destination small{display:block;margin:0 0 6px;color:#526454;font:650 12px system-ui}
+#share-destination>div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#picture.creator-share #share-destination :is(button,a){box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:44px;padding:7px 8px;border:1px solid #9fba9f;border-radius:10px;background:#fffaf0;color:#184639;text-decoration:none;text-align:center;font:700 14px/1.2 system-ui}
+#picture.creator-share #share-destination .destination-friend{background:#e6efdf;border-color:#73957b}
+#picture.creator-share #share-destination a{background:#fbefce;border-color:#bd995d;color:#6d4624}
