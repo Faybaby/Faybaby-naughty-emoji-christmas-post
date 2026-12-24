@@ -227,3 +227,5 @@ html[data-xmas-theme=day] .maker-post-bar strong{color:#24503e}
 #screen-result .result-format-row #layoutSwitch [aria-pressed=true]{background:#efd5a52b;color:#fff2d8}
 #screen-result .result-format-row #layoutSwitch button:not([aria-pressed=true]){color:#d2c6aa}
 #result-connect-entry{color:#efd5a5;font-weight:600;padding-right:11px}
+
+.card-path .path-prompt:not(:has(> :not([hidden]))){display:none!important}
