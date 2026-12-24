@@ -103,7 +103,7 @@ export function translateMessage(input){
  if(wish.test(text)){
   const body=text.replace(/^(?:我的|我)?(?:圣诞愿望|聖誕願望)(?:是|：|:)?(?:要|想要)?|^(?:my )?christmas wish(?: is|:)?|^dear santa[,: ]*|^クリスマスの願いは|^mi deseo navideño es/iu,'').trim();
   const result=translateGrammar(body,wishAllowed.filter(x=>!letters.includes(x)),extra);const prefix=['🎄','🙏','🎅','➡️','🎁','👉'],tail=['👈'];
-  return {...result,icons:[...prefix,...result.icons.slice(0,MAX_EMOJI-prefix.length-tail.length),...tail],matched:result.matched&&result.icons.length<=MAX_EMOJI-prefix.length-tail.length};
+  return {...result,icons:[...prefix,...result.icons.slice(0,MAX_EMOJI-prefix.length-tail.length),...tail],matched:result.matched&&result.icons.length<=MAX_EMOJI-prefix.length-tail.length,clipped:result.clipped||result.icons.length>MAX_EMOJI-prefix.length-tail.length};
  }
  return translateGrammar(text,wishAllowed.filter(x=>!letters.includes(x)),extra);
 }

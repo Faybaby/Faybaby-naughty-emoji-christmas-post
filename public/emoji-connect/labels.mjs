@@ -35,3 +35,8 @@ Object.assign(en,{typeMessage:'Type any language…',messageReview:'Review the e
 Object.assign(zh,{typeMessage:'输入任意语言…',messageReview:'确认表情，再寄出。',wishPartial:'部分词没有准确表情，请检查 ❓ 并补充。'});
 Object.assign(ja,{typeMessage:'好きな言語で入力…',messageReview:'絵文字を確認して送信。',wishPartial:'一部の単語に近い絵文字がありません。❓を確認してください。'});
 Object.assign(es,{typeMessage:'Escribe en cualquier idioma…',messageReview:'Revisa los emojis antes de enviarlos.',wishPartial:'Algunas palabras no tienen un emoji cercano. Revisa los ❓.'});
+
+Object.assign(en,{messageTooLong:'Too many emojis for one letter. Shorten the message or translate smaller parts.',wishPartial:'Some words have no close emoji. Each ❓ marks an unrecognized word or phrase.'});
+Object.assign(zh,{messageTooLong:'一封信最多 48 个表情，请把原文分成短句再转换。',wishPartial:'每个 ❓ 对应一个未识别的词组，可手动补充。'});
+Object.assign(ja,{messageTooLong:'一通は48絵文字まで。文章を短く分けてください。',wishPartial:'❓は認識できなかった語句です。'});
+Object.assign(es,{messageTooLong:'La carta admite hasta 48 emojis. Divide el texto en partes.',wishPartial:'Cada ❓ representa una palabra o frase que no se pudo reconocer.'});
