@@ -5,6 +5,28 @@ const makerGuide=createCardGuide(uiPhrase,[
  'Preview the opening, then copy the link into a chat. For a personal photo, share the PNG instead.'
 ]);
 let reviewed=false, handoff='';
+let postHandoff=null;
+const postChannel=typeof BroadcastChannel==='function'&&!localFile?new BroadcastChannel('xmas-post-handoff-v1'):null;
+function cardFingerprint(data){return JSON.stringify([data.coverIndex,data.m,data.e,data.to,data.f,data.classic])}
+function enterStranger(event){
+ if(localFile)return;
+ event.preventDefault();
+ if(snapshot&&!endCard(true))return;
+ const data=cardData(),id=Number(covers[data.coverIndex]?.match(/(\d+)\.webp$/)?.[1]);
+ if(!Number.isInteger(id)||id<1){showToast(uiPhrase('Choose an illustrated card first.'));return}
+ const nonce=crypto.randomUUID();
+ postHandoff={nonce,fingerprint:cardFingerprint(data)};
+ // Only illustration and emoji are carried over. Never retain names, raw note, photo or card URL in the handoff.
+ const q=new URLSearchParams({art:String(id),em:JSON.stringify(data.e.filter(x=>typeof x==='string'&&x.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(x)).slice(0,16)),ref:nonce});
+ window.open('/emoji-connect/#'+q.toString(),'_blank','noopener');
+}
+if(postChannel)postChannel.onmessage=event=>{
+ if(event.data?.type!=='sent'||!postHandoff||event.data.ref!==postHandoff.nonce)return;
+ if(cardFingerprint(cardData())===postHandoff.fingerprint&&!snapshot)completeHandoff('Card delivered to Emoji Post.');
+ postHandoff=null;
+};
+destinationStranger.onclick=enterStranger;
+flightTrigger.onclick=enterStranger;
 function resetMaker(){
  reviewed=false;
  handoff='';
@@ -47,7 +69,8 @@ function showMakerStep(){
   if(snapshot)options={prompt:'Tap the name, wish or signature. Choose Done to review.'};
   else if(handoff)options={complete:true,prompt:handoff,...continueAction()};
   else if(!reviewed)options={label:'Personalize this card',onAction:()=>btnResultCustomize.click()};
-  else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{prompt:'Send to:',label:'A friend',onAction:()=>imageButton.click(),secondaryLabel:'A stranger',secondaryHref:'/emoji-connect/'};
+  else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{prompt:'Card ready ✓',label:'A friend',onAction:()=>imageButton.click()};
+  if(!localFile)Object.assign(options,{secondaryLabel:'A stranger',secondaryHref:'/emoji-connect/',onSecondary:enterStranger});
   if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
   else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
  }else makerGuide.show(null);
@@ -106,8 +129,7 @@ function showShareChoices(){
  if(emailCard.hidden)emailCard.removeAttribute('href');
  else emailCard.href='mailto:?subject=Merry%20Christmas&body='+encodeURIComponent(url);
  emailCard.textContent=uiPhrase('Email card');
- shareNext.hidden=true;
- handoff='';
+ shareNext.hidden=!handoff;
  pictureCopyLink.hidden=fileOnly;
  if(fileOnly)shareSettings.prepend(saveCardFile);
  else pictureActions.append(saveCardFile);

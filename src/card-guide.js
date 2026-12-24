@@ -36,6 +36,7 @@ function createCardGuide(t, tips) {
   meter.setAttribute('aria-valuenow',String(step));
   meter.setAttribute('aria-valuetext',step+' / 3 · '+stage+(complete?' ✓':''));
   bar.dataset.step=String(step);
+  bar.classList.toggle('path-complete',complete);
   markers.forEach((marker,i)=>{
    const done=i+1<step||complete;
    marker.dataset.phase=done?'done':i+1===step?'active':'later';
@@ -98,6 +99,7 @@ function createCardGuide(t, tips) {
    prompt=options.prompt||'';label=options.label||'';
    secondaryLabel=options.secondaryLabel||'';secondaryHref=options.secondaryHref||'';
    action.onclick=options.onAction||null;
+   secondary.onclick=options.onSecondary||null;
    render();
    if(bar.parentNode!==parent||bar.nextSibling!==before)parent.insertBefore(bar,before);
   }

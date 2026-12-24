@@ -3,7 +3,7 @@ import {unicodeGroups,unicodeForms,isStandardEmoji} from './emoji-unicode.mjs';
 export {MAX_EMOJI};
 const humanBases=['🧑','👩','👨','👧','👦','👵','👴'];
 const tones=['🏻','🏼','🏽','🏾','🏿'];
-export const humanAvatars=['🧑🏽','👩🏻','👨🏿','👧🏾','👦🏼','👵🏿','👴🏽'];
+export const humanAvatars=['🧑🏽','👩🏻','👨🏿','👧🏾','👦🏻','👵🏼','👴🏽'];
 export const animals=[...humanBases,...humanBases.flatMap(h=>tones.map(t=>h+t)),'🐱','🐰','🐶','🦊','🐻','🐼','🐹','🦌','🎅','🎄','🧦','🍟','🐦'];
 const regions=new Set('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' '));
 const regionFlag=code=>regions.has(code)?String.fromCodePoint(...[...code].map(c=>0x1F1E6+c.charCodeAt(0)-65)):'🏳️';
@@ -14,6 +14,8 @@ const love=['❤️','💛','💚','💙','💜','💌','✨','🌟','🥰','�
 export const groupIcons=['🎄','❤️',...unicodeGroups.map(g=>g[0])];
 export const groups=[holiday,love,...unicodeGroups.map(g=>g[1])];
 export const cards=[127,131,134,115,108,114];
+export const allCards=[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,151,152,153,154,155,156,157,158,159,160];
+export const artUrl=id=>"/art/"+String(id).padStart(2,"0")+".webp";
 export const allowed=new Set([...groups.flat(),...unicodeForms,...wishAllowed]);
 export const isAcceptedEmoji=value=>allowed.has(value)||isStandardEmoji(value);
 export function nativeEmoji(text){

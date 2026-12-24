@@ -286,3 +286,34 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 .letter.mine .content{align-items:flex-end}
 .letter .bubble{width:fit-content;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .letter .receipt{font-size:11px;max-width:100%;line-height:1.3;text-wrap:balance}
+
+/* Match the right-side controls, without the browser's black select arrow. */
+#language{appearance:none;-webkit-appearance:none;min-width:60px;height:44px;padding:0 25px 0 11px;color:var(--gold);background-color:var(--panel);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23c8a76d' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+#language option{background:var(--panel);color:var(--ink)}
+#quit form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#quit form button{width:100%;min-width:0;min-height:46px;margin:0;padding:8px 12px;font-size:15px;line-height:1.2;border-radius:12px}
+#quit form button[value=cancel]{border:1px solid #a9987a;background:#f7efd9;box-shadow:0 2px 0 #c0ad88;color:#184639}
+#quit form button:focus-visible{outline:0;box-shadow:inset 0 0 0 2px #71998c,0 2px 0 #b3a080}
+#quit .primary{width:100%;outline:none}
+#handoff-card{display:grid;grid-template-columns:54px minmax(0,1fr) 36px;align-items:center;text-align:left;gap:10px;background:#fff9eb;border:1px solid #d9c9a6;padding:9px;border-radius:10px;margin-top:14px}
+#handoff-art{width:54px;aspect-ratio:3/4;object-fit:cover;border-radius:5px}
+#handoff-card strong{font-size:14px}
+#handoff-card p{font-size:20px;margin:3px 0;overflow-wrap:anywhere}
+#handoff-card small{color:#526153;font-size:11px;display:block;line-height:1.35}
+#handoff-remove{height:36px;width:36px;font-size:23px;color:#765a38}
+.print-card .card-emoji{font-size:22px;max-width:180px;overflow-wrap:anywhere;line-height:1.3;text-align:center}
+@media(max-width:480px){#language{height:39px;min-width:55px;padding-left:8px;padding-right:21px;background-position:right 7px center}}
+/* Night-only paper treatment; the existing daytime paper is unchanged. */
+:root:not([data-xmas-theme=day]) .paper{color:#fff3dc;background:linear-gradient(143deg,#204b40,#13382f) padding-box,var(--stripe) border-box}
+:root:not([data-xmas-theme=day]) .paper>small{color:#e7c78b}
+:root:not([data-xmas-theme=day]) .paper p,:root:not([data-xmas-theme=day]) .paper #selected-character,:root:not([data-xmas-theme=day]) .paper .country-auto{color:#e2ded1}
+:root:not([data-xmas-theme=day]) .postmark{color:#e8c98c90}
+:root:not([data-xmas-theme=day]) .paper #country-hide{color:#f1dfb7;border-color:#d0b07766}
+:root:not([data-xmas-theme=day]) .paper .friend{border-color:#e7c78b60;color:#f3ce8f}
+:root:not([data-xmas-theme=day]) #quit{background:linear-gradient(145deg,#204b40,#14382f);color:#fff3dc;border-color:#bba26c}
+:root:not([data-xmas-theme=day]) #quit p{color:#e2ded1}
+:root:not([data-xmas-theme=day]) #quit button[value=cancel]{background:#224d41;color:#fff3dc;border-color:#d0b07780;box-shadow:0 2px 0 #0a2821}
+:root:not([data-xmas-theme=day]) #handoff-card{background:#17392f;color:#fff3dc;border-color:#e7c78b60}
+:root:not([data-xmas-theme=day]) #handoff-card small,:root:not([data-xmas-theme=day]) #handoff-remove{color:#e7c78b}
+
+#handoff-retry{min-height:44px;background:var(--panel);color:var(--gold);font-weight:650;border-bottom:1px solid var(--rule);border-radius:0}

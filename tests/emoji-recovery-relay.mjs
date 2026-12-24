@@ -13,8 +13,8 @@ try{
  const [,receipt]=await post('poll',{token:a.token});assert.equal(receipt.events[0].type,'open');
  assert.equal((await post('sticker',{token:b.token,id:letter.letter.id,value:'🎄'}))[0],200);
  const [,sticker]=await post('poll',{token:a.token});assert.equal(sticker.events[0].value,'🎄');
- const [card,cl]=await post('send',{token:b.token,kind:'card',value:127});assert.equal(card,200);
- const [,got]=await post('poll',{token:a.token});assert.equal(got.events[0].value,127);
+ const [card,cl]=await post('send',{token:b.token,kind:'card',value:2,em:['🎄','💌','✨']});assert.equal(card,200);
+ const [,got]=await post('poll',{token:a.token});assert.equal(got.events[0].value,2);assert.deepEqual(got.events[0].em,['🎄','💌','✨']);
  assert.equal((await post('open',{token:a.token,id:cl.letter.id}))[0],200);
  assert.equal((await post('leave',{token:b.token}))[0],200);const [,ended]=await post('poll',{token:a.token});assert.equal(ended.events.at(-1).type,'left');
  assert.equal((await post('send',{token:b.token,kind:'card',value:127}))[0],404);

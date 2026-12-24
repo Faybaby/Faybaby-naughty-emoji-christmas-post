@@ -163,3 +163,6 @@ html body.card-result-stage #screen-result>.result-toolbar:has(.card-path){
 .card-path .path-stranger:hover,.card-path .path-stranger:focus-visible{text-decoration:underline;text-underline-offset:4px}
 .card-path .path-stranger::before{content:'';height:14px;width:1px;margin-right:10px;background:color-mix(in srgb,var(--route-muted) 45%,transparent)}
 @media(max-width:430px){.card-path.path-destinations .path-prompt{gap:4px 7px;font-size:12px}.card-path .path-stranger{font-size:12px}.card-path .path-stranger::before{margin-right:7px}}
+
+.card-path.path-complete .path-steps [data-phase=done] b{background:var(--route-accent);color:var(--route-paper);border-color:var(--route-accent)}
+.card-path.path-destinations .path-prompt{flex-wrap:wrap}

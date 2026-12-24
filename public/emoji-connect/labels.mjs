@@ -49,3 +49,10 @@ Object.assign(en,{autoRevealed:'↪ Auto-revealed',tapCard:'Tap to open card'});
 Object.assign(zh,{autoRevealed:'↪ 自动展开',tapCard:'点击打开贺卡'});
 Object.assign(ja,{autoRevealed:'↪ 自動で表示',tapCard:'カードを開く'});
 Object.assign(es,{autoRevealed:'↪ Revelado auto.',tapCard:'Abrir tarjeta'});
+
+Object.assign(en,{yourCard:'Your card',findAndSend:'Find a match & send →',handoffPrivacy:'Only this artwork and emoji will be sent.',handoffFailed:'Card not sent. Your original card is still in the maker.'});
+Object.assign(zh,{yourCard:'你刚制作的贺卡',findAndSend:'匹配并寄出贺卡 →',handoffPrivacy:'只寄出插画和 Emoji。私人文字及照片保留在原处。',handoffFailed:'未寄出，原贺卡仍保留在制作页。'});
+Object.assign(ja,{yourCard:'あなたのカード',findAndSend:'相手を探して送る →',handoffPrivacy:'イラストと絵文字だけを送ります。',handoffFailed:'未送信です。元のカードは作成ページに残っています。'});
+Object.assign(es,{yourCard:'Tu tarjeta',findAndSend:'Buscar y enviar →',handoffPrivacy:'Solo se enviarán esta ilustración y sus emojis.',handoffFailed:'No se envió. Tu tarjeta original sigue en el editor.'});
+
+Object.assign(en,{retryCard:'Retry sending your card'});Object.assign(zh,{retryCard:'重试寄出贺卡'});Object.assign(ja,{retryCard:'カード送信を再試行'});Object.assign(es,{retryCard:'Reintentar envío'});

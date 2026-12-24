@@ -1618,10 +1618,10 @@ destinationStranger.href='/emoji-connect/';destinationStranger.target='_blank';d
 destinationRow.append(destinationFriend,destinationStranger);shareDestination.append(destinationHeading,destinationRow);
 pictureHeading.after(shareDestination);
 const destinationWords={
- en:['For whom?','A friend','A stranger →','Emoji and preset cards only; your private note stays here.'],
- zh:['寄给谁？','寄给好友','寄给陌生人 →','仅寄出 Emoji 或预设贺卡，私人信件保留在这里。'],
- ja:['誰に送る？','友達に送る','知らない人に送る →','絵文字と定型カードのみ。私信はここに残ります。'],
- es:['¿Para quién?','Un amigo','Un desconocido →','Solo emojis y tarjetas predefinidas. Tu mensaje privado se queda aquí.']
+ en:['For whom?','A friend','A stranger →','Send this illustration and its emoji. Your private note stays here.'],
+ zh:['寄给谁？','寄给好友','寄给陌生人 →','寄出这张插画和 Emoji，私人文字保留在这里。'],
+ ja:['誰に送る？','友達に送る','知らない人に送る →','このイラストと絵文字を送ります。私信はここに残ります。'],
+ es:['¿Para quién?','Un amigo','Un desconocido →','Envía esta ilustración y sus emojis. Tu mensaje privado se queda aquí.']
 };
 function describeDestinations(){
  const w=destinationWords[activeLanguage]||destinationWords.en;
@@ -4082,14 +4082,17 @@ async function unfold(friend=false,prePicture=null){
 const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
       function postPreset(){
         if(localFile||location.pathname!=='/c/')return;
-        const image=location.hash.match(/^#post=(\d{2,3})$/)?.[1];
+        const postParams=new URLSearchParams(location.hash.slice(1));
+        const image=postParams.get('post')?.padStart(2,'0');
         if(!image)return;
         const coverIndex=covers.indexOf('/art/'+image+'.webp');
         if(coverIndex<0)return;
         const deck=pairedIllustration(coverIndex);
         const original=sceneNotes.get(deck)?.find(activeSceneWish);
-        if(!original)return;
-        const {message,emojis}=localNote(original);
+        let {message,emojis}=original?localNote(original):{message:'Merry Christmas!',emojis:['🎄','✨','🎁','❤️','💌']};
+        try{const icons=JSON.parse(postParams.get('em')||'null');
+          if(Array.isArray(icons)&&icons.length&&icons.length<=MAX_CARD_EMOJI&&icons.every(x=>typeof x==='string'&&x.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(x))){message=icons.join(' ');emojis=icons;}
+        }catch{}
         if(window.parent!==window)btnRoastBack.addEventListener('click',e=>{
           e.stopImmediatePropagation();window.parent.postMessage('emoji-post-reply',location.origin);
         },true);

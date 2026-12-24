@@ -3,7 +3,7 @@ import {randomBytes} from 'node:crypto';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {animals,flags,cards,allowed,MAX_EMOJI,isAcceptedEmoji} from '../public/emoji-connect/catalog.mjs';
+import {animals,flags,allCards,allowed,MAX_EMOJI,isAcceptedEmoji} from '../public/emoji-connect/catalog.mjs';
 import {validBrandRuns} from '../public/emoji-connect/wish.mjs';
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 export function createRelay({idleMs=15*60*1000, maxSessions=200}={}){
@@ -49,8 +49,9 @@ export function createRelay({idleMs=15*60*1000, maxSessions=200}={}){
    if(now()-p.lastSend<700)return reply(res,429,{error:'slow down'});
    const m={type:'letter',id:id(),kind:b.kind,huge:b.huge===true};
    if(b.kind==='emoji'&&Array.isArray(b.value)&&b.value.length>=1&&b.value.length<=MAX_EMOJI&&b.value.every(x=>isAcceptedEmoji(x))&&validBrandRuns(b.value))m.value=b.value;
-   else if(b.kind==='card'&&cards.includes(b.value))m.value=b.value;
+   else if(b.kind==='card'&&allCards.includes(b.value))m.value=b.value;
    else return reply(res,400,{error:'unsupported content'});
+   if(b.em!==undefined){if(b.kind!=='card'||!Array.isArray(b.em)||!b.em.length||b.em.length>16||!b.em.every(isAcceptedEmoji)||!validBrandRuns(b.em))return reply(res,400,{error:'unsupported emoji'});m.em=b.em}
    p.lastSend=now();p.lastActivity=now();p.messages.set(m.id,{direction:'out'});
    q.messages.set(m.id,{direction:'in'});
    for(const a of [p,q])if(a.messages.size>200)a.messages.delete(a.messages.keys().next().value);

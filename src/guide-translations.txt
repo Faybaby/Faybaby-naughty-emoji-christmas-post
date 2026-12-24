@@ -161,3 +161,7 @@ Letter to Santa|写给圣诞老人的信|サンタさんへの手紙|Carta a Pap
 Send to:|寄给：|送る相手：|Enviar a:
 A friend|好友|友達|Un amigo
 A stranger|陌生人|知らない人|Un desconocido
+
+Card ready ✓|贺卡已制作 ✓|カード完成 ✓|Tarjeta lista ✓
+Card delivered to Emoji Post.|贺卡已寄往全球邮局。|絵文字ポストへ送信しました。|Tarjeta entregada a Correo emoji.
+Choose an illustrated card first.|请先选一张插画贺卡。|イラストカードを選んでください。|Elige primero una tarjeta ilustrada.
