@@ -40,3 +40,5 @@ Object.assign(en,{messageTooLong:'Too many emojis for one letter. Shorten the me
 Object.assign(zh,{messageTooLong:'一封信最多 48 个表情，请把原文分成短句再转换。',wishPartial:'每个 ❓ 对应一个未识别的词组，可手动补充。'});
 Object.assign(ja,{messageTooLong:'一通は48絵文字まで。文章を短く分けてください。',wishPartial:'❓は認識できなかった語句です。'});
 Object.assign(es,{messageTooLong:'La carta admite hasta 48 emojis. Divide el texto en partes.',wishPartial:'Cada ❓ representa una palabra o frase que no se pudo reconocer.'});
+
+Object.assign(en,{moreEmoji:'More emoji ↓'});Object.assign(zh,{moreEmoji:'更多表情 ↓'});Object.assign(ja,{moreEmoji:'もっと表示 ↓'});Object.assign(es,{moreEmoji:'Más emojis ↓'});

@@ -1,3 +1,4 @@
+import {isStandardEmoji} from './emoji-unicode.mjs';
 // A local, ordered multilingual emoji grammar; no network, language detection,
 // invented narrative or arbitrary text transport. Longer phrases beat words.
 const entries=[];
@@ -237,7 +238,7 @@ export function translateGrammar(input,allowed,extra=[]){
   const v=m[0];let icons=/^[0-9]+$/.test(v)?[...v].map(n=>numberIcons[+n]):/[?!？！]/u.test(v)&&/[?？]/u.test(v)&&/[!！]/u.test(v)?['⁉️']:/[?？]/u.test(v)?['❓']:v.length>1?['‼️']:['❗'];
   found.push({start:m.index,end:m.index+v.length,icons});
  }
- if(typeof Intl.Segmenter==='function')for(const s of new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text))if(allowed.includes(s.segment)&&/\p{Extended_Pictographic}|\u20e3/u.test(s.segment))found.push({start:s.index,end:s.index+s.segment.length,icons:[s.segment]});
+ if(typeof Intl.Segmenter==='function')for(const s of new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text))if((allowed.includes(s.segment)||isStandardEmoji(s.segment))&&/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(s.segment))found.push({start:s.index,end:s.index+s.segment.length,icons:[s.segment]});
  found.sort((a,b)=>a.start-b.start||b.end-a.end);
  const icons=[],unknown=[];let pos=0;
  const gap=(a,b)=>{const value=text.slice(a,b).trim();if(!value)return;const pieces=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'word'}).segment(value)].filter(x=>x.isWordLike).map(x=>x.segment):value.split(/\s+/u);for(const piece of pieces){if(piece&&!neutral.test(piece)){unknown.push(piece);icons.push('❓')}}};

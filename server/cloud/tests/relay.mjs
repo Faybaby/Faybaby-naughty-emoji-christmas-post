@@ -25,6 +25,8 @@ assert.equal((await post('sticker',{token:b,id:msg.id,value:'🎄'})).status,400
 assert.equal((await post('open',{token:b,id:msg.id})).status,200);
 assert.equal((await post('sticker',{token:b,id:msg.id,value:'🎄'})).status,200);
 const receipt=(await post('poll',{token:a})).data.events;assert(receipt.some(e=>e.type==='open'));assert(receipt.some(e=>e.type==='sticker'));
+await new Promise(r=>setTimeout(r,760));
+const native=await post('send',{token:a,kind:'emoji',value:['🦄','🪼','🧑🏽‍🎄','🇨🇳','🧑‍🚀']});assert.equal(native.status,200);assert.equal((await post('send',{token:a,kind:'emoji',value:['text']})).status,400);
 const ca=await post('send',{token:b,kind:'card',value:127});assert.equal(ca.status,200);assert.equal((await post('poll',{token:a})).data.events.find(e=>e.type==='letter').value,127);
 assert.equal((await post('send',{token:b,kind:'card',value:999})).status,400);
 assert.equal((await post('poll',{token:a},'https://untrusted.example')).status,403);

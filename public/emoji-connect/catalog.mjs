@@ -1,4 +1,5 @@
 import {wishAllowed,MAX_EMOJI} from './wish.mjs';
+import {unicodeGroups,unicodeForms,isStandardEmoji} from './emoji-unicode.mjs';
 export {MAX_EMOJI};
 export const humanAvatars=['🧑','👩','👨','👧','👦','👵','👴'];
 export const animals=[...humanAvatars,'🐱','🐰','🐶','🦊','🐻','🐼','🐹','🦌','🎅','🎄','🧦','🍟','🐦'];
@@ -6,8 +7,17 @@ const regions=new Set('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD 
 const regionFlag=code=>regions.has(code)?String.fromCodePoint(...[...code].map(c=>0x1F1E6+c.charCodeAt(0)-65)):'🏳️';
 export {regionFlag};
 export const flags=['','🏳️',...[...regions].map(regionFlag)];
-export const groups=[['🎄','🎅','🎁','❄️','☃️','🦌','🧦','🔔','⭐','🕯️','🛷','🍪'],['❤️','💛','💚','💙','💜','💌','✨','🌟','🥰','🤗','💖','🫶'],['🐱','🐰','🐶','🐻','🦊','🐼','🐹','🐧','🦉','🦌','🐨','🐥'],['😀','😂','🥹','😊','😉','😎','😍','🥳','🤩','🙌','👏','👋'],['❗','❓','‼️','⁉️','❕','❔','💢','💥','✅','❌','🚫','💯']];
+const holiday=['🎄','🎅','🎁','❄️','☃️','🦌','🧦','🔔','⭐','🕯️','🛷','🍪'];
+const love=['❤️','💛','💚','💙','💜','💌','✨','🌟','🥰','🤗','💖','🫶'];
+export const groupIcons=['🎄','❤️',...unicodeGroups.map(g=>g[0])];
+export const groups=[holiday,love,...unicodeGroups.map(g=>g[1])];
 export const cards=[127,131,134,115,108,114];
-groups.push(['🧸','🙏','➡️','📦','👉','👈','🐻','🎮','🏔️','🎿','⛄','🎒','✈️','👨‍👩‍👧‍👦','🍗','🍽️','🍪','🥂','🏠','🤗','💤','🎀','🥺','🍟','🥕','🦴','🐦','💨','🌊','🐾','🪽','🧂','🧼','🫧','🥛']);
-export const allowed=new Set([...groups.flat(),...wishAllowed]);
+export const allowed=new Set([...groups.flat(),...unicodeForms,...wishAllowed]);
+export const isAcceptedEmoji=value=>allowed.has(value)||isStandardEmoji(value);
+export function nativeEmoji(text){
+ const clean=String(text??'').trim();if(!clean)return [];
+ const segments=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(clean)].map(x=>x.segment):Array.from(clean);
+ const parts=segments.filter(p=>!/^\s+$/u.test(p));
+ return parts.length&&parts.every(isAcceptedEmoji)?parts:null;
+}
 export const cities=[['New York',40.71,-74.01],['London',51.51,-0.13],['Toronto',43.65,-79.38],['Vancouver',49.28,-123.12],['Los Angeles',34.05,-118.24],['Tokyo',35.68,139.69],['Shanghai',31.23,121.47],['Beijing',39.90,116.41],['Sydney',-33.87,151.21],['Paris',48.86,2.35],['Madrid',40.42,-3.70],['Singapore',1.35,103.82],['Berlin',52.52,13.41],['Mexico City',19.43,-99.13],['São Paulo',-23.55,-46.63],['Mumbai',19.08,72.88],['Seoul',37.57,126.98],['Cape Town',-33.92,18.42],['Hong Kong',22.32,114.17],['Changsha',28.23,112.94]];

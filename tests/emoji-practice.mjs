@@ -1,19 +1,20 @@
 import assert from 'node:assert/strict';
 import {helpers,helperNames,pickHelper,response,shouldSurprise,missions} from '../public/emoji-connect/practice.mjs';
-assert.equal(helpers.length,7);
-assert.equal(shouldSurprise(()=>0.099999),true);assert.equal(shouldSurprise(()=>0.1),false);assert.equal(shouldSurprise(()=>0.999),false);
-assert.deepEqual(helpers.map(h=>h.key),['santa','tree','reindeer','dog','sock','fries','gull']);
+import {personaQA,classify} from '../public/emoji-connect/persona-qa.mjs';
+assert.equal(helpers.length,7);assert(shouldSurprise(()=>.09));assert(!shouldSurprise(()=>.1));
 for(const h of helpers){
+ assert(Object.keys(personaQA[h.key]).length>=12);
+ assert.equal(new Set(h.cards).size,3);
  for(const names of Object.values(helperNames))assert(names[h.key]);
- assert(new Set(h.cards).size>=3);
- assert.equal(response(h,4,'emoji',['🎄']).kind,'card');
- const complete=response(h,1,'emoji',[missions[h.key].targets[0]]);assert.equal(complete.goal,true);assert(h.cards.includes(complete.bonus));
- if(!missions[h.key].targets.includes('❤️'))assert.deepEqual(response(h,1,'emoji',['❤️']).value,h.heart);
- assert.deepEqual(response(h,2,'emoji',['🍪']).value,h.food);
+ const context={};
+ const sequence=Array.from({length:4},(_,i)=>response(h,i+1,'emoji',['🍟'],context).value.join(' '));
+ assert(new Set(sequence).size>=3,h.key);
+ assert(sequence.every((x,i)=>i===0||x!==sequence[i-1]),h.key);
+ assert(response(h,1,'emoji',[missions[h.key].targets[0]],{}).goal);
+ assert.equal(response(h,2,'card',127,{}).kind,'card');
  assert.notEqual(pickHelper(()=>0,h.key).key,h.key);
 }
-assert.notDeepEqual(helpers[0].hello,helpers[1].hello);
-assert.deepEqual(helpers[4].hello,['🧦','💨','🤢','😂']);
-assert.deepEqual(response(helpers[5],1,'emoji',['🐦']).value,['🍟','😱','🐦','💨']);
-assert.deepEqual(response(helpers[6],1,'emoji',['🍟']).value,['🐦','💨','🍟','😋','‼️']);
-console.log('PASS seven distinct automated character personas, themed card rotation, heart/food reactions and no immediate repeat.');
+const sock=helpers.find(h=>h.key==='sock');
+assert.equal(classify(sock,['🧼']),'clean');assert.equal(classify(sock,['🤢']),'stink');
+assert.notDeepEqual(response(sock,1,'emoji',['🧼'],{}).value,response(sock,1,'emoji',['🍟'],{}).value);
+console.log('PASS 7 differentiated Q&A libraries, repeat-aware replies, role goals and card exchange.');

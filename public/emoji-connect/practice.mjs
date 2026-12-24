@@ -1,3 +1,4 @@
+import {answer} from './persona-qa.mjs';
 // Local-only automatic holiday characters. They are always identified as
 // practice helpers and never join the real-person relay or use private drafts.
 export const helpers=[
@@ -29,17 +30,13 @@ export const missions={
  fries:{asks:['🍟','🐦','😱','❗'],targets:['❤️','🫶','🚫'],success:['🍟','🫶','✨','✅']},
  gull:{asks:['🐦','👀','🍟','❓'],targets:['🍟'],success:['🐦','💨','🍟','😋','‼️']}
 };
-export function response(helper,turn,kind,value){
+export function response(helper,turn,kind,value,context={}){
  const mission=missions[helper.key];
- if(kind==='emoji'&&Array.isArray(value)&&value.some(e=>mission.targets.includes(e))){
-  return {kind:'emoji',value:mission.success,goal:true,bonus:helper.cards[(turn+1)%helper.cards.length]};
+ if(kind==='card')return {kind:'card',value:helper.cards[turn%helper.cards.length]};
+ if(Array.isArray(value)&&!context.goal&&value.some(e=>mission.targets.includes(e))){
+  context.goal=true;
+  const r=answer(helper,turn,value,context);
+  return {...r,goal:true,bonus:helper.cards[(turn+1)%helper.cards.length]};
  }
- if(kind==='card'||turn%4===0)return {kind:'card',value:helper.cards[(Math.floor(turn/3)+helper.cards.length-1)%helper.cards.length]};
- if(Array.isArray(value)){
-  if(helper.key==='fries'&&value.some(e=>['🐦','🪽'].includes(e)))return {kind:'emoji',value:['🍟','😱','🐦','💨']};
-  if(helper.key==='gull'&&value.includes('🍟'))return {kind:'emoji',value:['🐦','💨','🍟','😋']};
-  if(value.some(e=>['❤️','💖','💛','💕','🫶','🤗','💌'].includes(e)))return {kind:'emoji',value:helper.heart};
-  if(value.some(e=>['🍪','🥛','🥕','🦴','🍗','🍟'].includes(e)))return {kind:'emoji',value:helper.food};
- }
- return {kind:'emoji',value:turn%3===2?mission.asks:helper.replies[(turn-1)%helper.replies.length],huge:helper.key==='sock'&&turn%2===0};
+ return answer(helper,turn,value,context);
 }
