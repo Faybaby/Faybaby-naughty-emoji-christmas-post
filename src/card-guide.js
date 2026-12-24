@@ -9,12 +9,13 @@ function createCardGuide(t, tips) {
     <span><b></b><span></span></span>
    </div>
    <button type="button" class="path-help" aria-haspopup="dialog"><span aria-hidden="true">?</span></button>
-  </div><div class="path-prompt"><span></span><button type="button" hidden></button></div>`;
+  </div><div class="path-prompt"><span></span><button type="button" hidden></button><a class="path-stranger" target="_blank" rel="noopener" hidden></a></div>`;
  const meter=bar.querySelector('.path-steps');
  const markers=[...meter.querySelectorAll(':scope > span')];
  const help=bar.querySelector('.path-help');
  const hint=bar.querySelector('.path-prompt span');
  const action=bar.querySelector('.path-prompt button');
+ const secondary=bar.querySelector('.path-stranger');
  const labels=['Choose','Write','Share'];
  const preferences='xmas-card-feedback-v1';
  const settings={effects:true,buttons:true,art:true,fields:true,subtle:false};
@@ -28,7 +29,7 @@ function createCardGuide(t, tips) {
   root.toggleAttribute('data-soft-effects',settings.subtle);
  }
  syncEffects();
- let step=1,complete=false,prompt='',label='';
+ let step=1,complete=false,prompt='',label='',secondaryLabel='',secondaryHref='';
  function render(){
   const stage=t(labels[step-1]);
   meter.setAttribute('aria-label',t('Card progress'));
@@ -47,6 +48,10 @@ function createCardGuide(t, tips) {
   hint.hidden=!prompt;
   action.hidden=!label;
   action.textContent=label?t(label)+' →':'';
+  secondary.hidden=!secondaryLabel||!secondaryHref;
+  secondary.textContent=secondaryLabel?t(secondaryLabel)+' →':'';
+  if(secondaryHref)secondary.href=secondaryHref;else secondary.removeAttribute('href');
+  bar.classList.toggle('path-destinations',!secondary.hidden);
  }
  help.onclick=()=>{
   const dialog=document.createElement('dialog');
@@ -91,6 +96,7 @@ function createCardGuide(t, tips) {
    if(!parent){bar.remove();return}
    step=n;complete=!!options.complete;
    prompt=options.prompt||'';label=options.label||'';
+   secondaryLabel=options.secondaryLabel||'';secondaryHref=options.secondaryHref||'';
    action.onclick=options.onAction||null;
    render();
    if(bar.parentNode!==parent||bar.nextSibling!==before)parent.insertBefore(bar,before);

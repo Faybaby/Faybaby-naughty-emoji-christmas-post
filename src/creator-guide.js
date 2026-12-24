@@ -47,7 +47,7 @@ function showMakerStep(){
   if(snapshot)options={prompt:'Tap the name, wish or signature. Choose Done to review.'};
   else if(handoff)options={complete:true,prompt:handoff,...continueAction()};
   else if(!reviewed)options={label:'Personalize this card',onAction:()=>btnResultCustomize.click()};
-  else options={prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()};
+  else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{prompt:'Send to:',label:'A friend',onAction:()=>imageButton.click(),secondaryLabel:'A stranger',secondaryHref:'/emoji-connect/'};
   if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
   else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
  }else makerGuide.show(null);

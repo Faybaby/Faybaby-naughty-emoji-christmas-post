@@ -157,3 +157,7 @@ Christmas Thank You Cards|圣诞感谢卡|クリスマスのお礼状|Tarjetas d
 Animated New Year Cards|新年动画贺卡|動く年賀状|Tarjetas animadas de Año Nuevo
 Christmas Card to Myself|写给自己的圣诞卡|自分へのクリスマスカード|Una tarjeta de Navidad para mí
 Letter to Santa|写给圣诞老人的信|サンタさんへの手紙|Carta a Papá Noel
+
+Send to:|寄给：|送る相手：|Enviar a:
+A friend|好友|友達|Un amigo
+A stranger|陌生人|知らない人|Un desconocido
