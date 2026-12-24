@@ -559,7 +559,7 @@ for(const page of [html,offline]){
  a.equal(revealed,undefined);a.equal(sounds,1);
  a(page.includes('if(friend&&state.cameFromBuilder&&data.scratch!==true)revealSecretGlyphs();'));
  a(page.includes('else mountFolioFoil();'));
- a(page.includes("target.open&&!target.matches('#picture.creator-share')"));
+ a(page.includes("target.open&&!target.matches('#picture.creator-share,#maker-post-view')"));
  a(page.includes("if(wide||matchMedia('(prefers-reduced-motion:reduce)').matches)return;"));
  a(page.includes('#screen-unwrap.friend-preview[data-no-foil]'));
  a(page.includes("data.foldFormat==='portrait'?'Full portrait fold':'Original fold'"));
