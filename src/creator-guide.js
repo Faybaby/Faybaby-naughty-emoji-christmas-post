@@ -18,15 +18,67 @@ function enterStranger(event){
  postHandoff={nonce,fingerprint:cardFingerprint(data)};
  // Only illustration and emoji are carried over. Never retain names, raw note, photo or card URL in the handoff.
  const q=new URLSearchParams({art:String(id),em:JSON.stringify(data.e.filter(x=>typeof x==='string'&&x.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(x)).slice(0,16)),ref:nonce});
- window.open('/emoji-connect/#'+q.toString(),'_blank','noopener');
+ openPostView('/emoji-connect/#'+q.toString());
+
 }
-if(postChannel)postChannel.onmessage=event=>{
- if(event.data?.type!=='sent'||!postHandoff||event.data.ref!==postHandoff.nonce)return;
+function receivePostReceipt(data){
+ if(data?.type!=='sent'||!postHandoff||data.ref!==postHandoff.nonce)return;
  if(cardFingerprint(cardData())===postHandoff.fingerprint&&!snapshot)completeHandoff('Card delivered to Emoji Post.');
  postHandoff=null;
-};
-destinationStranger.onclick=enterStranger;
+}
+if(postChannel)postChannel.onmessage=event=>receivePostReceipt(event.data);
+const postView=document.createElement('dialog');
+postView.id='maker-post-view';
+postView.setAttribute('aria-label','Emoji Post');
+const postViewBar=document.createElement('div');postViewBar.className='maker-post-bar';
+const postBack=document.createElement('button');postBack.type='button';postBack.className='maker-post-back';
+const postViewTitle=document.createElement('strong');postViewTitle.textContent='Emoji Post';
+postViewBar.append(postBack,postViewTitle);postView.append(postViewBar);document.body.append(postView);
+let postFrame=null,postReady=false,postTrigger=null;
+function refreshPostBack(){postBack.textContent='← '+uiPhrase('Back to my card')}
+refreshPostBack();document.addEventListener('xmas-language-change',refreshPostBack);
+function closePostView(){
+ if(!postView.open)return;
+ postView.close();
+}
+function requestPostBack(){
+ if(!postReady||!postFrame?.contentWindow){closePostView();return}
+ postFrame.contentWindow.postMessage({type:'xmas-maker-return'},location.origin);
+}
+postBack.onclick=requestPostBack;
+postView.addEventListener('cancel',event=>{event.preventDefault();requestPostBack()});
+postView.addEventListener('close',()=>{
+ postFrame?.remove();postFrame=null;postReady=false;
+ if(postTrigger?.isConnected)postTrigger.focus({preventScroll:true});
+ postTrigger=null;
+});
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||!postFrame||event.source!==postFrame.contentWindow)return;
+ if(event.data?.type==='xmas-post-ready')postReady=true;
+ else if(event.data?.type==='xmas-post-returned')closePostView();
+ else receivePostReceipt(event.data);
+});
+function openPostView(url){
+ if(postView.open)return;
+ postTrigger=document.activeElement;
+ if(popup.open)popup.close();
+ postFrame=document.createElement('iframe');postFrame.title='Emoji Post';postFrame.referrerPolicy='no-referrer';
+ postReady=false;postFrame.src=url;
+ postView.append(postFrame);refreshPostBack();postView.showModal();postBack.focus({preventScroll:true});
+}
+
 flightTrigger.onclick=enterStranger;
+// Keep layout controls and the one global entry together above the card; no additional toolbar row.
+const formatRow=document.createElement('div');formatRow.className='result-format-row';
+switcher.before(formatRow);formatRow.append(switcher);
+const resultPostEntry=document.createElement('a');resultPostEntry.id='result-connect-entry';
+resultPostEntry.href='/emoji-connect/';
+resultPostEntry.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></svg><span></span>';
+function updateResultPost(){resultPostEntry.lastElementChild.textContent=uiPhrase('Connect with the world');resultPostEntry.setAttribute('aria-label',uiPhrase('Connect with the world'))}
+updateResultPost();document.addEventListener('xmas-language-change',updateResultPost);
+resultPostEntry.onclick=enterStranger;
+if(!localFile)formatRow.append(resultPostEntry);
+else formatRow.classList.add('local-format');
 function resetMaker(){
  reviewed=false;
  handoff='';
@@ -69,8 +121,7 @@ function showMakerStep(){
   if(snapshot)options={prompt:'Tap the name, wish or signature. Choose Done to review.'};
   else if(handoff)options={complete:true,prompt:handoff,...continueAction()};
   else if(!reviewed)options={label:'Personalize this card',onAction:()=>btnResultCustomize.click()};
-  else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{prompt:'Card ready ✓',label:'A friend',onAction:()=>imageButton.click()};
-  if(!localFile)Object.assign(options,{secondaryLabel:'A stranger',secondaryHref:'/emoji-connect/',onSecondary:enterStranger});
+  else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{prompt:'Card ready ✓'};
   if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
   else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
  }else makerGuide.show(null);

@@ -1609,29 +1609,6 @@ const shareSettings=document.createElement('div');shareSettings.className='creat
 const openingRow=document.createElement('div');openingRow.className='creator-opening-row';
 const openingTitle=document.createElement('span'),changeOpening=document.createElement('button');changeOpening.type='button';changeOpening.setAttribute('aria-haspopup','dialog');
 openingRow.append(openingTitle,changeOpening);shareSettings.append(openingRow);pictureHeading.after(shareSettings);
-const shareDestination=document.createElement('section');
-shareDestination.id='share-destination';shareDestination.hidden=true;
-const destinationHeading=document.createElement('small'),destinationRow=document.createElement('div');
-const destinationFriend=document.createElement('button'),destinationStranger=document.createElement('a');
-destinationFriend.type='button';destinationFriend.className='destination-friend';
-destinationStranger.href='/emoji-connect/';destinationStranger.target='_blank';destinationStranger.rel='noopener';
-destinationRow.append(destinationFriend,destinationStranger);shareDestination.append(destinationHeading,destinationRow);
-pictureHeading.after(shareDestination);
-const destinationWords={
- en:['For whom?','A friend','A stranger →','Send this illustration and its emoji. Your private note stays here.'],
- zh:['寄给谁？','寄给好友','寄给陌生人 →','寄出这张插画和 Emoji，私人文字保留在这里。'],
- ja:['誰に送る？','友達に送る','知らない人に送る →','このイラストと絵文字を送ります。私信はここに残ります。'],
- es:['¿Para quién?','Un amigo','Un desconocido →','Envía esta ilustración y sus emojis. Tu mensaje privado se queda aquí.']
-};
-function describeDestinations(){
- const w=destinationWords[activeLanguage]||destinationWords.en;
- [destinationHeading.textContent,destinationFriend.textContent,destinationStranger.textContent,destinationStranger.title]=w;
-}
-document.addEventListener('xmas-language-change',describeDestinations);
-destinationFriend.onclick=()=>{
- const target=pictureCopyLink.hidden?saveCardFile:pictureCopyLink;
- target.focus();target.scrollIntoView({block:'nearest',behavior:'auto'});
-};
 const shareIcons={
  link:'M10 13a4 4 0 0 0 6 1l3-3a4 4 0 0 0-6-6l-2 2m3 4a4 4 0 0 0-6-1l-3 3a4 4 0 0 0 6 6l2-2',
  image:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 8h.1',
@@ -2220,7 +2197,6 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
   pictureData=data;pictureIsRecipient=section===screenUnwrap;pictureFailed=false;
   const creator=section===screenResult||section===screenUnwrap;
   popup.classList.toggle('creator-share',creator);shareSettings.hidden=!creator;
-  shareDestination.hidden=!creator||pictureIsRecipient||localFile;describeDestinations();
   popup.setAttribute('aria-labelledby',pictureHeading.id);
   quizLabel(pictureHeading,creator?'Share your card':'Save or share');
   if(creator){pictureHeading.tabIndex=-1;pictureHeading.setAttribute('autofocus','')}

@@ -165,3 +165,6 @@ A stranger|陌生人|知らない人|Un desconocido
 Card ready ✓|贺卡已制作 ✓|カード完成 ✓|Tarjeta lista ✓
 Card delivered to Emoji Post.|贺卡已寄往全球邮局。|絵文字ポストへ送信しました。|Tarjeta entregada a Correo emoji.
 Choose an illustrated card first.|请先选一张插画贺卡。|イラストカードを選んでください。|Elige primero una tarjeta ilustrada.
+
+Connect with the world|全球连线|世界とつながる|Conecta con el mundo
+Back to my card|返回我的贺卡|自分のカードに戻る|Volver a mi tarjeta
