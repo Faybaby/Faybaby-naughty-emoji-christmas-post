@@ -33,3 +33,12 @@
 #emoji-flight:not([data-view=cities]) .flight-cities,#emoji-flight[data-view=cities] .flight-fields,#emoji-flight[data-view=arrival] .flight-fields,#emoji-flight:not([data-view=arrival]) #flight-open{display:none}
 #emoji-flight #flight-open{width:100%;min-height:48px}
 @media(max-width:620px){#emoji-flight{padding:10px;width:94vw;max-height:94dvh}#emoji-flight .flight-layout{grid-template-columns:1fr;gap:8px}#emoji-flight canvas{max-height:32dvh;width:auto;margin:auto}#emoji-flight .flight-paper{padding:15px}#emoji-flight h2{font-size:23px}#emoji-flight[data-view=cities] .flight-globe{display:none}}
+
+#emoji-flight .flight-mode{display:flex;justify-content:center;margin:0 0 12px}
+#emoji-flight .flight-mode a{display:block;padding:11px 18px;min-height:44px;border:1px solid #efd1989c;border-radius:9px;color:#ffe1a5;background:#235346;text-align:center;text-decoration:none;font:700 14px/1.4 system-ui}
+#emoji-flight[data-view=arrival] .flight-mode{display:none}
+#emoji-flight .flight-explain{font:13px/1.45 system-ui;margin:0 0 12px;color:#625a47}
+#emoji-flight label[for=flight-recipient]{font:650 14px system-ui;display:block;margin-bottom:5px}
+#emoji-flight #flight-recipient{width:100%;min-width:0;border:1px solid #bba275;border-radius:8px;padding:10px 12px;background:#fff9ec;color:#184639;font:16px system-ui;margin-bottom:12px}
+#emoji-flight #flight-share{width:100%;margin:10px 0 0;background:#9e3129;color:#fff;border:0}
+@media(max-width:620px){#emoji-flight canvas{max-height:21dvh}#emoji-flight .flight-top{margin-bottom:8px}#emoji-flight #flight-path{margin:5px 0}#emoji-flight .flight-paper{padding:13px}#emoji-flight .flight-mode{margin-bottom:5px}#emoji-flight #flight-icons button{min-width:36px;min-height:38px;font-size:20px}}
