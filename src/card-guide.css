@@ -216,3 +216,14 @@ html[data-xmas-theme=day] .maker-post-bar strong{color:#24503e}
 #screen-result .result-format-row #layoutSwitch button svg{width:21px;height:21px;flex:none;display:block}
 #layoutSwitch .layout-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
 @media(max-width:360px){#screen-result .result-format-row #layoutSwitch button{width:36px;min-width:36px}#screen-result .result-format-row #layoutSwitch button svg{width:20px;height:20px}}
+/* Match the route and tool strip to the maker's warm gold, pine and paper palette. */
+#screen-result:not(.writing) .card-path{--route-ink:#f4e5be;--route-muted:#d2cbb6;--route-accent:#e8c990}
+#screen-result:not(.writing) .card-path .path-line{min-height:38px}
+#screen-result:not(.writing) .card-path .path-prompt{min-height:24px;gap:6px;color:var(--route-muted)}
+#screen-result:not(.writing) .card-path .path-prompt button{min-height:30px;margin:0;padding:3px 6px;color:#efd5a5;font-weight:600}
+#screen-result:not(.writing) .result-viewport>.card-path{margin-bottom:2px}
+#screen-result:not(.writing) .card-result-stage-content{padding-top:2px}
+#screen-result:not(.writing) .result-format-row{margin-top:2px;margin-bottom:9px;border-color:#e9ce962c;background:#e9ce960d}
+#screen-result .result-format-row #layoutSwitch [aria-pressed=true]{background:#efd5a52b;color:#fff2d8}
+#screen-result .result-format-row #layoutSwitch button:not([aria-pressed=true]){color:#d2c6aa}
+#result-connect-entry{color:#efd5a5;font-weight:600;padding-right:11px}
