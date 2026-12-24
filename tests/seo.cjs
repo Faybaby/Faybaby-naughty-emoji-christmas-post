@@ -324,7 +324,7 @@ a(wa.includes('class="inner-primary" href="/#card-maker"'));
 a(!wa.includes('href="/?preset=coworker&amp;note=0&amp;edition=sample#card-maker"'));
 a.equal((wa.match(/class="wa-card"/g)||[]).length,6);
 a(wa.includes('href="/watch/christmas-card-opening/"'));
-a(wa.includes('href="#wa-gallery"'));
+a(wa.includes('id="wa-gallery"')&&wa.includes('href="/emoji-connect/"')&&wa.includes('Send to a Stranger'));
 for (const key of ['mom','bestie','crush','coworker','family','lover']) {
  const page=require('../src/seo-pages.cjs').p[key];
  a(wa.includes('src="/art/'+page.art+'.webp"')&&wa.includes('href="'+page.path+'"'), key);
