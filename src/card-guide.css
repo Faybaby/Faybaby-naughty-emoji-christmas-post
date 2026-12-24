@@ -238,3 +238,10 @@ html[data-xmas-theme=day] .maker-post-bar strong{color:#24503e}
 }
 #screen-result:not(.writing)[data-guide-action=edit] .editRow>#btn-result-customize:active,
 #screen-result:not(.writing)[data-guide-action=share] .editRow>.send-primary:active{background:#efd5a52a}
+/* Override the dock's later transparent-action reset only for the actual active step. */
+html body #screen-result:not(.writing)[data-guide-action=edit] .editRow>#btn-result-customize[aria-current=step],
+html body #screen-result:not(.writing)[data-guide-action=share] .editRow>.send-primary[aria-current=step]{
+ background:rgba(239,213,165,.12)!important;
+ box-shadow:inset 0 0 0 1px rgba(239,213,165,.24)!important;
+ color:#fff1ce!important
+}
