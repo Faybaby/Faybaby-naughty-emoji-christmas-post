@@ -5,6 +5,9 @@ const makerGuide=createCardGuide(uiPhrase,[
  'Preview the opening, then copy the link into a chat. For a personal photo, share the PNG instead.'
 ]);
 let reviewed=false, handoff='';
+let guideDoneTimer=null,guideDoneHidden=false;
+function resetGuideDone(){clearTimeout(guideDoneTimer);guideDoneTimer=null;guideDoneHidden=false}
+
 let postHandoff=null;
 const postChannel=typeof BroadcastChannel==='function'&&!localFile?new BroadcastChannel('xmas-post-handoff-v1'):null;
 function cardFingerprint(data){return JSON.stringify([data.coverIndex,data.m,data.e,data.to,data.f,data.classic])}
@@ -80,6 +83,7 @@ resultPostEntry.onclick=enterStranger;
 if(!localFile)formatRow.append(resultPostEntry);
 else formatRow.classList.add('local-format');
 function resetMaker(){
+ resetGuideDone();
  reviewed=false;
  handoff='';
  state.recipient='';
@@ -103,6 +107,7 @@ guideInHeader.addEventListener('change',()=>{
  if(!screenResult.classList.contains('hidden'))showMakerStep();
 });
 function showMakerStep(){
+ if(!handoff)resetGuideDone();
  const stage=!screenResult.classList.contains('hidden')&&!snapshot&&!handoff?(reviewed?'share':'edit'):'';
  screenResult.dataset.guideAction=stage;
  for(const [control,key] of [[btnResultCustomize,'edit'],[imageButton,'share']]){
@@ -121,6 +126,7 @@ function showMakerStep(){
    }
   });
  }else if(!screenResult.classList.contains('hidden')){
+  if(handoff&&guideDoneHidden&&!snapshot&&!boxSession){makerGuide.show(null);return}
   const step=snapshot||!reviewed?2:3;
   let options;
   if(snapshot)options={prompt:'Tap the name, wish or signature. Choose Done to review.'};
@@ -129,6 +135,13 @@ function showMakerStep(){
   else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{};
   if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
   else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
+  // Acknowledge completion, then return the maker to a quiet card-first view.
+  if(handoff&&!snapshot&&!boxSession&&!guideDoneTimer){
+   guideDoneTimer=setTimeout(()=>{
+    guideDoneTimer=null;guideDoneHidden=true;
+    if(!popup.open&&!screenResult.classList.contains('hidden')&&!snapshot)showMakerStep();
+   },2400);
+  }
  }else makerGuide.show(null);
 }
 function continueAction(){
@@ -137,6 +150,7 @@ function continueAction(){
 }
 function completeHandoff(message){
  if(screenResult.classList.contains('hidden'))return;
+ resetGuideDone();
  handoff=message;
  reviewed=true;
  if(popup.open){
