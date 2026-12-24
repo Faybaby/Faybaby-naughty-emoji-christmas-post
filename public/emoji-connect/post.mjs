@@ -155,7 +155,7 @@ $('cards').onclick=()=>picker('cards');$('undo').onclick=()=>{if(selectedDraftIn
  if(native?.length){$('wish-input').value='';draft=safeEmojiDraft(combined);renderDraft()}
  if(draft.length)send('emoji',[...draft]);
 };
-async function startFind(forceReal=false){if(busy)return;if(!forceReal&&shouldSurprise()){await countryDetection;beginPractice(true);return}busy=true;const n=++epoch;$('waitingAnimal').textContent=animal;show('waiting');try{await countryDetection;if(n!==epoch)return;const r=await api('join',{animal,flag:$('country').value});if(n!==epoch){await api('leave',{},r.token);return}token=r.token;busy=false;poll(n);practiceTimer=setTimeout(()=>beginPractice(false),5000)}catch{if(n===epoch){leaveLocal();$('notice').textContent=T('error');beginPractice(true)}}}
+async function startFind(forceReal=false){if(busy)return;if(!forceReal&&shouldSurprise()){await countryDetection;beginPractice(true);return}busy=true;const n=++epoch;$('waitingAnimal').textContent=animal;show('waiting');try{await countryDetection;if(n!==epoch)return;const r=await api('join',{animal,flag:$('country').value});if(n!==epoch){await api('leave',{},r.token);return}token=r.token;busy=false;poll(n);practiceTimer=setTimeout(()=>beginPractice(false),3000)}catch{if(n===epoch){leaveLocal();$('notice').textContent=T('error');beginPractice(true)}}}
 $('find').onclick=()=>startFind(false);
 $('real-match').onclick=async()=>{await disconnect();startFind(true)};$('cancel').onclick=disconnect;$('leave').onclick=()=>$('quit').showModal();$('confirm').onclick=()=>disconnect();$('reply').onclick=()=>{$('viewer').close();picker('cards');$('cards').focus()};$('language').onchange=()=>{language=$('language').value;localStorage.setItem('emoji-post-language',language);localize()};
 

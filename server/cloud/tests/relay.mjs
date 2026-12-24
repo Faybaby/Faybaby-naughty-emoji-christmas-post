@@ -8,11 +8,11 @@ const geo=await handle(new Request(base+'/api/emoji/country',{method:'POST',head
 assert.equal((await post('country',{})).data.country,null);
 const unknown=await join('👵','🏳️');assert.equal((await post('cancel_wait',{token:unknown})).status,200);
 const waiting=await join('🐱');assert.equal((await post('cancel_wait',{token:waiting})).status,200);assert.equal((await post('poll',{token:waiting})).status,404);
-const a=await join('🐱');const b=await join('🐰','🇯🇵');
+const a=await join('🧑🏽');const b=await join('👩🏻','🇯🇵');
 assert.equal((await post('join',{animal:'🐶',flag:'',mode:'words'})).status,400);
-const pA=await post('poll',{token:a});assert.equal(pA.data.events[0].animal,'🐰');assert.equal(pA.data.events[0].flag,'🇯🇵');
+const pA=await post('poll',{token:a});assert.equal(pA.data.events[0].animal,'👩🏻');assert.equal(pA.data.events[0].flag,'🇯🇵');
 assert.equal((await post('cancel_wait',{token:a})).status,409);
-const pB=await post('poll',{token:b});assert.equal(pB.data.events[0].animal,'🐱');
+const pB=await post('poll',{token:b});assert.equal(pB.data.events[0].animal,'🧑🏽');
 assert.equal((await post('send',{token:a,kind:'written',value:127,wish:'free text'})).status,400);
 assert.equal((await post('send',{token:a,kind:'emoji',value:['test text']})).status,400);
 assert.equal((await post('send',{token:a,kind:'emoji',value:Array(49).fill('🎄')})).status,400);
