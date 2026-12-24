@@ -170,7 +170,10 @@ html body.card-result-stage #screen-result>.result-toolbar:has(.card-path){
 /* One format selector and one postal destination in the same row. */
 #screen-result .result-format-row{display:flex;align-items:center;justify-content:center;gap:8px;width:min(96%,430px);margin:4px auto 12px;box-sizing:border-box;min-width:0}
 #screen-result.writing .result-format-row{display:none!important}
-#screen-result:not(.writing) .result-format-row #layoutSwitch{margin:0;flex:0 0 auto;max-width:100%}
+#screen-result:not(.writing) .result-format-row #layoutSwitch{margin:0;flex:0 0 auto;max-width:100%;gap:2px;padding:3px}
+#screen-result .result-format-row #layoutSwitch button{font-size:12px;padding:5px 9px;gap:4px}
+#screen-result .result-format-row #layoutSwitch button::before{width:8px;height:11px}
+#screen-result .result-format-row #layoutSwitch button:last-child::before{width:11px;height:8px}
 #result-connect-entry{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 1 170px;min-width:0;min-height:44px;padding:6px 10px;border:1px solid #e9ce9652;border-radius:20px;background:#24483d88;color:#efd5a5;font:650 13px/1.15 system-ui;text-align:center;text-decoration:none;box-sizing:border-box;box-shadow:0 2px 0 #102d2855}
 #result-connect-entry svg{width:18px;height:18px;flex:none}
 #result-connect-entry span{min-width:0;overflow-wrap:normal;white-space:normal}
@@ -180,12 +183,12 @@ html body.card-result-stage #screen-result>.result-toolbar:has(.card-path){
 @media(max-width:480px){
  #screen-result .result-format-row{gap:6px;width:97%}
  #screen-result .result-format-row #layoutSwitch{padding:3px}
- #screen-result .result-format-row #layoutSwitch button{font-size:12px;padding:7px 8px;gap:5px}
+ #screen-result .result-format-row #layoutSwitch button{font-size:11px;padding:5px 6px;gap:3px}
  #result-connect-entry{font-size:12px;padding:5px 8px;flex:0 1 150px}
  #result-connect-entry svg{width:16px;height:16px}
 }
 @media(max-width:360px){
- #screen-result .result-format-row #layoutSwitch button{font-size:11px;padding-inline:5px;gap:4px}
+ #screen-result .result-format-row #layoutSwitch button{font-size:10.5px;padding-inline:4px;gap:3px}
  #result-connect-entry{font-size:11px;padding-inline:5px;gap:4px}
  #result-connect-entry svg{width:14px;height:14px}
 }
