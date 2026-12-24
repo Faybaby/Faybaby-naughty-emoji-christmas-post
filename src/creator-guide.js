@@ -74,7 +74,7 @@ switcher.before(formatRow);formatRow.append(switcher);
 const resultPostEntry=document.createElement('a');resultPostEntry.id='result-connect-entry';
 resultPostEntry.href='/emoji-connect/';
 resultPostEntry.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></svg><span></span>';
-function updateResultPost(){resultPostEntry.lastElementChild.textContent=uiPhrase('Connect with the world');resultPostEntry.setAttribute('aria-label',uiPhrase('Connect with the world'))}
+function updateResultPost(){resultPostEntry.lastElementChild.textContent=uiPhrase('Send to a Stranger');resultPostEntry.setAttribute('aria-label',uiPhrase('Send to a Stranger'))}
 updateResultPost();document.addEventListener('xmas-language-change',updateResultPost);
 resultPostEntry.onclick=enterStranger;
 if(!localFile)formatRow.append(resultPostEntry);

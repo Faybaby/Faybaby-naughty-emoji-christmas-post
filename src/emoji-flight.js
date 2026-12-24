@@ -2,7 +2,7 @@
 // still play their arrival animation so previously shared cards remain usable.
 const emojiFlight=(()=>{
  const words={
-  entry:['🌐  Connect with the world →','🌐  全球连线 →','🌐  世界とつながる →','🌐  Conecta con el mundo →'],
+  entry:['🌐  Send to a Stranger →','🌐  送给陌生人 →','🌐  知らない人に送る →','🌐  Enviar a un desconocido →'],
   mail:['Air mail','航空邮简','航空便','Correo aéreo'],
   arrival:['A card for you','一张贺卡飞来啦','カードが届きました','Una tarjeta para ti'],
   open:['Open card','打开贺卡','カードを開く','Abrir tarjeta']
