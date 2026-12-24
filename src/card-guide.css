@@ -229,3 +229,12 @@ html[data-xmas-theme=day] .maker-post-bar strong{color:#24503e}
 #result-connect-entry{color:#efd5a5;font-weight:600;padding-right:11px}
 
 .card-path .path-prompt:not(:has(> :not([hidden]))){display:none!important}
+
+/* Guide the user's real dock actions, not a second set of textual shortcuts. */
+#screen-result:not(.writing)[data-guide-action=edit] .editRow>#btn-result-customize,
+#screen-result:not(.writing)[data-guide-action=share] .editRow>.send-primary{
+ background:#efd5a515;color:#fff1ce;--action-icon:#f6dfaa;
+ box-shadow:inset 0 0 0 1px #efd5a52b;border-radius:12px
+}
+#screen-result:not(.writing)[data-guide-action=edit] .editRow>#btn-result-customize:active,
+#screen-result:not(.writing)[data-guide-action=share] .editRow>.send-primary:active{background:#efd5a52a}

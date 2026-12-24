@@ -103,6 +103,11 @@ guideInHeader.addEventListener('change',()=>{
  if(!screenResult.classList.contains('hidden'))showMakerStep();
 });
 function showMakerStep(){
+ const stage=!screenResult.classList.contains('hidden')&&!snapshot&&!handoff?(reviewed?'share':'edit'):'';
+ screenResult.dataset.guideAction=stage;
+ for(const [control,key] of [[btnResultCustomize,'edit'],[imageButton,'share']]){
+  if(stage===key)control.setAttribute('aria-current','step');else control.removeAttribute('aria-current');
+ }
  if(popup.open&&popup.classList.contains('creator-share')){
   makerGuide.show(popup,shareHint,3,{complete:!!handoff});
  }else if(!screenHero.classList.contains('hidden')){
@@ -119,8 +124,8 @@ function showMakerStep(){
   const step=snapshot||!reviewed?2:3;
   let options;
   if(snapshot)options={prompt:'Tap the name, wish or signature. Choose Done to review.'};
-  else if(handoff)options={complete:true,prompt:'Card ready ✓',...continueAction()};
-  else if(!reviewed)options={label:'Personalize this card',onAction:()=>btnResultCustomize.click()};
+  else if(handoff)options={complete:true,prompt:'Card ready ✓',...(boxSession?continueAction():{})};
+  else if(!reviewed)options={};
   else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{};
   if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
   else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
