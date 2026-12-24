@@ -251,3 +251,6 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 
 .compose #send.translating{background:#ebd6a0;color:#80531c;font-size:23px;border:1px solid #b98b4e;box-shadow:inset 0 1px #fff2c5}
 .compose #send.translating:active{transform:scale(.96)}
+
+/* Embedded greeting fills the viewer without a decorative gold frame. */
+#viewer{border:0;outline:0}

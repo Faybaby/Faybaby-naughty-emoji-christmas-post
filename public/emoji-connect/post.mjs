@@ -26,6 +26,15 @@ function leaveLocal(){clearTimeout(pollTimer);clearTimeout(practiceTimer);clearT
 async function disconnect(){const t=token;leaveLocal();if(t)try{await api('leave',{},t)}catch{}}
 function scroll(){requestAnimationFrame(()=>$('log').scrollTop=$('log').scrollHeight)}
 function showCard(m){$('cardView').src='/c/#post='+m.value;$('viewer').showModal()}
+$('cardView').addEventListener('load',()=>{
+ const frame=$('cardView');try{
+  const doc=frame.contentDocument;
+  if(!doc||doc.location.origin!==location.origin||doc.location.pathname!=='/c/'||!doc.location.hash.startsWith('#post='))return;
+  const style=doc.createElement('style');
+  style.textContent='#jacket button:focus-visible .prompt{outline:none;box-shadow:none;text-decoration:underline;text-underline-offset:5px} #jacket .prompt{border-bottom:0}';
+  doc.head.append(style);
+ }catch{}
+});
 function sticker(m){stickerTarget=m.id;$('sticker-options').replaceChildren();for(const e of groups[0])$('sticker-options').append(button(e,async()=>{try{if(!practice)await api('sticker',{id:stickerTarget,value:e});renderSticker(m.id,e);$('stickers').close()}catch{status(T('error'))}},e));$('stickers').showModal()}
 function renderSticker(id,value){const m=letters.get(id);if(!m||!m.opened)return;m.content.querySelector('.sticker')?.remove();m.content.append(el('span','sticker',value));}
 $('viewer').onclose=()=>{$('cardView').src='about:blank'};
