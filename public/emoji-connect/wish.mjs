@@ -1,3 +1,4 @@
+import {grammarAllowed,translateGrammar} from './grammar.mjs';
 // Deliberately local transformation: text never leaves the browser. Rules
 // recognize concrete subjects in English, Chinese, Japanese and Spanish, and
 // may enhance an explicit subject with a themed detail, not invent a fact.
@@ -65,7 +66,7 @@ const emotions=[
 const framing=['🎄','✨','❄️','🙏','🎅','➡️','📦','🎁','👉','👈','💖','🎀'];
 const letters=Array.from({length:26},(_,i)=>String.fromCodePoint(0x1F170+i));
 const unique=arr=>[...new Set(arr)];
-export const wishAllowed=unique([...framing,...letters,...brandRules.flatMap(b=>b.icons),...subjects.flatMap(b=>b.icons),...emotions.flatMap(b=>b.icons),'❗','❓','‼️','⁉️','❕','❔','💢','💥','✅','❌','🚫','💯','🎀','🐦','🍟','🥕','🦴','💨','🤢','🌊','🐾','🪽','🧂','🧼','🫧','🥛','❤️']);
+export const wishAllowed=unique([...grammarAllowed,...framing,...letters,...brandRules.flatMap(b=>b.icons),...subjects.flatMap(b=>b.icons),...emotions.flatMap(b=>b.icons),'❗','❓','‼️','⁉️','❕','❔','💢','💥','✅','❌','🚫','💯','🎀','🐦','🍟','🥕','🦴','💨','🤢','🌊','🐾','🪽','🧂','🧼','🫧','🥛','❤️']);
 export const MAX_EMOJI=48;
 export function validBrandRuns(icons){
  let run='';const flush=()=>{const ok=!run||/^(?:JELLYCAT|MCHUGS|POPMART|NINTENDOSWITCH|HARRYPOTTER|HIRONO|LABUBU|MCDONALDS)+$/.test(run);run='';return ok};
@@ -87,4 +88,29 @@ export function translateWish(input){
  const prefix=['🎄','✨','❄️','🙏','🎅','➡️','📦','🎁','👉'],tail=['👈',...brand,'✨',...feeling,'💖','🎀'];
  const keep=Math.max(1,MAX_EMOJI-prefix.length-tail.length);
  return {icons:[...prefix,...actual.slice(0,keep),...tail].slice(0,MAX_EMOJI),matched:true,brands:names};
+}
+
+export function translateMessage(input){
+ const text=String(input??'').normalize('NFC').slice(0,400).trim();
+ const brands=brandRules.filter(b=>b.pattern.test(text));
+ const extra=[];
+ for(const b of brands){
+  if(b.pattern.source==='jellycat小熊')continue;
+  const m=text.match(b.pattern);
+  if(m)extra.push({word:m[0].toLowerCase(),icons:[...(b.name==='JELLYCAT'||b.name==='MCHUGS'||b.name==='POPMART'||b.name==='HIRONO'||b.name==='LABUBU'?[]:b.icons),...brandLetters(b.name)]});
+ }
+ const wish=/圣诞愿望|聖誕願望|christmas wish|dear santa|圣诞老人[，,:： ]*(?:我)?(?:想|希望|请|願)|クリスマスの願い|deseo navideño|quiero que papá noel/iu;
+ if(wish.test(text)){
+  const body=text.replace(/^(?:我的|我)?(?:圣诞愿望|聖誕願望)(?:是|：|:)?(?:要|想要)?|^(?:my )?christmas wish(?: is|:)?|^dear santa[,: ]*|^クリスマスの願いは|^mi deseo navideño es/iu,'').trim();
+  const result=translateGrammar(body,wishAllowed.filter(x=>!letters.includes(x)),extra);const prefix=['🎄','🙏','🎅','➡️','🎁','👉'],tail=['👈'];
+  return {...result,icons:[...prefix,...result.icons.slice(0,MAX_EMOJI-prefix.length-tail.length),...tail],matched:result.matched&&result.icons.length<=MAX_EMOJI-prefix.length-tail.length};
+ }
+ return translateGrammar(text,wishAllowed.filter(x=>!letters.includes(x)),extra);
+}
+
+export function safeEmojiDraft(icons){
+ const out=[];let run=[];
+ const flush=()=>{if(run.length){out.push(...(validBrandRuns(run)?run:['❓']));run=[]}};
+ for(const icon of icons){if(letters.includes(icon))run.push(icon);else{flush();out.push(icon)}}
+ flush();return out;
 }

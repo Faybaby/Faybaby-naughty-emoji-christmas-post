@@ -30,3 +30,8 @@ Object.assign(en,{unknownRegion:'Region unknown',browserRegion:'Browser region',
 Object.assign(zh,{unknownRegion:'未知地区',browserRegion:'浏览器地区',hideFlag:'隐藏旗帜',showFlag:'显示旗帜',flagHidden:'旗帜已隐藏'});
 Object.assign(ja,{unknownRegion:'地域不明',browserRegion:'ブラウザーの地域',hideFlag:'旗を非表示',showFlag:'旗を表示',flagHidden:'旗は非表示'});
 Object.assign(es,{unknownRegion:'Región desconocida',browserRegion:'Región del navegador',hideFlag:'Ocultar bandera',showFlag:'Mostrar bandera',flagHidden:'Bandera oculta'});
+
+Object.assign(en,{typeMessage:'Type any language…',messageReview:'Review the emoji, then send.',wishPartial:'Some words have no close emoji. Review the ❓ marks and add emojis.'});
+Object.assign(zh,{typeMessage:'输入任意语言…',messageReview:'确认表情，再寄出。',wishPartial:'部分词没有准确表情，请检查 ❓ 并补充。'});
+Object.assign(ja,{typeMessage:'好きな言語で入力…',messageReview:'絵文字を確認して送信。',wishPartial:'一部の単語に近い絵文字がありません。❓を確認してください。'});
+Object.assign(es,{typeMessage:'Escribe en cualquier idioma…',messageReview:'Revisa los emojis antes de enviarlos.',wishPartial:'Algunas palabras no tienen un emoji cercano. Revisa los ❓.'});

@@ -239,3 +239,12 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 #country-status{font-weight:650}
 
 .unknown-flag::after{content:'?';font-size:11px;font-weight:800;color:#755523;position:absolute;right:0;top:-5px;background:#fff9eb;border-radius:9px;padding:0 2px}
+
+/* Native inline composer; typed words never enter a letter until translated. */
+.compose .compose-input{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.compose #wish-input{width:100%;min-width:0;min-height:34px;max-height:68px;resize:none;border:0;background:transparent;padding:6px 3px;outline:0;font:16px/1.3 system-ui;color:#184639}
+.compose #draft{max-height:56px;min-height:0;line-height:1.2;font-size:23px;overflow:auto;white-space:nowrap}
+.compose #wish-convert{width:36px;background:#efe4c9;font-size:21px;min-height:40px}
+#wish-feedback:not(:empty){color:var(--gold);font-size:12px;text-align:center;margin:5px 0}
+#wish-feedback:empty{display:none}
+@media(max-width:480px){.compose{gap:3px;padding:4px}.compose #big{width:32px;font-size:11px}.compose #undo{width:30px}.compose #send{width:41px}.compose #wish-convert{width:34px}.compose #count{font-size:10px}}
