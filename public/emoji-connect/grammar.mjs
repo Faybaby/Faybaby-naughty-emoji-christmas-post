@@ -107,7 +107,25 @@ add('生气|愤怒|angry|mad|enojado|怒る|화나|fâché|wütend','😠','💢
 add('孤单|孤独|lonely|solo|寂しい|외로워|seul|einsam','🥺');
 add('惊喜|惊讶|surprised|surprise|sorpresa|驚き|놀라|surpris|überrascht','😲');
 add('害怕|担心|scared|afraid|worry|miedo|怖い|걱정|peur|angst','😟');
-add('困|累|tired|exhausted|cansado|疲れた|피곤|fatigué|müde','😩');
+add('困|睡意|犯困|瞌睡|想睡觉|sleepy|drowsy|眠い|졸려|졸리|졸린|졸려요|졸립니다','😴');
+add('累|疲劳|疲惫|tired|exhausted|cansado|cansada|疲れた|疲れている|피곤|피곤해|fatigué|fatiguée|müde','😩');
+add('饿|餓|饥饿|hungry|hambriento|hambrienta|お腹が空く|お腹すいた|배고파|faim|hungrig','🍽️','😋');
+add('渴|口渴|thirsty|sediento|sedienta|喉が渇く|목말라|soif|durstig','🥤');
+add('冷|寒冷|cold|frío|fría|寒い|추워|froid|kalt','🥶');
+add('热|熱|炎热|hot|calor|暑い|더워|chaud|heiß','🥵');
+add('疼|痛|痛苦|hurt|pain|duele|痛い|아파|douleur|schmerz','🤕');
+add('饱|饱了|full|lleno|llena|お腹いっぱい|배불러','🍽️','✅');
+add('想睡|要睡|go to sleep|go to bed|acostarse|寝たい|자고 싶어','🛌','😴');
+add('hungry yet|tienes hambre|tu as faim|hast du hunger','👉','🍽️','❓');
+add('tienes sueño|as-tu sommeil|tu as sommeil','👉','😴');
+add('tengo sueño|j’ai sommeil|j’ai sommeil|ich bin schläfrig','🙋','😴');
+add('no tienes sueño|tu n’as pas sommeil|tu n’as pas sommeil','👉','🚫','😴');
+add('眠くない|眠くありません|졸리지 않아|안 졸려|not sleepy','🚫','😴');
+add('졸린가요|졸리니|졸려요','😴');
+add('疲れていない|疲れてない|안 피곤해|not tired','🚫','😩');
+add('estás cansado|estás cansada|bist du müde|es-tu fatigué|es-tu fatiguée','👉','😩');
+add('tengo hambre|j’ai faim|j’ai faim|ich habe hunger','🙋','🍽️');
+
 add('好笑|哈哈|lol|funny|jaja|笑|ㅋㅋ|drôle|lustig','😂');
 add('健康|health|salud|健康|건강|santé|gesundheit','💪');
 add('平安|和平|peace|paz|平和|평화|paix|frieden','🕊️');
@@ -281,8 +299,72 @@ const numberIcons=['0️⃣','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','
 export const grammarAllowed=[...new Set([...entries.flatMap(e=>e.icons),...numberIcons,'❓','❗','‼️','⁉️','➡️','➖','💬','🔹','✨','🌈'])];
 const latin=c=>!!c&&/[\p{Script=Latin}\p{N}]/u.test(c);
 const neutral=/^(?:[\s,，、。.;；:："'“”‘’！？!?()（）\-–]+|(?:的|地|得|了|吗|呢|吧|啊|个|一位|只|把|被|着|过|是|在|有|跟|和|给|为|从|到|之|就|都|这个|那个|的确|将|与|中|边)+|(?:は|が|を|に|で|と|の|も|へ|です|ます|だ|よ|ね)+|(?:은|는|이|가|을|를|에|의|도|요)+|(?:a|an|the|to|at|of|in|on|is|are|am|was|were|be|for|with|my|your|some|this|that|it|as|de|el|la|los|las|un|una|en|con|por|para|es|está|y|le|les|des|du|une|au|à|dans|avec|sur|der|die|das|ein|eine|zum|zu|mit|von)\b)+$/iu;
+
+const chineseQuestionMap=Object.fromEntries([
+ ['是不是','是'],['要不要','想要'],['有没有','有'],['有沒有','有'],['能不能','能'],['可不可以','可以'],['会不会','会'],['會不會','会'],
+ ['愿不愿意','愿意'],['願不願意','愿意'],['喜不喜欢','喜欢'],['喜不喜歡','喜欢'],['开不开心','开心'],['開不開心','开心'],
+ ['高不高兴','高兴'],['高不高興','高兴'],['想不想要','想要'],['吃没吃','吃'],['吃沒吃','吃'],
+ ['睡没睡','睡觉'],['睡沒睡','睡觉'],['去没去','去'],['来没来','来'],['來沒來','来'],
+ ['吃了没','吃'],['吃饭了没','吃饭'],['吃飯了沒','吃饭'],['睡了没','睡觉'],['睡了沒','睡觉']
+]);
+// Construct valid positive-negative questions from known lexical units. This
+// recognizes A不A and A不AB without confusing a genuine negative statement.
+for(const {word} of entries){
+ if(!/^\p{Script=Han}{1,4}$/u.test(word)||/[不没沒无無]/u.test(word))continue;
+ chineseQuestionMap[word+'不'+word]=word;
+ if(word.length>1)chineseQuestionMap[word[0]+'不'+word]=word;
+}
+const chineseQuestions=Object.keys(chineseQuestionMap).sort((a,b)=>b.length-a.length);
+function normalizeChinese(clause){
+ let question=false;
+ for(const form of chineseQuestions)if(clause.includes(form)){
+  clause=clause.split(form).join(chineseQuestionMap[form]);question=true;
+ }
+ if(/[呢吗嗎么麼][\s]*$/u.test(clause))question=true;
+ return {text:clause,question};
+}
+function normalizeJapanese(clause){
+ let question=/(?:ですか|ますか|ませんか|かな|でしょうか|だろうか|か)[\s]*$/u.test(clause);
+ if(question)clause=clause.replace(/(?:でしょうか|だろうか|ですか|ますか|かな|か)[\s]*$/u,'');
+ // ませんか is an actual negative polite form, keep its negation.
+ else if(/ませんか$/u.test(clause))clause=clause.replace(/か$/u,'');
+ return {text:clause,question};
+}
+function normalizeKorean(clause){
+ const question=/(?:습니까|나요|까요|니|가요)[\s]*$/u.test(clause);
+ if(question)clause=clause.replace(/(?:습니까|나요|까요|니|가요)[\s]*$/u,'');
+ return {text:clause,question};
+}
+function normalizeLatin(clause){
+ let question=/^\s*(?:am|is|are|was|were|do|does|did|have|has|had|can|could|would|will|should|don[’']t|doesn[’']t|isn[’']t|aren[’']t|can[’']t|won[’']t)\s+(?:i|you|he|she|we|they|it)\b/iu.test(clause)
+  ||/^\s*(?:tienes|estás|eres|puedes|quieres|sabes|has|hay)\b/iu.test(clause)
+  ||/^\s*(?:est-ce que|as-tu|es-tu|avez-vous|êtes-vous|bist du|hast du|magst du|kannst du|willst du)\b/iu.test(clause)
+  ||/^\s*¿/u.test(clause);
+ if(question){
+  // Do/does/did are question auxiliaries, not negations or additional actions.
+  clause=clause.replace(/^\s*(?:don[’']t|doesn[’']t|isn[’']t|aren[’']t|can[’']t|won[’']t)\s+(i|you|he|she|we|they|it)\b/iu,'$1 not');
+  clause=clause.replace(/^\s*(?:do|does|did)\s+(?=(?:i|you|he|she|we|they|it)\b)/iu,'');
+  clause=clause.replace(/\s+or not\s*$/iu,'');
+ }
+ return {text:clause,question};
+}
+export function normalizeQuestionSyntax(text){
+ // Each clause is handled separately. Explicit punctuation is preserved;
+ // inferred questions get a single question marker at the end of the clause.
+ const chunks=text.split(/([,，、;；。.!！?？\n]+)/u);
+ return chunks.map((clause,i)=>{
+  if(i%2===1||!clause.trim())return clause;
+  const result=/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(clause)?normalizeJapanese(clause):
+    /\p{Script=Hangul}/u.test(clause)?normalizeKorean(clause):
+    /\p{Script=Han}/u.test(clause)?normalizeChinese(clause):normalizeLatin(clause);
+  const explicit=/[?？]/u.test(chunks[i+1]||'');
+  return result.text+(result.question&&!explicit?'❓':'');
+ }).join('');
+}
+
 export function translateGrammar(input,allowed,extra=[]){
- const text=String(input??'').normalize('NFC').slice(0,400).trim();
+ const raw=String(input??'').normalize('NFC').slice(0,400).trim();
+ const text=normalizeQuestionSyntax(raw);
  if(!text)return {icons:[],matched:false,unknown:[]};
  const lower=text.toLowerCase(),found=[];
  for(const {word,icons} of [...entries,...extra]){
@@ -302,7 +384,6 @@ export function translateGrammar(input,allowed,extra=[]){
  const gap=(a,b)=>{const value=text.slice(a,b).trim();if(!value)return;const pieces=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'word'}).segment(value)].filter(x=>x.isWordLike).map(x=>x.segment):value.split(/\s+/u);for(const piece of pieces){if(piece&&!neutral.test(piece)){unknown.push(piece);icons.push('❓')}}};
  for(const m of found){if(m.start<pos)continue;gap(pos,m.start);icons.push(...m.icons);pos=m.end}
  gap(pos,text.length);
- // Chinese colloquial question particles retain their questioning force.
- if(/[呢吗嗎么麼][。！!？?\s]*$/u.test(text)&&!icons.includes('❓')&&!icons.includes('⁉️'))icons.push('❓');
- return {icons:icons.slice(0,48),matched:!unknown.length&&icons.length<=48,unknown,clipped:icons.length>48};
+ const ordered=icons.filter((icon,i)=>icon!=='❓'||icons[i-1]!=='❓'||unknown.length>0);
+ return {icons:ordered.slice(0,48),matched:!unknown.length&&ordered.length<=48,unknown,clipped:ordered.length>48};
 }

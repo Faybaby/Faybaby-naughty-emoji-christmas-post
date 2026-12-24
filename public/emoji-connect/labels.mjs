@@ -21,10 +21,10 @@ Object.assign(es,{animal:'Elige tu avatar',selectedRole:'Tu avatar:',humanLabel:
 
 Object.assign(en,{wishExample:'A Jellycat teddy bear, dinner with family, a snowy vacation…'});Object.assign(zh,{wishExample:'Jellycat 小熊、和家人团聚、去雪地旅行……'});Object.assign(ja,{wishExample:'ジェリーキャットのぬいぐるみ、家族とのディナー、雪の旅行…'});Object.assign(es,{wishExample:'Un osito Jellycat, una cena familiar, vacaciones en la nieve…'});
 
-Object.assign(en,{openEnvelope:'Tap to open this sealed letter',humanOpened:'✓ Opened by recipient',autoOpened:'✦ Opened by automatic character'});
-Object.assign(zh,{openEnvelope:'点击拆开火漆信封',humanOpened:'✓ 对方已拆封',autoOpened:'✦ 自动角色已拆封'});
-Object.assign(ja,{openEnvelope:'封蝋を開ける',humanOpened:'✓ 相手が開封済み',autoOpened:'✦ 自動キャラクターが開封'});
-Object.assign(es,{openEnvelope:'Toca para abrir la carta sellada',humanOpened:'✓ Abierto por la otra persona',autoOpened:'✦ Abierto por el personaje automático'});
+Object.assign(en,{openEnvelope:'Tap to open this sealed letter',humanOpened:'✓ Opened',autoOpened:'✦ Auto-opened'});
+Object.assign(zh,{openEnvelope:'点击拆开火漆信封',humanOpened:'✓ 对方已拆封',autoOpened:'✦ 自动拆封'});
+Object.assign(ja,{openEnvelope:'封蝋を開ける',humanOpened:'✓ 開封済み',autoOpened:'✦ 自動開封'});
+Object.assign(es,{openEnvelope:'Toca para abrir la carta sellada',humanOpened:'✓ Abierto',autoOpened:'✦ Apertura auto.'});
 
 Object.assign(en,{unknownRegion:'Region unknown',browserRegion:'Browser region',hideFlag:'Hide flag',showFlag:'Show flag',flagHidden:'Flag hidden'});
 Object.assign(zh,{unknownRegion:'未知地区',browserRegion:'浏览器地区',hideFlag:'隐藏旗帜',showFlag:'显示旗帜',flagHidden:'旗帜已隐藏'});

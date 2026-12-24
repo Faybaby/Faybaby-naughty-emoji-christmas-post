@@ -280,3 +280,9 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 .compose #draft .draft-token{flex:none;width:32px;height:32px;min-height:32px;padding:0;font:23px/1 system-ui;background:transparent;border-radius:7px}
 .compose #draft .draft-token[aria-pressed=true]{background:#d6e8d7;box-shadow:inset 0 0 0 1px #7d9f80;outline:none}
 .compose #send svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* Message bubbles size to their emoji, not the receipt text below them. */
+.letter .content{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.letter.mine .content{align-items:flex-end}
+.letter .bubble{width:fit-content;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.letter .receipt{font-size:11px;max-width:100%;line-height:1.3;text-wrap:balance}
