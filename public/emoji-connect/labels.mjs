@@ -56,3 +56,5 @@ Object.assign(ja,{yourCard:'あなたのカード',findAndSend:'相手を探し�
 Object.assign(es,{yourCard:'Tu tarjeta',findAndSend:'Buscar y enviar →',handoffPrivacy:'Solo se enviarán esta ilustración y sus emojis.',handoffFailed:'No se envió. Tu tarjeta original sigue en el editor.'});
 
 Object.assign(en,{retryCard:'Retry sending your card'});Object.assign(zh,{retryCard:'重试寄出贺卡'});Object.assign(ja,{retryCard:'カード送信を再試行'});Object.assign(es,{retryCard:'Reintentar envío'});
+
+Object.assign(en,{backToCard:'Back to my card'});Object.assign(zh,{backToCard:'返回我的贺卡'});Object.assign(ja,{backToCard:'カードに戻る'});Object.assign(es,{backToCard:'Volver a mi tarjeta'});

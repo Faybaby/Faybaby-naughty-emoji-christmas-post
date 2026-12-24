@@ -81,7 +81,7 @@ function sharedControlsHome(){
 function syncLanguagePlacement(screen){
  languageScreen=screen;
  const control=document.getElementById('globalLanguage');
- const target=control?.parentElement?.matches('dialog[open]')?control.parentElement:sharedControlsHome();
+ const target=control?.parentElement?.matches('dialog[open]:not(#maker-post-view)')?control.parentElement:sharedControlsHome();
  if(control&&target&&control.parentElement!==target)target.append(control);
 }
 function installLanguageControls(){
@@ -137,13 +137,13 @@ function installLanguageControls(){
    }
  }
  const dialogs=[...document.querySelectorAll('dialog')];
- const stack=dialogs.filter(dialog=>dialog.open);
+ const stack=dialogs.filter(dialog=>dialog.open&&dialog.id!=='maker-post-view');
  const modalObserver=new MutationObserver(changes=>{
    for(const {target,type} of changes){
      if(type!=='attributes')continue;
      const i=stack.indexOf(target);
      if(i>=0)stack.splice(i,1);
-     if(target.open&&!target.matches('#picture.creator-share'))stack.push(target);
+     if(target.open&&!target.matches('#picture.creator-share,#maker-post-view'))stack.push(target);
    }
    const layer=stack.at(-1)||sharedControlsHome();
    placeFoldSound(layer);

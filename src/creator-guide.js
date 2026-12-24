@@ -17,7 +17,7 @@ function enterStranger(event){
  const nonce=crypto.randomUUID();
  postHandoff={nonce,fingerprint:cardFingerprint(data)};
  // Only illustration and emoji are carried over. Never retain names, raw note, photo or card URL in the handoff.
- const q=new URLSearchParams({art:String(id),em:JSON.stringify(data.e.filter(x=>typeof x==='string'&&x.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(x)).slice(0,16)),ref:nonce});
+ const q=new URLSearchParams({art:String(id),em:JSON.stringify(data.e.filter(x=>typeof x==='string'&&x.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(x)).slice(0,16)),ref:nonce,theme:document.documentElement.dataset.xmasTheme==='day'?'day':'night',lang:activeLanguage==='zh-CN'?'zh':activeLanguage});
  openPostView('/emoji-connect/#'+q.toString());
 
 }
@@ -48,13 +48,13 @@ function requestPostBack(){
 postBack.onclick=requestPostBack;
 postView.addEventListener('cancel',event=>{event.preventDefault();requestPostBack()});
 postView.addEventListener('close',()=>{
- postFrame?.remove();postFrame=null;postReady=false;
+ postFrame?.remove();postFrame=null;postReady=false;postView.classList.remove('post-view-ready');
  if(postTrigger?.isConnected)postTrigger.focus({preventScroll:true});
  postTrigger=null;
 });
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!postFrame||event.source!==postFrame.contentWindow)return;
- if(event.data?.type==='xmas-post-ready')postReady=true;
+ if(event.data?.type==='xmas-post-ready'){postReady=true;postView.classList.toggle('post-view-ready',event.data.embeddedHeader===true)}
  else if(event.data?.type==='xmas-post-returned')closePostView();
  else receivePostReceipt(event.data);
 });
@@ -63,7 +63,7 @@ function openPostView(url){
  postTrigger=document.activeElement;
  if(popup.open)popup.close();
  postFrame=document.createElement('iframe');postFrame.title='Emoji Post';postFrame.referrerPolicy='no-referrer';
- postReady=false;postFrame.src=url;
+ postReady=false;postView.classList.remove('post-view-ready');postFrame.src=url;
  postView.append(postFrame);refreshPostBack();postView.showModal();postBack.focus({preventScroll:true});
 }
 
@@ -119,9 +119,9 @@ function showMakerStep(){
   const step=snapshot||!reviewed?2:3;
   let options;
   if(snapshot)options={prompt:'Tap the name, wish or signature. Choose Done to review.'};
-  else if(handoff)options={complete:true,prompt:handoff,...continueAction()};
+  else if(handoff)options={complete:true,prompt:'Card ready ✓',...continueAction()};
   else if(!reviewed)options={label:'Personalize this card',onAction:()=>btnResultCustomize.click()};
-  else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{prompt:'Card ready ✓'};
+  else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{prompt:'Ready to share?'};
   if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
   else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
  }else makerGuide.show(null);
