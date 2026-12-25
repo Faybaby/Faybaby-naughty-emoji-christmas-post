@@ -517,6 +517,11 @@
         return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       }
 
+      // A friend card may omit its written wish, but not both the wish and
+      // its emoji. Keep existing nonempty messages and legacy links intact.
+      function validMessageEmoji(value){
+        return typeof value==='string'&&value.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(value)&&/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Presentation}\u20e3]/u.test(value);
+      }
       function decodePayload(str,fromCardFile=false) {
         try {
           if(typeof str!=='string'||(!fromCardFile&&str.length>60000))return null;
@@ -528,7 +533,7 @@
           const raw = JSON.parse(new TextDecoder().decode(bytes[0]===1?unpackShareCard(bytes):bytes));
           const parsed=Array.isArray(raw)?expandCard(raw):raw;
           if(!parsed||!Array.isArray(parsed.e)||parsed.e.length>MAX_CARD_EMOJI||parsed.e.some(e=>typeof e!=='string'||e.length>90)||
-             typeof parsed.m!=='string'||!parsed.m.trim())return null;
+             typeof parsed.m!=='string'||(!parsed.m.trim()&&(!parsed.e.length||!parsed.e.every(validMessageEmoji))))return null;
           const k=ROLE_KEYS.includes(parsed.k)?parsed.k:'bestie';
           const field=(key,limit)=>typeof parsed[key]==='string'?parsed[key].slice(0,limit):'';
           const checkedIndex=(value,count)=>Number.isInteger(value)&&value>=0&&value<count?value:0;
@@ -536,7 +541,7 @@
           const coverIndex=checkedIndex(parsed.coverIndex,coverCount);
           const {occasion,...safeCard}=parsed;
           const selected=normalizeOccasion(occasion);
-          return {...safeCard,...(selected?{occasion:selected}:{}),k,postmark,coverIndex,artColor:cleanArtColor(parsed.artColor),coverColor:cleanArtColor(parsed.coverColor),flight:cleanFlight(parsed.flight),clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
+          return {...safeCard,m:parsed.m.trim()?parsed.m:'',...(selected?{occasion:selected}:{}),k,postmark,coverIndex,artColor:cleanArtColor(parsed.artColor),coverColor:cleanArtColor(parsed.coverColor),flight:cleanFlight(parsed.flight),clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
             classicColor:parsed.classic===true?classicInk(parsed.classicColor):null,to:field('to',56),f:field('f',64)||ROLES[k].defaultSign,r:field('r',100)};
         } catch (e) {
           return null;
@@ -1364,9 +1369,9 @@ function renderResult(opening=false) {
         resultRoleSub.textContent = role.subtitle;
         resultStampIcon.textContent = role.icon;
         resultEmojiDisplay.textContent = state.emojis.join(' ');
-        resultMessageDisplay.textContent = `“${state.message.trim() || 'Merry Christmas, you chaotic legend!'}”`;
+        resultMessageDisplay.textContent = state.message.trim();
         resultSignoffDisplay.textContent = `— ${state.sender.trim() || role.defaultSign}`;
-        paintRich(editable,state.rich,[resultRoleHeading.textContent,state.message.trim()||'Merry Christmas, you chaotic legend!',state.sender.trim()||role.defaultSign]);
+        paintRich(editable,state.rich,[resultRoleHeading.textContent,state.message.trim(),state.sender.trim()||role.defaultSign]);
         if (state.ref) {
           resultRefBadge.textContent = state.ref;
           resultRefBadge.classList.remove('hidden');
@@ -1511,7 +1516,7 @@ function renderResult(opening=false) {
             btnRemoveSlot.classList.add('hidden');
           } else {
             pickerLabel.textContent = `Swap slot #${state.activeSlotIndex + 1} (${state.emojis[state.activeSlotIndex]}):`;
-            btnRemoveSlot.classList.toggle('hidden', state.emojis.length <= 5);
+            btnRemoveSlot.classList.toggle('hidden', state.emojis.length <= 1);
           }
         } else {
           pickerPanel.classList.add('hidden');
@@ -1559,7 +1564,7 @@ function renderResult(opening=false) {
   return undefined;
  }
  function cardData(){
-  const message=state.message.trim()||'Merry Christmas, you chaotic legend!';
+  const message=state.message.trim();
   return {
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
    postmark:state.postmark,coverIndex:state.coverIndex,artColor:cleanArtColor(state.artColor),classic:!!state.classic,
@@ -1856,6 +1861,7 @@ function measureCardLayout(data,portrait,letterOnly=false){
  const find=sel=>card.querySelector(sel);
  paintRich([find('.post-name'),find('.post-message'),find('.post-sign')],data.rich,
    [data.to||ROLES[data.k].toLabel.replace('To:', 'To'),data.m,data.f]);
+ if(!data.m.trim())find('.post-message').removeAttribute('contenteditable');
  const emojiTape=find('.post-emoji');
  emojiTape.textContent=data.e.join(' ');
  emojiTape.removeAttribute('contenteditable');
@@ -2734,7 +2740,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  b.onclick=()=>{
  const d=section===screenUnwrap?state.unwrapData:null;
  voiceCardOwner=!d;voiceCardData=d||cardData();preferVoiceDevice=false;
- voiceText=voiceCardData.m;
+ voiceText=voiceCardData.m||voiceCardData.e.join(' ');
  pick('blockquote').textContent=voiceText;
  styleVoice([0,1,2].includes(d?.v)?d.v:selection);
  prepareNarrator();setVoiceBackLabel(spell,pendingFolioVoice?'Back to card':section===screenBuilder?'Back to editor':'Back to card');
@@ -2746,7 +2752,7 @@ function renderUnwrap() {
         const data = state.unwrapData || {
           k: state.role,
           e: state.emojis,
-          m: state.message.trim() || "Merry Christmas, you chaotic legend!",
+          m: state.message.trim(),
           f: state.sender.trim() || ROLES[state.role].defaultSign,
           r: state.ref || ''
         };
@@ -2760,7 +2766,7 @@ function renderUnwrap() {
         unwrapToHeading.textContent = (typeof data.to==='string'&&data.to)||role.toLabel.replace('To:', 'To');
         unwrapStampIcon.textContent = role.icon;
         unwrapEmojiDisplay.textContent = data.e.join(' ');
-        revealedRealText.textContent = `“${data.m}”`;
+        revealedRealText.textContent = data.m;
         revealedSignoff.textContent = `— ${data.f}`;
         paintRich([unwrapToHeading,revealedRealText,revealedSignoff],data.rich,[unwrapToHeading.textContent,data.m,data.f]);
         if (data.r) {
@@ -2820,7 +2826,7 @@ function renderUnwrap() {
         const data = state.unwrapData || {
           k: state.role,
           e: state.emojis,
-          m: state.message.trim() || "Merry Christmas, you chaotic legend!",
+          m: state.message.trim(),
           f: state.sender.trim() || ROLES[state.role].defaultSign,
           r: state.ref || ''
         };
@@ -2831,7 +2837,7 @@ function renderUnwrap() {
         unwrapGuessWrap.classList.add('hidden');
         unwrapScratchHelper.classList.add('hidden');
 
-        if (guess) {
+        if (guess&&data.m.trim()) {
           const result = computeTelepathy(guess, data.m);
           state.lastScore = result.score;
           telepathyScore.textContent = `${result.score}%`;
@@ -2946,6 +2952,7 @@ function validated(runs,txt){
 function paintRich(nodes,rich,values,edit=false){
  nodes.forEach((el,i)=>{
   el.replaceChildren();
+  if(i===1&&!String(values[i]??'').trim())return;
   if(!edit&&i)el.append(i===1?'“':'— ');
   for(const [txt,f,c] of validated(rich?.[i],values[i])){
    const span=document.createElement('span');span.textContent=txt;
@@ -2997,7 +3004,7 @@ bar.onclick=e=>{
  document.execCommand(b.dataset.c,false,b.dataset.v||null)
 };
 editable.forEach((el,i)=>{
- el.setAttribute('aria-label',titles[i]);el.dataset.hint=titles[i];
+ el.setAttribute('aria-label',titles[i]);el.dataset.hint=i===1?uiPhrase('Message (optional)'):uiPhrase(titles[i]);
  el.onpaste=e=>{if(snapshot){e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(i===1?/\r/g:/[\r\n]/g,' '))}};
  el.ondrop=e=>{if(snapshot)e.preventDefault()};
  el.onbeforeinput=e=>{if(snapshot&&!e.isComposing&&['insertParagraph','insertLineBreak'].includes(e.inputType)){e.preventDefault();if(i===1)document.execCommand('insertLineBreak');else el.blur()}}
@@ -3052,7 +3059,7 @@ function beginCard(recipientRole=null){
   showScreen('result');
  }
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
- const values=[resultRoleHeading.textContent,state.message.trim()||resultMessageDisplay.textContent.slice(1,-1),state.sender.trim()||ROLES[state.role].defaultSign];
+ const values=[resultRoleHeading.textContent,state.message.trim(),state.sender.trim()||ROLES[state.role].defaultSign];
  snapshot={applied,design,scratchMode,fromHero,fromCollection:!!boxSession,original:{...state,emojis:[...state.emojis]}};
  updateBookTools();activeText=storedRange=null;
  screenResult.classList.add('writing');
@@ -3077,14 +3084,14 @@ function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('
 function syncDraft(){
   const runs=editable.map(collect),texts=runs.map(rr=>rr.map(r=>r[0]).join(''));
   for(let i=0;i<3;i++){
-   if(!texts[i]||(limits[i]!==null&&texts[i].length>limits[i])){
+   if(i!==1&&(!texts[i]||(limits[i]!==null&&texts[i].length>limits[i]))){
     showToast(uiPhrase(limits[i]===null?'Write a message first.':titles[i]+' must contain 1–'+limits[i]+' characters'));
     editable[i].focus();return false
    }
   }
   const str=directEmoji.innerText.replace(/\s/g,'');
   const icons=graphemes(str);
-  if(icons.length<5||icons.length>MAX_CARD_EMOJI){showToast(uiPhrase('Use 5 to 16 emoji'));directEmoji.focus();return false}
+  if(icons.length<1||icons.length>MAX_CARD_EMOJI||(!texts[1]&&!icons.every(validMessageEmoji))){showToast(uiPhrase('Use 1 to 16 emoji'));directEmoji.focus();return false}
   const clue=clueEnabled.checked?cleanCardClue(clueFields.map(input=>input.value)):null;
   if(clueEnabled.checked&&(!clue||!icons.length)){
    openDeskPanel('Emoji');
@@ -3269,7 +3276,7 @@ function syncFriendDock(preview){
       });
 
       btnRemoveSlot.addEventListener('click', () => {
-        if (typeof state.activeSlotIndex === 'number' && state.emojis.length > 5) {
+        if (typeof state.activeSlotIndex === 'number' && state.emojis.length > 1) {
           state.emojiManual=true;
           state.emojis.splice(state.activeSlotIndex, 1);
           state.activeSlotIndex = null;
@@ -3320,7 +3327,7 @@ function syncFriendDock(preview){
 
       btnCopyResult.addEventListener('click', () => {
         const data=state.unwrapData;
-        if(data)copyText(data.m+'\n— '+data.f,'Message copied',btnCopyResult);
+        if(data)copyText((data.m||data.e.join(' '))+'\n— '+data.f,'Message copied',btnCopyResult);
       });
 
       btnBackToBuilder.addEventListener('click', () => {

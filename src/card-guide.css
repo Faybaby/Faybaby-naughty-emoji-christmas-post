@@ -274,3 +274,7 @@ html[data-xmas-theme=day] #stranger-editor .stranger-inbox-link{color:#edd2a0}
 #stranger-editor iframe{display:block;flex:1 0 auto;width:100%;height:clamp(350px,calc(100dvh - 184px),900px);border:0;border-radius:14px;background:transparent}
 #stranger-editor iframe[hidden]{display:none}
 #screen-result[data-stranger-review] #stranger-editor iframe{height:clamp(350px,calc(100dvh - 108px),780px)}
+
+/* An intentionally empty wish has no quotation marks or blank paragraph. The writing hint remains editable. */
+.stationery-card .post-message:empty:not([contenteditable]){display:none!important;margin:0!important}
+.writing #result-card .post-message[contenteditable]:empty{min-height:1.4em}

@@ -60,6 +60,17 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
        }
      }
    }
+   // Emoji-only friend cards survive the actual packer and recipient decoder.
+   for(const e of [['❤️'],['🎄','✨','💌'],['🇺🇸','1️⃣','🧑🏽‍🎄']]){
+    const empty=saved({...sample,m:'',e,rich:[[['小兔',1,'#9d3024']],[],[['Santa',0,'']]]});
+    assert.equal(empty.m,'');assert.deepEqual([...empty.e],e);
+    assert.equal(saved({...sample,m:'  \n ',e}).m,'');
+   }
+   assert.equal(saved({...sample,m:'',e:[]}),null);
+   assert.equal(saved({...sample,m:'',e:['not emoji']}),null);
+   const priorMessage=state.message,priorEmoji=state.emojis;
+   state.message='';state.emojis=['💌'];assert.equal(cardData().m,'');assert.equal(saved().m,'');
+   state.message=priorMessage;state.emojis=priorEmoji;
    const old=Buffer.from(JSON.stringify(sample)).toString('base64url');
    const withClue={...sample,clue:['Harry Potter Hirono','A Switch','A cozy blanket']};
    assert.deepEqual([...saved(withClue).clue],withClue.clue);

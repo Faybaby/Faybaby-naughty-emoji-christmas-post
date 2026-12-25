@@ -76,6 +76,8 @@ Done · View card|完成 · 查看贺卡|完了・カードを見る|Listo · Ve
 Copy link|复制链接|リンクをコピー|Copiar enlace
 Preview this opening|预览这个开场|このオープニングを試す|Previsualizar esta apertura
 Use 5 to 16 emoji|请使用 5 到 16 个 Emoji|絵文字を5〜16個入力してください|Usa de 5 a 16 emojis
+Use 1 to 16 emoji|请使用 1 到 16 个 Emoji|絵文字を1〜16個入力してください|Usa de 1 a 16 emojis
+Message (optional)|祝福语（可选）|メッセージ（任意）|Mensaje (opcional)
 Christmas presets|圣诞贺词预设|クリスマスの定型文|Mensajes de Navidad
 Choose a preset|选一条贺词|メッセージを選ぶ|Elige un mensaje
 Use this wish|用这条贺词|このメッセージを使う|Usar este mensaje
