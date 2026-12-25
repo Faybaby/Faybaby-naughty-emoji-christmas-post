@@ -1,6 +1,7 @@
 // A single 68-card ribbon. Store the ink on each leaf once, including the
 // one which will be lifted out. Rotation or a resize never deals a new hand.
 const BLIND_DRAW_COUNT=68,RING_LIFT_MS=3140,BLIND_SHUFFLE_MS=RING_LIFT_MS+1660;
+const RING_SCENE_MS=2200,RING_RATE=BLIND_SHUFFLE_MS/RING_SCENE_MS;
 function ringLayout(width,height){
  const reserve=Math.max(68,height*.05+56);
  const top=Math.max(12,height*.035),bottom=height-reserve;
@@ -109,7 +110,7 @@ function setBlindDrawRing(key,exportFrame=null){
  let job,layout,width,height;
  const began=performance.now();
  function frame(now){
-  const ms=Math.max(0,now-began);
+  const ms=Math.max(0,now-began)*RING_RATE;
   if(!exportFrame&&ms<BLIND_SHUFFLE_MS)job=requestAnimationFrame(frame);
   if(!exportFrame&&document.hidden)return;
   const w=exportFrame?.width??innerWidth,h=exportFrame?.height??innerHeight;

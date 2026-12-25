@@ -124,7 +124,7 @@
 
 /* The panorama leaves the skip button in the existing overlay. */
 .accordion-card-stage{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
-#hero-wax-shuffle[data-shuffle-mode="accordion"]{box-shadow:0 0 0 1px #f7ce82,0 0 13px #e8b75b69}
+#hero-wax-shuffle[data-shuffle-mode="shuffle"]{box-shadow:0 0 0 1px #f7ce82,0 0 13px #e8b75b69}
 
 /* All three entrances use this turn. Direct opening shows only the front. */
 #jacket.still:not([hidden]),#jacket.still .bound,#jacket.still .bound:before{animation:none}
@@ -149,11 +149,11 @@
 #jacket.tarot .prompt{grid-area:2/1;opacity:0}
 #jacket.tarot .bound:before{animation:none}
 #jacket.tarot.turning .bound,#jacket.tarot.turning .tarot-back{
- animation:tarot-turn 1.26s ease-in-out both
+ animation:tarot-turn .8s ease-in-out both
 }
 #jacket.tarot.turning .bound{--face-offset:-180deg}
-#jacket.tarot.turning .bound:before{animation:laminate 1.32s .69s both}
-#jacket.tarot.turning .prompt{animation:tarot-prompt .44s 1.07s ease-out forwards}
+#jacket.tarot.turning .bound:before{animation:laminate .81s .43s both}
+#jacket.tarot.turning .prompt{animation:tarot-prompt .29s .66s ease-out forwards}
 /* The engraved face belongs to the card, including ordinary openings,
    shared links, the closed fold and previews. Only the turn is optional. */
 #jacket.classic .tarot-engraving,#outside.plain .tarot-engraving,.classicWrap .tarot-engraving{
@@ -165,10 +165,10 @@
  color:#fff0bd;opacity:0;translate:-50% -50%;
  background:radial-gradient(circle,#ffd88c38,transparent 67%)
 }
-#jacket.tarot.turning .tarot-orbit{animation:tarot-ring 2.23s ease-out both}
+#jacket.tarot.turning .tarot-orbit{animation:tarot-ring 1.35s ease-out both}
 #jacket.tarot.turning button:after{
  content:"";grid-area:1/1;z-index:2;pointer-events:none;width:3px;height:97%;
- background:#fff0bf;box-shadow:0 0 12px 2px #ffd899ac;opacity:0;animation:tarot-edge 1.26s linear both
+ background:#fff0bf;box-shadow:0 0 12px 2px #ffd899ac;opacity:0;animation:tarot-edge .8s linear both
 }
 @keyframes tarot-turn{
  0%{transform:rotateZ(0deg) rotateY(var(--face-offset,0deg))}
@@ -183,3 +183,5 @@
  42%{opacity:1}
  100%{opacity:0;transform:scale(1.12) rotate(9deg)}
 }
+/* Protect the skip control even over a bank of snow. */
+#unbox-overlay:has(.sleigh-scene) #skipOpen{min-width:86px;min-height:44px;padding:9px 22px;border-radius:32px;background:#0c2529de;border:1px solid #f7cf8999;color:#fff4d4}

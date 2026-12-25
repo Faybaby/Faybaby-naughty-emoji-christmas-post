@@ -2,9 +2,9 @@
 const cardVideoTypes=['video/mp4;codecs=avc1.42001f','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
 const cardVideoLength=8500;
 function cardVideoTiming(opening){
- const mode=['ring','shuffle','direct'].includes(opening)?opening:'envelope';
- const intro=mode==='ring'?BLIND_SHUFFLE_MS:mode==='shuffle'?ACCORDION_DURATION:mode==='direct'?0:ENVELOPE_MS;
- const hold=mode==='direct'?2400:3250; // Same cover stage as the friend preview.
+ const mode=['ring','shuffle','sleigh','direct'].includes(opening)?opening:'envelope';
+ const intro=mode==='sleigh'?SLEIGH_MS:mode==='ring'?RING_SCENE_MS:mode==='shuffle'?ACCORDION_SCENE_MS:mode==='direct'?0:ENVELOPE_MS;
+ const hold=mode==='direct'?1200:1450; // Same cover stage as the friend preview.
  return {mode,intro,hold,duration:intro+hold+cardVideoLength-1340};
 }
 function cardVideoProgress(ms){
@@ -99,7 +99,7 @@ function paintVideoEnvelope(g,ms,width,height,back,ink,key){
  const role=Math.max(0,ROLE_KEYS.indexOf(key));
  const snow=key==='coworker';
  for(let n=0;n<(snow?152:104);n++){
-  const q=(ms-745-(n*29%145))/1430;
+  const q=(ms*ENVELOPE_RATE-745-(n*29%145))/1430;
   if(q<=0||q>=1)continue;
   const point=snow?workSnowPoint(n,q,width,height):classicFoilPoint(role,n/104,q);
   const [x,y]=snow?point:[point[0]*Math.min(width*.78,840),point[1]*Math.min(height*.68,600)];
@@ -131,9 +131,9 @@ async function renderCardVideo(data,signal,progress){
  // composite the opening onto the larger movie canvas.
  const stageScale=Math.min(1,800/Math.max(ow,oh));
  const stage={width:Math.round(ow*stageScale),height:Math.round(oh*stageScale),ink};
- const animator=plan.mode==='ring'?setBlindDrawRing(data.k,stage):
+ const animator=plan.mode==='sleigh'?playSleigh(data.k,stage):plan.mode==='ring'?setBlindDrawRing(data.k,stage):
   plan.mode==='shuffle'?playAccordionDeck(null,accordionDraw(),skin,ink,stage):null;
- if((plan.mode==='ring'||plan.mode==='shuffle')&&!animator)throw Error('opening');
+ if(['sleigh','ring','shuffle'].includes(plan.mode)&&!animator)throw Error('opening');
  const back=animator?.back||accordionBack({...skin,color:ink});
  const classicTitle=document.querySelector('#jacket .classicType')?.textContent||'For you';
  const coverW=Math.min(stage.width*.76,474,stage.height*.50)/stageScale;
@@ -165,7 +165,7 @@ async function renderCardVideo(data,signal,progress){
   }
   const elapsed=ms-plan.intro;
   if(elapsed<plan.hold){
-   const flip=plan.mode==='direct'?1:accordionRamp(elapsed,0,1260);
+   const flip=plan.mode==='direct'?1:accordionRamp(elapsed,0,800);
    const size=Math.max(.026,Math.abs(Math.cos(Math.PI*flip)));
    const w=coverW*size,h=coverH;
    g.save();g.translate(ow/2,oh/2-27/stageScale);g.rotate(-.047*Math.sin(flip*Math.PI));

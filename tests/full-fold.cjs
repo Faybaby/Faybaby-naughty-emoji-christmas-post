@@ -4,7 +4,7 @@ const sourceBlock=source.slice(source.indexOf('      const shareOpenings='),sour
 const context={ROLE_KEYS:['dad'],ROLES:{dad:{defaultSign:'QA'}},cleanCardClue:()=>null,classicInk:()=>null};
 const {compactCard,expandCard}=vm.runInNewContext(sourceBlock+';({compactCard,expandCard})',context);
 const data={k:'dad',e:['🎄'],m:'Merry Christmas'};
-for(const opening of ['envelope','shuffle','ring','direct']){
+for(const opening of ['envelope','shuffle','ring','sleigh','direct']){
  const b=compactCard({...data,opening});
  const aFormat=compactCard({...data,opening,foldFormat:'portrait'});
  a.equal(aFormat[2],b[2]|512);
@@ -23,7 +23,7 @@ for(const [dw,dh] of [[296,460],[366,548],[414,610],[1024,650],[680,250]]){
  a(Math.abs(parseFloat(width)/parseFloat(height)-.75)<1e-10);
  a(parseFloat(width)<=dw-12);a(parseFloat(height)<=dh*.96+.001);
 }
-console.log('PASS all four opening modes preserve A/B in shared links; A has two exactly equal 3:4 leaves at five viewport sizes.');
+console.log('PASS four animations and direct mode preserve A/B in shared links; A has two exactly equal 3:4 leaves at five viewport sizes.');
 
 const logic=source.slice(source.indexOf(' function automaticFoldFormat('),source.indexOf(' function cardData('));
 const foldFor=vm.runInNewContext(logic+';automaticFoldFormat',{graphemes:s=>Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s),e=>e.segment)});

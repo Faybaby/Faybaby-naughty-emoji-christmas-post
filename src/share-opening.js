@@ -9,6 +9,22 @@ function chooseOpening(data,action,send,{onSelect,preview,note,creator=false}={}
  dialog.innerHTML=`<form>
   <h2 id="opening-title"></h2>
   <label>
+   <svg aria-hidden="true" viewBox="0 0 64 60" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#be812a" d="M46 3q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8ZM29 5l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>
+    <g transform="rotate(-10 32 32)">
+     <path stroke="#a96d26" stroke-width="2.7" d="M19 42v8m22-8v8M8 50h42c11 0 12-12 6-10"/>
+     <path fill="#245a46" d="M12 18h19v18H12z"/>
+     <path stroke="#e8b34a" stroke-width="3" d="M21.5 18v13M11 21h21"/>
+     <path stroke="#cc842a" stroke-width="2" d="M21 18c-10 0-9-10-3-5l3 5c9 0 10-10 4-5Z"/>
+     <path fill="#b33332" stroke="#8d2829" d="M4 21q8 1 12 7t17 6c16 0 10-11 21-11h5c-9 4-1 21-20 21H23C6 44 14 28 4 21Z"/>
+     <path stroke="#f0bb58" stroke-width="2.5" d="M4 21q8 1 12 7t17 6c16 0 10-11 21-11h5"/>
+     <path stroke="#eb9b68" d="M18 37q3 4 8 4h12"/>
+    </g>
+   </svg>
+   <span><strong></strong><small></small></span>
+   <input type="radio" name="opening" value="sleigh" aria-labelledby="opening-sleigh" aria-describedby="opening-sleigh-note">
+  </label>
+  <label>
    <svg aria-hidden="true" viewBox="0 0 64 60" fill="none">
     <g transform="rotate(-8 32 30)" stroke-linejoin="round">
      <rect x="6" y="13" width="52" height="36" rx="3" fill="#d54d40" stroke="#8b2828"/>
@@ -60,6 +76,7 @@ function chooseOpening(data,action,send,{onSelect,preview,note,creator=false}={}
  const form=dialog.querySelector('form');
  form.querySelector('h2').textContent=uiPhrase('Choose an opening');
  const descriptions={
+  sleigh:['Santa’s sleigh','Santa and his reindeer deliver your card.'],
   envelope:['Classic envelope','Your card slips out and turns over.'],
   ring:['Ring shuffle','The cards circle, then yours flips over.'],
   shuffle:['Accordion shuffle','Cards fall like dominoes. Yours rises and flips.'],

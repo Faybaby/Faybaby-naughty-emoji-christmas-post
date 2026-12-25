@@ -4,6 +4,7 @@ const ACCORDION_DOMINO_AT=SPRING_FAN_AT+1000;
 const ACCORDION_SWEEP=ACCORDION_DOMINO_AT+DOMINO_RUN+DOMINO_FALL+50;
 const ACCORDION_DURATION=ACCORDION_SWEEP+900;
 const ACCORDION_COUNT=63;
+const ACCORDION_SCENE_MS=2550,ACCORDION_RATE=ACCORDION_DURATION/ACCORDION_SCENE_MS;
 const shuffleBacks=/* @embed shuffleBacks */[];
 function shuffleBackFor(role){
  return {...shuffleBacks.default,...shuffleBacks[role]};
@@ -371,8 +372,8 @@ function playAccordionDeck(host,draw,style,winnerInk=null,exportFrame=null){
  }
  const began=performance.now();
  function paint(now){
-  const age=Math.min(ACCORDION_DURATION,Math.max(0,now-began));
-  const delta=age-lastAge;
+  const age=Math.min(ACCORDION_DURATION,Math.max(0,now-began)*ACCORDION_RATE);
+  const delta=(age-lastAge)/ACCORDION_RATE;
   slowFrames=delta>38&&delta<180?slowFrames+1:0;
   if(slowFrames===5&&board.width*board.height>650000&&age<ACCORDION_SWEEP-300){
    pixelBudget=650000;width=0;
@@ -442,5 +443,5 @@ function playAccordionDeck(host,draw,style,winnerInk=null,exportFrame=null){
 }
 // These are choices, not a rapid triple-tap gesture.
 function nextShuffleChoice(choice){
- return ({off:'on',on:'classic-return','classic-return':'accordion',accordion:'off'})[choice]||'on';
+ return ({random:'sleigh',sleigh:'ring',ring:'envelope',envelope:'shuffle'})[choice]||'random';
 }

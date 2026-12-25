@@ -9,7 +9,7 @@ function writeFromBox(index) {
     recipient: '',
     unwrapData: null,
     cameFromBuilder: false,
-    opening: 'ring',
+    opening: drawOpening(),
     clue: null,
     emojiManual: false,
   });

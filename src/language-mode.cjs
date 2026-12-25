@@ -41,6 +41,7 @@ Open blind box|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Draw a Card|打开盲盒|福袋を開く|Abrir la caja sorpresa
 Play Christmas music|播放圣诞音乐|クリスマス音楽を再生|Reproducir música navideña
 Stop Christmas music|停止圣诞音乐|クリスマス音楽を停止|Detener música navideña
+Random opening|随机开场|ランダムなオープニング|Apertura al azar
 Envelope seal|信封火漆章|封ろう|Sello del sobre
 Choose a recipient|选择收件人|相手を選ぶ|Elige a quién va dirigida
 Draw for someone|按对象抽卡|相手を選んで引く|Saca una tarjeta para alguien
@@ -88,6 +89,8 @@ Video export is not available in this browser. Try Chrome or Safari.|此浏览�
 Keep this tab open and try again.|请留在这个页面，再试一次。|このタブを開いたまま、もう一度お試しください。|Mantén abierta esta pestaña e inténtalo de nuevo.
 Could not create the animation. Try again.|没能生成动画，请再试一次。|動画を作成できませんでした。もう一度お試しください。|No se pudo crear la animación. Inténtalo de nuevo.
 Choose an opening|选择开场动画|オープニングを選ぶ|Elige una apertura
+Santa’s sleigh|圣诞老人的雪橇|サンタのそり|Trineo de Papá Noel
+Santa and his reindeer deliver your card.|圣诞老人和驯鹿送来你的贺卡。|サンタとトナカイがカードを届けます。|Papá Noel y sus renos traen tu tarjeta.
 Classic envelope|经典信封|いつもの封筒|Sobre clásico
 Your card slips out and turns over.|贺卡滑出信封，缓缓翻面。|封筒からカードが出て、ゆっくり裏返ります。|La tarjeta sale del sobre y se da la vuelta.
 Ring shuffle|环形洗牌|リングシャッフル|Barajado circular

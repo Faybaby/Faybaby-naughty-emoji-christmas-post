@@ -247,7 +247,7 @@ for(const page of [html,offline]){
  const ctx={showScreen:which=>got.push(which),reduced:{matches:false},ROLES:{bestie:{toLabel:'Bestie'}},
   showCover:done=>{got.push('cover');done()},openScene:(k,to,done,mode,draw)=>{got.push([k,to,mode,draw]);done()},accordionDraw:()=>123,cardData:()=>({k:'bestie',opening:'ring'}),state:{},isUnboxing:false,christmasMusic:{open(){got.push('music')}}};
  vm.runInNewContext(flow+';this.play=playRecipientOpening;this.preview=previewCard;',ctx);
- for(const [opening,mode,draw] of [[undefined,false,null],['envelope',false,null],['ring','on',null],['shuffle','accordion',123]]){
+ for(const [opening,mode,draw] of [[undefined,false,null],['envelope',false,null],['ring','on',null],['sleigh','sleigh',null],['shuffle','accordion',123]]){
   got.length=0;ctx.play({k:'bestie',opening,to:'Ana'});
   a.deepEqual(got,[['bestie','Ana',mode,draw],'unwrap']);
  }
@@ -324,7 +324,7 @@ for(const page of [html,offline]){
  a(page.includes("copy.getContext('2d').drawImage(snapshot.image,0,0)"));
 
  a(page.includes('timer=setTimeout(reveal,reduced.matches?60:ENVELOPE_MS)'));
- a(page.includes('timer=setTimeout(reveal,BLIND_SHUFFLE_MS)'));
+ a(page.includes('timer=setTimeout(reveal,RING_SCENE_MS)'));
  const orbit=vm.runInNewContext(page.slice(page.indexOf('function accordionEase('),page.indexOf('function springDeck('))+
   page.slice(page.indexOf('const BLIND_DRAW_COUNT='),page.indexOf('function paintRingLight('))+
   ';({layout:ringLayout,pose:ringPose,count:BLIND_DRAW_COUNT,duration:BLIND_SHUFFLE_MS})');
@@ -360,25 +360,25 @@ for(const page of [html,offline]){
  a(page.includes('if(reduced.matches||folio.open||isUnboxing'));
  a(page.includes("const shuffling=(shuffle===true||shuffle==='on')&&!reduced.matches"));
 
- a(/unfold\(false,prePic\);\s*\},shuffleDraws,draw\)/.test(page));
+ a(/unfold\(false,prePic\);\s*\},mode,draw\)/.test(page));
  a(page.includes('id="hero-wax-shuffle" type="button" aria-label="Envelope seal" aria-pressed="false"'));
  a(!page.includes('id="chooseShuffle"'));
  a(!page.includes('id="chooseMode"'));
  a(page.includes("if(!e.target.closest('#hero-wax-shuffle'))triggerHeroDraw(e)"));
  a(page.includes("waxTurn=shuffleButton.animate("));
- a(page.includes("let shuffleDraws='on';"));
+ a(page.includes("let shuffleDraws='random';"));
  const start=page.indexOf("const shufflePreferenceKey=");
  const end=page.indexOf("function renderShuffleChoice()",start);
  const drawPrefs=page.slice(start,end);
- for(const [stored,mode] of [[null,'on'],['off','off'],['accordion','accordion'],['classic-return','classic-return']]){
+ for(const [stored,mode] of [[null,'random'],['envelope','envelope'],['shuffle','shuffle'],['sleigh','sleigh'],['ring','ring']]){
   a.equal(vm.runInNewContext(drawPrefs+';shuffleDraws',{matchMedia:()=>({matches:false}),localStorage:{getItem:()=>stored}}),mode);
  }
 
- a(page.includes('setTimeout(reveal,ACCORDION_DURATION)'));
+ a(page.includes('setTimeout(reveal,ACCORDION_SCENE_MS)'));
  const model=vm.runInNewContext(fs.readFileSync('src/accordion-shuffle.js','utf8')+';({accordionDraw,springDeck,springPose,accordionLayout,dominoAmount,nextShuffleChoice,duration:ACCORDION_DURATION,domino:ACCORDION_DOMINO_AT,sweep:ACCORDION_SWEEP})');
  a.equal(model.duration,6200);
- let choice='off';
- a.deepEqual(Array.from({length:4},()=>choice=model.nextShuffleChoice(choice)),['on','classic-return','accordion','off']);
+ let choice='random';
+ a.deepEqual(Array.from({length:5},()=>choice=model.nextShuffleChoice(choice)),['sleigh','ring','envelope','shuffle','random']);
  const deck=model.springDeck(model.accordionDraw(()=>.37));
  a.equal(deck.length,13);
  for(const [w,h] of [[390,844],[320,568],[1440,900],[844,390]]){

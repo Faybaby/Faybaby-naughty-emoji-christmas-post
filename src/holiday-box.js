@@ -375,7 +375,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     previous = now;
     clock += dt;
     if (phase === 'opening' || phase === 'returning') {
-      elapsed += dt;
+      elapsed += dt * (phase === 'opening' ? 2.1 : 1);
       if (phase === 'opening' && (motion.matches || elapsed >= 6.12)) return reveal();
       if (phase === 'returning' && (motion.matches || elapsed >= 7.55)) ready();
     }

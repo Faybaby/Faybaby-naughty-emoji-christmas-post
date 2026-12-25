@@ -169,4 +169,5 @@ Choose an illustrated card first.|请先选一张插画贺卡。|イラストカ
 Connect with the world|全球连线|世界とつながる|Conecta con el mundo
 Back to my card|返回我的贺卡|自分のカードに戻る|Volver a mi tarjeta
 
+Send to a Friend|送给朋友|友達に送る|Enviar a un amigo
 Send to a Stranger|送给陌生人|知らない人に送る|Enviar a un desconocido

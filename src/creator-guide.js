@@ -150,7 +150,6 @@ function switchStrangerMode(on){
  strangerLabelsRefresh();showMakerStep();resultViewport.scrollTop=0;
 }
 friendModeBtn.onclick=()=>switchStrangerMode(false);strangerModeBtn.onclick=()=>switchStrangerMode(true);
-flightTrigger.onclick=event=>{event.preventDefault();switchStrangerMode(true)};
 function strangerPayload(){
  if(!strangerDraft||!strangerCatalog||!strangerDraft.em.length||!strangerCatalog.allCards.includes(strangerDraft.id))return null;
  const em=strangerDraft.em.filter(strangerCatalog.isAcceptedEmoji).slice(0,16);
@@ -175,7 +174,7 @@ function resetMaker(){
  manualLayout=null;
  state.clue=null;
  state.flight=null;
- state.opening='ring';
+ state.opening=drawOpening();
  state.occasion='';
  recipient.value='';
  selection=0;
@@ -273,6 +272,21 @@ const shareMethods=document.createElement('div');
 shareMethods.className='share-methods';
 shareMethods.append(previewLink,emailCard);
 openingRow.after(shareMethods);
+// The share sheet offers a separate emoji draft. It never hands over the personal card.
+if(!localFile){
+ const strangerLink=document.createElement('button');
+ strangerLink.id='global-connect-entry';strangerLink.type='button';
+ const label=document.createElement('span');
+ quizLabel(label,'Send to a Stranger');
+ strangerLink.append(strangerModeBtn.querySelector('svg').cloneNode(true),label);
+ strangerLink.onclick=()=>{
+  if(videoJob||!pictureData)return;
+  popup.close();
+  switchStrangerMode(true);
+  strangerModeBtn.focus({preventScroll:true});
+ };
+ openingRow.before(strangerLink);
+}
 function showShareChoices(){
  const url=getCurrentCardUrl(pictureData);
  const fileOnly=localFile||needsCardFile(url);

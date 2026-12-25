@@ -2,7 +2,6 @@
 // still play their arrival animation so previously shared cards remain usable.
 const emojiFlight=(()=>{
  const words={
-  entry:['🌐  Send to a Stranger →','🌐  送给陌生人 →','🌐  知らない人に送る →','🌐  Enviar a un desconocido →'],
   mail:['Air mail','航空邮简','航空便','Correo aéreo'],
   arrival:['A card for you','一张贺卡飞来啦','カードが届きました','Una tarjeta para ti'],
   open:['Open card','打开贺卡','カードを開く','Abrir tarjeta']
@@ -17,7 +16,6 @@ const emojiFlight=(()=>{
  let route,stopFlight,continueOpening;
  const cityName=id=>flightPlaces.get(id)[3+locale()];
  function refresh(){
-  flightTrigger.textContent=text('entry');
   if(!panel.open||!route)return;
   panel.querySelectorAll('[data-flight]').forEach(node=>node.textContent=text(node.dataset.flight));
   el('replay').setAttribute('aria-label',uiPhrase('Replay'));

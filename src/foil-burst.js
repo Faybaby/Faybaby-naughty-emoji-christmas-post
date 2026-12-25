@@ -22,8 +22,8 @@ function playBurstFoil(ice){
  const start=performance.now();
  let w=0,h=0;
  function paint(now){
-  const ms=now-start;
-  if(!canvas.isConnected||reduced.matches||ms>ENVELOPE_MS){canvas.remove();return}
+  const ms=(now-start)*ENVELOPE_RATE;
+  if(!canvas.isConnected||reduced.matches||ms>2400){canvas.remove();return}
   requestAnimationFrame(paint);
   if(ms<694||document.hidden)return;
   if(w!==innerWidth||h!==innerHeight){

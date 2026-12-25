@@ -84,7 +84,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    const preset={...sample,m:require('../src/share-presets-v1.json')[0],to:'',r:'',rich:null};
    const custom={...sample,to:'Ava',r:'',m:'For all the little things you did this year, for making room at the table, for the tea after dinner, and for always, always making us laugh. Merry Christmas, Ava.'};
    // The opening choice belongs to the share, not to the next draw.
-   for(const d of [sample,preset,styled,custom])for(const opening of ['envelope','ring','shuffle','direct']){
+   for(const d of [sample,preset,styled,custom])for(const opening of ['envelope','ring','shuffle','sleigh','direct']){
      const result=saved({...d,opening,classicColor:'#8a143a'});
      assert.equal(result.opening,opening);
      assert.equal(result.classicColor,'#8a143a');
@@ -321,16 +321,18 @@ assert(liveApp.includes("byId('btn-hero-create')?.addEventListener('click', () =
 console.log('One primary random draw, direct creation, and different-role redraw passed.');
 
 
-// The new desktop default ignores legacy desktop choices, without touching
-// phone preferences or explicit choices made with the new desktop setting.
+// Default random distribution. A manual choice is sticky until the seal cycles back.
 {
  const app=fs.readFileSync('src/app.js','utf8');
- const start=app.indexOf('const shufflePreferenceKey=');
- const end=app.indexOf('function renderShuffleChoice()',start);
- const setup=app.slice(start,end)+';({key:shufflePreferenceKey, mode:shuffleDraws})';
- const pref={'north-pole-draw-shuffle':'off'};
- const read=(wide,values)=>vm.runInNewContext(setup,{matchMedia:q=>({matches:wide&&q==='(min-width: 801px)'}),localStorage:{getItem:key=>values[key]}});
- assert.equal(read(true,pref).mode,'on');
- assert.equal(read(false,pref).mode,'off');
- assert.equal(read(true,{...pref,'north-pole-draw-shuffle-desktop-v2':'accordion'}).mode,'accordion');
+ const setup=app.slice(app.indexOf('const shufflePreferenceKey='),app.indexOf('function renderShuffleChoice()'))+';drawOpening';
+ const read=value=>vm.runInNewContext(setup,{localStorage:{getItem:key=>key==='north-pole-opening-v3'?value:null}});
+ const choose=read(null),counts={};
+ for(let i=0;i<6000;i++){
+   const opening=choose(undefined,(i+.5)/6000);
+   counts[opening]=(counts[opening]||0)+1;
+ }
+ assert.deepEqual(counts,{sleigh:2700,envelope:1100,ring:1100,shuffle:1100});
+ for(const name of Object.keys(counts))assert.equal(read(name)(),name);
+ assert.equal(read('invalid')(undefined,.45),'envelope');
+ console.log('Four opening weights, manual choices and card-link round trips passed.');
 }

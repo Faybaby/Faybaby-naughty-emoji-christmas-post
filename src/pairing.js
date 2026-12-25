@@ -90,7 +90,7 @@ function secretWishFor(key,fromBlindBox,random=Math.random){
  return {message:card.message[activeLanguage]||card.message.en,emojis:[...card.emojis],deck:card.deck,ref:card.ref};
 }
 function newDelivery(key,fromBlindBox=false){
- state.clue=null;state.flight=null;state.opening='ring';state.emojiManual=false;
+ state.clue=null;state.flight=null;state.emojiManual=false;
  const role=ROLES[key], list=templatesFor(role);
  if(namedRecipients.has(key)){applyTemplate(role,chooseAnother(list,state.message),true);return}
  // A classic jacket has no printed subject. Give it its own independent rotation.
