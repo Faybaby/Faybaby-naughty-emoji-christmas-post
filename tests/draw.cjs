@@ -23,7 +23,8 @@ function shuffled(label,size,previous){
 for(const mode of ['random','alwaysFirst','alwaysLast']){
  const state={role:'bestie',message:'Hello',sender:'Santa',emojis:['🎁']};
  const dataset={};
- const script=vm.createContext({document:{body:{dataset}},state,ROLE_KEYS:['bestie'],ROLES:{bestie:{defaultSign:'Santa'}},
+ let stranger=false;
+ const script=vm.createContext({document:{body:{dataset}},state,isStrangerMode:()=>stranger,ROLE_KEYS:['bestie'],ROLES:{bestie:{defaultSign:'Santa'}},
    wide:false,manualLayout:null,scratchMode:false,design:7,cardStyle:'editorial',selection:0,
    TextDecoder,TextEncoder,atob,btoa});
  if(mode!=='random')vm.runInContext('Math.random=()=>'+(mode==='alwaysFirst'?'0':'.9999999999'),script);
@@ -43,10 +44,19 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
      for(const activeLanguage of locales){
        const expected=entries.filter(t=>t.id!=='1-child').map(t=>t.message[activeLanguage]);
        const role={key:roleKey,templates:[base]};
-       const list=vm.runInNewContext(localeScript+';templatesFor(role)',{role,activeLanguage,recipientWishPresets:added,
+       const {list,films}=vm.runInNewContext(localeScript+';({list:templatesFor(role),films:roleMovieWishes[role.key]})',{role,activeLanguage,recipientWishPresets:added,
          localizedWishes:{},presetArt:{[roleKey]:33}});
        assert.equal(list[0],base);
-       assert.deepEqual([...list.slice(1)].map(t=>t.message),expected);
+       assert.deepEqual([...list.slice(1,1+expected.length)].map(t=>t.message),expected);
+       const movies=list.slice(1+expected.length);
+       assert.equal(films.length,2);
+       assert.equal(movies.length,films.length);
+       for(const [i,[film,icons,...messages]] of films.entries()){
+         assert.equal(movies[i].message,messages[locales.indexOf(activeLanguage)]);
+         assert.equal(movies[i].ref,'🎬 '+film);
+         assert.deepEqual([...movies[i].emojis],icons.split(' '));
+         assert.equal(movies[i].deck,33);
+       }
        assert.equal(role.templates.length,1);
        for(const [i,t] of entries.entries()){
          if(!['santa','self','galpal','child'].includes(roleKey))assert.equal(t.emojis.length,t.id.startsWith('8-')?(roleKey==='crush'?5:6):i===0?7:i===3&&roleKey==='lover'?9:i===6?({lover:8,coworker:6}[roleKey]??7):8);
@@ -70,6 +80,11 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    assert.equal(saved({...sample,m:'',e:['not emoji']}),null);
    const priorMessage=state.message,priorEmoji=state.emojis;
    state.message='';state.emojis=['💌'];assert.equal(cardData().m,'');assert.equal(saved().m,'');
+   state.strangerWishIcons=['🎄'];
+   assert(!Object.hasOwn(cardData(),'wish'));
+   stranger=true;
+   assert.deepEqual([...cardData().wish],['🎄']);
+   stranger=false;delete state.strangerWishIcons;
    state.message=priorMessage;state.emojis=priorEmoji;
    const old=Buffer.from(JSON.stringify(sample)).toString('base64url');
    const withClue={...sample,clue:['Harry Potter Hirono','A Switch','A cozy blanket']};

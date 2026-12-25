@@ -15,20 +15,23 @@ for(const id of allCards){
  assert(result.src.endsWith('/'+String(id).padStart(2,'0')+'.webp'));
 }
 class N{
- constructor(tag){this.tag=tag;this.children=[];this.events={};this.hidden=false}
+ constructor(tag){this.tag=tag;this.children=[];this.events={};this.style={};this.hidden=false}
  append(...nodes){this.children.push(...nodes)}
  addEventListener(k,fn){this.events[k]=fn}
 }
 const doc={createElement:t=>new N(t)},walk=n=>[n,...n.children.flatMap(walk)];
 for(const id of [2,63,149]){
- const model=postCardModel({value:id,em:['💌','🦌']},'zh');
- const fallback=printedCard(model,doc),nodes=walk(fallback),img=nodes.find(n=>n.tag==='img'),missing=nodes.find(n=>n.className==='post-print-missing');
+ const model=postCardModel({value:id,em:['💌','🦌'],stamp:9,wish:['🎅','✨','hello']},'zh');
+ const fallback=printedCard(model,doc),nodes=walk(fallback),img=nodes.find(n=>n.className==='post-print-art'),missing=nodes.find(n=>n.className==='post-print-missing');
  assert.equal(model.kind,'print');assert.equal(img.src,'/art/'+String(id).padStart(2,'0')+'.webp');
  assert.equal(nodes.find(n=>n.className==='post-print-emoji').textContent,'💌 🦌');
+ assert.equal(nodes.find(n=>n.className==='post-print-stamp').src,'/art/26.webp');
+ assert.equal(nodes.find(n=>n.className==='post-print-wish').textContent,'🎅 ✨');
  assert(missing.hidden);img.events.error();assert(img.hidden);assert(!missing.hidden);
 }
-const invalid=printedCard(postCardModel({value:'../../bad',em:['🎄']},'es'),doc);
-assert(!walk(invalid).some(n=>n.tag==='img'));assert(!walk(invalid).find(n=>n.className==='post-print-missing').hidden);
+const invalid=printedCard(postCardModel({value:'../../bad',em:['🎄'],stamp:18},'es'),doc);
+assert.deepEqual(walk(invalid).filter(n=>n.tag==='img').map(n=>[n.className,n.src]),[['post-print-stamp','/art/17.webp']]);
+assert(!walk(invalid).find(n=>n.className==='post-print-missing').hidden);
 const mailbox=fs.readFileSync('./public/emoji-connect/mailbox.mjs','utf8');assert(mailbox.includes('...cards,...viewerCards'));assert(mailbox.includes("im.loading='lazy'"));
 const post=fs.readFileSync('./public/emoji-connect/post.mjs','utf8');assert(post.includes('frame.after(printedCard(model))'));assert(post.includes('mail.replyFromViewer()'));
 console.log('PASS: exact 70 mapped interactive IDs, 150 existing art assets, 80 fallback originals; sample 02/63/149 preserve emoji and provide explicit missing-image state; no invalid art URL; reply handler retained.');

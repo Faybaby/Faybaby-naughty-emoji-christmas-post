@@ -19,7 +19,7 @@ let [card,opts]=gate('xmas-send-random');assert.equal(card.ref,ref);assert(opts.
 assert(maker.includes("recipientPicker.className='maker-recipient-mode'"));
 assert(!maker.includes("strangerModes.className='stranger-mode-switch'"));
 assert.doesNotMatch(maker,/const strangerLink=document.createElement/);
-const fields={coverIndex:0,artColor:[125,-30],m:'private message',to:'private recipient',f:'private signature',e:['🏠'],photo:'private photo'};
+const fields={coverIndex:0,postmark:7,wish:['🎅'],artColor:[125,-30],m:'private message',to:'private recipient',f:'private signature',e:['🏠'],photo:'private photo'};
 const share=maker.slice(maker.indexOf("function strangerArt("),maker.indexOf("function applyStrangerPresentation("))+maker.slice(maker.indexOf("function strangerFrameURL("),maker.indexOf("function loadStrangerCatalog("));
 const createURL=vm.runInNewContext(share+';strangerFrameURL',{
  document:{documentElement:{dataset:{xmasTheme:'day'}}},covers:['/art/131.webp'],URLSearchParams,
@@ -28,7 +28,7 @@ const createURL=vm.runInNewContext(share+';strangerFrameURL',{
 const opened=new URL(createURL(fields,ref),'https://test.example');
 assert.equal(opened.pathname,'/emoji-connect/');
 const params=new URLSearchParams(opened.hash.slice(1));
-assert.deepEqual(Object.fromEntries(params),{art:'131',color:'[125,-30]',mode:'stranger',em:'["🏠"]',ref,theme:'day',lang:'zh'});
+assert.deepEqual(Object.fromEntries(params),{art:'131',stamp:'7',wish:'["🎅"]',color:'[125,-30]',mode:'stranger',em:'["🏠"]',ref,theme:'day',lang:'zh'});
 assert(!opened.href.includes('private'));
 const replyURL=new URL(createURL(fields,ref,'00000000-0000-4000-8000-000000000222'),'https://test.example');
 assert.equal(new URLSearchParams(replyURL.hash.slice(1)).get('reply'),'00000000-0000-4000-8000-000000000222');
@@ -46,7 +46,7 @@ async function testMailbox(){
   nativeEmoji:()=>null,safeEmojiDraft:x=>x,isAcceptedEmoji:()=>true};
  const src=fs.readFileSync('public/emoji-connect/mailbox.mjs','utf8').replace(/^import .*\n/gm,'').replace('export function createMailbox','function createMailbox');
  const create=vm.runInNewContext(src+'\ncreateMailbox',mock);
- const draftCard={id:131,ref:params.get('ref'),em:['🎄','✨','💌'],color:[125,-30],locked:false};
+ const draftCard={id:131,stamp:7,wish:['🎅'],ref:params.get('ref'),em:['🎄','✨','💌'],color:[125,-30],locked:false};
  const editor=create({api:async(action,body)=>{called.push({action,body:JSON.parse(JSON.stringify(body))});return {letters:[]}},T:x=>x,active:()=>true,openCard(...args){previews.push(args)},orbit(){},onHandoffSent(){success++}});
  await editor.start(null);
  assert.equal(get('mail-compose').hidden,false,'empty mailbox starts in Write');
@@ -54,22 +54,22 @@ async function testMailbox(){
  assert.equal(get('mail-preview').hidden,false);
  get('mail-groups').children[1].onclick();get('mail-quick').children[0].onclick();
  get('mail-preview').onclick();
- const outgoing={id:131,em:['🎄','✨','💌','😀'],color:[125,-30]};
+ const outgoing={id:131,stamp:7,wish:['🎅'],em:['🎄','✨','💌','😀'],color:[125,-30]};
  assert.deepEqual(JSON.parse(JSON.stringify(editor.handoffCard())),outgoing);
- assert.deepEqual(JSON.parse(JSON.stringify(previews.pop())),[{value:131,em:outgoing.em,color:outgoing.color},false,true]);
+ assert.deepEqual(JSON.parse(JSON.stringify(previews.pop())),[{value:131,em:outgoing.em,color:outgoing.color,stamp:outgoing.stamp,wish:outgoing.wish},false,true]);
  editor.stop();await editor.start(draftCard);
  assert.deepEqual(JSON.parse(JSON.stringify(editor.handoffCard())),outgoing,'reopening preserves edits');
  assert(called.every(c=>c.action==='list'),'opening and preview must never send');
  await Promise.all([get('mail-send').onclick(),get('mail-send').onclick()]);
  const sends=called.filter(c=>c.action==='send');assert.equal(sends.length,1,'double tap must send once');
- assert.deepEqual(sends[0].body,{request:sends[0].body.request,art:131,emoji:outgoing.em,color:outgoing.color});
+ assert.deepEqual(sends[0].body,{request:sends[0].body.request,art:131,emoji:outgoing.em,color:outgoing.color,stamp:outgoing.stamp,wish:outgoing.wish});
  assert.equal(get('mail-inbox').hidden,false);assert.equal(success,1);editor.stop();
  called.length=0;success=0;
  nodes.clear();
  const mail=create({api:async(action,body)=>{called.push({action,body:JSON.parse(JSON.stringify(body))});if(action==='send'&&fail){const e=Error('daily limit');e.status=429;throw e}return {letters:listing||[{id:'old',mine:true,state:'waiting',created:Date.now()}]}},T:x=>x,active:()=>true,openCard(...args){previews.push(args)},orbit(){},onHandoffSent(){success++}});
  const c={id:131,ref,em:['🎁'],color:[125,-30],locked:true};
  await mail.start(c,{sendNow:true});
- assert.equal(called.length,2);assert.equal(called[1].action,'list');assert.equal(called[0].action,'send');assert.deepEqual(called[0].body,{request:ref,art:131,emoji:['🎁'],color:[125,-30]});
+ assert.equal(called.length,2);assert.equal(called[1].action,'list');assert.equal(called[0].action,'send');assert.deepEqual(called[0].body,{request:ref,art:131,emoji:['🎁'],color:[125,-30],stamp:0,wish:[]});
  assert.equal(success,0);assert.equal(get('mail-compose').hidden,true);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,false);assert.equal(get('mail-pending-note').textContent,'mailDailyLimit');assert.equal(get('mail-list').children.length,1);get('postbox-sent').onclick();assert.equal(get('mail-list').children.length,1);assert.equal(get('mail-send').textContent,'retryCard');
  fail=false;await get('mail-pending-retry').onclick();assert.equal(called[2].body.request,ref);assert.equal(success,1);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,true);
  mail.start(null);assert.equal(get('mail-inbox').hidden,false);
