@@ -59,7 +59,7 @@ switcher.before(formatRow);formatRow.append(switcher);
 
 // Recipient is the parent choice of the same writing desk and result card.
 // Nothing private is included in the anonymous handoff.
-let recipientMode='',strangerRef='',strangerReply='',strangerSent=false,strangerPayloadKey='',recipientDrafts=new Map();
+let recipientMode='friend',strangerRef='',strangerReply='',strangerSent=false,strangerPayloadKey='',recipientDrafts=new Map();
 let catalogPromise=null,strangerCatalog=null,strangerWish=null;
 const modeStack=document.createElement('div');modeStack.className='maker-mode-stack';
 const chosenMode=document.createElement('span');chosenMode.className='maker-chosen-mode';
@@ -105,7 +105,7 @@ function restoreRecipientDraft(saved){
  setPostmark(state.postmark);setCoverIndex(state.coverIndex);setDesign(saved.design);refreshPhoto();fitDevice();
 }
 function resetStrangerMode(){
- state.strangerWishIcons=null;recipientMode='';strangerRef='';strangerReply='';strangerSent=false;strangerPayloadKey='';recipientDrafts.clear();recipientPicker.remove();modeStack.remove();updateRecipientMode();
+ state.strangerWishIcons=null;recipientMode='friend';strangerRef='';strangerReply='';strangerSent=false;strangerPayloadKey='';recipientDrafts.clear();recipientPicker.remove();modeStack.remove();updateRecipientMode();
 }
 function selectRecipient(mode){
  if(snapshot||isUnboxing||!['friend','stranger'].includes(mode))return;

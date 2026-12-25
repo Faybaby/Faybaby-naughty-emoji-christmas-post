@@ -3065,7 +3065,6 @@ function beginCard(recipientRole=null){
   }
   showScreen('result');
  }
- if(!recipientMode&&!localFile&&!boxSession){showMakerStep();return false}
  if(!recipientMode)recipientMode='friend';
  if(isStrangerMode())applyStrangerPresentation();
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
