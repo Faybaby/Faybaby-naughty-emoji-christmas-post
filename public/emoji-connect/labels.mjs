@@ -87,3 +87,18 @@ Object.assign(labels.en,{mailInboxIntro:'Your sent letters and replies from arou
 Object.assign(labels.zh,{mailInboxIntro:'查看你寄出的信，以及来自世界各地的回信。'});
 Object.assign(labels.ja,{mailInboxIntro:'送った手紙と世界中から届く返信を確認しましょう。'});
 Object.assign(labels.es,{mailInboxIntro:'Tus cartas enviadas y las respuestas de todo el mundo.'});
+
+// The postbox shows actual relay state, not simulated arrivals.
+for(const [lang,words] of Object.entries({
+ en:{mailDesk:'YOUR POSTBOX',mailUnreadCount:'{n} sealed letters',mailUnreadOne:'1 sealed letter',mailQuietBox:'All caught up',mailDeskWaiting:'{n} awaiting replies',mailDeskEmpty:'A little surprise may be waiting.',mailArrivals:'Letters for you',mailOutbox:'Letters you sent',mailUnsealing:'Opening your letter…',mailSealedHint:'Tap the seal to open',mailOpenElsewhere:'Opened',mailPosted:'Sent',mailDelivered:'Delivered',mailAwaiting:'Reply pending',mailArrivalNew:'New',mailClaim:'Collect a letter',mailRefresh:'Check replies'},
+ zh:{mailDesk:'我的私人邮筒',mailUnreadCount:'{n} 封未拆信件',mailUnreadOne:'1 封未拆信件',mailQuietBox:'信箱已读完',mailDeskWaiting:'{n} 封正在等待回信',mailDeskEmpty:'也许下一封惊喜正在路上。',mailArrivals:'寄给你的信',mailOutbox:'你寄出的信',mailUnsealing:'正在拆开信封…',mailSealedHint:'轻触火漆拆信',mailOpenElsewhere:'已拆开',mailPosted:'已寄出',mailDelivered:'已送达',mailAwaiting:'等待回信',mailArrivalNew:'新来信',mailClaim:'领取一封来信',mailRefresh:'查看回信'},
+ ja:{mailDesk:'あなたの郵便箱',mailUnreadCount:'未開封の手紙 {n} 通',mailUnreadOne:'未開封の手紙 1 通',mailQuietBox:'未読の手紙はありません',mailDeskWaiting:'返信待ち {n} 通',mailDeskEmpty:'次のサプライズが待っているかも。',mailArrivals:'あなたへの手紙',mailOutbox:'送った手紙',mailUnsealing:'手紙を開封しています…',mailSealedHint:'封蝋をタップして開く',mailOpenElsewhere:'開封済み',mailPosted:'送信済み',mailDelivered:'配達済み',mailAwaiting:'返信待ち',mailArrivalNew:'新着',mailClaim:'手紙を受け取る',mailRefresh:'返信を確認'},
+ es:{mailDesk:'TU BUZÓN',mailUnreadCount:'{n} cartas selladas',mailUnreadOne:'1 carta sellada',mailQuietBox:'Todo al día',mailDeskWaiting:'{n} pendientes de respuesta',mailDeskEmpty:'Quizá te espere una sorpresa.',mailArrivals:'Cartas para ti',mailOutbox:'Cartas enviadas',mailUnsealing:'Abriendo tu carta…',mailSealedHint:'Toca el sello para abrir',mailOpenElsewhere:'Abierta',mailPosted:'Enviada',mailDelivered:'Entregada',mailAwaiting:'Respuesta pendiente',mailArrivalNew:'Nueva',mailClaim:'Recoger una carta',mailRefresh:'Buscar respuestas'}
+}))Object.assign(labels[lang],words);
+
+for(const [lang,words] of Object.entries({
+en:{mailReceivedTab:'Inbox',mailSentTab:'Sent',mailSentEmpty:'No sent letters yet.',mailDeskOffline:'Postbox unavailable',mailReplyTitle:'Reply from a stranger',mailActions:'Letter options'},
+zh:{mailReceivedTab:'来信',mailSentTab:'寄出',mailSentEmpty:'还没有寄出的信。',mailDeskOffline:'信箱暂不可用',mailReplyTitle:'陌生人的回信',mailActions:'信件选项'},
+ja:{mailReceivedTab:'受信箱',mailSentTab:'送信済み',mailSentEmpty:'送信した手紙はまだありません。',mailDeskOffline:'郵便箱に接続できません',mailReplyTitle:'知らない人からの返信',mailActions:'手紙の操作'},
+es:{mailReceivedTab:'Entrada',mailSentTab:'Enviadas',mailSentEmpty:'Todavía no has enviado cartas.',mailDeskOffline:'Buzón no disponible',mailReplyTitle:'Respuesta de un desconocido',mailActions:'Opciones de carta'}
+}))Object.assign(labels[lang],words);

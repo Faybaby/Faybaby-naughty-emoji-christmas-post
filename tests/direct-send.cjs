@@ -69,14 +69,14 @@ async function testMailbox(){
  const c={id:131,ref,em:['🎁'],color:[125,-30],locked:true};
  await mail.start(c,{sendNow:true});
  assert.equal(called.length,2);assert.equal(called[1].action,'list');assert.equal(called[0].action,'send');assert.deepEqual(called[0].body,{request:ref,art:131,emoji:['🎁'],color:[125,-30]});
- assert.equal(success,0);assert.equal(get('mail-compose').hidden,true);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,false);assert.equal(get('mail-pending-note').textContent,'mailDailyLimit');assert.equal(get('mail-list').children.length,1);assert.equal(get('mail-send').textContent,'retryCard');
+ assert.equal(success,0);assert.equal(get('mail-compose').hidden,true);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,false);assert.equal(get('mail-pending-note').textContent,'mailDailyLimit');assert.equal(get('mail-list').children.length,0);get('postbox-sent').onclick();assert.equal(get('mail-list').children.length,1);assert.equal(get('mail-send').textContent,'retryCard');
  fail=false;await get('mail-pending-retry').onclick();assert.equal(called[2].body.request,ref);assert.equal(success,1);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,true);
  mail.start(null);assert.equal(get('mail-inbox').hidden,false);
  await new Promise(setImmediate);
  const now=Date.now(),base={created:now,expires:now+1000};
  listing=[{...base,id:'i1',mine:false,state:'delivered'},{...base,id:'i2',mine:false,state:'delivered'},{...base,id:'r1',mine:true,state:'replied',replyOpened:false},{...base,id:'read',mine:false,state:'opened'},{...base,id:'wait',mine:true,state:'waiting'}];
  await mail.refreshBadge({collect:true});
- assert.equal(called.at(-1).body.collect,true);assert.equal(get('mail-entry-badge').textContent,'3');assert.equal(get('mail-entry-badge').hidden,false);assert.equal(get('mail-badge').textContent,'3');
+ assert.equal(called.at(-1).body.collect,true);assert.equal(get('mail-entry-badge').textContent,'3');assert.equal(get('mail-entry-badge').hidden,false);assert.equal(get('mail-badge').textContent,'3');assert.equal(get('mail-summary').textContent,'mailUnreadCount');get('postbox-received').onclick();assert.equal(get('mail-list').children.length,4);assert.equal(get('mail-list').children[0].dataset.id,'i1');get('postbox-sent').onclick();assert.equal(get('mail-list').children.length,2);get('postbox-received').onclick();
  listing=listing.map(l=>l.state==='delivered'?{...l,state:'opened'}:l.id==='r1'?{...l,replyOpened:true}:l);
  await mail.refreshBadge();assert.equal(called.at(-1).body.collect,false);assert.equal(get('mail-entry-badge').hidden,true);assert.equal(get('mail-entry-badge').textContent,'');
  get('mail-compose-tab').onclick();get('mail-quick').children[0].onclick();const before=called.length;get('mail-preview').onclick();assert.equal(called.length,before);assert.equal(previews.at(-1)[2],true);assert.equal(previews.at(-1)[1],false);assert.equal(previews.at(-1)[0].em[0],'🎄');
@@ -86,8 +86,16 @@ async function testMailbox(){
  await inbox.start(null);assert.equal(get('mail-compose').hidden,true);assert.equal(get('mail-inbox').hidden,false);
  get('mail-compose-tab').onclick();assert.equal(get('mail-compose').hidden,true);
  await get('mail-send').onclick();assert(called.every(x=>x.action==='list'));
- const item=get('mail-list').children[0];const actions=item.children.at(-1);actions.children[1].onclick();assert.equal(replyTarget,ref);assert.equal(get('mail-compose').hidden,true);
+ const item=get('mail-list').children[0];const actions=item.children.at(-1).children[1];actions.children[0].onclick();assert.equal(replyTarget,ref);assert.equal(get('mail-compose').hidden,true);
  inbox.stop();
+ // A sealed letter remains sealed until the server accepts the open; failures
+ // cannot display protected contents or remove the unread indication.
+ nodes.clear();let sealed={...base,id:ref,mine:false,state:'delivered'},deny=true,openedView=[];
+ const receiving=create({inboxOnly:true,api:async(action)=>{if(action==='open'){if(deny)throw Error('offline');sealed={...sealed,state:'opened',art:131,emoji:['🎁'],color:[100,0]}}return {letters:[sealed]}},T:x=>x,active:()=>true,openCard(...args){openedView.push(args)},orbit(){},onHandoffSent(){}});
+ await receiving.start(null);
+ let seal=get('mail-list').children[0].children[0];
+ await seal.onclick();assert.equal(openedView.length,0);assert.equal(get('mail-badge').textContent,'1');
+ deny=false;await seal.onclick();assert.equal(openedView.length,1);assert.equal(openedView[0][0].value,131);assert.equal(openedView[0][1],true);assert.equal(get('mail-badge').hidden,true);receiving.stop();
  // Inline maker: review first, explicit send only; callback after confirmed success.
  called.length=0;nodes.clear();let completed=0;
  const inline=create({editorOnly:true,api:async(action,body)=>{called.push({action,body});return {letters:[]}},T:x=>x,active:()=>true,openCard(){},orbit(){},onHandoffSent(){},onEditorSent(){completed++}});

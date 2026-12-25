@@ -94,10 +94,10 @@ function setStrangerReview(on){
  strangerReview=!!on;screenResult.toggleAttribute('data-stranger-review',strangerReview);
  localizeStrangerMode();resultViewport.scrollTop=0;
 }
-function openStrangerInbox(){
- openPostView('/emoji-connect/#'+new URLSearchParams({mode:'inbox',lang:String(activeLanguage).slice(0,2),theme:document.documentElement.dataset.xmasTheme||'night'}).toString());
+function openStrangerInbox(shelf='received'){
+ openPostView('/emoji-connect/#'+new URLSearchParams({mode:'inbox',shelf:shelf==='sent'?'sent':'received',lang:String(activeLanguage).slice(0,2),theme:document.documentElement.dataset.xmasTheme||'night'}).toString());
 }
-strangerInbox.onclick=openStrangerInbox;
+strangerInbox.onclick=()=>openStrangerInbox();
 function switchStrangerMode(on,replyId=''){
  if(localFile)return;
  if(on){
@@ -134,7 +134,7 @@ window.addEventListener('message',event=>{
  if(data.type==='xmas-editor-ready'){entry.ready=true;entry.frame.style.visibility='';syncStrangerFrames()}
  else if(data.type==='xmas-editor-reviewed'){entry.review=!!data.review;setStrangerReview(entry.review)}
  else if(data.type==='xmas-editor-sent'){
-  entry.review=false;setStrangerReview(false);openStrangerInbox();
+  entry.review=false;setStrangerReview(false);openStrangerInbox(data.shelf==='sent'?'sent':'received');
  }
 });
 // The standalone inbox uses a fragment so the reply identifier is never sent

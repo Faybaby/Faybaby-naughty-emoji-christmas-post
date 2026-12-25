@@ -9,9 +9,9 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  const max=16;
  const allChoices=()=>[...new Set([...cards,...viewerCards])];
  let color=neutralColor(),feedbackTimer,retrying=false,pendingError=null,lastActionError=null;
- let version=0,art=cards[0],choices=allChoices(),icons=[],letters=[],replyId=null,viewerReply=null,safetyId=null,busy=false,timer,mode='compose',handoff=null,lockedHandoff=false,requestId=crypto.randomUUID(),knownReplies=new Set(),loaded=false,refreshing=false,listFailed=false,savedDraft=null,reviewing=false;
- function status(key){$('mail-status').textContent=T(key)}
- function show(which){$('mail-status').textContent='';mode=which;$('mail-compose').hidden=which!=='compose';$('mail-inbox').hidden=which!=='inbox';$('mail-compose-tab').setAttribute('aria-pressed',String(which==='compose'));$('mail-inbox-tab').setAttribute('aria-pressed',String(which==='inbox'));if(which==='inbox')renderList();}
+ let renderedListKey="",shelf="received",opening=false,version=0,art=cards[0],choices=allChoices(),icons=[],letters=[],replyId=null,viewerReply=null,safetyId=null,busy=false,timer,mode='compose',handoff=null,lockedHandoff=false,requestId=crypto.randomUUID(),knownReplies=new Set(),loaded=false,refreshing=false,listFailed=false,savedDraft=null,reviewing=false;
+ function status(key){$(mode==='inbox'?'mail-inbox-status':'mail-status').textContent=T(key)}
+ function show(which){$('mail-status').textContent='';$('mail-inbox-status').textContent='';mode=which;$('mail-compose').hidden=which!=='compose';$('mail-inbox').hidden=which!=='inbox';$('mail-compose-tab').setAttribute('aria-pressed',String(which==='compose'));$('mail-inbox-tab').setAttribute('aria-pressed',String(which==='inbox'));if(which==='inbox')renderList();}
  function sendLabel(){
   const pending=$('mail-input').value.trim();
   $('mail-send').textContent=T(pending?'mailConvert':retrying?'retryCard':replyId?'mailSendReply':'mailSend');
@@ -159,12 +159,12 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  }
  async function refresh(animate=true,quiet=false,collect=active()){
   if(refreshing||busy||sending)return;
-  const current=version;refreshing=true;
+  const current=version;refreshing=true;if(!quiet)$('mail-refresh').disabled=true;
   try{
    const r=await api('list',{collect:!!collect});
    if(current===version)setLetters(r.letters,animate);
   }catch{if(current===version){listFailed=true;renderList();if(active()&&!quiet)status('mailUnavailable')}}
-  finally{refreshing=false}
+  finally{refreshing=false;if(!busy)$('mail-refresh').disabled=false}
  }
  async function action(name,body={},success,after,signal){
   if(busy)return false;version++;busy=true;lastActionError=null;for(const b of [$('mail-send'),$('mail-pending-retry'),$('mail-claim'),$('mail-refresh')])b.disabled=true;
@@ -198,33 +198,70 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   if(replyId!==id){if(!replyId)savedDraft=draft();reset();replyId=id}
   labels();show('compose');$('mail-compose-heading').scrollIntoView({block:'nearest'})
  }
- function cardOpen(letter,which){
+ const mailDialog=$('mail-unseal');
+ mailDialog.oncancel=e=>e.preventDefault();
+ async function cardOpen(letter,which){
+  if(opening||busy)return;
   const incoming=which==='incoming',reply=which==='reply';
   const present=x=>{const mayReply=incoming&&x.state==='opened';viewerReply=mayReply?x.id:null;openCard({value:reply?x.replyArt:x.art,em:reply?x.replyEmoji:x.emoji,color:reply?x.replyColor:x.color},mayReply)};
   if((incoming&&letter.state==='delivered')||(reply&&!letter.replyOpened)){
-   // The recipient explicitly opens the sealed letter; animation occurs before the card is shown.
-   action('open',{id:letter.id},null,r=>{const x=r.letters.find(l=>l.id===letter.id);if(x)present(x)});
+   opening=true;let opened=null;
+   try{
+    const ok=await action('open',{id:letter.id},null,r=>{opened=r.letters.find(l=>l.id===letter.id)});
+    if(!ok||!opened){if(ok)status('mailUnavailable');return}
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     mailDialog.showModal();await new Promise(resolve=>setTimeout(resolve,730));mailDialog.close();
+    }
+    if(active())present(opened);
+   }finally{opening=false;if(mailDialog.open)mailDialog.close()}
   }else present(letter);
  }
  function renderList(){
-  const list=$('mail-list');list.replaceChildren();const visible=letters.filter(l=>l.state!=='closed');$('mail-empty').hidden=visible.length>0;$('mail-empty').textContent=T(listFailed?'mailLoadFailed':loaded?'mailEmpty':'mailLoading');
-  for(const l of visible){
-   const item=make('article','mail-letter'),head=make('div','mail-letter-head'),seal=make('span','mail-seal',l.mine?'📮':'💌');
-   const name=make('div','mail-letter-title');name.append(make('strong','',T(l.mine?'mailOutgoing':'mailIncoming')),make('small','',new Date(l.created).toLocaleDateString(document.documentElement.lang||'en',{month:'short',day:'numeric'})));
-   head.append(seal,name);item.append(head);
-   const state=l.mine?(l.state==='replied'?(l.replyOpened?'mailReplyRead':'mailNewReply'):'mailWaiting'):(l.state==='replied'?'mailReplySent':l.state==='opened'?'mailOpened':'mailSealed');item.append(make('p','mail-state',T(state)));
-   const actions=make('div','mail-letter-actions');
-   if(l.mine){
-    actions.append(btn(T('mailViewSent'),()=>cardOpen(l,'sent')));
-    if(l.state==='replied')actions.append(btn(T(l.replyOpened?'mailReadReply':'mailOpenReply'),()=>cardOpen(l,'reply'),'mail-action-main'));
-   }else{
-    actions.append(btn(T('mailOpen'),()=>cardOpen(l,'incoming'),'mail-action-main'));
-    if(l.state==='opened')actions.append(btn(T('reply'),()=>beginReply(l.id)));
+  const list=$('mail-list'),visible=letters.filter(l=>l.state!=='closed');
+  const arrivals=visible.filter(l=>!l.mine||l.state==='replied').sort((a,b)=>Number(unread(b))-Number(unread(a))||b.created-a.created);
+  const sent=visible.filter(l=>l.mine).sort((a,b)=>b.created-a.created);
+  const count=visible.filter(unread).length,waiting=sent.filter(l=>l.state!=='replied').length;
+  $('mail-summary').textContent=T(listFailed?'mailDeskOffline':!loaded?'mailLoading':count===1?'mailUnreadOne':count?'mailUnreadCount':'mailQuietBox').replace('{n}',String(count));
+  $('mail-summary-detail').textContent=loaded&&!listFailed&&waiting?T('mailDeskWaiting').replace('{n}',String(waiting)):'';
+  $('postbox-received-count').textContent=count?String(count):'';
+  $('postbox-received-count').hidden=count===0;
+  $('postbox-sent-count').textContent=String(sent.length);
+  for(const tab of ['received','sent'])$('postbox-'+tab).setAttribute('aria-pressed',String(shelf===tab));
+  $('mail-claim').hidden=shelf==='sent';
+  const chosen=shelf==='sent'?sent:arrivals;
+  $('mail-empty').hidden=chosen.length>0;
+  $('mail-empty').textContent=T(listFailed?'mailLoadFailed':!loaded?'mailLoading':shelf==='sent'?'mailSentEmpty':'mailEmpty');
+  const key=JSON.stringify([document.documentElement.lang,shelf,chosen]);
+  if(key===renderedListKey)return;renderedListKey=key;
+  list.replaceChildren();
+  for(const l of chosen){
+   const reply=shelf==='received'&&l.mine&&l.state==='replied',sealed=shelf==='received'&&unread(l),which=reply?'reply':l.mine?'sent':'incoming';
+   const item=make('article','mail-letter'+(sealed?' mail-letter-new':''));item.dataset.id=l.id;
+   const name=make('span','mail-letter-title'),image=make('span','mail-letter-art');
+   if(sealed){const stamp=make('span','mail-mini-envelope');stamp.append(make('span','mail-mini-wax','✦'));image.append(stamp)}
+   else{
+    const id=reply?l.replyArt:l.art;
+    if(Number.isInteger(id)&&allChoices().includes(id)){
+     const im=make('img');im.src=artUrl(id);im.alt='';im.loading='lazy';im.decoding='async';im.draggable=false;image.append(im);
+     const c=safeColor(reply?l.replyColor:l.color);if(c[0]!==100||c[1]!==0)im.style.filter=installColorFilter(document,'mail-thumb-'+l.id,c);
+    }else image.append(make('span','mail-mini-envelope'));
    }
-   if(!l.mine||l.state==='replied'){const shield=btn('🛡',()=>{safetyId=l.id;$('mail-safety-status').textContent='';$('mail-safety').showModal()},'mail-safety-icon');shield.setAttribute('aria-label',T('safetyTitle'));shield.title=T('safetyTitle');actions.append(shield)}
-   const discard=btn(T('mailDiscard'),()=>action('close',{id:l.id},'mailDiscarded'),'mail-discard');actions.append(discard);item.append(actions);list.append(item);
+   image.setAttribute('aria-hidden','true');
+   name.append(make('strong','',T(reply?'mailReplyTitle':l.mine?'mailOutgoing':'mailIncoming')));
+   const state=sealed?'mailSealedHint':reply?'mailReplyRead':l.mine?(l.state==='replied'?'mailReplyTitle':l.state==='opened'?'mailOpened':l.state==='delivered'?'mailDelivered':'mailWaiting'):(l.state==='replied'?'mailReplySent':'mailOpened');
+   name.append(make('span','mail-state',T(state)));
+   const stamp=make('span','mail-letter-date',new Date(l.created).toLocaleDateString(document.documentElement.lang||'en',{month:'short',day:'numeric'}));
+   const open=btn('',()=>cardOpen(l,which),'mail-letter-open');open.setAttribute('aria-label',T(reply?(sealed?'mailOpenReply':'mailReadReply'):l.mine?'mailViewSent':'mailOpen'));open.append(image,name,stamp);item.append(open);
+   const menu=make('details','mail-letter-menu'),toggle=make('summary','mail-letter-more','···');toggle.setAttribute('aria-label',T('mailActions'));menu.append(toggle);
+   const actions=make('div','mail-letter-actions');
+   const add=(text,fn,cl)=>actions.append(btn(text,()=>{menu.open=false;fn()},cl));
+   if(reply)add(T('mailViewSent'),()=>cardOpen(l,'sent'));
+   if(!l.mine&&l.state==='opened')add(T('reply'),()=>beginReply(l.id));
+   if(!l.mine||reply)add(T('safetyTitle'),()=>{safetyId=l.id;$('mail-safety-status').textContent='';$('mail-safety').showModal()});
+   add(T('mailDiscard'),()=>action('close',{id:l.id},'mailDiscarded'),'mail-discard');menu.append(actions);item.append(menu);list.append(item);
   }
  }
+ for(const tab of ['received','sent'])$('postbox-'+tab).onclick=()=>{shelf=tab;renderList();$('mail-inbox-status').textContent=''};
  // The lobby globe can be above the viewport on phones. Keep the envelope
  // visible during the request, and acknowledge only a confirmed queue entry.
  const flight=$('mail-flight');
@@ -240,7 +277,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   sending=true;
   $('mail-status').textContent='';
   $('flight-title').textContent=T('mailSending');
-  flight.classList.remove('sent');
+  flight.classList.remove('sent','landed');
   flight.showModal();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start=performance.now();
@@ -257,26 +294,33 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
     }
     return;
    }
-   completed=true;if(wasHandoff)onHandoffSent();
+   completed=true;if(!editorOnly)shelf=currentReply?'received':'sent';if(wasHandoff)onHandoffSent();
    finishDraft();$('mail-status').textContent='';
-   if(!reduced)await pause(Math.max(0,1250-(performance.now()-start)));
-   flight.classList.add('sent');
+   if(!reduced){
+    const elapsed=performance.now()-start;
+    await pause(Math.max(0,Math.ceil(Math.max(1,elapsed)/1250)*1250-elapsed));
+   }
+   // Postal drop represents successful submission; it does not imply another
+   // person has received or opened this letter yet.
+   stop();flight.classList.add('sent');
+   if(!reduced)await pause(870);
+   flight.classList.add('landed');
    $('flight-title').textContent=T(currentReply?'mailReplySent':'mailSent');
-   await pause(680);
+   await pause(reduced?300:500);
   }finally{
    clearTimeout(timeout);stop();flight.close();sending=false;
    if(refreshAfterFailure)await refresh(false,true);
-   const target=mode==='inbox'?$('mail-inbox-tab'):$('mail-status');
+   const target=mode==='inbox'?$('mail-claim'):$('mail-status');
    target.scrollIntoView({block:'nearest'});
-   if(mode==='inbox')target.focus({preventScroll:true});
-   if(completed&&editorOnly){setReview(false);onEditorSent()}
+   if(mode==='inbox')$('mail-claim').focus({preventScroll:true});
+   if(completed&&editorOnly){setReview(false);onEditorSent(currentReply?'received':'sent')}
   }
  }
  $('mail-send').onclick=send;$('mail-pending-retry').onclick=send;
  $('mail-compose-tab').onclick=()=>{if(!inboxOnly)show('compose')};
  $('mail-inbox-tab').onclick=()=>{show('inbox');refresh()};
  $('mail-cancel-reply').onclick=()=>{finishDraft();if(editorOnly){setReview(false);onEditorCancel()}};
- $('mail-claim').onclick=()=>action('claim',{},null,r=>status(r.found?'mailFound':'mailNone'));
+ $('mail-claim').onclick=()=>action('claim',{},null,r=>{shelf='received';renderList();status(r.found?'mailFound':'mailNone')});
  $('mail-refresh').onclick=()=>refresh();
  async function safety(kind){
   if(!safetyId)return;
@@ -292,7 +336,8 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   $('mail-tokens').querySelectorAll('button').forEach(b=>b.disabled=reviewing);
   $('mail-print').tabIndex=reviewing?-1:0;return true;
  }
- function start(card,{sendNow=false,inbox=false,reply=''}={}){
+ function start(card,{sendNow=false,inbox=false,reply='',shelf:initialShelf=''}={}){
+  if(initialShelf==='sent'||initialShelf==='received')shelf=initialShelf;
   clearInterval(timer);
   const current=savedDraft?.handoff||handoff;
   if(card&&card.ref!==current){
