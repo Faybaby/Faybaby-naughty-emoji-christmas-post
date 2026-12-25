@@ -101,7 +101,7 @@ console.log('PASS website + offline script checks, 18 stamp assets, 70 art revea
  const ids=[];
  const context={
   state:{classic:true,postmark:1},snapshot:{},ROLES:{bestie:{key:'bestie'}},
-  refreshPhoto(){},nextPostmark:()=>2,setPostmark(){},
+  refreshPhoto(){},nextPostmark:()=>2,setPostmark(){},drawOpening:()=>'sleigh',
   setCoverIndex:i=>ids.push(i),pairedIllustration:i=>covers[i].id,
   noteForScene:deck=>({deck}),applyTemplate:(_,note)=>assert.equal(note.deck,covers[ids.at(-1)].id),
   showScreen:name=>assert.equal(name,'result'),beginCard(){}
@@ -113,6 +113,7 @@ console.log('PASS website + offline script checks, 18 stamp assets, 70 art revea
   const index=covers.findIndex(p=>p.image===image);
   assert(index>=0);context.writeFromBox(index);
   assert.equal(ids.at(-1),index);assert.equal(context.state.classic,false);
+  assert.equal(context.state.opening,'sleigh');
   assert(context.snapshot.fromCollection&&context.snapshot.fromHero);
  }
  const niu=sets.filter(s=>s.name==='Niu Lai');

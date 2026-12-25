@@ -30,14 +30,20 @@ function makeSleighSky(w,h,ratio){
  g.fillStyle=gradient(g.createLinearGradient(0,0,0,h),['#07172e','#113451','#125057','#66908b','#234548']);
  g.fillRect(0,0,w,h);
  // Northern lights in translucent washes, with a clear flight path below.
- for(let i=0;i<40;i++){
-  const y=h*(.08+i*.003);
-  g.beginPath();g.moveTo(0,y);
-  g.bezierCurveTo(.23*w,y+.19*h,.59*w,y-.26*h,w,y-.03*h);
-  g.lineTo(w,0);g.lineTo(0,0);
-  g.fillStyle=gradient(g.createLinearGradient(0,0,0,.24*h),['#60eecd00','#54fbd706']);
-  g.fill();
+ // A single gradient per strip avoids quantization from stacking faint fills.
+ g.save();g.setTransform(1,0,0,1,0,0);
+ for(let i=0;i<sky.width;i++){
+  const x=i/sky.width;
+  const y=(.16+.058*Math.sin(5.9*x+.33)+.012*Math.sin(10*x))*sky.height;
+  const alpha=.21+.045*Math.cos(x*15)+.01*Math.sin(x*173);
+  const light=g.createLinearGradient(0,y-.23*sky.height,0,y+.047*sky.height);
+  light.addColorStop(0,'#3998df00');
+  light.addColorStop(.66,'rgba(70,233,196,'+alpha+')');
+  light.addColorStop(.83,'rgba(61,231,192,'+alpha*.57+')');
+  light.addColorStop(1,'#5eeccd00');
+  g.fillStyle=light;g.fillRect(i,0,1,sky.height*.31);
  }
+ g.restore();
  for(let i=0;i<Math.min(700,w*h/1150);i++){
   const x=rand()*w,y=rand()*.64*h;
   dot(x,y,.25+rand()*.75,i%3?'#dbfff6a8':'#ffd692cb');

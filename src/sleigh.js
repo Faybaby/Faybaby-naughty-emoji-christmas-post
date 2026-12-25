@@ -90,9 +90,9 @@ function playSleigh(key,exportFrame=null){
   g.save();g.translate(-7,-9);g.rotate(.035*sin(beat));
   shape('M-51 28Q-47-60-8-56Q44-58 55 23Z',shade(-51,82,'#ff4c39','#9e1129'));
   shape('M-32-47C-89-36-85-78-115-52Q-96-84-65-68Q-51-59-32-57','#da2330');
-  g.save();g.translate(-24,-32);g.rotate(-.34+.32*sin(beat));
-  shape('M-10 9L-46-25L-27-44L10-7Z','#e3302a','#891d2b',2);
-  g.translate(-39,-36);g.rotate(-.43);
+  g.save();g.translate(-35,-18);g.rotate(.03+.25*sin(beat));
+  shape('M-10 10Q-51-9-60-37L-37-50Q-14-26 11-13Z','#e3302a','#891d2b',2);
+  g.translate(-49,-43);g.rotate(-.38+.25*sin(beat));
   shape('M-10-3Q-19-21-3-29Q10-32 11-15Q20-23 21-14Q22-6 12-1Z','#29776a',gilt,1.6);
   oval(0,0,17,8,cream);g.restore();
   // Curled hat, wool trim, spectacles and layered whiskers.
