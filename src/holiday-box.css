@@ -84,9 +84,14 @@ html:has(#holiday-box[open]) {
   white-space: nowrap;
 }
 .box-series-access {display:none}
-#collection-slot .box-series-access{
- display:flex;justify-content:space-between;pointer-events:none;
- position:absolute;inset:50% 0 auto;z-index:3;transform:translateY(-50%);
+/* Keep swipe/drag as the normal interaction; reveal the keyboard fallback only on focus. */
+#collection-slot .box-series-access:not(:focus-within){
+ display:flex;position:absolute;width:1px;height:1px;padding:0;overflow:hidden;
+ clip-path:inset(50%);white-space:nowrap;pointer-events:none;
+}
+#collection-slot .box-series-access:focus-within{
+ display:flex;justify-content:center;gap:8px;pointer-events:none;
+ position:absolute;inset:8px 0 auto;z-index:3;
 }
 #collection-slot .box-series-access button{
  pointer-events:auto;background:#0a332bdd;color:#ffe9b1;border:1px solid #edda9966;
@@ -95,6 +100,8 @@ html:has(#holiday-box[open]) {
 }
 #collection-slot .box-series-access button:disabled{visibility:hidden}
 #collection-slot .box-series-access button:is(:hover,:focus-visible){background:#fadd99;color:#15352a}
+html[data-xmas-theme='day'] #collection-slot .box-series-access button{color:#ffe9b1}
+html[data-xmas-theme='day'] #collection-slot .box-series-access button:is(:hover,:focus-visible){color:#15352a}
 #collection-slot .box-stage:focus-visible {
   outline: 2px solid #d0a861;
   outline-offset: -3px;
