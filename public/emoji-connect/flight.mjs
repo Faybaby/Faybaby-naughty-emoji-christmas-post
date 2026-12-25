@@ -1,6 +1,6 @@
 import {flyEmoji} from './globe.js';
 
-const period=2800, approach=760, insert=230;
+const period=2800, approach=1100, insert=480, settle=400;
 // One lap, then wait at the departure point if the relay is still busy.
 export function orbitProgress(elapsed){return Math.max(0,Math.min(1,elapsed/period))}
 let receiptTimer;
@@ -14,14 +14,16 @@ export function beginFlight(label){
  let frame,departAt=Infinity,approachTime=0,slotAt,complete;
  function frameEntry(){
   if(!entry.getClientRects().length)return;
-  const bottom=entry.getBoundingClientRect().bottom;
-  if(bottom>innerHeight*.82||bottom<innerHeight*.46)
-   window.scrollTo({top:scrollY+bottom-innerHeight*.75,behavior:'instant'});
+  // The slot, not the bottom of the button, must be visible even in an
+  // embedded iPhone viewport. Center it before the close-up landing.
+  const rect=slot.getBoundingClientRect();
+  if(rect.top<innerHeight*.40||rect.bottom>innerHeight*.78)
+   slot.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  }
  clearTimeout(receiptTimer);
  receipt.textContent='';
  entry.classList.remove('mail-arrived');
- dialog.classList.remove('departing');
+ dialog.classList.remove('departing','landing');
  title.textContent=label;
  dialog.oncancel=event=>event.preventDefault();
  frameEntry();
@@ -45,7 +47,7 @@ export function beginFlight(label){
    // Do not skip the approach or the first contact on a busy frame.
    approachTime=Math.min(elapsed-departAt,approachTime+120);
    const t=Math.min(1,approachTime/approach),u=1-t;
-   const size=rect.width*.86/letter.offsetWidth;
+   const size=rect.width*.90/letter.offsetWidth;
    const endY=ty-size*letter.offsetHeight/2;
    const reach=Math.min(innerWidth-26,Math.max(tx+26,cx+r));
    // Leave the orbit tangent to the top, then turn down over the brass lip.
@@ -61,22 +63,29 @@ export function beginFlight(label){
   }
   letter.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) rotate('+tilt+'deg) scale('+scale+')';
   letter.style.clipPath='inset(0 0 '+(cut*100)+'% 0)';
-  if(cut===1){complete();return}
+  // Keep the catch visible for a beat instead of closing on the first
+  // fully clipped frame. The real postbox reacts behind the transparent layer.
+  if(cut===1){
+   entry.classList.add('mail-arrived');
+   if(now-slotAt>=insert+settle){complete();return}
+  }
   frame=requestAnimationFrame(paint);
  }
  if(!reduced)paint(start);
  return {
   async deliver(message,inline){
    if(inline){title.textContent=message;return}
+   // Release the layout scroll lock while the top-layer overlay still
+   // prevents taps. Safari otherwise keeps the slot outside the viewport.
+   dialog.classList.add('landing');
    frameEntry();
-   if(!reduced&&!document.hidden&&slot.getClientRects().length){
-    // Complete precisely one lap; a slow relay never restarts the orbit.
-    departAt=Math.max(period,performance.now()-start);
+   if(!reduced&&slot.getClientRects().length){
+    // Complete precisely one lap, then make an unmistakable final approach.
+    // A background-tab event must not resolve the delivery mid-flight.
     await new Promise(resolve=>{
      complete=resolve;
-     document.addEventListener('visibilitychange',complete,{once:true});
+     departAt=Math.max(period,performance.now()-start);
     });
-    document.removeEventListener('visibilitychange',complete);
    }
    receipt.textContent=message;
    entry.classList.add('mail-arrived');
