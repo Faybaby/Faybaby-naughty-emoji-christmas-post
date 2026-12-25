@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="100" height="120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <title>Two festive chat bubbles</title>
+ <defs>
+  <linearGradient id="red" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#e1664d"/><stop offset=".37" stop-color="#b74135"/><stop offset="1" stop-color="#842b29"/></linearGradient>
+  <linearGradient id="cream" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#fffef4"/><stop offset=".6" stop-color="#f3e3bb"/><stop offset="1" stop-color="#d6b477"/></linearGradient>
+  <linearGradient id="gold"><stop stop-color="#a56b30"/><stop offset=".29" stop-color="#fce5a5"/><stop offset=".66" stop-color="#d9a859"/><stop offset="1" stop-color="#a36b31"/></linearGradient>
+  <radialGradient id="berry" cx=".3" cy=".25" r=".8"><stop stop-color="#f88165"/><stop offset=".5" stop-color="#bd3e33"/><stop offset="1" stop-color="#7e2827"/></radialGradient>
+ </defs>
+ <ellipse cx="51" cy="105" rx="39" ry="6" fill="#67451e" opacity=".13"/>
+ <!-- The larger speech balloon has the same red enamel and brass as the postbox. -->
+ <path d="M8 39Q8 14 37 14h18q29 0 29 27v18q0 25-29 25H39L18 99l4-18Q8 76 8 58Z" fill="#6e2825" stroke="#6a2525" stroke-width="1.6" transform="translate(0 3)"/>
+ <path d="M8 39Q8 14 37 14h18q29 0 29 27v18q0 25-29 25H39L18 99l4-18Q8 76 8 58Z" fill="url(#red)" stroke="url(#gold)" stroke-width="2.2"/>
+ <path d="M12 39q0-20 25-20h18q24 0 24 22v18q0 20-24 20H37L23 89l3-10Q12 73 12 58Z" stroke="#ffdf9b" stroke-opacity=".62" stroke-width="1.1"/>
+ <g fill="#fff2c9" stroke="#9a392d" stroke-width=".8"><circle cx="27" cy="48" r="4.4"/><circle cx="43" cy="48" r="4.4"/><circle cx="59" cy="48" r="4.4"/></g>
+ <!-- A second reply balloon, with a fine gold edge. -->
+ <path d="M43 71q0-19 20-19h12q19 0 19 18v12q0 17-19 17H72L59 110l1-12q-17-3-17-17Z" fill="#a2824e" transform="translate(0 2)"/>
+ <path d="M43 71q0-19 20-19h12q19 0 19 18v12q0 17-19 17H72L59 110l1-12q-17-3-17-17Z" fill="url(#cream)" stroke="url(#gold)" stroke-width="2"/>
+ <g fill="#356450"><circle cx="56" cy="75" r="3.3"/><circle cx="68" cy="75" r="3.3"/><circle cx="80" cy="75" r="3.3"/></g>
+ <!-- A small sprig of holly and snow, consistent with the inbox icon. -->
+ <path d="M14 23Q9 15 16 9q3 5 8 4 2 5-1 9m3-7q4-8 12-8-3 4-2 9-6 4-11 2" fill="#3e7953" stroke="#184b35" stroke-width="1"/>
+ <g fill="url(#berry)" stroke="#8d302a" stroke-width=".8"><circle cx="23" cy="19" r="4"/><circle cx="28" cy="22" r="4"/><circle cx="29" cy="16" r="3.7"/></g>
+ <path d="M31 11q7-4 16-3 10-2 19 3 2 2 2 4-7-2-11-1-5 2-12 0-5-1-10 1-4 0-4-4Z" fill="#fff9e8" stroke="#e3d8b8" stroke-width=".8"/>
+ <path d="M91 17v10m-5-5h10" stroke="#d9ac58" stroke-width="1.5"/>
+</svg>

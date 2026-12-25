@@ -4,6 +4,11 @@ assert.equal((html.match(/data-text="mailTitle">Stranger Letter</g)||[]).length,
 const entry=html.slice(html.indexOf('<button id="mail-entry"'),html.indexOf('</button>',html.indexOf('<button id="mail-entry"')));
 assert(entry.includes('data-text="mailInbox"')&&entry.includes('id="entry-slot"')&&entry.includes('pine-postbox.svg'));
 assert(fs.existsSync(path.join(root,'pine-postbox.svg')));
+const match=html.slice(html.indexOf('<button id="find"'),html.indexOf('</button>',html.indexOf('<button id="find"')));
+assert(match.includes('live-match.svg')&&match.includes('id="match-action"')&&fs.existsSync(path.join(root,'live-match.svg')));
+const lobby=fs.readFileSync(path.join(root,'post.mjs'),'utf8');
+assert(lobby.includes('flag.dataset.decorativeFlag=regionFlag(decorativeRegions[i])')&&lobby.includes("flag.setAttribute('aria-hidden','true')"));
+
 assert(html.includes('id="travel-letter"')&&!html.includes('flight-mailbox'));
 assert(!html.includes('Random letter'));
 const first=html.match(/src="\.\/(post\.([a-f0-9]{14})\.mjs)"/);assert(first,'versioned module');
