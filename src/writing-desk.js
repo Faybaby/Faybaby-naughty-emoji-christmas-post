@@ -166,6 +166,7 @@ function chooseStrangerEmojiGroup(index){
   for(const icon of options.slice(offset,offset+72)){
    const button=document.createElement('button');button.type='button';button.textContent=icon;
    button.onclick=()=>{
+    if(!convertStrangerInput())return;
     const current=graphemes(directEmoji.innerText.replace(/\s/g,''));
     if(current.length>=MAX_CARD_EMOJI){strangerStatus.textContent=strangerEditorWords()[2];return}
     state.emojis=[...current,icon];directEmoji.textContent=state.emojis.join(' ');fitText(resultCard);
@@ -185,10 +186,12 @@ async function prepareStrangerEmojiTools(){
 }
 function convertStrangerInput(){
  if(!snapshot||!isStrangerMode()||!strangerCatalog||!strangerWish)return false;
- const raw=strangerInput.value.trim();if(!raw)return true;
+ const cardText=directEmoji.innerText.trim();
+ const raw=strangerInput.value.trim()||(!strangerCatalog.nativeEmoji(cardText)?cardText:'');
+ if(!raw)return true;
  const native=strangerCatalog.nativeEmoji(raw),translated=native?{icons:native,matched:true}:strangerWish.translateMessage(raw);
  const icons=strangerWish.safeEmojiDraft(translated.icons.filter(strangerCatalog.isAcceptedEmoji));
- if(translated.clipped||!icons.length||icons.length>MAX_CARD_EMOJI){strangerStatus.textContent=strangerEditorWords()[2];return false}
+ if(translated.clipped||!icons.length||icons.length>MAX_CARD_EMOJI){openDeskPanel('Emoji');strangerStatus.textContent=strangerEditorWords()[2];if(!strangerInput.value)strangerInput.value=raw;strangerInput.focus({preventScroll:true});return false}
  state.emojis=icons;directEmoji.textContent=icons.join(' ');strangerInput.value='';fitText(resultCard);
  strangerStatus.textContent=strangerEditorWords()[translated.matched?3:4];return true;
 }

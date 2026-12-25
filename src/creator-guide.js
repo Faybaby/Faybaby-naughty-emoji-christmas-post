@@ -85,10 +85,8 @@ function updateRecipientMode(){
  shareVoice.hidden=isStrangerMode();
 }
 function mountRecipientPicker(){
- const bar=makerGuide.element;
  modeStack.remove();recipientPicker.remove();
- if(!bar.parentNode||screenResult.classList.contains('hidden')||localFile||boxSession)return;
- bar.before(modeStack);modeStack.replaceChildren(...(snapshot?[chosenMode,bar]:[bar]));
+ if(screenResult.classList.contains('hidden')||localFile||boxSession)return;
  if(!snapshot)formatRow.append(recipientPicker);
 }
 function strangerArt(data=cardData()){return Number(covers[data.coverIndex]?.match(/\/?art\/(\d+)\.webp$/)?.[1])||127}
@@ -209,11 +207,12 @@ guideInHeader.addEventListener('change',()=>{
 function showMakerStep(){
  updateRecipientMode();
  if(!handoff)resetGuideDone();
- const stage=!screenResult.classList.contains('hidden')&&!snapshot&&!handoff?(reviewed?'share':'edit'):'';
+ const stage=!screenResult.classList.contains('hidden')&&!handoff?(!recipientMode&&!localFile&&!boxSession?'recipient':snapshot?'done':reviewed?'share':'edit'):'';
  screenResult.dataset.guideAction=stage;
  for(const [control,key] of [[btnResultCustomize,'edit'],[imageButton,'share']]){
-  if(stage===key)control.setAttribute('aria-current','step');else control.removeAttribute('aria-current');
+  if(stage===key||(key==='edit'&&stage==='done'))control.setAttribute('aria-current','step');else control.removeAttribute('aria-current');
  }
+ if(!boxSession&&!localFile){makerGuide.show(null);mountRecipientPicker();return}
  if(popup.open&&popup.classList.contains('creator-share')){
   makerGuide.show(popup,shareHint,3,{complete:!!handoff});
  }else if(!screenHero.classList.contains('hidden')){

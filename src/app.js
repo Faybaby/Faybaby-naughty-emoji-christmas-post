@@ -3097,7 +3097,7 @@ function syncDraft(){
    if(!convertStrangerInput())return false;
    const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
    if(!strangerCatalog||!strangerWish||!icons.length||icons.length>MAX_CARD_EMOJI||!icons.every(strangerCatalog.isAcceptedEmoji)||!strangerWish.validBrandRuns(icons)){
-    showToast(uiPhrase('Use 1 to 16 emoji'));directEmoji.focus();return false
+    openDeskPanel('Emoji');strangerStatus.textContent=uiPhrase('Use 1 to 16 emoji');strangerInput.focus({preventScroll:true});return false
    }
    state.emojis=icons;applyStrangerPresentation();return true;
   }
