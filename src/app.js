@@ -4181,7 +4181,7 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
         },true);
         if(isPreview){btnRoastBack.hidden=true;document.documentElement.setAttribute('data-stranger-preview','')}
         let coverColor=null;try{coverColor=cleanArtColor(JSON.parse(postParams.get('color')))}catch{}
-        return encodePayload({deck,coverIndex,artColor:coverColor,k:'bestie',auto:!isPreview||!postParams.has('wide'),wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
+        return encodePayload({deck,coverIndex,postmark:Math.max(0,Math.min(17,Number(postParams.get('stamp'))||0))|0,artColor:coverColor,k:'bestie',auto:!isPreview||!postParams.has('wide'),wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
           m:message,e:emojis.length?emojis:[],f:'Emoji Post 💌',to});
       }
       const packed=hashMatch?.[1]||includedCard||postPreset();

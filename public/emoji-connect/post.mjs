@@ -30,7 +30,7 @@ const handoffParams=new URLSearchParams(location.hash.slice(1));
 let pendingCard=null,sendingHandoff=false;
 try{
  const id=Number(handoffParams.get('art')),ref=handoffParams.get('ref'),em=safeEmojiDraft(JSON.parse(handoffParams.get('em')||'[]').filter(isAcceptedEmoji));
- if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16),color:safeColor(JSON.parse(handoffParams.get('color')||'null')),locked:handoffParams.get('mode')==='stranger'};
+ if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16),color:safeColor(JSON.parse(handoffParams.get('color')||'null')),stamp:Math.max(0,Math.min(17,Number(handoffParams.get('stamp'))||0))|0,locked:handoffParams.get('mode')==='stranger'};
 }catch{}
 const modeParam=handoffParams.get('mode');
 const resultEditor=modeParam==='result'&&window.parent!==window&&!!pendingCard;
@@ -128,7 +128,7 @@ function showCard(m,mayReply=true,preview=false){
  resetCardViewer();$('reply').hidden=!mayReply;$('preview-title').hidden=!preview;
  const model=postCardModel(m,language),frame=$('cardView');
  if(model.kind==='interactive'){
-  frame.src='/c/#'+new URLSearchParams({post:String(model.id),lang:language,...(preview?{preview:'1'}:{}),...(model.color[0]!==100||model.color[1]!==0?{color:JSON.stringify(model.color)}:{}),...(model.icons.length?{em:JSON.stringify(model.icons)}:{})});
+  frame.src='/c/#'+new URLSearchParams({post:String(model.id),stamp:String(model.stamp),lang:language,...(preview?{preview:'1'}:{}),...(model.color[0]!==100||model.color[1]!==0?{color:JSON.stringify(model.color)}:{}),...(model.icons.length?{em:JSON.stringify(model.icons)}:{})});
  }else{
   // Old queued letters must retain their original artwork and actual emoji.
   // The existing viewer header / Reply controls remain fully intact.

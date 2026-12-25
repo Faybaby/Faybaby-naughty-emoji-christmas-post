@@ -10,13 +10,14 @@ export function postCardModel(message,language){
  const id=Number(message?.value),valid=Number.isInteger(id)&&allCards.includes(id);
  const icons=Array.isArray(message?.em)?message.em.filter(x=>typeof x==='string'&&isAcceptedEmoji(x)).slice(0,48):[];
  const text=copy[String(language||'en').slice(0,2)]||copy.en;
- return {id,kind:valid&&viewerCards.includes(id)?'interactive':valid?'print':'missing',src:valid?artUrl(id):null,icons,text,color:safeColor(message?.color)};
+ return {id,kind:valid&&viewerCards.includes(id)?'interactive':valid?'print':'missing',src:valid?artUrl(id):null,icons,text,color:safeColor(message?.color),stamp:Number.isInteger(message?.stamp)&&message.stamp>=0&&message.stamp<18?message.stamp:0};
 }
 export function printedCard(model,doc=document){
  const make=(tag,cl,txt)=>{const e=doc.createElement(tag);if(cl)e.className=cl;if(txt)e.textContent=txt;return e};
  const article=make('article','post-print-fallback'),paper=make('div','post-print-paper');
  const heading=make('h2','',model.text.heading);
  paper.append(heading);
+ const stamp=make('img','post-print-stamp');stamp.src=artUrl(17+model.stamp);stamp.alt='';stamp.width=42;stamp.height=56;stamp.style.cssText='float:right;object-fit:contain;margin:4px 0 8px 12px';paper.append(stamp);
  const missing=make('p','post-print-missing',model.text.missing);missing.hidden=!!model.src;
  if(model.src){
   const img=make('img','post-print-art');img.alt=model.text.art;img.addEventListener('error',()=>{img.hidden=true;missing.hidden=false});img.src=model.src;if(model.color[0]!==100||model.color[1]!==0)img.style.filter=installColorFilter(doc,'post-received-color',model.color);paper.append(img);

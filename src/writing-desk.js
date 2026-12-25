@@ -79,6 +79,7 @@ function closeTools(){
  if(!cropBox.hidden)closeEditorCrop();
  for(const panel of tray.children)panel.hidden=true;
  for(const b of toolRow.children)if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false');
+ if(snapshot&&isStrangerMode()){strangerTools.hidden=false;deskPanels.get('Emoji')?.button.setAttribute('aria-expanded','true')}
 }
 for(const [label,path,items] of deskItems){
  const b=document.createElement('button');
@@ -91,7 +92,10 @@ for(const [label,path,items] of deskItems){
  panel.hidden=true;panel.id='desk-'+label;panel.append(...items);tray.append(panel);
  b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false');
  deskPanels.set(label,{panel,button:b});
- b.onclick=()=>{if(panel.hidden){openDeskPanel(label);if(['Artwork','Stamp'].includes(label))requestAnimationFrame(()=>desk.scrollIntoView({block:'nearest'}))}else closeTools()};
+ b.onclick=()=>{
+  if(isStrangerMode()&&label==='Emoji'){openDeskPanel('Emoji');return}
+  if(panel.hidden){openDeskPanel(label);if(['Artwork','Stamp'].includes(label))requestAnimationFrame(()=>desk.scrollIntoView({block:'nearest'}))}else closeTools()
+ };
 }
 function syncDeskEmoji(){
  const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
@@ -100,7 +104,14 @@ function syncDeskEmoji(){
  return true;
 }
 function openDeskPanel(label){
- if(isStrangerMode())return;
+ if(isStrangerMode()){
+  if(!['Artwork','Stamp','Emoji'].includes(label))return;
+  closeTools();
+  if(label==='Emoji'){strangerTools.hidden=false;return}
+  const entry=deskPanels.get(label);strangerTools.hidden=true;
+  deskPanels.get('Emoji').button.setAttribute('aria-expanded','false');
+  entry.panel.hidden=false;entry.button.setAttribute('aria-expanded','true');entry.panel.append(album);pickDesign(label==='Stamp');return;
+ }
  const entry=deskPanels.get(label);
  if(!entry||!entry.panel.hidden)return;
  closeTools();
@@ -136,7 +147,7 @@ screenResult.addEventListener('keydown',e=>{if(snapshot&&e.key==='Escape')closeT
 // writing tray. Conversion happens locally; never serialize source text.
 const strangerTools=document.createElement('section');strangerTools.className='stranger-emoji-tools';strangerTools.hidden=true;
 strangerTools.innerHTML='<p class="stranger-emoji-hint"></p><div class="stranger-compose-input"><input type="text" maxlength="400" autocomplete="off"><button type="button" aria-label="Convert to emoji">✨</button></div><p class="stranger-emoji-status" role="status"></p><div class="stranger-emoji-categories" role="group"></div><div class="stranger-emoji-grid"></div>';
-desk.append(strangerTools);
+desk.insertBefore(strangerTools,toolRow);
 const strangerInput=strangerTools.querySelector('input'), strangerConvert=strangerTools.querySelector('button'),strangerStatus=strangerTools.querySelector('.stranger-emoji-status'),strangerCategories=strangerTools.querySelector('.stranger-emoji-categories'),strangerGrid=strangerTools.querySelector('.stranger-emoji-grid');
 function strangerEditorWords(){
  const lang=String(activeLanguage).slice(0,2);
@@ -166,7 +177,7 @@ function chooseStrangerEmojiGroup(index){
  more();
 }
 async function prepareStrangerEmojiTools(){
- strangerTools.hidden=false;strangerInput.value='';strangerStatus.textContent='';paintStrangerTools();
+ closeTools();strangerTools.hidden=false;deskPanels.get('Emoji').button.setAttribute('aria-expanded','true');strangerInput.value='';strangerStatus.textContent='';paintStrangerTools();
  try{await loadStrangerCatalog()}catch{strangerStatus.textContent=strangerEditorWords()[6];return}
  if(!snapshot||!isStrangerMode())return;
  strangerCategories.replaceChildren(...strangerCatalog.groupIcons.map((icon,i)=>{const b=document.createElement('button');b.type='button';b.textContent=icon;b.onclick=()=>chooseStrangerEmojiGroup(i);return b}));

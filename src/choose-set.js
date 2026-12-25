@@ -39,7 +39,7 @@ function pickDesign(stamps){
    };
    grid.append(button);
   }
-  if(!stamps&&group==='All')add(coverCount);
+  if(!stamps&&group==='All'&&!isStrangerMode())add(coverCount);
   (stamps?stampTitles:coverNames).forEach((_,i)=>{
     if(stamps||groups[group](pairedIllustration(i)))add(i);
   });
