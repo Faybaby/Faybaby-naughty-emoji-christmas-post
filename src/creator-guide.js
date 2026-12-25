@@ -93,7 +93,7 @@ const strangerLabels={
 };
 const SL=i=>(strangerLabels[String(activeLanguage).slice(0,2)]||strangerLabels.en)[i];
 const strangerPanel=document.createElement('section');strangerPanel.id='stranger-editor';strangerPanel.hidden=true;
-strangerPanel.innerHTML='<article class="stranger-paper"><div class="stranger-paper-inner"><div class="stranger-card-top"><div><small class="stranger-greeting"></small><h2></h2><small class="stranger-postmark">NORTH POLE · AIR MAIL</small></div><img alt=""></div><div class="stranger-emoji-line"></div><p class="stranger-message"></p><small class="stranger-sign">— Emoji Post 💌</small></div></article><div class="stranger-editor-tools"><div class="stranger-tool-head"><strong></strong><span class="stranger-count"></span></div><div class="stranger-selected"></div><p class="stranger-help"></p><div class="stranger-categories"></div><div class="stranger-picker"></div><div class="stranger-actions"><button type="button" class="stranger-preview"></button><button type="button" class="stranger-send"></button></div><p class="stranger-status" role="status"></p></div>';
+strangerPanel.innerHTML='<article class="stranger-paper"><div class="stranger-paper-inner"><div class="stranger-card-top"><div><small class="stranger-greeting"></small><h2></h2><small class="stranger-postmark">NORTH POLE · AIR MAIL</small></div><img alt=""></div><div class="stranger-emoji-line"></div><p class="stranger-message"></p><small class="stranger-sign">— Emoji Post 💌</small></div></article><div class="stranger-editor-tools"><div class="stranger-tool-head"><strong></strong><span class="stranger-count"></span></div><div class="stranger-selected"></div><p class="stranger-help"></p><div class="stranger-categories"></div><div class="stranger-picker"></div><div class="stranger-actions"><button type="button" class="stranger-preview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 12Q12 -4 22 12Q12 28 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg><span></span></button><button type="button" class="stranger-send"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11 21 3l-7 18-3-7-8-3Zm8 3L21 3"/></svg><span></span></button></div><p class="stranger-status" role="status"></p></div>';
 const stQ=s=>strangerPanel.querySelector(s);
 const strangerModeBtns=document.createElement('div');strangerModeBtns.className='stranger-mode-switch';strangerModeBtns.setAttribute('role','group');
 const friendModeBtn=document.createElement('button');friendModeBtn.type='button';
@@ -109,7 +109,7 @@ function strangerLabelsRefresh(){
  friendModeBtn.setAttribute('aria-pressed',String(!isStrangerMode()));strangerModeBtn.setAttribute('aria-pressed',String(isStrangerMode()));
  strangerModeBtns.setAttribute('aria-label',SL(0)+' / '+SL(1));
  stQ('.stranger-tool-head strong').textContent=SL(2);stQ('.stranger-help').textContent=SL(3);
- stQ('.stranger-preview').textContent=SL(4);stQ('.stranger-send').textContent=SL(5);
+ stQ('.stranger-preview span').textContent=SL(4);stQ('.stranger-send span').textContent=SL(5);
  if(strangerDraft){const g=strangerGreeting(strangerDraft.id,activeLanguage);stQ('h2').textContent=g.to;stQ('.stranger-message').textContent=g.message;stQ('.stranger-greeting').textContent=SL(8)}
 }
 function strangerButton(text,fn,label){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;if(label)b.setAttribute('aria-label',label);return b}
@@ -118,7 +118,7 @@ function renderStrangerDraft(){
  stQ('img').src='/art/'+String(strangerDraft.id).padStart(2,'0')+'.webp';
  stQ('.stranger-emoji-line').textContent=strangerDraft.em.join(' ');
  stQ('.stranger-count').textContent=strangerDraft.em.length+'/16';
- stQ('.stranger-selected').replaceChildren(...strangerDraft.em.map((e,i)=>strangerButton(e+' ×',()=>{strangerDraft.em.splice(i,1);renderStrangerDraft()},e+' ×')));
+ stQ('.stranger-selected').replaceChildren(...strangerDraft.em.map((e,i)=>strangerButton(e,()=>{strangerDraft.em.splice(i,1);renderStrangerDraft()},e+' ×')));
  for(const key of ['.stranger-send','.stranger-preview'])stQ(key).disabled=!strangerDraft.em.length||!strangerCatalog||!strangerCatalog.allCards.includes(strangerDraft.id);
 }
 function renderStrangerPicker(){

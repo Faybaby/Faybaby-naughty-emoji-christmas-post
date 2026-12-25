@@ -39,7 +39,7 @@ if(pendingCard)historyReplace();
 function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search)}
 function renderHandoff(){
  const preview=$('handoff-card');preview.hidden=!pendingCard;
- $('find').textContent=T(pendingCard?'findAndSend':'find');
+ $('match-action').textContent=T(pendingCard?'matchSend':'matchLive');
  if(pendingCard){$('handoff-art').src=artUrl(pendingCard.id);$('handoff-em').textContent=pendingCard.em.join(' ')}
 }
 async function sendHandoff(){
@@ -103,7 +103,7 @@ function picker(i){
  }
  $('cards').setAttribute('aria-pressed',String(i==='cards'));Array.from($('groups').children).forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)))
 }
-async function api(action,b={},t=token){const r=await fetch(RELAY+'/api/emoji/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...b,token:t}),cache:'no-store'});const x=await r.json();if(!r.ok){const e=Error(x.error);e.status=r.status;throw e}return x}
+async function api(action,b={},t=token,signal){const r=await fetch(RELAY+'/api/emoji/'+action,{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({...b,token:t}),cache:'no-store'});const x=await r.json();if(!r.ok){const e=Error(x.error);e.status=r.status;throw e}return x}
 function leaveLocal(){clearTimeout(pollTimer);clearTimeout(practiceTimer);clearTimeout(practiceJob);epoch++;token='';$('safety').hidden=true;if($('safety-dialog').open)$('safety-dialog').close();practice=null;practiceTurn=0;practiceRewarded=false;practiceContext={};$('real-match').hidden=true;$('save').disabled=true;partner=null;busy=false;draft=[];selectedDraftIndex=null;huge=false;for(const letter of history)letter.cancel?.();history.length=0;letters.clear();seenEvents.clear();acks.clear();$('messages').replaceChildren();$('wish-input').value='';$('wish-feedback').textContent='';$('notice').textContent='';show('setup');renderDraft();renderHandoff();}
 async function disconnect(){const t=token;leaveLocal();if(t)try{await api('leave',{},t)}catch{}}
 function scroll(){requestAnimationFrame(()=>$('log').scrollTop=$('log').scrollHeight)}
@@ -258,8 +258,13 @@ window.addEventListener('pagehide',()=>{if(token)fetch(RELAY+'/api/emoji/leave',
 let onlineCount=null;
 function updateOnlineLabel(){const box=$('post-online');box.hidden=onlineCount===null;if(onlineCount!==null)$('online-count').textContent=T('onlineNow').replace('{n}',String(onlineCount))}
 async function presence(){if(document.hidden)return;try{const r=await api('presence',{device:safetyDevice});onlineCount=Number.isFinite(r.online)?r.online:null}catch{onlineCount=null}updateOnlineLabel()}
-const mail=createMailbox({api:(action,body={})=>api('mail_'+action,{...body,device:safetyDevice}),T,language:()=>language,active:()=>phase==='mailbox',openCard:(m,mayReply)=>{showCard(m);$('reply').hidden=!mayReply},onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
-$('mail-entry').onclick=()=>{show('mailbox');mail.start(pendingCard)};$('mail-back').onclick=()=>{show('setup');mail.refreshBadge()};
+const mail=createMailbox({api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox',openCard:(m,mayReply)=>{showCard(m);$('reply').hidden=!mayReply},onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
+$('mail-entry').onclick=()=>{
+ show('mailbox');mail.start(pendingCard);
+ $('mail-back').focus({preventScroll:true});
+ document.querySelector('.paper').scrollIntoView({block:'start'});
+};
+$('mail-back').onclick=()=>{show('setup');mail.refreshBadge();$('mail-entry').focus()};
 setInterval(presence,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){presence();if(phase==='mailbox')mail.refresh();else if(phase==='setup')mail.refreshBadge()}});
 presence();mail.refreshBadge();
 $('save').disabled=true;localize();picker(0);renderDraft();flyEmoji($('world'),[40.71,-74.01],[35.68,139.69],'💌',true);

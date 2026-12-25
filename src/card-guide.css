@@ -300,3 +300,27 @@ body.wide #stranger-editor .stranger-emoji-line{grid-area:emoji;text-align:cente
 body.wide #stranger-editor .stranger-message{grid-area:body}
 body.wide #stranger-editor .stranger-sign{grid-area:sign}
 html[data-stranger-preview] #screen-unwrap .recipient-actions{display:none!important}
+
+/* Keep the anonymous draft, emoji tray and actions together on a phone. */
+#stranger-editor .stranger-card-top img{justify-self:center;width:auto;max-width:96%;max-height:clamp(135px,23svh,210px);transform:rotate(3deg);border:4px solid #fffcf0;border-radius:5px;box-shadow:0 4px 12px #532f1740;mix-blend-mode:normal}
+#stranger-editor .stranger-card-top h2{font-size:clamp(24px,5.8vw,32px);line-height:1.1}
+#stranger-editor .stranger-postmark{display:inline-block;border-block:1px solid #ae946999;padding-block:4px;letter-spacing:.14em}
+#stranger-editor .stranger-editor-tools{border-radius:17px;box-shadow:0 6px 20px #001a171a}
+#stranger-editor .stranger-count{font-variant-numeric:tabular-nums;font-size:12px}
+#stranger-editor .stranger-selected{gap:7px;min-height:42px;align-items:center}
+#stranger-editor .stranger-selected button{position:relative;font-size:21px;min-width:39px;min-height:36px;border-radius:10px}
+#stranger-editor .stranger-selected button:after{content:'×';position:absolute;top:-2px;right:-3px;width:15px;height:15px;border-radius:50%;background:#a6352b;color:white;font:650 13px/14px system-ui}
+#stranger-editor .stranger-categories{border-block:1px solid #b89e6550;padding-block:5px}
+#stranger-editor .stranger-categories button[aria-pressed=true]{background:#f6ddaa;box-shadow:inset 0 -2px 0 #b48a4c}
+#stranger-editor .stranger-actions{grid-template-columns:1fr 1.5fr}
+#stranger-editor .stranger-actions button{border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px}
+#stranger-editor .stranger-actions svg{width:18px;height:18px;flex:none}
+#stranger-editor .stranger-actions .stranger-send{background:linear-gradient(172deg,#bc4232,#9d3025);box-shadow:0 3px 0 #7a261f}
+html[data-xmas-theme=day] #stranger-editor .stranger-preview{background:#ede8d4;border-color:#baa479;color:#214e3d}
+@media(max-width:600px){
+ #stranger-editor .stranger-paper-inner{padding:12px}
+ #stranger-editor .stranger-emoji-line{margin:9px 0;padding:7px 0;min-height:40px}
+ #stranger-editor .stranger-message{font-size:16px;line-height:1.3}
+ #stranger-editor .stranger-help{font-size:12px;margin:3px 0 7px}
+ #stranger-editor .stranger-picker{max-height:clamp(82px,14dvh,130px)}
+}
