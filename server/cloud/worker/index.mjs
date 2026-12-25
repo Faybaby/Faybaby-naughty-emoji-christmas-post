@@ -40,6 +40,78 @@ export async function handle(request,env){
   ]);
  };
  try{
+ if(action==='presence'){
+  if(typeof body.device!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(body.device))return reply(400,{error:'device'});
+  const device=await hash('emoji-device:'+body.device);
+  const ipKey=await hash('presence:'+Math.floor(now/60000)+':'+(request.headers.get('CF-Connecting-IP')||'local'));
+  const rate=await q("INSERT INTO rate(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count",ipKey,now+120000).first();
+  if(rate.count>120)return reply(429,{error:'slow down'});
+  const r=await db.batch([q('DELETE FROM post_presence WHERE seen<?',now-90000),q('INSERT INTO post_presence(device,seen) VALUES(?,?) ON CONFLICT(device) DO UPDATE SET seen=excluded.seen',device,now),q('SELECT COUNT(*) AS online FROM post_presence WHERE seen>=?',now-60000)]);
+  return reply(200,{online:r[2].results[0].online});
+ }
+ if(action.startsWith('mail_')){
+  if(typeof body.device!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(body.device))return reply(400,{error:'device'});
+  const device=await hash('emoji-device:'+body.device),lifetime=7*86400000;
+  const reasonList=['harassment','sexual','spam','other'];
+  const validContent=()=>cards.includes(body.art)&&Array.isArray(body.emoji)&&body.emoji.length<=16&&body.emoji.every(validEmoji)&&validBrandRuns(body.emoji);
+  const pairSafe="NOT EXISTS(SELECT 1 FROM blocks b WHERE b.expires>? AND ((b.owner=mailbox_letters.sender AND b.target=mailbox_letters.recipient) OR (b.target=mailbox_letters.sender AND b.owner=mailbox_letters.recipient)))";
+  await db.batch([q('DELETE FROM mailbox_letters WHERE expires<?',now),q('DELETE FROM rate WHERE expires<?',now),q('DELETE FROM reports WHERE expires<?',now),q('DELETE FROM blocks WHERE expires<?',now)]);
+  const limited=async(name,limit,period,key=device)=>{
+   const k=await hash('mail:'+name+':'+key+':'+Math.floor(now/period));
+   const r=await q("INSERT INTO rate(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count",k,now+period*2).first();return r.count>limit;
+  };
+  if(await limited('all',90,60000))return reply(429,{error:'slow down'});
+  const readMailbox=async()=>{
+   const r=await q("SELECT id,sender,recipient,art,emoji,created,expires,opened,reply_art,reply_emoji,replied,reply_opened,closed FROM mailbox_letters WHERE (sender=? OR recipient=?) AND expires>=? ORDER BY created DESC LIMIT 30",device,device,now).all();
+   return r.results.map(x=>{
+    const mine=x.sender===device,open=mine||!!x.opened;
+    return {id:x.id,mine,created:x.created,expires:x.expires,state:x.closed?'closed':x.replied?'replied':x.opened?'opened':x.recipient?'delivered':'waiting',
+     ...(open&&!x.closed?{art:x.art,emoji:JSON.parse(x.emoji)}:{}),
+     ...(x.replied&&!x.closed?{replyOpened:mine?!!x.reply_opened:true,...(!mine||x.reply_opened?{replyArt:x.reply_art,replyEmoji:JSON.parse(x.reply_emoji)}:{})}:{})};
+   });
+  };
+  const claim=async()=>{
+   const picked=await q("UPDATE mailbox_letters SET recipient=? WHERE id=(SELECT id FROM mailbox_letters WHERE recipient IS NULL AND closed IS NULL AND expires>=? AND sender<>? AND NOT EXISTS(SELECT 1 FROM blocks b WHERE b.expires>? AND ((b.owner=sender AND b.target=?) OR (b.target=sender AND b.owner=?))) AND NOT EXISTS(SELECT 1 FROM mailbox_letters active WHERE active.recipient=? AND active.closed IS NULL AND active.replied IS NULL AND active.expires>=?) ORDER BY created LIMIT 1) AND recipient IS NULL RETURNING id",device,now,device,now,device,device,device,now).first();return !!picked;
+  };
+  if(action==='mail_list'){
+   if(body.collect===true&&(await q('SELECT 1 AS sent FROM mailbox_letters WHERE sender=? AND expires>=? LIMIT 1',device,now).first()))await claim();
+   return reply(200,{letters:await readMailbox()});
+  }
+  if(action==='mail_claim'){if(await limited('claim',12,60000))return reply(429,{error:'slow down'});const found=await claim();return reply(200,{found,letters:await readMailbox()})}
+  if(action==='mail_send'){
+   if(!validContent()||typeof body.request!=='string'||!/^[-a-f0-9]{36}$/.test(body.request))return reply(400,{error:'unsupported content'});
+   const old=await q('SELECT id FROM mailbox_letters WHERE sender=? AND request_id=?',device,body.request).first();if(old)return reply(200,{ok:true,letters:await readMailbox()});
+   const restricted=await q("SELECT COUNT(DISTINCT reporter) AS n FROM reports WHERE target=? AND created>=?",device,now-86400000).first();if(restricted.n>=3)return reply(429,{error:'safety cooldown'});
+   if(await limited('send',5,86400000)||await limited('send-ip',30,86400000,request.headers.get('CF-Connecting-IP')||'local'))return reply(429,{error:'daily limit'});
+   const saved=await q("INSERT INTO mailbox_letters(id,sender,request_id,art,emoji,created,expires) SELECT ?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM mailbox_letters WHERE sender=? AND closed IS NULL AND replied IS NULL AND expires>=?)<3 AND (SELECT COUNT(*) FROM mailbox_letters WHERE closed IS NULL AND expires>=?)<5000 ON CONFLICT(sender,request_id) DO NOTHING",uuid(),device,body.request,body.art,JSON.stringify(body.emoji),now,now+lifetime,device,now,now).run();
+   if(saved.meta.changes!==1)return reply(429,{error:'mailbox full or outstanding limit'});
+   await claim();return reply(200,{ok:true,letters:await readMailbox()});
+  }
+  if(typeof body.id!=='string'||!/^[a-f0-9-]{36}$/.test(body.id))return reply(400,{error:'letter'});
+  if(action==='mail_open'){
+   const r=await q("UPDATE mailbox_letters SET opened=CASE WHEN recipient=? THEN COALESCE(opened,?) ELSE opened END,reply_opened=CASE WHEN sender=? AND replied IS NOT NULL THEN COALESCE(reply_opened,?) ELSE reply_opened END WHERE id=? AND expires>=? AND closed IS NULL AND (recipient=? OR (sender=? AND replied IS NOT NULL)) AND "+pairSafe,device,now,device,now,body.id,now,device,device,now).run();
+   return r.meta.changes?reply(200,{ok:true,letters:await readMailbox()}):reply(409,{error:'letter unavailable'});
+  }
+  if(action==='mail_reply'){
+   if(!validContent())return reply(400,{error:'unsupported content'});
+   if(await limited('reply',10,86400000))return reply(429,{error:'daily limit'});
+   const r=await q("UPDATE mailbox_letters SET reply_art=?,reply_emoji=?,replied=? WHERE id=? AND recipient=? AND opened IS NOT NULL AND replied IS NULL AND closed IS NULL AND expires>=? AND "+pairSafe,body.art,JSON.stringify(body.emoji),now,body.id,device,now,now).run();
+   return r.meta.changes?reply(200,{ok:true,letters:await readMailbox()}):reply(409,{error:'letter unavailable'});
+  }
+  if(action==='mail_close'){
+   const r=await q("UPDATE mailbox_letters SET closed=?,emoji='[]',reply_emoji=NULL,reply_art=NULL WHERE id=? AND expires>=? AND closed IS NULL AND (recipient=? OR sender=?)",now,body.id,now,device,device).run();
+   return r.meta.changes?reply(200,{ok:true,letters:await readMailbox()}):reply(409,{error:'letter unavailable'});
+  }
+  if(action==='mail_block'||action==='mail_report'){
+   if(action==='mail_report'&&!reasonList.includes(body.reason))return reply(400,{error:'reason'});
+   const m=await q("SELECT sender,recipient FROM mailbox_letters WHERE id=? AND (sender=? OR recipient=?) AND recipient IS NOT NULL AND expires>=? AND closed IS NULL",body.id,device,device,now).first();
+   if(!m)return reply(409,{error:'letter unavailable'});const peer=m.sender===device?m.recipient:m.sender,expires=now+30*86400000;
+   const stmts=[q("INSERT INTO blocks(owner,target,expires) VALUES(?,?,?) ON CONFLICT(owner,target) DO UPDATE SET expires=excluded.expires",device,peer,expires),q("UPDATE mailbox_letters SET closed=?,emoji='[]',reply_emoji=NULL,reply_art=NULL WHERE closed IS NULL AND ((sender=? AND recipient=?) OR (recipient=? AND sender=?))",now,device,peer,device,peer)];
+   if(action==='mail_report')stmts.push(q("INSERT INTO reports(id,reporter,target,reason,created,expires) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM reports WHERE reporter=? AND target=? AND created>=?)",uuid(),device,peer,body.reason,now,expires,device,peer,now-86400000));
+   await db.batch(stmts);return reply(200,{ok:true,letters:await readMailbox()});
+  }
+  return reply(404,{error:'route'});
+ }
  if(action==='join'){
   if(!animals.includes(body.animal)||!flags.includes(body.flag)||(body.mode!==undefined&&body.mode!=='emoji'))return reply(400,{error:'profile'});
   await cleanup();

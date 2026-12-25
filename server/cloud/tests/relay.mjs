@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';import {handle} from '../worker/index.mjs';
 const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../drizzle/0000_sessions.sql',import.meta.url),'utf8').replaceAll('--> statement-breakpoint',';'));
 db.exec(readFileSync(new URL('../drizzle/0001_safety.sql',import.meta.url),'utf8').replaceAll('--> statement-breakpoint',';'));
+db.exec(readFileSync(new URL('../drizzle/0002_mailbox.sql',import.meta.url),'utf8').replaceAll('--> statement-breakpoint',';'));
 const D1={prepare(sql){return {bind(...args){const st=()=>db.prepare(sql);return{first:async()=>st().get(...args)||null,all:async()=>({results:st().all(...args)}),run:async()=>({meta:{changes:Number(st().run(...args).changes)}}),_result:()=>{const x=st();if(/^\s*SELECT/i.test(sql)||/\bRETURNING\b/i.test(sql))return{results:x.all(...args),meta:{changes:0}};return{meta:{changes:Number(x.run(...args).changes)},results:[]};}}}}},async batch(stmts){db.exec('BEGIN');try{const result=stmts.map(s=>s._result());db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}}};
 const origin='https://animatedxmascards.com',base='https://relay.example';
 const post=async(action,payload,from=origin)=>{const r=await handle(new Request(base+'/api/emoji/'+action,{method:'POST',headers:{Origin:from,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify(payload)}),{DB:D1});return {status:r.status,data:await r.json(),headers:r.headers}};
@@ -70,3 +71,24 @@ for(let i=0;i<10;i++)await post('send',{token:sa,kind:'emoji',value:['🎄']});
 assert.equal((await post('send',{token:sa,kind:'emoji',value:['🎄']})).status,429);
 await post('leave',{token:sa});await post('leave',{token:sb});
 console.log('PASS report, persistent mutual block, clean next match, and server anti-spam.');
+
+const ma=crypto.randomUUID(),mb=crypto.randomUUID(),mc=crypto.randomUUID();
+const mail=(action,device,b={})=>post('mail_'+action,{device,...b});
+let queued=await mail('send',ma,{request:crypto.randomUUID(),art:127,emoji:['🎄','✨']});
+assert.equal(queued.status,200,JSON.stringify(queued));const mid=queued.data.letters[0].id;
+assert.equal(queued.data.letters[0].state,'waiting');assert.equal((await mail('claim',ma)).data.found,false);
+let mine=await mail('claim',mb);assert.equal(mine.data.found,true);assert.equal(mine.data.letters[0].art,undefined);
+assert.equal((await mail('list',mc)).data.letters.length,0);assert.equal((await mail('open',mc,{id:mid})).status,409);
+assert.equal((await mail('reply',mb,{id:mid,art:127,emoji:['💌']})).status,409);
+let opened=await mail('open',mb,{id:mid});assert.deepEqual(opened.data.letters[0].emoji,['🎄','✨']);
+assert.equal((await mail('reply',mb,{id:mid,art:127,emoji:['private text']})).status,400);
+assert.equal((await mail('reply',mb,{id:mid,art:127,emoji:['💌']})).status,200);
+assert.equal((await mail('reply',mb,{id:mid,art:127,emoji:['💌']})).status,409);
+let incoming=(await mail('list',ma)).data.letters[0];assert.equal(incoming.state,'replied');assert.equal(incoming.replyArt,undefined);
+let answer=(await mail('open',ma,{id:mid})).data.letters[0];assert.deepEqual(answer.replyEmoji,['💌']);
+assert.equal((await mail('report',ma,{id:mid,reason:'spam'})).status,200);
+assert.equal((await mail('list',mb)).data.letters[0].state,'closed');
+let next=await mail('send',ma,{request:crypto.randomUUID(),art:127,emoji:[]});assert.equal(next.status,200);assert.equal((await mail('claim',mb)).data.found,false);assert.equal((await mail('claim',mc)).data.found,true);
+console.log('PASS asynchronous mailbox: no self-match, sealed letter, recipient-only open/reply, sealed return, invalid content, block/reports, no cross-device access.');
+
+const presenceA=crypto.randomUUID(),presenceB=crypto.randomUUID();assert.equal((await post('presence',{device:presenceA})).data.online,1);assert.equal((await post('presence',{device:presenceA})).data.online,1);assert.equal((await post('presence',{device:presenceB})).data.online,2);db.exec('UPDATE post_presence SET seen=0');assert.equal((await post('presence',{device:presenceA})).data.online,1);console.log('PASS unique recent-browser online count.');

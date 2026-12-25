@@ -1,0 +1,94 @@
+import {allCards,cards,artUrl,nativeEmoji,isAcceptedEmoji} from './catalog.mjs';
+import {translateMessage,safeEmojiDraft} from './wish.mjs';
+
+export function createMailbox({api,T,active,openCard,orbit,onHandoffSent}){
+ const $=id=>document.getElementById(id), make=(tag,cl='',txt='')=>{const e=document.createElement(tag);e.className=cl;if(txt)e.textContent=txt;return e};
+ const btn=(txt,fn,cl='')=>{const e=make('button',cl,txt);e.type='button';e.onclick=fn;return e};
+ const max=16;
+ let art=cards[0],choices=[...cards],icons=[],letters=[],replyId=null,viewerReply=null,safetyId=null,busy=false,timer,mode='compose',handoff=false,requestId=crypto.randomUUID(),knownReplies=new Set(),loaded=false,refreshing=false;
+ function status(key){$('mail-status').textContent=T(key)}
+ function show(which){mode=which;$('mail-compose').hidden=which!=='compose';$('mail-inbox').hidden=which!=='inbox';$('mail-compose-tab').setAttribute('aria-pressed',String(which==='compose'));$('mail-inbox-tab').setAttribute('aria-pressed',String(which==='inbox'));if(which==='inbox')renderList();}
+ function labels(){ $('mail-compose-heading').textContent=T(replyId?'mailReplyChoose':'mailChoose');$('mail-send').textContent=T(replyId?'mailSendReply':'mailSend');$('mail-input').placeholder=T('mailWords');$('mail-convert').setAttribute('aria-label',T('convertWish'));$('mail-back').setAttribute('aria-label',T('mailBack'));$('mail-cancel-reply').hidden=!replyId;renderArt();renderIcons();renderList();}
+ function renderArt(){const row=$('mail-art');row.replaceChildren();const opts=[...new Set([art,...choices])].slice(0,6);for(const id of opts){const b=btn('',()=>{art=id;requestId=crypto.randomUUID();renderArt()},'mail-art-card');b.setAttribute('aria-label',T('mailDesign')+' '+id);b.setAttribute('aria-pressed',String(id===art));const im=make('img');im.alt='';im.src=artUrl(id);b.append(im);row.append(b)}}
+ function renderIcons(){
+  const box=$('mail-tokens');box.replaceChildren();
+  icons.forEach((icon,i)=>{const b=btn(icon,()=>{icons.splice(i,1);requestId=crypto.randomUUID();renderIcons()},'mail-token');b.setAttribute('aria-label',T('mailRemoveEmoji')+' '+icon);box.append(b)});
+  $('mail-review').textContent=icons.length?icons.length+'/'+max:'';
+ }
+ const quick=['🎄','✨','💌','🎁','❤️','❄️','🤗','⭐','🥰','🦌','🍪','🎅'];
+ for(const x of quick)$('mail-quick').append(btn(x,()=>{if(icons.length<max){icons=safeEmojiDraft([...icons,x]);requestId=crypto.randomUUID();renderIcons()}},'mail-token'));
+ function convert(){
+  const raw=$('mail-input').value.trim();if(!raw)return true;
+  const native=nativeEmoji(raw);const r=native?{icons:native,matched:true}:translateMessage(raw);
+  const safe=safeEmojiDraft([...icons,...r.icons.filter(isAcceptedEmoji)]);
+  if(safe.length>max){$('mail-review').textContent=T('mailTooLong');return false}
+  icons=safe;requestId=crypto.randomUUID();$('mail-input').value='';renderIcons();$('mail-review').textContent=T(r.matched?'messageReview':'wishPartial');return true;
+ }
+ $('mail-convert').onclick=convert;
+ $('mail-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();convert()}});
+ $('mail-shuffle').onclick=()=>{choices=[...allCards].sort(()=>Math.random()-.5).slice(0,6);art=choices[0];requestId=crypto.randomUUID();renderArt()};
+ function setLetters(next,animate=false){
+  if(!Array.isArray(next))return;const newReplies=next.filter(x=>x.mine&&x.state==='replied'&&!x.replyOpened);
+  if(animate&&loaded&&newReplies.some(x=>!knownReplies.has(x.id))&&active()){orbit();status('mailNewReply')}
+  knownReplies=new Set(newReplies.map(x=>x.id));loaded=true;letters=next;
+  const count=newReplies.length+letters.filter(x=>!x.mine&&x.state==='delivered').length;
+  for(const id of ['mail-badge','mail-entry-badge']){$(id).hidden=!count;$(id).textContent=String(count)}
+  renderList();
+ }
+ async function refresh(animate=true){if(refreshing||busy)return;refreshing=true;try{const r=await api('list',{collect:active()});setLetters(r.letters,animate)}catch{if(active())status('mailUnavailable')}finally{refreshing=false}}
+ async function action(name,body={},success,after){
+  if(busy)return false;busy=true;for(const b of [$('mail-send'),$('mail-claim'),$('mail-refresh')])b.disabled=true;
+  try{const r=await api(name,body);setLetters(r.letters);if(success)status(success);after?.(r);return true}catch(e){status(e.status===429?'mailRate':'mailUnavailable');return false}
+  finally{busy=false;for(const b of [$('mail-send'),$('mail-claim'),$('mail-refresh')])b.disabled=false}
+ }
+ function reset(){replyId=null;viewerReply=null;art=cards[0];choices=[...cards];icons=[];handoff=false;requestId=crypto.randomUUID();$('mail-input').value='';labels()}
+ function beginReply(id){reset();replyId=id;labels();show('compose');$('mail-compose-heading').scrollIntoView({block:'nearest'})}
+ function cardOpen(letter,which){
+  const incoming=which==='incoming',reply=which==='reply';
+  const present=x=>{const mayReply=incoming&&x.state==='opened';viewerReply=mayReply?x.id:null;openCard({value:reply?x.replyArt:x.art,em:reply?x.replyEmoji:x.emoji},mayReply)};
+  if((incoming&&letter.state==='delivered')||(reply&&!letter.replyOpened)){
+   // The recipient explicitly opens the sealed letter; animation occurs before the card is shown.
+   action('open',{id:letter.id},null,r=>{const x=r.letters.find(l=>l.id===letter.id);if(x)present(x)});
+  }else present(letter);
+ }
+ function renderList(){
+  const list=$('mail-list');list.replaceChildren();const visible=letters.filter(l=>l.state!=='closed');$('mail-empty').hidden=visible.length>0;
+  for(const l of visible){
+   const item=make('article','mail-letter'),head=make('div','mail-letter-head'),seal=make('span','mail-seal',l.mine?'📮':'💌');
+   const name=make('div','mail-letter-title');name.append(make('strong','',T(l.mine?'mailOutgoing':'mailIncoming')),make('small','',new Date(l.created).toLocaleDateString(document.documentElement.lang||'en',{month:'short',day:'numeric'})));
+   head.append(seal,name);item.append(head);
+   const state=l.mine?(l.state==='replied'?(l.replyOpened?'mailReplyRead':'mailNewReply'):'mailWaiting'):(l.state==='replied'?'mailReplySent':l.state==='opened'?'mailOpened':'mailSealed');item.append(make('p','mail-state',T(state)));
+   const actions=make('div','mail-letter-actions');
+   if(l.mine){
+    actions.append(btn(T('mailViewSent'),()=>cardOpen(l,'sent')));
+    if(l.state==='replied')actions.append(btn(T(l.replyOpened?'mailReadReply':'mailOpenReply'),()=>cardOpen(l,'reply'),'mail-action-main'));
+   }else{
+    actions.append(btn(T('mailOpen'),()=>cardOpen(l,'incoming'),'mail-action-main'));
+    if(l.state==='opened')actions.append(btn(T('reply'),()=>beginReply(l.id)));
+   }
+   if(!l.mine||l.state==='replied'){const shield=btn('🛡',()=>{safetyId=l.id;$('mail-safety-status').textContent='';$('mail-safety').showModal()},'mail-safety-icon');shield.setAttribute('aria-label',T('safetyTitle'));shield.title=T('safetyTitle');actions.append(shield)}
+   const discard=btn(T('mailDiscard'),()=>action('close',{id:l.id},'mailDiscarded'),'mail-discard');actions.append(discard);item.append(actions);list.append(item);
+  }
+ }
+ async function send(){
+  if(busy)return;
+  if($('mail-input').value.trim()){convert();return;}
+  const currentReply=replyId,wasHandoff=handoff;
+  await action(currentReply?'reply':'send',{...(currentReply?{id:currentReply}:{request:requestId}),art,emoji:icons},currentReply?'mailReplySent':'mailWaiting',()=>{
+   orbit();if(wasHandoff)onHandoffSent();reset();show('inbox');
+  });
+ }
+ $('mail-send').onclick=send;
+ $('mail-compose-tab').onclick=()=>{show('compose')};
+ $('mail-inbox-tab').onclick=()=>{show('inbox');refresh()};
+ $('mail-cancel-reply').onclick=()=>{reset();show('inbox')};
+ $('mail-claim').onclick=()=>action('claim',{},null,r=>status(r.found?'mailFound':'mailNone'));
+ $('mail-refresh').onclick=()=>refresh();
+ async function safety(kind){
+  if(!safetyId)return;
+  const ok=await action(kind,{id:safetyId,...(kind==='report'?{reason:$('mail-reason').value}:{})},kind==='report'?'reportDone':'blockDone');
+  if(ok)$('mail-safety').close();else $('mail-safety-status').textContent=T('safetyFailed');
+ }
+ $('mail-block').onclick=()=>safety('block');$('mail-report').onclick=()=>safety('report');
+ return {start(card){clearInterval(timer);if(card){reset();art=card.id;icons=card.em.slice(0,max);handoff=true;labels();show('compose')}else{labels();show(letters.some(x=>x.mine&&x.state!=='closed')?'inbox':'compose')}refresh();timer=setInterval(()=>{if(active()&&!document.hidden)refresh()},15000)},stop(){clearInterval(timer)},refresh,refreshBadge:()=>refresh(false),localize:labels,replyFromViewer(){if(viewerReply)beginReply(viewerReply)}};
+}
