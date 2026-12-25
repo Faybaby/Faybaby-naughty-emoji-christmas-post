@@ -25,6 +25,7 @@ function enterStranger(event){
 
 }
 function receivePostReceipt(data){
+ if(strangerNonce&&data?.ref===strangerNonce&&['sent','queued'].includes(data.type)){if(isStrangerMode())stQ('.stranger-status').textContent=SL(data.type==='queued'?13:12);strangerNonce=null;return}
  if(data?.type!=='sent'||!postHandoff||data.ref!==postHandoff.nonce)return;
  if(cardFingerprint(cardData())===postHandoff.fingerprint&&!snapshot)completeHandoff('Card delivered to Emoji Post.');
  postHandoff=null;
@@ -70,19 +71,99 @@ function openPostView(url){
  postView.append(postFrame);refreshPostBack();postView.showModal();postBack.focus({preventScroll:true});
 }
 
-flightTrigger.onclick=enterStranger;
-// Keep layout controls and the one global entry together above the card; no additional toolbar row.
 const formatRow=document.createElement('div');formatRow.className='result-format-row';
 switcher.before(formatRow);formatRow.append(switcher);
-const resultPostEntry=document.createElement('a');resultPostEntry.id='result-connect-entry';
-resultPostEntry.href='/emoji-connect/';
-resultPostEntry.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></svg><span></span>';
-function updateResultPost(){resultPostEntry.lastElementChild.textContent=uiPhrase('Send to a Stranger');resultPostEntry.setAttribute('aria-label',uiPhrase('Send to a Stranger'))}
-updateResultPost();document.addEventListener('xmas-language-change',updateResultPost);
-resultPostEntry.onclick=enterStranger;
-if(!localFile)formatRow.append(resultPostEntry);
+
+function strangerGreeting(id,lang){
+ const greetings={
+  en:['A little surprise from somewhere in the world. May your day be full of unexpected joy!','May your Christmas be warmer than your favorite blanket and sweeter than a cookie.','A tiny hello, a big wish: may something wonderful find you today.','This little letter traveled the world to wish you a very merry Christmas.'],
+  zh:['来自世界某个角落的小小惊喜，愿你今天收获意想不到的快乐！','愿你的圣诞比最喜欢的毯子还温暖，比饼干还甜。','一个小小的问候，一份大大的祝福：愿今天有好事找到你。','这封小信跨过世界，只为祝你圣诞快乐！'],
+  ja:['世界のどこかから小さなサプライズ。今日も思いがけない幸せが訪れますように！','お気に入りの毛布より暖かく、クッキーより甘いクリスマスを。','小さな挨拶に大きな願いを込めて。今日、素敵なことがありますように。','世界を旅した小さな手紙から、メリークリスマス！'],
+  es:['Una pequeña sorpresa desde algún rincón del mundo. ¡Que hoy te encuentre una alegría inesperada!','Que tu Navidad sea más cálida que tu manta favorita y más dulce que una galleta.','Un saludo pequeño, un gran deseo: que hoy te encuentre algo maravilloso.','Esta pequeña carta viajó por el mundo para desearte una feliz Navidad.']
+ };
+ const key=String(lang||'en').slice(0,2);
+ const to={en:'To Someone, Somewhere',zh:'致世界某处的你',ja:'世界のどこかのあなたへ',es:'Para alguien, en algún lugar'};
+ return {message:(greetings[key]||greetings.en)[Number(id)%4],to:to[key]||to.en};
+}
+const strangerLabels={
+ en:['Friend','Stranger','Emoji only','Tap a symbol to add it; tap your emoji to remove it.','Preview','Send to a Stranger','Choose an illustrated card first.','Add at least one emoji.','Merry Christmas','Loading emoji…','Retry','Change order','Sent to Emoji Post','Letter queued · waiting for a reply'],
+ zh:['朋友','陌生人','仅 Emoji','点击表情添加，点击已选表情删除。','预览','送给陌生人','请先选一张插画贺卡。','至少添加一个表情。','圣诞快乐','正在加载表情…','重试','调整顺序','已送至全球连线','已寄出 · 等待回信'],
+ ja:['友達','知らない人','絵文字のみ','絵文字を選んで追加、選択済みをタップして削除。','プレビュー','知らない人に送る','イラストカードを選んでください。','絵文字を1つ以上追加してください。','メリークリスマス','絵文字を読み込み中…','再試行','並べ替え','送信しました','手紙を預けました · 返信待ち'],
+ es:['Amigo','Desconocido','Solo emojis','Toca un emoji para añadirlo y otro elegido para quitarlo.','Vista previa','Enviar a un desconocido','Elige una tarjeta ilustrada.','Añade al menos un emoji.','Feliz Navidad','Cargando emojis…','Reintentar','Cambiar orden','Enviado a Emoji Post','Carta en cola · esperando respuesta']
+};
+const SL=i=>(strangerLabels[String(activeLanguage).slice(0,2)]||strangerLabels.en)[i];
+const strangerPanel=document.createElement('section');strangerPanel.id='stranger-editor';strangerPanel.hidden=true;
+strangerPanel.innerHTML='<article class="stranger-paper"><div class="stranger-paper-inner"><div class="stranger-card-top"><div><small class="stranger-greeting"></small><h2></h2><small class="stranger-postmark">NORTH POLE · AIR MAIL</small></div><img alt=""></div><div class="stranger-emoji-line"></div><p class="stranger-message"></p><small class="stranger-sign">— Emoji Post 💌</small></div></article><div class="stranger-editor-tools"><div class="stranger-tool-head"><strong></strong><span class="stranger-count"></span></div><div class="stranger-selected"></div><p class="stranger-help"></p><div class="stranger-categories"></div><div class="stranger-picker"></div><div class="stranger-actions"><button type="button" class="stranger-preview"></button><button type="button" class="stranger-send"></button></div><p class="stranger-status" role="status"></p></div>';
+const stQ=s=>strangerPanel.querySelector(s);
+const strangerModeBtns=document.createElement('div');strangerModeBtns.className='stranger-mode-switch';strangerModeBtns.setAttribute('role','group');
+const friendModeBtn=document.createElement('button');friendModeBtn.type='button';
+const strangerModeBtn=document.createElement('button');strangerModeBtn.type='button';
+strangerModeBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></svg><span></span>';
+strangerModeBtns.append(friendModeBtn,strangerModeBtn);
+let strangerDraft=null,friendLayout=null,strangerCatalog=null,strangerLoading=false,strangerGroup=0,strangerNonce=null;
+const strangerDrafts=new Map();
+const isStrangerMode=()=>screenResult.hasAttribute('data-stranger-mode');
+function strangerArt(){return Number(covers[state.coverIndex]?.match(/(\d+)\.webp$/)?.[1])}
+function strangerLabelsRefresh(){
+ friendModeBtn.textContent=SL(0);strangerModeBtn.lastElementChild.textContent=SL(1);
+ friendModeBtn.setAttribute('aria-pressed',String(!isStrangerMode()));strangerModeBtn.setAttribute('aria-pressed',String(isStrangerMode()));
+ strangerModeBtns.setAttribute('aria-label',SL(0)+' / '+SL(1));
+ stQ('.stranger-tool-head strong').textContent=SL(2);stQ('.stranger-help').textContent=SL(3);
+ stQ('.stranger-preview').textContent=SL(4);stQ('.stranger-send').textContent=SL(5);
+ if(strangerDraft){const g=strangerGreeting(strangerDraft.id,activeLanguage);stQ('h2').textContent=g.to;stQ('.stranger-message').textContent=g.message;stQ('.stranger-greeting').textContent=SL(8)}
+}
+function strangerButton(text,fn,label){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;if(label)b.setAttribute('aria-label',label);return b}
+function renderStrangerDraft(){
+ if(!strangerDraft)return;strangerLabelsRefresh();
+ stQ('img').src='/art/'+String(strangerDraft.id).padStart(2,'0')+'.webp';
+ stQ('.stranger-emoji-line').textContent=strangerDraft.em.join(' ');
+ stQ('.stranger-count').textContent=strangerDraft.em.length+'/16';
+ stQ('.stranger-selected').replaceChildren(...strangerDraft.em.map((e,i)=>strangerButton(e+' ×',()=>{strangerDraft.em.splice(i,1);renderStrangerDraft()},e+' ×')));
+ for(const key of ['.stranger-send','.stranger-preview'])stQ(key).disabled=!strangerDraft.em.length||!strangerCatalog||!strangerCatalog.allCards.includes(strangerDraft.id);
+}
+function renderStrangerPicker(){
+ if(!strangerCatalog)return;
+ const cat=stQ('.stranger-categories'),grid=stQ('.stranger-picker');
+ cat.replaceChildren(...strangerCatalog.groupIcons.map((icon,i)=>{const b=strangerButton(icon,()=>{strangerGroup=i;renderStrangerPicker()});b.setAttribute('aria-pressed',String(i===strangerGroup));return b}));
+ grid.replaceChildren(...strangerCatalog.groups[strangerGroup].map(icon=>strangerButton(icon,()=>{if(strangerDraft&&strangerDraft.em.length<16&&strangerCatalog.isAcceptedEmoji(icon)){strangerDraft.em.push(icon);renderStrangerDraft()}})));
+ grid.scrollTop=0;
+}
+async function loadStrangerPicker(){
+ if(strangerCatalog||strangerLoading)return;
+ strangerLoading=true;stQ('.stranger-picker').textContent=SL(9);
+ try{strangerCatalog=await import('/emoji-connect/catalog.mjs');renderStrangerPicker();renderStrangerDraft()}
+ catch{stQ('.stranger-picker').replaceChildren(strangerButton(SL(10),loadStrangerPicker))}
+ finally{strangerLoading=false}
+}
+function switchStrangerMode(on){
+ if(localFile||on===isStrangerMode())return;
+ if(on){
+  if(snapshot&&!endCard(true))return;
+  const derived=strangerArt(),id=Number.isInteger(derived)&&derived>0?derived:127;
+  friendLayout=manualLayout;strangerDraft=strangerDrafts.get(id)||{id,em:['🎄','✨','💌'],layout:manualLayout};strangerDrafts.set(id,strangerDraft);
+  manualLayout=strangerDraft.layout;screenResult.setAttribute('data-stranger-mode','');strangerPanel.hidden=false;fitDevice();
+  stQ('.stranger-status').textContent='';renderStrangerDraft();loadStrangerPicker();
+ }else{
+  if(strangerDraft)strangerDraft.layout=manualLayout;
+  screenResult.removeAttribute('data-stranger-mode');strangerPanel.hidden=true;manualLayout=friendLayout;fitDevice();
+ }
+ strangerLabelsRefresh();showMakerStep();resultViewport.scrollTop=0;
+}
+friendModeBtn.onclick=()=>switchStrangerMode(false);strangerModeBtn.onclick=()=>switchStrangerMode(true);
+flightTrigger.onclick=event=>{event.preventDefault();switchStrangerMode(true)};
+function strangerPayload(){
+ if(!strangerDraft||!strangerCatalog||!strangerDraft.em.length||!strangerCatalog.allCards.includes(strangerDraft.id))return null;
+ const em=strangerDraft.em.filter(strangerCatalog.isAcceptedEmoji).slice(0,16);
+ return em.length?{id:strangerDraft.id,em}:null;
+}
+stQ('.stranger-preview').onclick=()=>{const d=strangerPayload();if(!d)return;openPostView('/c/#'+new URLSearchParams({post:String(d.id),em:JSON.stringify(d.em),lang:String(activeLanguage).slice(0,2),preview:'1',wide:wide?'1':'0'}).toString())};
+stQ('.stranger-send').onclick=()=>{const d=strangerPayload();if(!d)return;strangerNonce=crypto.randomUUID();postHandoff=null;openPostView('/emoji-connect/#'+new URLSearchParams({art:String(d.id),em:JSON.stringify(d.em),ref:strangerNonce,mode:'stranger',theme:document.documentElement.dataset.xmasTheme==='day'?'day':'night',lang:String(activeLanguage).slice(0,2)}).toString())};
+document.addEventListener('xmas-language-change',strangerLabelsRefresh);
+strangerLabelsRefresh();
+if(!localFile){formatRow.append(strangerModeBtns);formatRow.after(strangerPanel)}
 else formatRow.classList.add('local-format');
 function resetMaker(){
+ if(isStrangerMode())switchStrangerMode(false);strangerDrafts.clear();strangerDraft=null;
  resetGuideDone();
  reviewed=false;
  handoff='';
@@ -107,6 +188,7 @@ guideInHeader.addEventListener('change',()=>{
  if(!screenResult.classList.contains('hidden'))showMakerStep();
 });
 function showMakerStep(){
+ if(isStrangerMode()){makerGuide.show(null);return}
  if(!handoff)resetGuideDone();
  const stage=!screenResult.classList.contains('hidden')&&!snapshot&&!handoff?(reviewed?'share':'edit'):'';
  screenResult.dataset.guideAction=stage;

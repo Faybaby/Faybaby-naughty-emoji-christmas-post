@@ -1367,6 +1367,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
+ if(name!=='result'&&screenResult.hasAttribute('data-stranger-mode'))switchStrangerMode(false);
  if(name==='hero')boxSession?.leave();
  document.body.classList.toggle('card-result-stage',name==='result');
  document.body.classList.toggle('card-recipient-stage',name==='unwrap');
@@ -4080,22 +4081,20 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
         const deck=pairedIllustration(coverIndex);
         const original=sceneNotes.get(deck)?.find(activeSceneWish);
         let {message,emojis}=original?localNote(original):{message:'Merry Christmas!',emojis:['🎄','✨','🎁','❤️','💌']};
+        let to='🎄';
         try{const icons=JSON.parse(postParams.get('em')||'null');
-          if(Array.isArray(icons)&&icons.length&&icons.length<=MAX_CARD_EMOJI&&icons.every(x=>typeof x==='string'&&x.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(x))){emojis=icons;
-            const greetings={
-              en:['A little surprise from somewhere in the world. May your day be full of unexpected joy!','May your Christmas be warmer than your favorite blanket and sweeter than a cookie.','A tiny hello, a big wish: may something wonderful find you today.','This little letter traveled the world to wish you a very merry Christmas.'],
-              zh:['来自世界某个角落的小小惊喜，愿你今天收获意想不到的快乐！','愿你的圣诞比最喜欢的毯子还温暖，比饼干还甜。','一个小小的问候，一份大大的祝福：愿今天有好事找到你。','这封小信跨过世界，只为祝你圣诞快乐！'],
-              ja:['世界のどこかから小さなサプライズ。今日も思いがけない幸せが訪れますように！','お気に入りの毛布より暖かく、クッキーより甘いクリスマスを。','小さな挨拶に大きな願いを込めて。今日、素敵なことがありますように。','世界を旅した小さな手紙から、メリークリスマス！'],
-              es:['Una pequeña sorpresa desde algún rincón del mundo. ¡Que hoy te encuentre una alegría inesperada!','Que tu Navidad sea más cálida que tu manta favorita y más dulce que una galleta.','Un saludo pequeño, un gran deseo: que hoy te encuentre algo maravilloso.','Esta pequeña carta viajó por el mundo para desearte una feliz Navidad.']
-            };
-            const lang=postParams.get('lang')||document.documentElement.lang.slice(0,2);
-            message=(greetings[lang]||greetings.en)[Number(image)%4];}
+          if(Array.isArray(icons)&&icons.length&&icons.length<=MAX_CARD_EMOJI&&icons.every(x=>typeof x==='string'&&x.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(x))){
+            emojis=icons;
+            const g=strangerGreeting(Number(image),postParams.get('lang')||document.documentElement.lang.slice(0,2));message=g.message;to=g.to;
+          }
         }catch{}
+        const isPreview=postParams.get('preview')==='1';
         if(window.parent!==window)btnRoastBack.addEventListener('click',e=>{
-          e.stopImmediatePropagation();window.parent.postMessage('emoji-post-reply',location.origin);
+          e.stopImmediatePropagation();if(!isPreview)window.parent.postMessage('emoji-post-reply',location.origin);
         },true);
-        return encodePayload({deck,coverIndex,k:'bestie',auto:true,cardStyle:'editorial',opening:'direct',
-          m:message,e:emojis.length?emojis:[],f:'Emoji Post 💌',to:'🎄'});
+        if(isPreview){btnRoastBack.hidden=true;document.documentElement.setAttribute('data-stranger-preview','')}
+        return encodePayload({deck,coverIndex,k:'bestie',auto:!isPreview,wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
+          m:message,e:emojis.length?emojis:[],f:'Emoji Post 💌',to});
       }
       const packed=hashMatch?.[1]||includedCard||postPreset();
       if(packed){

@@ -28,7 +28,7 @@ const handoffParams=new URLSearchParams(location.hash.slice(1));
 let pendingCard=null,sendingHandoff=false;
 try{
  const id=Number(handoffParams.get('art')),ref=handoffParams.get('ref'),em=safeEmojiDraft(JSON.parse(handoffParams.get('em')||'[]').filter(isAcceptedEmoji));
- if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16)};
+ if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16),locked:handoffParams.get('mode')==='stranger'};
 }catch{}
 const embedded=window.parent!==window&&!!pendingCard;
 if(embedded){
@@ -45,6 +45,8 @@ function renderHandoff(){
 async function sendHandoff(){
  if(!pendingCard||sendingHandoff||phase!=='room')return;
  const card=pendingCard;sendingHandoff=true;
+ // Automatic characters are practice, never a delivery receipt for a real user.
+ if(card.locked&&practice){await send('card',card.id,card.em.length?card.em:undefined);sendingHandoff=false;return;}
  const ok=await send('card',card.id,card.em.length?card.em:undefined);
  sendingHandoff=false;
  if(ok){pendingCard=null;$('handoff-retry').hidden=true;renderHandoff();if(typeof BroadcastChannel==='function'){const bc=new BroadcastChannel('xmas-post-handoff-v1');bc.postMessage({type:'sent',ref:card.ref});bc.close()}if(window.parent!==window)window.parent.postMessage({type:'sent',ref:card.ref},location.origin)}
@@ -256,7 +258,7 @@ window.addEventListener('pagehide',()=>{if(token)fetch(RELAY+'/api/emoji/leave',
 let onlineCount=null;
 function updateOnlineLabel(){const box=$('post-online');box.hidden=onlineCount===null;if(onlineCount!==null)$('online-count').textContent=T('onlineNow').replace('{n}',String(onlineCount))}
 async function presence(){if(document.hidden)return;try{const r=await api('presence',{device:safetyDevice});onlineCount=Number.isFinite(r.online)?r.online:null}catch{onlineCount=null}updateOnlineLabel()}
-const mail=createMailbox({api:(action,body={})=>api('mail_'+action,{...body,device:safetyDevice}),T,language:()=>language,active:()=>phase==='mailbox',openCard:(m,mayReply)=>{showCard(m);$('reply').hidden=!mayReply},onHandoffSent:()=>{if(pendingCard){pendingCard=null;renderHandoff()}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
+const mail=createMailbox({api:(action,body={})=>api('mail_'+action,{...body,device:safetyDevice}),T,language:()=>language,active:()=>phase==='mailbox',openCard:(m,mayReply)=>{showCard(m);$('reply').hidden=!mayReply},onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
 $('mail-entry').onclick=()=>{show('mailbox');mail.start(pendingCard)};$('mail-back').onclick=()=>{show('setup');mail.refreshBadge()};
 setInterval(presence,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){presence();if(phase==='mailbox')mail.refresh();else if(phase==='setup')mail.refreshBadge()}});
 presence();mail.refreshBadge();
