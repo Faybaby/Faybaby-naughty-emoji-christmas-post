@@ -168,7 +168,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  }
  async function action(name,body={},success,after,signal){
   if(busy)return false;version++;busy=true;lastActionError=null;for(const b of [$('mail-send'),$('mail-pending-retry'),$('mail-claim'),$('mail-refresh')])b.disabled=true;
-  try{const r=await api(name,body,signal);setLetters(r.letters);if(success)status(success);after?.(r);return true}catch(e){lastActionError=e.status===429?(String(e.message).includes('daily limit')?'mailDailyLimit':'mailOutstandingLimit'):'mailPendingError';status(e.status===429?'mailRate':'mailUnavailable');return false}
+  try{const r=await api(name,body,signal);setLetters(r.letters);if(success)status(success);after?.(r);return true}catch(e){lastActionError=e.status===429?(String(e.message).includes('daily limit')?'mailDailyLimit':String(e.message).includes('outstanding')?'mailOutstandingLimit':String(e.message).includes('safety')?'mailSafetyCooldown':'mailSlowDown'):'mailPendingError';status(e.status===429?lastActionError:'mailUnavailable');return false}
   finally{busy=false;for(const b of [$('mail-send'),$('mail-pending-retry'),$('mail-claim'),$('mail-refresh')])b.disabled=false}
  }
  function reset(){
@@ -289,7 +289,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
    if(!ok){
     retrying=true;sendLabel();
     if(wasHandoff&&lockedHandoff){
-     pendingError=lastActionError||'mailPendingError';labels();show('inbox');
+     pendingError=lastActionError||'mailPendingError';shelf=currentReply?'received':'sent';labels();show('inbox');
      $('mail-status').textContent='';refreshAfterFailure=true;
     }
     return;
@@ -351,7 +351,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
    // The attached letter was removed or delivered during a live match.
    if(replyId)savedDraft=null;else reset();
   }
-  if(editorOnly&&/^[a-f0-9-]{36}$/.test(reply))replyId=reply;
+  if((editorOnly||lockedHandoff)&&/^[a-f0-9-]{36}$/.test(reply))replyId=reply;
   labels();
   if(editorOnly)show('compose');
   else if(inboxOnly&&!sendNow)show('inbox');

@@ -1339,6 +1339,7 @@ function blindBoxRole(avoidCurrentRole,preferredRole,currentRole,random=Math.ran
 }
 function openBlindBox(avoidCurrentRole,event,preferredRole){
  if(isUnboxing)return;
+ const priorMode=avoidCurrentRole&&!screenResult.classList.contains('hidden')?recipientMode:'';
  boxSession?.leave();
  window.xmasMeasure?.('card_start');
  christmasMusic.open(event,true);
@@ -1350,6 +1351,7 @@ function openBlindBox(avoidCurrentRole,event,preferredRole){
  const draw=mode==='accordion'?accordionDraw():null;
  drawStationery(draw?.roll);
  newDelivery(key,true);
+ if(priorMode){recipientMode=priorMode;if(isStrangerMode()){strangerRef=crypto.randomUUID();state.emojis=['🎄','✨','💌'];applyStrangerPresentation()}updateRecipientMode()}
  let prePic=null;
  openScene(key,state.recipient||role.toLabel.replace('To:', 'To'),()=>{
   unfold(false,prePic);
@@ -1395,7 +1397,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
- if(name!=='result'&&isStrangerMode())switchStrangerMode(false);
+
  if(name==='hero')boxSession?.leave();
  document.body.classList.toggle('card-result-stage',name==='result');
  document.body.classList.toggle('card-recipient-stage',name==='unwrap');
@@ -2233,6 +2235,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  if(section===screenUnwrap)continue; // Recipient sharing is a direct copy action.
  button.onclick=async()=>{
   if(popup.open)return;
+  if(section===screenResult&&isStrangerMode()){await sendStrangerCard();return}
   const data=section===screenUnwrap&&state.unwrapData?state.unwrapData:cardData();
   const request=++pictureRequest;
   pictureData=data;pictureIsRecipient=section===screenUnwrap;pictureFailed=false;
@@ -2739,6 +2742,7 @@ for(const section of [screenResult,screenBuilder,screenUnwrap]){
  (section===screenResult?exportRow:section.querySelector('.photoAction')).before(b);
  b.onclick=()=>{
  const d=section===screenUnwrap?state.unwrapData:null;
+ shareVoice.hidden=(section===screenResult&&isStrangerMode())||document.documentElement.hasAttribute('data-stranger-preview');
  voiceCardOwner=!d;voiceCardData=d||cardData();preferVoiceDevice=false;
  voiceText=voiceCardData.m||voiceCardData.e.join(' ');
  pick('blockquote').textContent=voiceText;
@@ -3058,6 +3062,9 @@ function beginCard(recipientRole=null){
   }
   showScreen('result');
  }
+ if(!recipientMode&&!localFile&&!boxSession){showMakerStep();return false}
+ if(!recipientMode)recipientMode='friend';
+ if(isStrangerMode())applyStrangerPresentation();
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
  const values=[resultRoleHeading.textContent,state.message.trim(),state.sender.trim()||ROLES[state.role].defaultSign];
  snapshot={applied,design,scratchMode,fromHero,fromCollection:!!boxSession,original:{...state,emojis:[...state.emojis]}};
@@ -3070,6 +3077,7 @@ function beginCard(recipientRole=null){
  renderBuilder();
  paintDraft(values);
  emojiFlight.refresh();
+ if(isStrangerMode())prepareStrangerEmojiTools();
  showMakerStep();
  resultViewport.scrollTop=0;
  lift();
@@ -3078,10 +3086,19 @@ function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('
  paintRich(editable,state.rich,values,true);updateDraftFold(values[1]);
  recipient.value=state.recipient||'';
  directEmoji.textContent=state.emojis.join(' ');
- for(const el of [...editable,directEmoji])el.contentEditable='true';
+ for(const el of editable)el.contentEditable=isStrangerMode()?'false':'true';
+ directEmoji.contentEditable='true';
  fitText(resultCard);
 }
 function syncDraft(){
+  if(isStrangerMode()){
+   if(!convertStrangerInput())return false;
+   const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
+   if(!strangerCatalog||!strangerWish||!icons.length||icons.length>MAX_CARD_EMOJI||!icons.every(strangerCatalog.isAcceptedEmoji)||!strangerWish.validBrandRuns(icons)){
+    showToast(uiPhrase('Use 1 to 16 emoji'));directEmoji.focus();return false
+   }
+   state.emojis=icons;applyStrangerPresentation();return true;
+  }
   const runs=editable.map(collect),texts=runs.map(rr=>rr.map(r=>r[0]).join(''));
   for(let i=0;i<3;i++){
    if(i!==1&&(!texts[i]||(limits[i]!==null&&texts[i].length>limits[i]))){
@@ -3116,18 +3133,18 @@ function endCard(save){
   setPostmark(state.postmark);setCoverIndex(state.coverIndex);
   applied=snapshot.applied;scratchMode=snapshot.scratchMode;setDesign(snapshot.design);refreshPhoto();
  }
- closeTools();draftFoldNote.hidden=true;
+ closeTools();strangerTools.hidden=true;draftFoldNote.hidden=true;
  for(const el of [...editable,directEmoji])el.removeAttribute('contenteditable');
  stopPencilPreview?.();screenResult.classList.remove('writing');
  snapshot=null;row.prepend(btnResultCustomize);btnResultCustomize.textContent=uiPhrase('Edit');
  renderResult();
- if(save){reviewed=true;handoff='';boxSession?.store()}
+ if(save){reviewed=true;handoff='';refreshStrangerAfterEdit();boxSession?.store()}
  showMakerStep();
  resultViewport.scrollTop=0;
  return true
 }
-document.body.append(cropBox);btnResultCustomize.onclick=()=>isStrangerMode()?strangerDone():snapshot?endCard(true):beginCard();
-cancel.onclick=()=>{if(isStrangerMode()){switchStrangerMode(false);return}const fromHero=snapshot?.fromHero;if(endCard(false)&&fromHero)showScreen('hero')};
+document.body.append(cropBox);btnResultCustomize.onclick=()=>snapshot?endCard(true):beginCard();
+cancel.onclick=()=>{const fromHero=snapshot?.fromHero;if(endCard(false)&&fromHero)showScreen('hero')};
 
       btnResultPreview.addEventListener('click',event=>previewCard('result',event));
 
@@ -4165,7 +4182,7 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
         },true);
         if(isPreview){btnRoastBack.hidden=true;document.documentElement.setAttribute('data-stranger-preview','')}
         let coverColor=null;try{coverColor=cleanArtColor(JSON.parse(postParams.get('color')))}catch{}
-        return encodePayload({deck,coverIndex,coverColor,k:'bestie',auto:!isPreview||!postParams.has('wide'),wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
+        return encodePayload({deck,coverIndex,artColor:coverColor,k:'bestie',auto:!isPreview||!postParams.has('wide'),wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
           m:message,e:emojis.length?emojis:[],f:'Emoji Post 💌',to});
       }
       const packed=hashMatch?.[1]||includedCard||postPreset();

@@ -93,9 +93,10 @@ function createCardGuide(t, tips) {
  };
  document.addEventListener('xmas-language-change',render);
  return {
+  element:bar,
   show(parent,before,n,options={}){
    if(!parent){bar.remove();return}
-   step=n;complete=!!options.complete;
+   step=n;complete=!!options.complete;labels[2]=options.stranger?'Send':'Share';
    prompt=options.prompt||'';label=options.label||'';
    secondaryLabel=options.secondaryLabel||'';secondaryHref=options.secondaryHref||'';
    action.onclick=options.onAction||null;

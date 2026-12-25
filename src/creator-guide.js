@@ -15,7 +15,7 @@ const postViewBar=document.createElement('div');postViewBar.className='maker-pos
 const postBack=document.createElement('button');postBack.type='button';postBack.className='maker-post-back';
 const postViewTitle=document.createElement('strong');postViewTitle.textContent='Emoji Post';
 postViewBar.append(postBack,postViewTitle);postView.append(postViewBar);document.body.append(postView);
-let postFrame=null,postReady=false;
+let postFrame=null,postReady=false,postCommand=null;
 function refreshPostBack(){postBack.textContent='← '+uiPhrase('Back to my card')}
 refreshPostBack();document.addEventListener('xmas-language-change',refreshPostBack);
 function closePostView(){
@@ -29,124 +29,145 @@ function requestPostBack(){
 postBack.onclick=requestPostBack;
 postView.addEventListener('cancel',event=>{event.preventDefault();requestPostBack()});
 postView.addEventListener('close',()=>{
- postFrame?.remove();postFrame=null;postReady=false;postView.classList.remove('post-view-ready');
+ postFrame?.remove();postFrame=null;postReady=false;postCommand=null;postView.classList.remove('post-view-ready');
  if(!screenResult.classList.contains('hidden'))imageButton.focus({preventScroll:true});
 });
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!postFrame||event.source!==postFrame.contentWindow)return;
- if(event.data?.type==='xmas-post-ready'){postReady=true;postFrame.style.visibility='';postView.classList.toggle('post-view-ready',event.data.embeddedHeader===true)}
+ if(event.data?.type==='xmas-post-ready'){
+  postReady=true;postFrame.style.visibility='';postView.classList.toggle('post-view-ready',event.data.embeddedHeader===true);
+  if(postCommand)postFrame.contentWindow.postMessage(postCommand,location.origin);
+ }else if(event.data?.type==='queued'&&postCommand?.ref===event.data.ref){
+  strangerSent=true;completeHandoff('Letter sent');updateRecipientMode();
+ }
  else if(event.data?.type==='xmas-post-returned')closePostView();
  else if(event.data?.type==='xmas-reply-result'&&/^[a-f0-9-]{36}$/.test(event.data.id||'')){
-  closePostView();switchStrangerMode(true,event.data.id);
+  closePostView();startStrangerReply(event.data.id);
  }
 });
-function openPostView(url){
+function openPostView(url,command=null){
  if(postView.open)return;
  if(popup.open)popup.close();
  postFrame=document.createElement('iframe');postFrame.title='Emoji Post';postFrame.referrerPolicy='no-referrer';
- postReady=false;postView.classList.remove('post-view-ready');postFrame.src=url;
- if(url.includes('mode=inbox'))postFrame.style.visibility='hidden';
+ postReady=false;postCommand=command;postView.classList.remove('post-view-ready');postFrame.src=url;
+ if(url.includes('mode=inbox')||command)postFrame.style.visibility='hidden';
  postView.append(postFrame);refreshPostBack();postView.showModal();postBack.focus({preventScroll:true});
 }
 
 const formatRow=document.createElement('div');formatRow.className='result-format-row';
 switcher.before(formatRow);formatRow.append(switcher);
 
-// A single recipient choice at the start of editing. The stranger composer is
-// the existing shared mailbox editor, mounted inline instead of in the inbox.
-const strangerModes=document.createElement('div');strangerModes.className='stranger-mode-switch';strangerModes.setAttribute('role','group');
-const friendMode=document.createElement('button'),strangerMode=document.createElement('button');
-friendMode.type=strangerMode.type='button';
-strangerModes.append(friendMode,strangerMode);formatRow.before(strangerModes);
-const strangerSection=document.createElement('section');strangerSection.id='stranger-editor';strangerSection.hidden=true;
-const strangerInbox=document.createElement('button');strangerInbox.type='button';strangerInbox.className='stranger-inbox-link';
-strangerInbox.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span></span>';
-strangerSection.append(strangerInbox);strangerModes.after(strangerSection);
-const strangerWords={en:['For Friend','For Stranger','My Inbox','Stranger card'],zh:['送给朋友','送给陌生人','我的信箱','陌生人贺卡'],ja:['友達へ','知らない人へ','受信箱','知らない人へのカード'],es:['Para un amigo','Para un desconocido','Mi buzón','Tarjeta para un desconocido']};
-function strangerLabel(i){return (strangerWords[String(activeLanguage).slice(0,2)]||strangerWords.en)[i]}
-function isStrangerMode(){return screenResult.hasAttribute('data-stranger-mode')}
-let strangerFrames=new Map(),activeStranger=null,strangerReview=false;
-function localizeStrangerMode(){
- friendMode.textContent=strangerLabel(0);strangerMode.textContent=strangerLabel(1);
- strangerModes.setAttribute('aria-label',strangerLabel(0)+' / '+strangerLabel(1));
- friendMode.setAttribute('aria-pressed',String(!isStrangerMode()));strangerMode.setAttribute('aria-pressed',String(isStrangerMode()));
- strangerInbox.lastElementChild.textContent=strangerLabel(2);
- if(isStrangerMode()){editTitle.textContent=strangerLabel(3);btnResultCustomize.textContent=uiPhrase(strangerReview?'Edit':'Done')}
- else editTitle.textContent=uiPhrase('Edit card');
+// Recipient is the parent choice of the same writing desk and result card.
+// Nothing private is included in the anonymous handoff.
+let recipientMode='',strangerRef='',strangerReply='',strangerSent=false,strangerPayloadKey='',recipientDrafts=new Map();
+let catalogPromise=null,strangerCatalog=null,strangerWish=null;
+const modeStack=document.createElement('div');modeStack.className='maker-mode-stack';
+const chosenMode=document.createElement('span');chosenMode.className='maker-chosen-mode';
+const recipientPicker=document.createElement('div');recipientPicker.className='maker-recipient-mode';recipientPicker.setAttribute('role','group');
+const modeButtons=['friend','stranger'].map(mode=>{
+ const b=document.createElement('button');b.type='button';b.dataset.mode=mode;
+ const svg=mode==='friend'?'<path d="M20 9c0 5-8 9-8 9S4 14 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1Z"/>':'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M4 9h16M4 15h16"/>';
+ b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65">'+svg+'</svg><span></span>';
+ b.onclick=()=>selectRecipient(mode);recipientPicker.append(b);return b;
+});
+const modeWords={en:['For Friend','For Stranger','Edit card','Stranger card','Send','Sent','Who is it for?','Emoji only · preset wish'],zh:['送给朋友','送给陌生人','编辑贺卡','陌生人贺卡','寄出','已寄出','送给谁？','只用 Emoji · 预设祝福'],ja:['友達へ','知らない人へ','カードを編集','知らない人へのカード','送る','送信済み','誰に贈る？','絵文字のみ · 定型メッセージ'],es:['Para un amigo','Para un desconocido','Editar tarjeta','Tarjeta para un desconocido','Enviar','Enviada','¿Para quién?','Solo emoji · saludo predefinido']};
+const modeWord=i=>(modeWords[String(activeLanguage).slice(0,2)]||modeWords.en)[i];
+function isStrangerMode(){return recipientMode==='stranger'}
+function updateRecipientMode(){
+ screenResult.toggleAttribute('data-stranger-mode',isStrangerMode());
+ screenResult.toggleAttribute('data-recipient-unselected',!recipientMode&&!localFile&&!boxSession);
+ recipientPicker.setAttribute('aria-label',modeWord(6));
+ modeButtons.forEach((button,i)=>{button.lastElementChild.textContent=modeWord(i);button.setAttribute('aria-pressed',String(recipientMode===button.dataset.mode))});
+ // Exactly the same result dock and icons; only the final action changes.
+ quizLabel(imageButton,isStrangerMode()?'Send':'Share');
+ if(isStrangerMode()){imageButton.removeAttribute('data-quiz-label');imageButton.textContent=modeWord(strangerSent?5:4)}
+ editTitle.textContent=modeWord(isStrangerMode()?3:2);chosenMode.textContent=modeWord(isStrangerMode()?1:0);
+ shareVoice.hidden=isStrangerMode();
+}
+function mountRecipientPicker(){
+ const bar=makerGuide.element;
+ modeStack.remove();
+ if(!bar.parentNode||screenResult.classList.contains('hidden')||localFile||boxSession)return;
+ bar.before(modeStack);modeStack.replaceChildren(snapshot?chosenMode:recipientPicker,bar);
+}
+function strangerArt(data=cardData()){return Number(covers[data.coverIndex]?.match(/\/?art\/(\d+)\.webp$/)?.[1])||127}
+function applyStrangerPresentation(){
+ const id=strangerArt(),g=strangerGreeting(id,activeLanguage);
+ Object.assign(state,{role:'bestie',recipient:g.to,message:g.message,sender:'Emoji Post 💌',rich:null,ref:'',clue:null,flight:null,classic:false,classicColor:null,occasion:'',opening:'direct'});
+ applied=null;scratchMode=false;
+ setDesign(pairedIllustration(state.coverIndex));refreshPhoto();
+}
+function stashRecipientDraft(){
+ if(!recipientMode)return;
+ recipientDrafts.set(recipientMode,{state:JSON.parse(JSON.stringify({...state,unwrapData:null,cameFromBuilder:false})),design,applied,scratchMode,selection,manualLayout,reviewed,handoff,strangerRef,strangerReply,strangerSent,strangerPayloadKey});
+}
+function restoreRecipientDraft(saved){
+ Object.assign(state,saved.state);({applied,scratchMode,selection,manualLayout,reviewed,handoff,strangerRef,strangerReply,strangerSent,strangerPayloadKey}=saved);
+ setPostmark(state.postmark);setCoverIndex(state.coverIndex);setDesign(saved.design);refreshPhoto();fitDevice();
+}
+function resetStrangerMode(){
+ recipientMode='';strangerRef='';strangerReply='';strangerSent=false;strangerPayloadKey='';recipientDrafts.clear();recipientPicker.remove();modeStack.remove();updateRecipientMode();
+}
+function selectRecipient(mode){
+ if(snapshot||isUnboxing||!['friend','stranger'].includes(mode))return;
+ if(recipientMode===mode){if(!reviewed)beginCard();return}
+ const before=recipientMode;
+ if(before)stashRecipientDraft();
+ else recipientDrafts.set('friend',{state:JSON.parse(JSON.stringify({...state,unwrapData:null,cameFromBuilder:false})),design,applied,scratchMode,selection,manualLayout,reviewed:false,handoff:'',strangerRef:'',strangerReply:'',strangerSent:false,strangerPayloadKey:''});
+ recipientMode=mode;
+ const saved=recipientDrafts.get(mode);
+ if(saved)restoreRecipientDraft(saved);
+ else if(isStrangerMode()){
+  strangerRef=crypto.randomUUID();strangerSent=false;strangerPayloadKey='';strangerReply='';reviewed=false;handoff='';
+  state.emojis=['🎄','✨','💌'];applyStrangerPresentation();
+ }
+ updateRecipientMode();renderResult();showMakerStep();if(!reviewed)beginCard();
+}
+function startStrangerReply(id){
+ if(snapshot)endCard(false);
+ resetMaker();drawStationery();newDelivery('bestie');showScreen('result');
+ recipientMode='stranger';strangerReply=id||'';strangerRef=crypto.randomUUID();
+ state.emojis=['🎄','✨','💌'];applyStrangerPresentation();updateRecipientMode();renderResult();beginCard();
+}
+function openStrangerRoute(){
+ if(localFile||location.pathname!=='/')return false;
+ const params=new URLSearchParams(location.hash.slice(1)),reply=params.get('stranger-reply');
+ if(params.get('stranger-write')!=='1'&&!/^[a-f0-9-]{36}$/.test(reply||''))return false;
+ history.replaceState(null,'',location.pathname+location.search);startStrangerReply(reply||'');return true;
+}
+function openStrangerInbox(shelf='received'){
+ openPostView('/emoji-connect/#'+new URLSearchParams({mode:'inbox',shelf:shelf==='sent'?'sent':'received',lang:String(activeLanguage).slice(0,2),theme:document.documentElement.dataset.xmasTheme||'night'}).toString());
 }
 function strangerFrameURL(data,ref,replyId=''){
- // Only public art, bounded tint and neutral emoji cross this boundary.
- const art=Number(covers[data.coverIndex]?.match(/^\/?art\/(\d+)\.webp$/)?.[1])||127;
- const params=new URLSearchParams({mode:'result',art:String(art),em:JSON.stringify(['🎄','✨','💌']),ref,
+ const art=strangerArt(data),params=new URLSearchParams({mode:'stranger',art:String(art),em:JSON.stringify(data.e),ref,
   theme:document.documentElement.dataset.xmasTheme==='day'?'day':'night',lang:String(activeLanguage).slice(0,2)});
  const color=cleanArtColor(data.artColor);if(color)params.set('color',JSON.stringify(color));
  if(replyId)params.set('reply',replyId);
  return '/emoji-connect/#'+params.toString();
 }
-const currentFrame=()=>activeStranger&&strangerFrames.get(activeStranger);
-function syncStrangerFrames(){
- for(const [key,entry] of strangerFrames){
-  entry.frame.hidden=!isStrangerMode()||key!==activeStranger;
-  if(entry.ready)entry.frame.contentWindow.postMessage({type:'xmas-editor-active',active:!entry.frame.hidden&&!screenResult.classList.contains('hidden'),lang:String(activeLanguage).slice(0,2),theme:document.documentElement.dataset.xmasTheme||'night'},location.origin);
- }
+function loadStrangerCatalog(){
+ if(!catalogPromise)catalogPromise=Promise.all([import('/emoji-connect/catalog.mjs'),import('/emoji-connect/wish.mjs')]).then(([catalog,wish])=>{strangerCatalog=catalog;strangerWish=wish;return catalog}).catch(e=>{catalogPromise=null;throw e});
+ return catalogPromise;
 }
-function setStrangerReview(on){
- strangerReview=!!on;screenResult.toggleAttribute('data-stranger-review',strangerReview);
- localizeStrangerMode();resultViewport.scrollTop=0;
+async function sendStrangerCard(){
+ if(postView.open||snapshot)return;
+ try{await loadStrangerCatalog()}catch{showToast('Unable to load emoji. Try again.');return}
+ const data=cardData();
+ const key=JSON.stringify([strangerArt(data),data.e,cleanArtColor(data.artColor),strangerReply]);
+ if(strangerSent&&strangerPayloadKey===key){openStrangerInbox(strangerReply?'received':'sent');return}
+ if(strangerPayloadKey&&strangerPayloadKey!==key){strangerRef=crypto.randomUUID();strangerSent=false;}
+ strangerPayloadKey=key;
+ if(!data.e.length||data.e.length>MAX_CARD_EMOJI||!data.e.every(strangerCatalog.isAcceptedEmoji)||!strangerWish.validBrandRuns(data.e)){showToast(uiPhrase('Use 1 to 16 emoji'));return}
+ if(!strangerRef)strangerRef=crypto.randomUUID();
+ const ref=strangerRef;
+ openPostView(strangerFrameURL(data,ref,strangerReply),{type:'xmas-send-random',ref});
 }
-function openStrangerInbox(shelf='received'){
- openPostView('/emoji-connect/#'+new URLSearchParams({mode:'inbox',shelf:shelf==='sent'?'sent':'received',lang:String(activeLanguage).slice(0,2),theme:document.documentElement.dataset.xmasTheme||'night'}).toString());
+function refreshStrangerAfterEdit(){
+ if(!isStrangerMode())return;
+ const data=cardData(),key=JSON.stringify([strangerArt(data),data.e,cleanArtColor(data.artColor),strangerReply]);
+ if(strangerPayloadKey&&strangerPayloadKey!==key){strangerRef=crypto.randomUUID();strangerSent=false;strangerPayloadKey=''}updateRecipientMode();
 }
-strangerInbox.onclick=()=>openStrangerInbox();
-function switchStrangerMode(on,replyId=''){
- if(localFile)return;
- if(on){
-  // The friend snapshot remains mounted, including unsaved formatted text.
-  if(!snapshot)beginCard();
-  const key=replyId||'new';
-  activeStranger=key;
-  if(!strangerFrames.has(key)){
-   const ref=crypto.randomUUID(),frame=document.createElement('iframe');frame.title=strangerLabel(3);frame.referrerPolicy='no-referrer';
-   const entry={frame,ref,ready:false,review:false};strangerFrames.set(key,entry);
-   frame.style.visibility='hidden';frame.src=strangerFrameURL(cardData(),ref,replyId);strangerSection.append(frame);
-  }
-  screenResult.setAttribute('data-stranger-mode','');strangerSection.hidden=false;setStrangerReview(currentFrame().review);
- }else{
-  screenResult.removeAttribute('data-stranger-mode');strangerSection.hidden=true;setStrangerReview(false);
- }
- syncStrangerFrames();localizeStrangerMode();showMakerStep();resultViewport.scrollTop=0;
-}
-function resetStrangerMode(){
- for(const {frame} of strangerFrames.values())frame.remove();strangerFrames.clear();activeStranger=null;
- screenResult.removeAttribute('data-stranger-mode');screenResult.removeAttribute('data-stranger-review');strangerReview=false;strangerSection.hidden=true;localizeStrangerMode();
-}
-function strangerDone(){
- const entry=currentFrame();if(!entry?.ready)return;
- entry.frame.contentWindow.postMessage({type:'xmas-editor-review',review:!strangerReview,ref:entry.ref},location.origin);
-}
-friendMode.onclick=()=>switchStrangerMode(false);strangerMode.onclick=()=>switchStrangerMode(true);
-document.addEventListener('xmas-language-change',()=>{localizeStrangerMode();syncStrangerFrames()});
-localizeStrangerMode();
-if(localFile)strangerModes.hidden=true;
-window.addEventListener('message',event=>{
- const entry=currentFrame(),data=event.data;
- if(!entry||event.origin!==location.origin||event.source!==entry.frame.contentWindow||data?.ref!==entry.ref)return;
- if(data.type==='xmas-editor-ready'){entry.ready=true;entry.frame.style.visibility='';syncStrangerFrames()}
- else if(data.type==='xmas-editor-reviewed'){entry.review=!!data.review;setStrangerReview(entry.review)}
- else if(data.type==='xmas-editor-sent'){
-  entry.review=false;setStrangerReview(false);openStrangerInbox(data.shelf==='sent'?'sent':'received');
- }
-});
-// The standalone inbox uses a fragment so the reply identifier is never sent
-// in the page request. The relay still verifies the receiving browser.
-function openStrangerRoute(){
- if(localFile||location.pathname!=='/')return false;
- const params=new URLSearchParams(location.hash.slice(1)),reply=params.get('stranger-reply');
- if(params.get('stranger-write')!=='1'&&!/^[a-f0-9-]{36}$/.test(reply||''))return false;
- history.replaceState(null,'',location.pathname+location.search);
- beginCard();switchStrangerMode(true,reply||'');return true;
-}
-
+document.addEventListener('xmas-language-change',()=>{updateRecipientMode();if(isStrangerMode()&&!snapshot){applyStrangerPresentation();renderResult()}});
 function strangerGreeting(id,lang){
  const greetings={
   en:['A little surprise from somewhere in the world. May your day be full of unexpected joy!','May your Christmas be warmer than your favorite blanket and sweeter than a cookie.','A tiny hello, a big wish: may something wonderful find you today.','This little letter traveled the world to wish you a very merry Christmas.'],
@@ -185,7 +206,7 @@ guideInHeader.addEventListener('change',()=>{
  if(!screenResult.classList.contains('hidden'))showMakerStep();
 });
 function showMakerStep(){
- if(isStrangerMode()){makerGuide.show(null);return}
+ updateRecipientMode();
  if(!handoff)resetGuideDone();
  const stage=!screenResult.classList.contains('hidden')&&!snapshot&&!handoff?(reviewed?'share':'edit'):'';
  screenResult.dataset.guideAction=stage;
@@ -199,29 +220,32 @@ function showMakerStep(){
  }else if(!screenUnwrap.classList.contains('hidden')){
   if(!state.cameFromBuilder)return makerGuide.show(null);
   makerGuide.show(screenUnwrap,screenUnwrap.querySelector(':scope > .friend-preview-header ~ :not(.card-path)'),3,{
-   prompt:'Recipient preview',label:'Share',onAction:()=>{
+   stranger:isStrangerMode(),prompt:'Recipient preview',label:isStrangerMode()?'Send':'Share',onAction:()=>{
     btnBackToBuilder.click();
     if(!snapshot||endCard(true))imageButton.click();
    }
   });
  }else if(!screenResult.classList.contains('hidden')){
-  if(handoff&&guideDoneHidden&&!snapshot&&!boxSession){makerGuide.show(null);return}
-  const step=snapshot||!reviewed?2:3;
+  if(handoff&&guideDoneHidden&&!snapshot&&!boxSession&&!isStrangerMode()){makerGuide.show(null);modeStack.remove();return}
+  const step=!recipientMode&&!localFile&&!boxSession?1:snapshot||!reviewed?2:3;
   let options;
-  if(snapshot)options={prompt:'Tap the name, wish or signature. Choose Done to review.'};
+  if(snapshot)options={prompt:isStrangerMode()?'': 'Tap the name, wish or signature. Choose Done to review.'};
   else if(handoff)options={complete:true,prompt:'Card ready ✓',...(boxSession?continueAction():{})};
   else if(!reviewed)options={};
   else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{};
+  options={...options,stranger:isStrangerMode()};
   if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
   else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
+  mountRecipientPicker();
   // Acknowledge completion, then return the maker to a quiet card-first view.
-  if(handoff&&!snapshot&&!boxSession&&!guideDoneTimer){
+  if(handoff&&!snapshot&&!boxSession&&!guideDoneTimer&&!guideDoneHidden){
    guideDoneTimer=setTimeout(()=>{
     guideDoneTimer=null;guideDoneHidden=true;
     if(!popup.open&&!screenResult.classList.contains('hidden')&&!snapshot)showMakerStep();
    },2400);
   }
  }else makerGuide.show(null);
+ if(screenResult.classList.contains('hidden'))modeStack.remove();
 }
 function continueAction(){
  if(boxSession)return {label:boxSession.nextLabel(),onAction:()=>boxSession.next()};

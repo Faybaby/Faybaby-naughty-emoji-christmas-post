@@ -252,29 +252,34 @@ html body #screen-result:not(.writing)[data-guide-action=share] .editRow>.send-p
 html[data-stranger-preview] #screen-unwrap>#recipient-actions{display:none!important}
 html[data-stranger-preview] #screen-unwrap.recipient-redesign:not(.locked,.hidden){padding-bottom:max(16px,env(safe-area-inset-bottom))}
 
-/* Recipient switch belongs to the writing desk, not the sharing sheet. */
-#screen-result .stranger-mode-switch{display:none}
-#screen-result.writing:not([data-stranger-review]) .stranger-mode-switch:not([hidden]){
- display:flex;align-self:center;gap:4px;width:min(320px,94%);padding:4px;box-sizing:border-box;
- border:1px solid #e3be802c;border-radius:12px;background:#e6c59012;margin:0 auto 12px
-}
-#screen-result .stranger-mode-switch button{flex:1;min-height:40px;min-width:0;padding:6px 8px;border:0;border-radius:8px;background:none;color:#e4d6b8;font:650 13px/1.25 system-ui}
-#screen-result .stranger-mode-switch [aria-pressed=true]{background:#e6c78a;color:#17382e;box-shadow:0 2px 5px #0002}
-html[data-xmas-theme=day] #screen-result .stranger-mode-switch{border-color:#e3be8044;background:#e6c59014}
-html[data-xmas-theme=day] #screen-result .stranger-mode-switch button{color:#f1dfbd}
-html[data-xmas-theme=day] #screen-result .stranger-mode-switch [aria-pressed=true]{background:#e6c78a;color:#17382e}
-#screen-result[data-stranger-mode] .card-result-stage-content{max-width:650px!important;justify-content:flex-start;padding:0 10px 10px;flex:1;min-height:0}
-#screen-result[data-stranger-mode] .card-result-stage-content>:not(.stranger-mode-switch,#stranger-editor){display:none!important}
-#screen-result[data-stranger-mode] .result-viewport>.box-drafts,#screen-result[data-stranger-mode]>.editRow{display:none!important}
-#screen-result[data-stranger-mode] .result-viewport{display:flex!important;overflow:auto}
-#stranger-editor{width:100%;min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
-#stranger-editor[hidden]{display:none!important}
-#stranger-editor .stranger-inbox-link{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;min-height:34px;border:0;background:none;color:#edd2a0;font:650 12px system-ui;padding:3px 8px}
-html[data-xmas-theme=day] #stranger-editor .stranger-inbox-link{color:#edd2a0}
-#stranger-editor iframe{display:block;flex:1 0 auto;width:100%;height:clamp(350px,calc(100dvh - 184px),900px);border:0;border-radius:14px;background:transparent}
-#stranger-editor iframe[hidden]{display:none}
-#screen-result[data-stranger-review] #stranger-editor iframe{height:clamp(350px,calc(100dvh - 108px),780px)}
-
+/* Recipient is the parent level; the existing three steps sit below it. */
+.maker-mode-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;flex:none;width:100%}
+#screen-result .result-toolbar>.maker-mode-stack{grid-column:2;grid-row:1}
+#screen-result .maker-mode-stack>.card-path{width:min(100%,390px);margin:0 auto 4px}
+.maker-chosen-mode{font:650 13px/1.3 system-ui;color:#ebd6ae;margin:2px auto 5px}
+.maker-recipient-mode{display:flex;align-items:center;justify-content:center;gap:4px;width:min(340px,92%);padding:4px;box-sizing:border-box;border:1px solid #e3be8038;border-radius:999px;background:#e6c59012;margin:2px auto 8px;flex:none}
+.maker-recipient-mode button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;min-height:40px;padding:6px 10px;border:0;border-radius:999px;background:none;color:#eddfc3;font:650 13px/1.25 system-ui}
+.maker-recipient-mode button svg{width:18px;height:18px;flex:none}
+.maker-recipient-mode button[aria-pressed=true]{background:#e6c78a;color:#17382e;box-shadow:0 2px 5px #0002}
+#screen-result[data-recipient-unselected]:not(.writing)>.editRow{display:none!important}
+#screen-result[data-stranger-mode].writing #editorDock :is(.desk-hint,.desk-tools,.desk-tray){display:none!important}
+#screen-result:not([data-stranger-mode]) .stranger-emoji-tools,.stranger-emoji-tools[hidden]{display:none!important}
+.stranger-emoji-tools{width:100%;padding:8px 6px 12px;box-sizing:border-box}
+.stranger-emoji-hint,.stranger-emoji-status{font:12px/1.4 system-ui;color:#ecd5aa;text-align:center;margin:4px 0 8px}
+.stranger-emoji-status:empty{display:none}
+.stranger-compose-input{display:flex;align-items:center;gap:5px;background:#fff8e8;border-radius:13px;padding:4px;color:#1e4438}
+.stranger-compose-input input{min-width:0;flex:1;padding:8px;border:0;color:inherit;background:none;font:16px/1.2 system-ui;outline:0}
+.stranger-compose-input button{width:42px;height:42px;border:0;border-radius:10px;background:#ac372a;color:#fff8e6;font-size:22px;flex:none}
+.stranger-emoji-categories{display:flex;overflow:auto;gap:2px;margin:8px 0 5px;scrollbar-width:thin}
+.stranger-emoji-categories button,.stranger-emoji-grid button{border:0;border-radius:8px;background:transparent;min-height:42px;color:inherit;font-size:24px;display:grid;place-items:center;cursor:pointer}
+.stranger-emoji-categories button{flex:0 0 39px;font-size:21px}
+.stranger-emoji-categories button[aria-pressed=true]{background:#e9ca8733;box-shadow:inset 0 -2px #edcc90}
+.stranger-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-height:180px;overflow:auto;overscroll-behavior:contain}
+.stranger-emoji-grid .stranger-more{grid-column:span 2;font-size:12px;color:#ecd5aa}
+#screen-result[data-stranger-mode].writing :is(#result-message-display,#result-role-heading,#result-signoff-display)[contenteditable=false]{cursor:default;border-bottom-color:transparent;outline:0;box-shadow:none;background:transparent}
+@media(max-width:360px){.maker-recipient-mode button{font-size:12px;padding-inline:6px}.stranger-emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
 /* An intentionally empty wish has no quotation marks or blank paragraph. The writing hint remains editable. */
 .stationery-card .post-message:empty:not([contenteditable]){display:none!important;margin:0!important}
 .writing #result-card .post-message[contenteditable]:empty{min-height:1.4em}
+
+@media(max-width:819px){#screen-result .result-viewport>.maker-mode-stack{margin:0 auto 4px}#screen-result .maker-mode-stack>.card-path{width:min(96%,390px)}}

@@ -36,7 +36,7 @@ const modeParam=handoffParams.get('mode');
 const resultEditor=modeParam==='result'&&window.parent!==window&&!!pendingCard;
 const embeddedInbox=modeParam==='inbox'&&window.parent!==window;
 const embedded=window.parent!==window&&(!!pendingCard||embeddedInbox);
-const inboxOnly=!resultEditor&&!(embedded&&pendingCard&&['compose','stranger'].includes(modeParam));
+const inboxOnly=!resultEditor&&!(embedded&&pendingCard&&modeParam==='compose');
 const editorRef=resultEditor?pendingCard.ref:null;
 let editorActive=true;
 const editorReply=resultEditor&&/^[a-f0-9-]{36}$/.test(handoffParams.get('reply')||'')?handoffParams.get('reply'):'';
@@ -293,7 +293,7 @@ function updateOnlineLabel(){const box=$('post-online');box.hidden=onlineCount==
 async function presence(){if(document.hidden)return;try{const r=await api('presence',{device:safetyDevice});onlineCount=Number.isFinite(r.online)?r.online:null}catch{onlineCount=null}updateOnlineLabel()}
 function goReply(id){
  if(!/^[a-f0-9-]{36}$/.test(id||''))return;
- if(embeddedInbox)window.parent.postMessage({type:'xmas-reply-result',id},location.origin);
+ if(embedded)window.parent.postMessage({type:'xmas-reply-result',id},location.origin);
  else location.href='/#'+new URLSearchParams({'stranger-reply':id}).toString();
 }
 const mail=createMailbox({embedded,editorOnly:resultEditor,inboxOnly,onReplyNavigate:goReply,onEditorSent:shelf=>{if(resultEditor)window.parent.postMessage({type:'xmas-editor-sent',ref:editorRef,shelf},location.origin)},onEditorCancel:()=>{if(resultEditor)window.parent.postMessage({type:'xmas-editor-sent',ref:editorRef},location.origin)},api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox'&&(!resultEditor||editorActive),openCard:showCard,onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
@@ -348,7 +348,7 @@ window.addEventListener('message',event=>{
  show('mailbox');
  if(data.type==='xmas-show-mailbox'){
   pendingCard=null;renderHandoff();mail.start(null,{inbox:true})
- }else mail.start(pendingCard,{sendNow:true});
+ }else mail.start(pendingCard,{sendNow:true,reply:handoffParams.get('reply')||''});
  document.querySelector('.paper').scrollIntoView({block:'start'});
  window.parent.postMessage({type:'xmas-mailbox-ready',ref:data.ref},location.origin);
 });

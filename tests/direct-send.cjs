@@ -3,7 +3,7 @@ const post=fs.readFileSync('public/emoji-connect/post.mjs','utf8'),maker=fs.read
 const ref='00000000-0000-4000-8000-000000000123';
 function gate(type){
  let handler,starts=[],states=[];const parent={postMessage(){}},origin='https://test.example';
- const context={embedded:true,pendingCard:{id:127,ref,locked:true},window:{parent,addEventListener(k,h){assert.equal(k,'message');handler=h}},location:{origin},show:x=>states.push(x),renderHandoff(){},mail:{start:(...a)=>starts.push(a)},document:{querySelector:()=>({scrollIntoView(){}})}};
+ const context={handoffParams:new URLSearchParams(),embedded:true,pendingCard:{id:127,ref,locked:true},window:{parent,addEventListener(k,h){assert.equal(k,'message');handler=h}},location:{origin},show:x=>states.push(x),renderHandoff(){},mail:{start:(...a)=>starts.push(a)},document:{querySelector:()=>({scrollIntoView(){}})}};
  vm.runInNewContext(post.slice(post.indexOf('let makerCommandConsumed=false;'),post.indexOf('if(embedded){\n const brand=')),context);
  const event={source:parent,origin,data:{type,ref}};
  handler({...event,origin:'https://evil.example'});
@@ -16,10 +16,11 @@ function gate(type){
 let [card,opts]=gate('xmas-send-random');assert.equal(card.ref,ref);assert(opts.sendNow);
 [card,opts]=gate('xmas-show-mailbox');assert.equal(card,null);assert(opts.inbox);
 // One editor mounted in the writing desk; the old share-sheet entry is absent.
-assert(maker.includes("strangerModes.className='stranger-mode-switch'"));
+assert(maker.includes("recipientPicker.className='maker-recipient-mode'"));
+assert(!maker.includes("strangerModes.className='stranger-mode-switch'"));
 assert.doesNotMatch(maker,/const strangerLink=document.createElement/);
 const fields={coverIndex:0,artColor:[125,-30],m:'private message',to:'private recipient',f:'private signature',e:['🏠'],photo:'private photo'};
-const share=maker.slice(maker.indexOf("function strangerFrameURL("),maker.indexOf("const currentFrame="));
+const share=maker.slice(maker.indexOf("function strangerArt("),maker.indexOf("function applyStrangerPresentation("))+maker.slice(maker.indexOf("function strangerFrameURL("),maker.indexOf("function loadStrangerCatalog("));
 const createURL=vm.runInNewContext(share+';strangerFrameURL',{
  document:{documentElement:{dataset:{xmasTheme:'day'}}},covers:['/art/131.webp'],URLSearchParams,
  activeLanguage:'zh-CN',cleanArtColor:c=>c
@@ -27,7 +28,7 @@ const createURL=vm.runInNewContext(share+';strangerFrameURL',{
 const opened=new URL(createURL(fields,ref),'https://test.example');
 assert.equal(opened.pathname,'/emoji-connect/');
 const params=new URLSearchParams(opened.hash.slice(1));
-assert.deepEqual(Object.fromEntries(params),{art:'131',color:'[125,-30]',mode:'result',em:'["🎄","✨","💌"]',ref,theme:'day',lang:'zh'});
+assert.deepEqual(Object.fromEntries(params),{art:'131',color:'[125,-30]',mode:'stranger',em:'["🏠"]',ref,theme:'day',lang:'zh'});
 assert(!opened.href.includes('private'));
 const replyURL=new URL(createURL(fields,ref,'00000000-0000-4000-8000-000000000222'),'https://test.example');
 assert.equal(new URLSearchParams(replyURL.hash.slice(1)).get('reply'),'00000000-0000-4000-8000-000000000222');
@@ -69,7 +70,7 @@ async function testMailbox(){
  const c={id:131,ref,em:['🎁'],color:[125,-30],locked:true};
  await mail.start(c,{sendNow:true});
  assert.equal(called.length,2);assert.equal(called[1].action,'list');assert.equal(called[0].action,'send');assert.deepEqual(called[0].body,{request:ref,art:131,emoji:['🎁'],color:[125,-30]});
- assert.equal(success,0);assert.equal(get('mail-compose').hidden,true);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,false);assert.equal(get('mail-pending-note').textContent,'mailDailyLimit');assert.equal(get('mail-list').children.length,0);get('postbox-sent').onclick();assert.equal(get('mail-list').children.length,1);assert.equal(get('mail-send').textContent,'retryCard');
+ assert.equal(success,0);assert.equal(get('mail-compose').hidden,true);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,false);assert.equal(get('mail-pending-note').textContent,'mailDailyLimit');assert.equal(get('mail-list').children.length,1);get('postbox-sent').onclick();assert.equal(get('mail-list').children.length,1);assert.equal(get('mail-send').textContent,'retryCard');
  fail=false;await get('mail-pending-retry').onclick();assert.equal(called[2].body.request,ref);assert.equal(success,1);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,true);
  mail.start(null);assert.equal(get('mail-inbox').hidden,false);
  await new Promise(setImmediate);

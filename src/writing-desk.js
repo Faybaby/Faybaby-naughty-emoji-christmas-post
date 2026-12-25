@@ -91,6 +91,7 @@ function syncDeskEmoji(){
  return true;
 }
 function openDeskPanel(label){
+ if(isStrangerMode())return;
  const entry=deskPanels.get(label);
  if(!entry||!entry.panel.hidden)return;
  closeTools();
@@ -120,3 +121,56 @@ resultEmojiDisplay.addEventListener('compositionend',()=>{
 cover.onclick=()=>{if(snapshot)toolRow.children[applied?5:1].click()};
 resultCard.querySelector('.postage-stamp').onclick=e=>{if(snapshot){e.stopPropagation();toolRow.children[2].click()}};
 screenResult.addEventListener('keydown',e=>{if(snapshot&&e.key==='Escape')closeTools()});
+
+// An anonymous wish uses the same card canvas, but has a bounded emoji-only
+// writing tray. Conversion happens locally; never serialize source text.
+const strangerTools=document.createElement('section');strangerTools.className='stranger-emoji-tools';strangerTools.hidden=true;
+strangerTools.innerHTML='<p class="stranger-emoji-hint"></p><div class="stranger-compose-input"><input type="text" maxlength="400" autocomplete="off"><button type="button" aria-label="Convert to emoji">✨</button></div><p class="stranger-emoji-status" role="status"></p><div class="stranger-emoji-categories" role="group"></div><div class="stranger-emoji-grid"></div>';
+desk.append(strangerTools);
+const strangerInput=strangerTools.querySelector('input'), strangerConvert=strangerTools.querySelector('button'),strangerStatus=strangerTools.querySelector('.stranger-emoji-status'),strangerCategories=strangerTools.querySelector('.stranger-emoji-categories'),strangerGrid=strangerTools.querySelector('.stranger-emoji-grid');
+function strangerEditorWords(){
+ const lang=String(activeLanguage).slice(0,2);
+ return ({zh:['写任意语言，转成 Emoji 后再发送','输入文字或 Emoji…','最多 16 个 Emoji','已转换，发送前可直接编辑','部分内容无法准确转换，请核对 Emoji','更多','加载失败，重新打开编辑重试'],ja:['文章を絵文字に変換して送信','文字や絵文字を入力…','最大16個の絵文字','変換済み。送信前に編集できます','一部を正確に変換できません。ご確認ください','もっと見る','読み込み失敗。編集を開き直してください'],es:['Convierte palabras en emoji antes de enviar','Escribe palabras o emoji…','Hasta 16 emoji','Convertido. Puedes editar antes de enviar','Revisa los emoji de la conversión parcial','Más','No se pudo cargar. Vuelve a editar.']})[lang]||['Turn words into emoji before sending','Type words or emoji…','Up to 16 emoji','Converted. Edit the emoji before sending.','Some words could not be matched. Review the emoji.','More','Could not load. Reopen editing to retry.'];
+}
+function paintStrangerTools(){
+ const w=strangerEditorWords();strangerTools.querySelector('.stranger-emoji-hint').textContent=w[0];strangerInput.placeholder=w[1];
+}
+function chooseStrangerEmojiGroup(index){
+ const catalog=strangerCatalog;if(!catalog)return;
+ for(const [i,b] of [...strangerCategories.children].entries())b.setAttribute('aria-pressed',String(i===index));
+ const options=catalog.groups[index];strangerGrid.replaceChildren();strangerGrid.scrollTop=0;
+ let offset=0;
+ function more(){
+  strangerGrid.querySelector('.stranger-more')?.remove();
+  for(const icon of options.slice(offset,offset+72)){
+   const button=document.createElement('button');button.type='button';button.textContent=icon;
+   button.onclick=()=>{
+    const current=graphemes(directEmoji.innerText.replace(/\s/g,''));
+    if(current.length>=MAX_CARD_EMOJI){strangerStatus.textContent=strangerEditorWords()[2];return}
+    state.emojis=[...current,icon];directEmoji.textContent=state.emojis.join(' ');fitText(resultCard);
+   };strangerGrid.append(button);
+  }
+  offset+=72;
+  if(offset<options.length){const b=document.createElement('button');b.className='stranger-more';b.type='button';b.textContent=strangerEditorWords()[5];b.onclick=more;strangerGrid.append(b)}
+ }
+ more();
+}
+async function prepareStrangerEmojiTools(){
+ strangerTools.hidden=false;strangerInput.value='';strangerStatus.textContent='';paintStrangerTools();
+ try{await loadStrangerCatalog()}catch{strangerStatus.textContent=strangerEditorWords()[6];return}
+ if(!snapshot||!isStrangerMode())return;
+ strangerCategories.replaceChildren(...strangerCatalog.groupIcons.map((icon,i)=>{const b=document.createElement('button');b.type='button';b.textContent=icon;b.onclick=()=>chooseStrangerEmojiGroup(i);return b}));
+ chooseStrangerEmojiGroup(0);
+}
+function convertStrangerInput(){
+ if(!snapshot||!isStrangerMode()||!strangerCatalog||!strangerWish)return false;
+ const raw=strangerInput.value.trim();if(!raw)return true;
+ const native=strangerCatalog.nativeEmoji(raw),translated=native?{icons:native,matched:true}:strangerWish.translateMessage(raw);
+ const icons=strangerWish.safeEmojiDraft(translated.icons.filter(strangerCatalog.isAcceptedEmoji));
+ if(translated.clipped||!icons.length||icons.length>MAX_CARD_EMOJI){strangerStatus.textContent=strangerEditorWords()[2];return false}
+ state.emojis=icons;directEmoji.textContent=icons.join(' ');strangerInput.value='';fitText(resultCard);
+ strangerStatus.textContent=strangerEditorWords()[translated.matched?3:4];return true;
+}
+strangerConvert.onclick=convertStrangerInput;
+strangerInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();convertStrangerInput()}});
+document.addEventListener('xmas-language-change',paintStrangerTools);
