@@ -4,7 +4,10 @@ const ACCORDION_DOMINO_AT=SPRING_FAN_AT+1000;
 const ACCORDION_SWEEP=ACCORDION_DOMINO_AT+DOMINO_RUN+DOMINO_FALL+50;
 const ACCORDION_DURATION=ACCORDION_SWEEP+900;
 const ACCORDION_COUNT=63;
-const ACCORDION_SCENE_MS=2550,ACCORDION_RATE=ACCORDION_DURATION/ACCORDION_SCENE_MS;
+// Real-time beats: spring/catch, fan, domino chain, then a deliberate lift.
+const ACCORDION_SCENE_MS=4550;
+const ACCORDION_BEATS=[[0,0],[1450,SPRING_FAN_AT],[2210,ACCORDION_DOMINO_AT],[3670,ACCORDION_SWEEP],[ACCORDION_SCENE_MS,ACCORDION_DURATION]];
+function accordionSceneAge(ms){return pacedTimeline(ACCORDION_BEATS,ms)}
 const shuffleBacks=/* @embed shuffleBacks */[];
 function shuffleBackFor(role){
  return {...shuffleBacks.default,...shuffleBacks[role]};
@@ -44,6 +47,22 @@ function accordionEase(t){
 }
 const accordionMix=(a,b,t)=>a+(b-a)*t;
 const accordionRamp=(ms,start,end)=>accordionEase((ms-start)/(end-start));
+// Monotone Hermite interpolation keeps speed continuous at each authored beat,
+// unlike a hard change of playback rate. The reverse maps sound cues to the same clock.
+function pacedTimeline(beats,ms){
+ const n=beats.length-1;if(ms<=beats[0][0])return beats[0][1];if(ms>=beats[n][0])return beats[n][1];
+ const sec=i=>(beats[i+1][1]-beats[i][1])/(beats[i+1][0]-beats[i][0]);
+ const slope=i=>i===0?sec(0):i===n?sec(n-1):2*sec(i-1)*sec(i)/(sec(i-1)+sec(i));
+ let i=0;while(ms>beats[i+1][0])i++;
+ const [x0,y0]=beats[i],[x1,y1]=beats[i+1],d=x1-x0,t=(ms-x0)/d,t2=t*t,t3=t2*t;
+ return (2*t3-3*t2+1)*y0+(t3-2*t2+t)*d*slope(i)+(-2*t3+3*t2)*y1+(t3-t2)*d*slope(i+1);
+}
+function pacedRealTime(beats,age){
+ let lo=beats[0][0],hi=beats[beats.length-1][0];
+ if(age<=beats[0][1])return lo;if(age>=beats[beats.length-1][1])return hi;
+ for(let n=0;n<20;n++){const m=(lo+hi)/2;if(pacedTimeline(beats,m)<age)lo=m;else hi=m}
+ return (lo+hi)/2;
+}
 // The draw still shuffles 63 tickets. Track one real ticket per visible
 // group, including the exact chosen ticket. The last card caught is on top
 // of the right stack, ready to lead the fan without a second throw.
@@ -370,10 +389,10 @@ function playAccordionDeck(host,draw,style,winnerInk=null,exportFrame=null){
   for(const [at,cue] of sounds)if(lastAge<at&&age>=at&&age-at<85)xmasSfx.cue(cue);
   lastAge=age;
  }
- const began=performance.now();
+ const began=performance.now();let lastFrame=began;
  function paint(now){
-  const age=Math.min(ACCORDION_DURATION,Math.max(0,now-began)*ACCORDION_RATE);
-  const delta=(age-lastAge)/ACCORDION_RATE;
+  const age=accordionSceneAge(now-began);
+  const delta=now-lastFrame;lastFrame=now;
   slowFrames=delta>38&&delta<180?slowFrames+1:0;
   if(slowFrames===5&&board.width*board.height>650000&&age<ACCORDION_SWEEP-300){
    pixelBudget=650000;width=0;

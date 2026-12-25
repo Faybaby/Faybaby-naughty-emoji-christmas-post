@@ -842,7 +842,7 @@ mailbox.before(flight);flight.className='flight';flight.append(mailbox);
 const motes=document.createElement('div');motes.className='motes';unboxOverlay.append(motes);
 const drawStack=document.createElement('div');drawStack.className='blind-draw-stack';
 drawStack.hidden=true;drawStack.setAttribute('aria-hidden','true');
-const ENVELOPE_MS=1700,ENVELOPE_RATE=2400/ENVELOPE_MS;
+const ENVELOPE_MS=2240,ENVELOPE_RATE=2400/ENVELOPE_MS;
 unboxOverlay.append(drawStack);
 /* @embed accordion-shuffle.js */
 /* @embed ring-shuffle.js */
@@ -1167,7 +1167,7 @@ function syncFoldFace(){
  foldFace.style.backgroundImage=image;
  foldFace.style.setProperty('--fold-focus',(foldFocus[state.coverIndex]??50)+'%');
 }
-const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
+const showCover=(onFinish,musical=false,tarotBack=null,still=false,sleighRhythm=false)=>{
  const index=state.coverIndex;
  const oldFocus=document.activeElement;
  const main=document.querySelector('main');
@@ -1191,6 +1191,7 @@ const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
  }
  jacket.classList.toggle('classic',!!state.classic);
  jacket.classList.toggle('still',still);
+ jacket.classList.toggle('paced-turn',!!tarotBack&&!sleighRhythm);
  jacket.hidden=false;
  main.inert=true;
  if(!unboxOverlay.classList.contains('hidden'))unboxOverlay.inert=true;
@@ -1204,7 +1205,7 @@ const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
   jacket.hidden=true;artwork?.remove();isUnboxing=false;
   if(tarotBack){
    tarotBack.remove();
-   jacket.classList.remove('tarot','turning');
+   jacket.classList.remove('tarot','turning','paced-turn');
   }
   main.inert=false;unboxOverlay.inert=false;
   if(oldFocus?.isConnected && !unboxOverlay.contains(oldFocus))oldFocus.focus({preventScroll:true});
@@ -1222,12 +1223,12 @@ const showCover=(onFinish,musical=false,tarotBack=null,still=false)=>{
    last=now;
    if(tarotBack){
     if(!elapsed)jacket.classList.add('turning');
-    if(!turnSound&&elapsed>=320){
+    if(!turnSound&&elapsed>=(sleighRhythm?320:430)){
      turnSound=true;
      xmasSfx.cue('turn');
     }
    }
-   if(elapsed>=(tarotBack?1450:1200))return finish();
+   if(elapsed>=(tarotBack?(sleighRhythm?1450:1850):1200))return finish();
   }
   job=requestAnimationFrame(tick);
  }
@@ -1274,7 +1275,7 @@ function openScene(key,label,done,shuffle=false,draw=null){
   if(finished)return;
   // Move the original canvas, including the winner's exact ink and grain.
   clearStage();
-  showCover(finish,true,reduced.matches?null:back);
+  showCover(finish,true,reduced.matches?null:back,false,sleigh);
  }
  skip.onclick=event=>{if(event?.isTrusted)christmasMusic.open(event);finish()};
  if(sleigh){
@@ -1302,8 +1303,8 @@ function openScene(key,label,done,shuffle=false,draw=null){
   stopShuffle=setBlindDrawRing(key);
   if(stopShuffle){
    back=stopShuffle.back;
-   for(let i=0;i<BLIND_DRAW_COUNT;i+=8)sound((215+i*1250/BLIND_DRAW_COUNT)/RING_RATE,'flick');
-   sound(1620/RING_RATE,'fan');sound((RING_LIFT_MS+20)/RING_RATE,'lift');sound((RING_LIFT_MS+420)/RING_RATE,'fan');
+   for(let i=0;i<BLIND_DRAW_COUNT;i+=8)sound(ringCueTime(215+i*1250/BLIND_DRAW_COUNT),'flick');
+   sound(ringCueTime(1620),'fan');sound(ringCueTime(RING_LIFT_MS+20),'lift');sound(ringCueTime(RING_LIFT_MS+420),'fan');
    timer=setTimeout(reveal,RING_SCENE_MS);
    return;
   }

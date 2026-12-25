@@ -4,7 +4,7 @@ const cardVideoLength=8500;
 function cardVideoTiming(opening){
  const mode=['ring','shuffle','sleigh','direct'].includes(opening)?opening:'envelope';
  const intro=mode==='sleigh'?SLEIGH_MS:mode==='ring'?RING_SCENE_MS:mode==='shuffle'?ACCORDION_SCENE_MS:mode==='direct'?0:ENVELOPE_MS;
- const hold=mode==='direct'?1200:1450; // Same cover stage as the friend preview.
+ const hold=mode==='direct'?1200:mode==='sleigh'?1450:1850; // Same cover stage as the friend preview.
  return {mode,intro,hold,duration:intro+hold+cardVideoLength-1340};
 }
 function cardVideoProgress(ms){
@@ -57,9 +57,9 @@ function paintVideoEnvelope(g,ms,width,height,back,ink,key){
  const t=ms/ENVELOPE_MS,e=accordionRamp,m=accordionMix;
  const w=Math.min(width*.76,height*.58,380),h=w*.62;
  const centerX=width/2,centerY=height/2-16;
- const arrival=e(t,0,.21),settle=e(t,.21,.42);
- const depart=e(t,.49,.85),flap=Math.cos(Math.PI*.97*e(t,.29,.49));
- const size=m(.68,1.06,arrival)-.06*settle;
+ const arrival=e(t,0,.21),settle=e(t,.21,.31);
+ const depart=e(t,.58,.94),flap=Math.cos(Math.PI*.97*e(t,.29,.49));
+ const size=m(.68,1.035,arrival)-.035*settle;
  const seal=e(t,.28,.36);
  const finalW=Math.min(width*.76,474,height*.50);
  const lift=e(t,.44,.69),fly=e(t,.69,.94);
@@ -74,7 +74,7 @@ function paintVideoEnvelope(g,ms,width,height,back,ink,key){
  function shell(){
   g.translate(sceneX,sceneY+h*1.29*depart);
   g.rotate((-.174*(1-arrival)+.035*(arrival-settle)+.087*depart));g.scale(size,size);
-  g.globalAlpha=arrival*(1-e(t,.66,.85));
+  g.globalAlpha=arrival*(1-e(t,.74,.94));
  }
  g.save();shell();
  g.shadowColor='#061211a8';g.shadowBlur=21;g.shadowOffsetY=11;g.fillStyle=shade;
@@ -165,7 +165,7 @@ async function renderCardVideo(data,signal,progress){
   }
   const elapsed=ms-plan.intro;
   if(elapsed<plan.hold){
-   const flip=plan.mode==='direct'?1:accordionRamp(elapsed,0,800);
+   const flip=plan.mode==='direct'?1:accordionRamp(elapsed,0,plan.mode==='sleigh'?800:1050);
    const size=Math.max(.026,Math.abs(Math.cos(Math.PI*flip)));
    const w=coverW*size,h=coverH;
    g.save();g.translate(ow/2,oh/2-27/stageScale);g.rotate(-.047*Math.sin(flip*Math.PI));

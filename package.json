@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs && node tests/draw.cjs && node tests/cover.cjs && node tests/box-swipe.cjs && node tests/box-drafts.cjs && node tests/layout.cjs && node tests/accordion.cjs && node tests/pencils.cjs && node tests/pairs.cjs && node tests/sound.cjs && node tests/seo.cjs && node tests/search-map.cjs && node tests/play-guides.cjs && node tests/snowfall.cjs && node tests/site-analytics.cjs && node tests/christmas-weather.cjs && node tests/video-download.cjs && node tests/winter-forest.cjs && node tests/ad-readiness.cjs"
+    "test": "node build.cjs && node tests/draw.cjs && node tests/cover.cjs && node tests/box-swipe.cjs && node tests/box-drafts.cjs && node tests/layout.cjs && node tests/accordion.cjs && node tests/pencils.cjs && node tests/pairs.cjs && node tests/sound.cjs && node tests/seo.cjs && node tests/search-map.cjs && node tests/play-guides.cjs && node tests/snowfall.cjs && node tests/site-analytics.cjs && node tests/christmas-weather.cjs && node tests/video-download.cjs && node tests/opening-rhythm.cjs && node tests/winter-forest.cjs && node tests/ad-readiness.cjs"
   },
   "engines": {
     "node": ">=18"

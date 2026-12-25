@@ -256,7 +256,7 @@ for(const page of [html,offline]){
  got.length=0;ctx.reduced.matches=true;ctx.play({k:'bestie',opening:'shuffle'});a.deepEqual(got,['cover','unwrap']);
  a(page.includes('playRecipientOpening(decoded)'));
  a(page.includes("mode==='accordion'?accordionDraw():null"));
- a(page.includes("showCover(finish,true,reduced.matches?null:back)"));
+ a(page.includes("showCover(finish,true,reduced.matches?null:back,false,sleigh)"));
  a.equal((page.match(/id="classic-etching"/g)||[]).length,1);
  a.equal((page.match(/href="#classic-etching"/g)||[]).length,2,'jacket and fold reference the same artwork');
  a(page.includes('#jacket.classic .tarot-engraving,#outside.plain .tarot-engraving,.classicWrap .tarot-engraving'));
