@@ -4111,7 +4111,7 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
           e.stopImmediatePropagation();if(!isPreview)window.parent.postMessage('emoji-post-reply',location.origin);
         },true);
         if(isPreview){btnRoastBack.hidden=true;document.documentElement.setAttribute('data-stranger-preview','')}
-        return encodePayload({deck,coverIndex,k:'bestie',auto:!isPreview,wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
+        return encodePayload({deck,coverIndex,k:'bestie',auto:!isPreview||!postParams.has('wide'),wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
           m:message,e:emojis.length?emojis:[],f:'Emoji Post 💌',to});
       }
       const packed=hashMatch?.[1]||includedCard||postPreset();

@@ -8,7 +8,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent}){
  const max=16;
  let version=0,art=cards[0],choices=[...cards],icons=[],letters=[],replyId=null,viewerReply=null,safetyId=null,busy=false,timer,mode='compose',handoff=false,savedDraft=null,requestId=crypto.randomUUID(),knownReplies=new Set(),loaded=false,refreshing=false;
  function status(key){$('mail-status').textContent=T(key)}
- function show(which){mode=which;$('mail-compose').hidden=which!=='compose';$('mail-inbox').hidden=which!=='inbox';$('mail-compose-tab').setAttribute('aria-pressed',String(which==='compose'));$('mail-inbox-tab').setAttribute('aria-pressed',String(which==='inbox'));if(which==='inbox')renderList();}
+ function show(which){$('mail-status').textContent='';mode=which;$('mail-compose').hidden=which!=='compose';$('mail-inbox').hidden=which!=='inbox';$('mail-compose-tab').setAttribute('aria-pressed',String(which==='compose'));$('mail-inbox-tab').setAttribute('aria-pressed',String(which==='inbox'));if(which==='inbox')renderList();}
  function sendLabel(){
   const pending=$('mail-input').value.trim();
   $('mail-send').textContent=T(pending?'mailConvert':replyId?'mailSendReply':'mailSend');
@@ -186,7 +186,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent}){
   try{
    const ok=await action(currentReply?'reply':'send',
     {...(currentReply?{id:currentReply}:{request:requestId}),art,emoji:icons},
-    currentReply?'mailReplySent':'mailWaiting',null,controller.signal);
+    null,null,controller.signal);
    if(!ok)return;
    if(wasHandoff)onHandoffSent();
    finishDraft();

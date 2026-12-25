@@ -133,6 +133,10 @@ $('cardView').addEventListener('load',()=>{
   if(!doc||doc.location.origin!==location.origin||doc.location.pathname!=='/c/'||!doc.location.hash.startsWith('#post='))return;
   const style=doc.createElement('style');
   style.textContent=':is(button,a,summary,[role=button]):focus-visible{outline:none!important;outline-offset:0!important} :is(.hero-sound,.xmas-sfx,.christmas-music,.xmas-language,#folio-sound):focus-visible{filter:brightness(1.12)} #jacket button:focus-visible .prompt{outline:none!important;box-shadow:none;text-decoration:underline;text-underline-offset:5px} #jacket .prompt{border-bottom:0}';
+  if($('reply').hidden){
+   // Sent letters and read replies cannot receive another reply.
+   style.textContent+='#recipient-actions>#btn-roast-back{display:none!important}#screen-unwrap.recipient-redesign:not(.locked) #recipient-actions{grid-template-columns:repeat(4,minmax(0,1fr))}';
+  }
   doc.head.append(style);
  }catch{}
 });
