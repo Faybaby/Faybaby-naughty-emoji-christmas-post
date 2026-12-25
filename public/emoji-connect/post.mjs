@@ -283,20 +283,26 @@ let onlineCount=null;
 function updateOnlineLabel(){const box=$('post-online');box.hidden=onlineCount===null;if(onlineCount!==null)$('online-count').textContent=T('onlineNow').replace('{n}',String(onlineCount))}
 async function presence(){if(document.hidden)return;try{const r=await api('presence',{device:safetyDevice});onlineCount=Number.isFinite(r.online)?r.online:null}catch{onlineCount=null}updateOnlineLabel()}
 const mail=createMailbox({embedded,api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox',openCard:showCard,onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
-$('mail-entry').onclick=()=>{
+function openMailbox(){
  show('mailbox');mail.start(pendingCard);
  $('mail-back').focus({preventScroll:true});
+}
+$('mail-entry').onclick=()=>{
+ openMailbox();
  document.querySelector('.paper').scrollIntoView({block:'start'});
 };
-$('mail-back').onclick=()=>{show('setup');mail.refreshBadge({collect:!pendingCard});$('mail-entry').focus()};
+$('mail-back').onclick=()=>{
+ if(pendingCard){Object.assign(pendingCard,mail.handoffCard());renderHandoff()}
+ show('setup');mail.refreshBadge({collect:!pendingCard});$('mail-entry').focus();
+};
 // One quiet lobby check per heartbeat. The relay only collects a letter for
 // a browser that has already sent one; new visitors aren't silently enrolled.
 function refreshLobby(){if(!document.hidden){presence();if(phase==='setup')mail.refreshBadge({collect:!pendingCard})}}
 setInterval(refreshLobby,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshLobby();if(phase==='mailbox')mail.refresh()}});
-refreshLobby();
 $('save').disabled=true;localize();picker(0);renderDraft();flyEmoji($('world'),[40.71,-74.01],[35.68,139.69],'💌',true);
 
-if(pendingCard&&handoffParams.get('mode')==='compose'){show('mailbox');mail.start(pendingCard)}
+if(pendingCard&&handoffParams.get('mode')==='compose')openMailbox();
+refreshLobby();
 
 // A handoff URL by itself never sends anything. The authenticated same-origin
 // parent must explicitly authorize this exact locked card after its Send click.

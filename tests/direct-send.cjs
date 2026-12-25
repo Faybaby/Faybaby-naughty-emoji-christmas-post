@@ -15,8 +15,23 @@ function gate(type){
 }
 let [card,opts]=gate('xmas-send-random');assert.equal(card.ref,ref);assert(opts.sendNow);
 [card,opts]=gate('xmas-show-mailbox');assert.equal(card,null);assert(opts.inbox);
-assert(maker.includes('if(postCommand){postFrame.contentWindow.postMessage(postCommand,location.origin);postCommand=null}'));
-assert(maker.includes('strangerDraft.requestFingerprint!==fingerprint'));
+// The current maker must open the shared editor. Old tabs still get the
+// origin/ref-checked, one-shot compatibility path tested above.
+assert.doesNotMatch(maker,/stranger-mode-switch|stranger-editor|switchStrangerMode|xmas-send-random/);
+let opened;
+const link={lastElementChild:{},setAttribute(){}};
+const fields={coverIndex:0,artColor:[125,-30],m:'private message',to:'private recipient',f:'private signature',e:['🏠'],photo:'private photo'};
+const share=maker.slice(maker.indexOf("const strangerLink=document.createElement("),maker.indexOf("openingRow.before(strangerLink);"));
+vm.runInNewContext(share,{
+ document:{createElement:()=>link,documentElement:{dataset:{xmasTheme:'day'}}},
+ quizLabel(){},videoJob:false,pictureData:fields,covers:['/art/131.webp'],crypto,URLSearchParams,
+ activeLanguage:'zh-CN',cleanArtColor:c=>c,openPostView:path=>{opened=new URL(path,'https://test.example')}
+});
+link.onclick();
+assert.equal(opened.pathname,'/emoji-connect/');
+const params=new URLSearchParams(opened.hash.slice(1));
+assert.deepEqual(Object.fromEntries(params),{art:'131',color:'[125,-30]',mode:'compose',em:'["🎄","✨","💌"]',ref:params.get('ref'),theme:'day',lang:'zh'});
+assert.match(params.get('ref'),/^[a-f0-9-]{36}$/);
 class N{
  constructor(){this.children=[];this.dataset={};this.classList={toggle(){},add(){},remove(){}};this.style={};this.value='';this.textContent='';this.hidden=false;this.scrollLeft=0;}
  append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}querySelector(){return null}
@@ -31,6 +46,26 @@ async function testMailbox(){
   nativeEmoji:()=>null,safeEmojiDraft:x=>x,isAcceptedEmoji:()=>true};
  const src=fs.readFileSync('public/emoji-connect/mailbox.mjs','utf8').replace(/^import .*\n/gm,'').replace('export function createMailbox','function createMailbox');
  const create=vm.runInNewContext(src+'\ncreateMailbox',mock);
+ const draftCard={id:131,ref:params.get('ref'),em:['🎄','✨','💌'],color:[125,-30],locked:false};
+ const editor=create({api:async(action,body)=>{called.push({action,body:JSON.parse(JSON.stringify(body))});return {letters:[]}},T:x=>x,active:()=>true,openCard(...args){previews.push(args)},orbit(){},onHandoffSent(){success++}});
+ await editor.start(null);
+ assert.equal(get('mail-compose').hidden,false,'empty mailbox starts in Write');
+ await editor.start(draftCard);
+ assert.equal(get('mail-preview').hidden,false);
+ get('mail-groups').children[1].onclick();get('mail-quick').children[0].onclick();
+ get('mail-preview').onclick();
+ const outgoing={id:131,em:['🎄','✨','💌','😀'],color:[125,-30]};
+ assert.deepEqual(JSON.parse(JSON.stringify(editor.handoffCard())),outgoing);
+ assert.deepEqual(JSON.parse(JSON.stringify(previews.pop())),[{value:131,em:outgoing.em,color:outgoing.color},false,true]);
+ editor.stop();await editor.start(draftCard);
+ assert.deepEqual(JSON.parse(JSON.stringify(editor.handoffCard())),outgoing,'reopening preserves edits');
+ assert(called.every(c=>c.action==='list'),'opening and preview must never send');
+ await Promise.all([get('mail-send').onclick(),get('mail-send').onclick()]);
+ const sends=called.filter(c=>c.action==='send');assert.equal(sends.length,1,'double tap must send once');
+ assert.deepEqual(sends[0].body,{request:sends[0].body.request,art:131,emoji:outgoing.em,color:outgoing.color});
+ assert.equal(get('mail-inbox').hidden,false);assert.equal(success,1);editor.stop();
+ called.length=0;success=0;
+ nodes.clear();
  const mail=create({api:async(action,body)=>{called.push({action,body:JSON.parse(JSON.stringify(body))});if(action==='send'&&fail){const e=Error('daily limit');e.status=429;throw e}return {letters:listing||[{id:'old',mine:true,state:'waiting',created:Date.now()}]}},T:x=>x,active:()=>true,openCard(...args){previews.push(args)},orbit(){},onHandoffSent(){success++}});
  const c={id:131,ref,em:['🎁'],color:[125,-30],locked:true};
  await mail.start(c,{sendNow:true});
@@ -48,4 +83,4 @@ async function testMailbox(){
  get('mail-compose-tab').onclick();get('mail-quick').children[0].onclick();const before=called.length;get('mail-preview').onclick();assert.equal(called.length,before);assert.equal(previews.at(-1)[2],true);assert.equal(previews.at(-1)[1],false);assert.equal(previews.at(-1)[0].em[0],'🎄');
 
 }
-testMailbox().then(()=>console.log('PASS direct send: same-origin one-shot handshake, stable request id on retry, no false receipt, successful inbox, reopen without second send; actual unread count and zero state.')).catch(e=>{console.error(e);process.exitCode=1});
+testMailbox().then(()=>console.log('PASS shared editor, private fields omitted, preview without send, double-tap protection, legacy same-origin one-shot handshake, stable request id on retry, no false receipt, successful inbox, reopen without second send; actual unread count and zero state.')).catch(e=>{console.error(e);process.exitCode=1});
