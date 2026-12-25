@@ -391,20 +391,39 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 .mail-art-card img{width:100%;aspect-ratio:3/4;display:block;object-fit:cover;border-radius:4px}
 .mail-art-card[aria-pressed=true]{border-color:#a7392d;box-shadow:0 0 0 1px #a7392d}
 .mail-art-card[aria-pressed=true]:after{content:'✓';position:absolute;bottom:-4px;right:-3px;display:grid;place-items:center;border-radius:50%;width:17px;height:17px;background:#a7392d;border:1px solid #fff9ed;color:white;font:700 12px system-ui}
-.mail-locked .mail-preview{grid-template-columns:38% minmax(0,1fr)}
 .mail-input-row{display:flex;align-items:center;gap:6px;background:#fffaf0;border:1px solid #c3b28c;padding:3px;border-radius:11px;margin-top:8px}
 .mail-input-row input{min-width:0;flex:1;padding:6px 9px;border:none;background:transparent;color:#184639;font:inherit;font-size:16px}
 .mail-input-row button{width:42px;height:39px;background:#f4e2ba;border-radius:8px}
 #mail-tokens{display:flex;gap:2px;flex-wrap:wrap}
-#mail-quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#mail-groups{display:flex;gap:3px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#baa87f transparent;padding:0 0 5px;margin-bottom:5px;border-bottom:1px dashed #bea87e}
+#mail-groups button{flex:1 0 36px;min-height:36px;font-size:19px;line-height:1;color:#81531e}
+#mail-groups button:first-child{font:24px Georgia,serif}
+#mail-groups button[aria-pressed=true]{background:#184639;color:#ffe3a5;box-shadow:inset 0 0 0 2px #184639,inset 0 0 0 3px #daba7799}
+#mail-quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;grid-auto-rows:40px;max-height:84px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#baa87f transparent}
+#mail-quick .picker-more{grid-column:1/-1;color:#81531e;font-size:13px;border:1px dashed #bca984}
+:is(#mail-groups,#mail-quick) button:focus-visible{outline-offset:-3px}
 .mail-token{display:grid;place-items:center;font-size:23px;min-height:40px;border-radius:9px;background:#f0e6ce}
 #mail-quick .mail-token:hover{background:#e6d6ae}
 #mail-tokens .mail-token{background:transparent;min-width:31px;min-height:34px}
-#mail-tokens .mail-token:disabled{opacity:1}
-#mail-tokens .mail-token:not(:disabled):hover{background:#f0ddc9}
+#mail-tokens .mail-token:hover{background:#f0ddc9}
 #mail-review{font-size:13px;margin:6px 0 0}
 #mail-review:empty{display:none}
-#mail-send{margin-top:14px}
+.mail-actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;margin-top:14px}
+.mail-actions button{min-width:0;margin:0;padding:7px 5px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+#mail-preview{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1px solid #869e85;color:#184639;font-weight:650;background:#f0f1e1;box-shadow:0 3px #a4ac8e}
+#mail-preview:hover{background:#e2ebcf}
+#mail-preview svg{width:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
+#preview-title{font:600 16px Georgia,serif}
+#mail-cancel-reply{width:100%;margin-top:6px}
+@media(max-width:480px){
+ .mailbox-mode .paper>small{margin-bottom:12px}
+ .mail-heading{min-height:40px}
+ .mail-actions{gap:8px}
+ .mail-actions button{font-size:14px}
+}
+@media(max-width:365px){
+ #mail-preview svg{display:none}
+}
 #mail-flight{width:min(84vw,324px);background:radial-gradient(ellipse at top,#27594a,#0b3029);color:#ffedc6;border:1px solid #d4b479;border-radius:22px;text-align:center;padding:15px 20px 25px;overflow:auto}
 #mail-flight::backdrop{background:#071e1bc9;backdrop-filter:blur(6px)}
 #flight-title{font-size:24px;line-height:1.25;margin:0}

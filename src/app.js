@@ -1382,7 +1382,6 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
- if(name!=='result'&&screenResult.hasAttribute('data-stranger-mode'))switchStrangerMode(false);
  if(name==='hero')boxSession?.leave();
  document.body.classList.toggle('card-result-stage',name==='result');
  document.body.classList.toggle('card-recipient-stage',name==='unwrap');

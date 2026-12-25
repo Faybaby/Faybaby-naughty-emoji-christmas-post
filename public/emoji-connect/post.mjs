@@ -29,7 +29,7 @@ const handoffParams=new URLSearchParams(location.hash.slice(1));
 let pendingCard=null,sendingHandoff=false;
 try{
  const id=Number(handoffParams.get('art')),ref=handoffParams.get('ref'),em=safeEmojiDraft(JSON.parse(handoffParams.get('em')||'[]').filter(isAcceptedEmoji));
- if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16),locked:handoffParams.get('mode')==='stranger'};
+ if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16)};
 }catch{}
 const embedded=window.parent!==window&&!!pendingCard;
 if(embedded){
@@ -47,7 +47,7 @@ async function sendHandoff(){
  if(!pendingCard||sendingHandoff||phase!=='room')return;
  const card=pendingCard;sendingHandoff=true;
  // Automatic characters are practice, never a delivery receipt for a real user.
- if(card.locked&&practice){await send('card',card.id,card.em.length?card.em:undefined);sendingHandoff=false;return;}
+ if(practice){await send('card',card.id,card.em.length?card.em:undefined);sendingHandoff=false;return;}
  const ok=await send('card',card.id,card.em.length?card.em:undefined);
  sendingHandoff=false;
  if(ok){pendingCard=null;$('handoff-retry').hidden=true;renderHandoff();if(typeof BroadcastChannel==='function'){const bc=new BroadcastChannel('xmas-post-handoff-v1');bc.postMessage({type:'sent',ref:card.ref});bc.close()}if(window.parent!==window)window.parent.postMessage({type:'sent',ref:card.ref},location.origin)}
@@ -114,11 +114,11 @@ function resetCardViewer(){
  frame.hidden=false;
  frame.src='about:blank';
 }
-function showCard(m){
- resetCardViewer();$('reply').hidden=false;
+function showCard(m,mayReply=true,preview=false){
+ resetCardViewer();$('reply').hidden=!mayReply;$('preview-title').hidden=!preview;
  const model=postCardModel(m,language),frame=$('cardView');
  if(model.kind==='interactive'){
-  frame.src='/c/#'+new URLSearchParams({post:String(model.id),lang:language,...(model.icons.length?{em:JSON.stringify(model.icons)}:{})});
+  frame.src='/c/#'+new URLSearchParams({post:String(model.id),lang:language,...(preview?{preview:'1'}:{}),...(model.icons.length?{em:JSON.stringify(model.icons)}:{})});
  }else{
   // Old queued letters must retain their original artwork and actual emoji.
   // The existing viewer header / Reply controls remain fully intact.
@@ -277,16 +277,37 @@ window.addEventListener('pagehide',()=>{if(token)fetch(RELAY+'/api/emoji/leave',
 let onlineCount=null;
 function updateOnlineLabel(){const box=$('post-online');box.hidden=onlineCount===null;if(onlineCount!==null)$('online-count').textContent=T('onlineNow').replace('{n}',String(onlineCount))}
 async function presence(){if(document.hidden)return;try{const r=await api('presence',{device:safetyDevice});onlineCount=Number.isFinite(r.online)?r.online:null}catch{onlineCount=null}updateOnlineLabel()}
-const mail=createMailbox({api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox',openCard:(m,mayReply)=>{showCard(m);$('reply').hidden=!mayReply},onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
-$('mail-entry').onclick=()=>{
+const mail=createMailbox({
+ api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),
+ T,active:()=>phase==='mailbox',openCard:showCard,
+ onHandoffSent(){
+  if(!pendingCard)return;
+  if(embedded)window.parent.postMessage({type:'queued',ref:pendingCard.ref},location.origin);
+  pendingCard=null;renderHandoff();
+ },
+ orbit(){
+  const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');
+  clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900);
+ }
+});
+function openMailbox(){
  show('mailbox');mail.start(pendingCard);
  $('mail-back').focus({preventScroll:true});
+}
+$('mail-entry').onclick=()=>{
+ openMailbox();
  document.querySelector('.paper').scrollIntoView({block:'start'});
 };
-$('mail-back').onclick=()=>{show('setup');mail.refreshBadge();$('mail-entry').focus()};
+$('mail-back').onclick=()=>{
+ if(pendingCard){Object.assign(pendingCard,mail.handoffCard());renderHandoff()}
+ show('setup');mail.refreshBadge();$('mail-entry').focus();
+};
 setInterval(presence,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){presence();if(phase==='mailbox')mail.refresh();else if(phase==='setup')mail.refreshBadge()}});
-presence();mail.refreshBadge();
+presence();
 $('save').disabled=true;localize();picker(0);renderDraft();flyEmoji($('world'),[40.71,-74.01],[35.68,139.69],'💌',true);
+// Older maker tabs also use this editable composer, with no read-only send step.
+if(pendingCard&&['compose','stranger'].includes(handoffParams.get('mode')))openMailbox();
+else mail.refreshBadge();
 
 if(embedded){
  const brand=document.querySelector('header .brand');brand.classList.add('post-back');brand.href='#';
