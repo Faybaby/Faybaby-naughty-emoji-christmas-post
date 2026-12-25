@@ -1,6 +1,8 @@
 import {flyEmoji} from './globe.js';
 
-const period=1160, approach=620, insert=195;
+const period=2800, approach=760, insert=230;
+// One lap, then wait at the departure point if the relay is still busy.
+export function orbitProgress(elapsed){return Math.max(0,Math.min(1,elapsed/period))}
 let receiptTimer;
 
 export function beginFlight(label){
@@ -34,7 +36,7 @@ export function beginFlight(label){
   const elapsed=now-start;
   let x,y,tilt,scale=1,cut=0;
   if(elapsed<departAt){
-   const angle=elapsed/period*Math.PI*2;
+   const angle=orbitProgress(elapsed)*Math.PI*2;
    x=cx+r*Math.sin(angle);y=cy-r*Math.cos(angle);
    tilt=18*Math.sin(angle)-9;
   }else{
@@ -68,8 +70,8 @@ export function beginFlight(label){
    if(inline){title.textContent=message;return}
    frameEntry();
    if(!reduced&&!document.hidden&&slot.getClientRects().length){
-    // A slow request can take several laps. Never leave partway through a lap.
-    departAt=Math.max(1,Math.ceil((performance.now()-start)/period))*period;
+    // Complete precisely one lap; a slow relay never restarts the orbit.
+    departAt=Math.max(period,performance.now()-start);
     await new Promise(resolve=>{
      complete=resolve;
      document.addEventListener('visibilitychange',complete,{once:true});

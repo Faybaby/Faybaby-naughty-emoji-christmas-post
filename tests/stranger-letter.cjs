@@ -23,3 +23,8 @@ visit(first[1]);assert(seen.size>=10);
 const label=fs.readFileSync(path.join(root,'labels.'+first[2]+'.mjs'),'utf8');
 for(const title of ['Stranger Letter','陌生人信箱','見知らぬ人との文通','Carta a un desconocido'])assert(label.includes("mailTitle:'"+title+"'"));
 console.log('PASS Lobby postbox and Stranger Letter view, four locales, consistent versioned module graph.');
+
+;(async()=>{const {orbitProgress}=await import('../dist/emoji-connect/flight.mjs');
+assert.equal(orbitProgress(0),0);assert.equal(orbitProgress(1400),.5);
+assert.equal(orbitProgress(2800),1);assert.equal(orbitProgress(12000),1);
+console.log('PASS one 2.8-second orbit, clamped while a delayed relay is pending.');})().catch(e=>{console.error(e);process.exitCode=1});
