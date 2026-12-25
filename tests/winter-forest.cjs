@@ -55,6 +55,13 @@ for(const [w,h] of [[390,780],[1360,900]]){
  assert(f.dust.length<=48);
 }
 const quiet=sandbox(360,650,true);assert.equal(quiet.runs.size,0);assert.equal(quiet.count.arc,0);
+// Crossing the editor header breakpoint by a single pixel must preserve snow
+// without copying a wider buffer into the new canvas.
+const resized=sandbox(820,640,true);
+resized.probe.canvas.getBoundingClientRect=()=>({width:819,height:640});
+resized.events.get('resize')();
+for(const fn of [...resized.runs.values()])fn(0);
+assert.equal(resized.probe.canvas.width,819*2);
 const home=sandbox(390,780,false,true);
 const regularMobile=sandbox(390,780);
 for(const [from,to] of [[10,43],[365,403]]){

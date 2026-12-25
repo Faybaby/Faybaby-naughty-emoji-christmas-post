@@ -85,9 +85,15 @@ function updateRecipientMode(){
  shareVoice.hidden=isStrangerMode();
 }
 function mountRecipientPicker(){
- modeStack.remove();recipientPicker.remove();
- if(screenResult.classList.contains('hidden')||localFile||boxSession)return;
- if(!snapshot)formatRow.append(recipientPicker);
+ modeStack.remove();
+ const showPicker=!snapshot&&!localFile&&!boxSession&&!screenResult.classList.contains('hidden');
+ if(showPicker){
+  if(recipientPicker.parentElement!==formatRow)formatRow.append(recipientPicker);
+ }else recipientPicker.remove();
+ // Keep a single pair of controls and the existing selection across resizes.
+ if(showPicker&&guideInHeader.matches){
+  if(formatRow.parentElement!==resultTopbar)resultTopbar.insertBefore(formatRow,byId('result-preferences'));
+ }else if(formatRow.parentElement!==resultStage)resultStage.prepend(formatRow);
 }
 function strangerArt(data=cardData()){return Number(covers[data.coverIndex]?.match(/\/?art\/(\d+)\.webp$/)?.[1])||127}
 function applyStrangerPresentation(){

@@ -262,22 +262,61 @@ html[data-stranger-preview] #screen-unwrap.recipient-redesign:not(.locked,.hidde
 .maker-recipient-mode button svg{width:18px;height:18px;flex:none}
 .maker-recipient-mode button[aria-pressed=true]{background:#e6c78a;color:#17382e;box-shadow:0 2px 5px #0002}
 #screen-result[data-recipient-unselected]:not(.writing)>.editRow{display:none!important}
-#screen-result[data-stranger-mode].writing #editorDock :is(.desk-hint,.desk-tools,.desk-tray){display:none!important}
+#screen-result[data-stranger-mode].writing #editorDock .desk-hint{display:none}
 #screen-result:not([data-stranger-mode]) .stranger-emoji-tools,.stranger-emoji-tools[hidden]{display:none!important}
-.stranger-emoji-tools{width:100%;padding:8px 6px 12px;box-sizing:border-box}
-.stranger-emoji-hint,.stranger-emoji-status{font:12px/1.4 system-ui;color:#ecd5aa;text-align:center;margin:4px 0 8px}
+.stranger-emoji-tools{
+ display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:4px;
+ width:100%;padding:6px 7px 4px;box-sizing:border-box;
+ background:linear-gradient(155deg,#234a40,#122f29);border:1px solid #e6c59069;border-bottom-color:#e6c59038;border-radius:16px 16px 0 0
+}
+.stranger-emoji-tools:not([hidden])+.desk-tools{border-top:none;border-radius:0 0 16px 16px;background:#102e28}
+.stranger-emoji-hint,.stranger-emoji-status{font:12px/1.35 system-ui;color:#eed8a8;text-align:center;margin:0}
 .stranger-emoji-status:empty{display:none}
-.stranger-compose-input{display:flex;align-items:center;gap:5px;background:#fff8e8;border-radius:13px;padding:4px;color:#1e4438}
-.stranger-compose-input input{min-width:0;flex:1;padding:8px;border:0;color:inherit;background:none;font:16px/1.2 system-ui;outline:0}
-.stranger-compose-input button{width:42px;height:42px;border:0;border-radius:10px;background:#ac372a;color:#fff8e6;font-size:22px;flex:none}
-.stranger-emoji-categories{display:flex;overflow:auto;gap:2px;margin:8px 0 5px;scrollbar-width:thin}
-.stranger-emoji-categories button,.stranger-emoji-grid button{border:0;border-radius:8px;background:transparent;min-height:42px;color:inherit;font-size:24px;display:grid;place-items:center;cursor:pointer}
-.stranger-emoji-categories button{flex:0 0 39px;font-size:21px}
-.stranger-emoji-categories button[aria-pressed=true]{background:#e9ca8733;box-shadow:inset 0 -2px #edcc90}
-.stranger-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-height:180px;overflow:auto;overscroll-behavior:contain}
-.stranger-emoji-grid .stranger-more{grid-column:span 2;font-size:12px;color:#ecd5aa}
+.stranger-compose-input{display:flex;align-items:center;min-width:0;gap:4px;background:#fff6e1;border-radius:10px;padding:2px;color:#1e4438}
+.stranger-compose-input input{min-width:0;flex:1;padding:5px 8px;border:0;color:inherit;background:none;font:16px/1.2 system-ui}
+.stranger-compose-input input::placeholder{color:#5a6a5e;opacity:1}
+.stranger-compose-input button{width:40px;height:38px;border:0;border-radius:8px;background:#a73629;color:#fff8e6;font-size:19px}
+.stranger-emoji-categories,.stranger-emoji-grid{
+ display:flex;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity
+}
+.stranger-emoji-categories{background:#001d193b;border-radius:9px}
+.stranger-emoji-tools button{cursor:pointer}
+.stranger-emoji-categories button,.stranger-emoji-grid button,.stranger-grid-toggle{
+ display:grid;place-items:center;flex:1 0 42px;min-width:0;min-height:42px;padding:0;border:0;border-radius:8px;
+ background:transparent;font-size:23px;line-height:1;scroll-snap-align:start
+}
+.stranger-emoji-categories button{flex-basis:26px;font-size:19px;min-height:38px}
+.stranger-emoji-categories button[aria-pressed=true]{background:#e9ca872b;box-shadow:inset 0 -2px #edcc90}
+.stranger-emoji-options{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.stranger-grid-toggle{width:38px;color:#f5d69d;background:#ffefd00d}
+.stranger-grid-toggle svg{width:18px;height:18px}
+.stranger-grid-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+/* Show complete emoji at the resting edges, including beside the chevron. */
+.stranger-emoji-grid:not(.expanded) button:not(.stranger-more){flex-basis:calc(100% / var(--emoji-cols,6))}
+@container(max-width:350px){.stranger-emoji-categories button{font-size:16px}}
+@container(min-width:334px){.stranger-emoji-grid{--emoji-cols:7}}
+@container(min-width:374px){.stranger-emoji-grid{--emoji-cols:8}}
+@container(min-width:414px){.stranger-emoji-grid{--emoji-cols:9}}
+@container(min-width:454px){.stranger-emoji-grid{--emoji-cols:10}}
+@container(min-width:535px){.stranger-emoji-grid{--emoji-cols:12}}
+.stranger-emoji-grid.expanded{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));max-height:168px;overflow:auto;
+ scroll-snap-type:none;scrollbar-width:thin;scrollbar-color:#bda16d transparent
+}
+.stranger-emoji-grid .stranger-more{grid-column:span 2;font-size:12px;color:#ecd5aa;flex-basis:76px}
+.stranger-emoji-tools button:focus-visible{outline-offset:-2px}
+@media(hover:hover){.stranger-emoji-tools :is(.stranger-emoji-grid,.stranger-emoji-categories) button:not([aria-pressed=true]):hover,.stranger-grid-toggle:hover{background-color:#e9ca8721}}
+@container(min-width:425px){
+ .stranger-emoji-tools{grid-template-columns:minmax(218px,1.1fr) minmax(0,1fr);column-gap:10px}
+ .stranger-compose-input{grid-area:1 / 1}
+ .stranger-emoji-hint{grid-area:1 / 2;text-align:left}
+ .stranger-emoji-status,.stranger-emoji-categories,.stranger-emoji-options{grid-column:1/-1}
+}
+@container(min-width:535px){
+ .stranger-emoji-grid:not(:has(>:nth-child(13)))+.stranger-grid-toggle{display:none}
+}
 #screen-result[data-stranger-mode].writing :is(#result-message-display,#result-role-heading,#result-signoff-display)[contenteditable=false]{cursor:default;border-bottom-color:transparent;outline:0;box-shadow:none;background:transparent}
-@media(max-width:360px){.maker-recipient-mode button{font-size:12px;padding-inline:6px}.stranger-emoji-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:360px){.maker-recipient-mode button{font-size:12px;padding-inline:6px}}
 /* An intentionally empty wish has no quotation marks or blank paragraph. The writing hint remains editable. */
 .stationery-card .post-message:empty:not([contenteditable]){display:none!important;margin:0!important}
 .writing #result-card .post-message[contenteditable]:empty{min-height:1.4em}

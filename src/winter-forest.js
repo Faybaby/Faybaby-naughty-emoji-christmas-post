@@ -175,7 +175,7 @@ function size(){
  canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);
  ctx.setTransform(D,0,0,D,0,0);
  depth=new Float32Array(N).fill(.8);
- if(oldDepth&&Math.abs(oldW-W)<2)depth.set(oldDepth);
+ if(oldDepth&&Math.abs(oldW-W)<2)depth.set(oldDepth.subarray(0,N));
  const count=W<520?50:76;
  if(!flakes.length)flakes=Array.from({length:count},()=>makeFlake({},true));
  else{

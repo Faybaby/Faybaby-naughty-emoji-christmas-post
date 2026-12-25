@@ -78,6 +78,16 @@ Preview this opening|预览这个开场|このオープニングを試す|Previs
 Use 5 to 16 emoji|请使用 5 到 16 个 Emoji|絵文字を5〜16個入力してください|Usa de 5 a 16 emojis
 Use 1 to 16 emoji|请使用 1 到 16 个 Emoji|絵文字を1〜16個入力してください|Usa de 1 a 16 emojis
 Message (optional)|祝福语（可选）|メッセージ（任意）|Mensaje (opcional)
+Match art|配图贺词|絵に合う文|A juego
+Prank|恶搞|ジョーク|Broma
+Next|换一句|次へ|Otro
+Movie|台词|映画|Cine
+Gold foil|刮刮金箔|金箔|Lámina
+Convert to emoji|转成 Emoji|絵文字に変換|Convertir a emojis
+Emoji categories|Emoji 分类|絵文字のカテゴリ|Categorías de emojis
+Expand emoji|展开表情|絵文字を展開|Ampliar emojis
+Collapse emoji|收起表情|絵文字を折りたたむ|Contraer emojis
+Wish presets|贺词预设|定型文|Mensajes
 Christmas presets|圣诞贺词预设|クリスマスの定型文|Mensajes de Navidad
 Choose a preset|选一条贺词|メッセージを選ぶ|Elige un mensaje
 Use this wish|用这条贺词|このメッセージを使う|Usar este mensaje
