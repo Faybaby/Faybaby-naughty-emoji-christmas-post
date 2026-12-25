@@ -448,3 +448,14 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 #mail-safety .safety-action{width:100%;min-height:43px;border:1px solid #b48661;border-radius:9px;color:#8b3529;background:#fff5e5;padding:8px 12px}#mail-safety #mail-report{background:#a7392d;color:#fff9ec;border-color:#8f2d24;margin-top:10px}#mail-reason{width:100%;border:1px solid #bdab8a;border-radius:9px;padding:10px 12px;background:#fff9ec;color:#184639}#mail-safety label{margin-top:15px}
 @media(max-width:850px){.illustration{flex-wrap:wrap}.post-online{flex-basis:100%;margin:0 0 3px}}
 @media(prefers-reduced-motion:reduce){#mail-orbit.flying,#mail-orbit.flying span{animation:none}}
+
+
+/* Archived art without an interactive cover mapping still opens as a letter. */
+#viewer .post-print-fallback{flex:1;min-height:0;overflow:auto;background:var(--panel);padding:clamp(12px,3vw,30px);display:grid;justify-items:center;align-content:start}
+#viewer .post-print-paper{width:min(100%,480px);box-sizing:border-box;border:6px solid transparent;border-radius:16px;padding:clamp(16px,4vw,28px);text-align:center;background:linear-gradient(145deg,#fffdf3,#f8ecd4) padding-box,var(--stripe) border-box;color:#254638;box-shadow:0 7px 22px #0003}
+#viewer .post-print-paper h2{line-height:1.16;font-size:clamp(20px,5vw,29px);text-wrap:balance;margin:0 0 16px;color:#8f3027}
+#viewer .post-print-art{display:block;width:min(100%,270px);max-height:52dvh;object-fit:contain;margin:0 auto;border-radius:5px}
+#viewer .post-print-emoji{font-size:clamp(24px,6vw,32px);line-height:1.45;overflow-wrap:anywhere;border-block:1px dashed #94744866;padding:10px 0;margin:16px 0 12px}
+#viewer .post-print-wish{font:italic 17px/1.4 Georgia,serif;color:#553829;margin:12px 0}
+#viewer .post-print-sig{font:italic 13px Georgia,serif;color:#805b25}
+#viewer .post-print-missing{color:#734e39}

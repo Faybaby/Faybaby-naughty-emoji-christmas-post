@@ -1,5 +1,5 @@
 import {flyEmoji} from './globe.js';
-import {allCards,cards,artUrl,nativeEmoji,isAcceptedEmoji} from './catalog.mjs';
+import {viewerCards,cards,artUrl,nativeEmoji,isAcceptedEmoji} from './catalog.mjs';
 import {translateMessage,safeEmojiDraft} from './wish.mjs';
 
 export function createMailbox({api,T,active,openCard,orbit,onHandoffSent}){
@@ -62,7 +62,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent}){
  $('mail-convert').onclick=convert;
  $('mail-input').oninput=sendLabel;
  $('mail-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();convert()}});
- $('mail-shuffle').onclick=()=>{choices=[...allCards].sort(()=>Math.random()-.5).slice(0,6);art=choices[0];requestId=crypto.randomUUID();renderArt()};
+ $('mail-shuffle').onclick=()=>{choices=[...viewerCards].sort(()=>Math.random()-.5).slice(0,6);art=choices[0];requestId=crypto.randomUUID();renderArt()};
  function setLetters(next,animate=false){
   if(!Array.isArray(next))return;const newReplies=next.filter(x=>x.mine&&x.state==='replied'&&!x.replyOpened);
   if(animate&&loaded&&newReplies.some(x=>!knownReplies.has(x.id))&&active()){orbit();status('mailNewReply')}
@@ -166,3 +166,4 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent}){
  $('mail-block').onclick=()=>safety('block');$('mail-report').onclick=()=>safety('report');
  return {start(card){clearInterval(timer);if(card){reset();art=card.id;choices=[...new Set([art,...cards])].slice(0,6);icons=card.em.slice(0,max);handoff=true;lockedHandoff=!!card.locked;labels();show('compose')}else{if(handoff)reset();labels();show(letters.some(x=>x.mine&&x.state==='replied'&&!x.replyOpened||!x.mine&&x.state==='delivered')?'inbox':'compose')}refresh();timer=setInterval(()=>{if(active()&&!document.hidden)refresh()},15000)},stop(){clearInterval(timer)},refresh,refreshBadge:()=>refresh(false),localize:labels,replyFromViewer(){if(viewerReply)beginReply(viewerReply)}};
 }
+

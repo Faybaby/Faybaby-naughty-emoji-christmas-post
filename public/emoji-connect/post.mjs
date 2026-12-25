@@ -4,6 +4,7 @@ import {flyEmoji} from './globe.js';
 import {helpers,pickHelper,response,helperNames,shouldSurprise} from './practice.mjs';
 import {translateMessage,safeEmojiDraft} from './wish.mjs';
 import {createMailbox} from './mailbox.mjs';
+import {postCardModel,printedCard} from './printed-card.mjs';
 const $=id=>document.getElementById(id);
 const RELAY=['localhost','127.0.0.1'].includes(location.hostname)?'':'https://emoji-post-match-relay.workspace-223531.chatgpt.site';
 let language=localStorage.getItem('emoji-post-language')||'en',animal=humanAvatars[0],token='',partner=null,phase='setup',draft=[],huge=false,pollTimer,practiceTimer,practiceJob,epoch=0,busy=false,practice=null,lastHelper='',practiceTurn=0,practiceRewarded=false,practiceContext={};
@@ -107,7 +108,25 @@ async function api(action,b={},t=token,signal){const r=await fetch(RELAY+'/api/e
 function leaveLocal(){clearTimeout(pollTimer);clearTimeout(practiceTimer);clearTimeout(practiceJob);epoch++;token='';$('safety').hidden=true;if($('safety-dialog').open)$('safety-dialog').close();practice=null;practiceTurn=0;practiceRewarded=false;practiceContext={};$('real-match').hidden=true;$('save').disabled=true;partner=null;busy=false;draft=[];selectedDraftIndex=null;huge=false;for(const letter of history)letter.cancel?.();history.length=0;letters.clear();seenEvents.clear();acks.clear();$('messages').replaceChildren();$('wish-input').value='';$('wish-feedback').textContent='';$('notice').textContent='';show('setup');renderDraft();renderHandoff();}
 async function disconnect(){const t=token;leaveLocal();if(t)try{await api('leave',{},t)}catch{}}
 function scroll(){requestAnimationFrame(()=>$('log').scrollTop=$('log').scrollHeight)}
-function showCard(m){$('reply').hidden=false;$('cardView').src='/c/#'+new URLSearchParams({post:String(m.value),lang:language,...(m.em?{em:JSON.stringify(m.em)}:{})});$('viewer').showModal()}
+function resetCardViewer(){
+ const frame=$('cardView');
+ $('viewer').querySelector('.post-print-fallback')?.remove();
+ frame.hidden=false;
+ frame.src='about:blank';
+}
+function showCard(m){
+ resetCardViewer();$('reply').hidden=false;
+ const model=postCardModel(m,language),frame=$('cardView');
+ if(model.kind==='interactive'){
+  frame.src='/c/#'+new URLSearchParams({post:String(model.id),lang:language,...(model.icons.length?{em:JSON.stringify(model.icons)}:{})});
+ }else{
+  // Old queued letters must retain their original artwork and actual emoji.
+  // The existing viewer header / Reply controls remain fully intact.
+  frame.hidden=true;
+  frame.after(printedCard(model));
+ }
+ if(!$('viewer').open)$('viewer').showModal();
+}
 $('cardView').addEventListener('load',()=>{
  const frame=$('cardView');try{
   const doc=frame.contentDocument;
@@ -119,7 +138,7 @@ $('cardView').addEventListener('load',()=>{
 });
 function sticker(m){stickerTarget=m.id;$('sticker-options').replaceChildren();for(const e of groups[0])$('sticker-options').append(button(e,async()=>{try{if(!practice)await api('sticker',{id:stickerTarget,value:e});renderSticker(m.id,e);$('stickers').close()}catch(err){status(T(err.status===429?'slowDown':'error'))}},e));$('stickers').showModal()}
 function renderSticker(id,value){const m=letters.get(id);if(!m||!m.opened)return;m.content.querySelector('.sticker')?.remove();m.content.append(el('span','sticker',value));}
-$('viewer').onclose=()=>{$('cardView').src='about:blank'};
+$('viewer').onclose=resetCardViewer;
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('cardView').contentWindow&&e.data==='emoji-post-reply')$('reply').click()});
 function renderLetter(m,mine){const p=el('article','letter'+(mine?' mine':''));const other=mine?{animal,flag:$('country').value}:partner;p.append(avatar(other?.animal||'💌',other?.flag||''));const content=el('div','content');const receipt=el('small','receipt',T('sealed'));const rec={...m,mine,opened:mine,receipt,content};letters.set(m.id,rec);history.push(rec);$('save').disabled=false;if(history.length>200){const old=history.shift();letters.delete(old.id);old.cancel?.();old.content.parentElement.remove()}
  function opened(automatic=false){rec.opened=true;const b=el(m.kind==='card'?'button':'div','bubble'+(m.huge?' huge':'')+(m.kind==='card'?' print-card':''));if(m.kind==='card'){const im=el('img');im.src=artUrl(m.value);im.alt='Christmas card';b.append(im,el('span','',T('tapCard')));if(m.em?.length)b.append(el('span','card-emoji',m.em.join(' ')));b.onclick=()=>showCard(m)}else{b.textContent=m.value.join(' ');if(!mine)b.onclick=()=>sticker(m)}content.replaceChildren(b,receipt);receipt.textContent=mine?T('sealed'):T(automatic?'autoRevealed':'opened');scroll();}
@@ -276,3 +295,4 @@ if(embedded){
  const friend=document.querySelector('#setup .friend');friend.textContent=T('backToCard');friend.onclick=event=>{event.preventDefault();returnCard()};
  window.parent.postMessage({type:'xmas-post-ready',embeddedHeader:true},location.origin)
 }
+

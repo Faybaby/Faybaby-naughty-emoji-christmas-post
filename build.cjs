@@ -410,6 +410,18 @@ assert(site.includes(unwrapAnchor));
 site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);
 fs.cpSync('public',output,{recursive:true});
 const postDir=output+'emoji-connect/';
+// Only mapped covers can use the interactive recipient engine. Keep older art
+// IDs valid for the simple printed-card fallback rather than dropping letters.
+const postCatalog=postDir+'catalog.mjs';
+const postCatalogSource=fs.readFileSync(postCatalog,'utf8');
+const postAllowed=JSON.parse(postCatalogSource.match(/export const allCards=(\[[^;]+\]);/)[1]);
+const postDefaults=JSON.parse(postCatalogSource.match(/export const cards=(\[[^;]+\]);/)[1]);
+const postViewerIds=pairs.map(p=>p.image);
+assert(postViewerIds.every(id=>postAllowed.includes(id)),'Every recipient cover must be allowed in Emoji Post');
+assert(postDefaults.every(id=>postViewerIds.includes(id)),'Every default Emoji Post cover must render interactively');
+assert(/export const viewerCards=\[[^;]+\];/.test(postCatalogSource),'Missing Emoji Post viewer list marker');
+fs.writeFileSync(postCatalog,postCatalogSource.replace(/export const viewerCards=\[[^;]+\];/,'export const viewerCards='+JSON.stringify(postViewerIds)+';'));
+
 fs.writeFileSync(postDir+'globe.js',read('emoji-globe.js')+'\nexport {flyEmoji};\n');
 const postBrand=read('index.html').match(/<header class="hero-header">\s*<strong>(<svg.*?<\/svg>)/)[1];
 fs.writeFileSync(postDir+'index.html',readFileForPost());
@@ -675,3 +687,4 @@ function addForest(dir){
 addForest(output);
 
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');
+
