@@ -363,7 +363,7 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 .post-routes .mail-entry:hover{background:#e0e9cf}
 #mail-entry-badge{position:absolute;top:-7px;right:-5px}
 #setup .privacy{margin-block:11px}
-.mailbox-mode .paper{scroll-margin:10px}
+.mailbox-mode .paper{min-width:0;scroll-margin:10px}
 .mailbox-mode .postmark{width:42px;height:42px;top:12px;font-size:21px}
 .mailbox-mode #lobby{align-items:start}
 .mailbox-mode .illustration{position:sticky;top:6vh}

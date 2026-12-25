@@ -25,6 +25,7 @@ function openCard(hash='',prefs={},analytics={}){
  function element(){
   const listeners={};
   return {
+   classList:{toggle(name,force){return !!force}},
    dataset:{},value:'',textContent:'',getContext(){return null},querySelector(){return this},
    setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
    addEventListener(k,fn){(listeners[k]??=new Set()).add(fn)},
