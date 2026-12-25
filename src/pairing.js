@@ -123,9 +123,9 @@ function writeNote(t){
 function choosePair(i){
  if(snapshot&&isStrangerMode()){
   if(i===coverCount)return;
-  const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
-  state.classic=false;pairArtwork(pairedIllustration(i),i);state.emojis=icons;
-  applyStrangerPresentation();paintDraft();return;
+  const draftEmoji=directEmoji.innerText;
+  state.classic=false;pairArtwork(pairedIllustration(i),i);
+  applyStrangerPresentation();paintDraft();directEmoji.textContent=draftEmoji;fitText(resultCard);return;
  }
  if(i===coverCount){state.classic=true;return}
  state.classic=false;

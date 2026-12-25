@@ -92,7 +92,7 @@ function mountRecipientPicker(){
 function strangerArt(data=cardData()){return Number(covers[data.coverIndex]?.match(/\/?art\/(\d+)\.webp$/)?.[1])||127}
 function applyStrangerPresentation(){
  const id=strangerArt(),g=strangerGreeting(id,activeLanguage);
- Object.assign(state,{role:'bestie',recipient:g.to,message:g.message,sender:'Emoji Post 💌',rich:null,ref:'',clue:null,flight:null,classic:false,classicColor:null,occasion:'',opening:'direct'});
+ Object.assign(state,{role:'bestie',recipient:g.to,message:state.strangerWishIcons?.length?state.strangerWishIcons.join(' '):g.message,sender:'Emoji Post 💌',rich:null,ref:'',clue:null,flight:null,classic:false,classicColor:null,occasion:'',opening:'direct'});
  applied=null;scratchMode=false;
  setDesign(pairedIllustration(state.coverIndex));refreshPhoto();
 }
@@ -101,11 +101,11 @@ function stashRecipientDraft(){
  recipientDrafts.set(recipientMode,{state:JSON.parse(JSON.stringify({...state,unwrapData:null,cameFromBuilder:false})),design,applied,scratchMode,selection,manualLayout,reviewed,handoff,strangerRef,strangerReply,strangerSent,strangerPayloadKey});
 }
 function restoreRecipientDraft(saved){
- Object.assign(state,saved.state);({applied,scratchMode,selection,manualLayout,reviewed,handoff,strangerRef,strangerReply,strangerSent,strangerPayloadKey}=saved);
+ state.strangerWishIcons=null;Object.assign(state,saved.state);({applied,scratchMode,selection,manualLayout,reviewed,handoff,strangerRef,strangerReply,strangerSent,strangerPayloadKey}=saved);
  setPostmark(state.postmark);setCoverIndex(state.coverIndex);setDesign(saved.design);refreshPhoto();fitDevice();
 }
 function resetStrangerMode(){
- recipientMode='';strangerRef='';strangerReply='';strangerSent=false;strangerPayloadKey='';recipientDrafts.clear();recipientPicker.remove();modeStack.remove();updateRecipientMode();
+ state.strangerWishIcons=null;recipientMode='';strangerRef='';strangerReply='';strangerSent=false;strangerPayloadKey='';recipientDrafts.clear();recipientPicker.remove();modeStack.remove();updateRecipientMode();
 }
 function selectRecipient(mode){
  if(snapshot||isUnboxing||!['friend','stranger'].includes(mode))return;
@@ -118,7 +118,7 @@ function selectRecipient(mode){
  if(saved)restoreRecipientDraft(saved);
  else if(isStrangerMode()){
   strangerRef=crypto.randomUUID();strangerSent=false;strangerPayloadKey='';strangerReply='';reviewed=false;handoff='';
-  state.emojis=['🎄','✨','💌'];applyStrangerPresentation();
+  state.strangerWishIcons=null;state.emojis=['🎄','✨','💌'];applyStrangerPresentation();
  }
  updateRecipientMode();renderResult();showMakerStep();if(!reviewed)beginCard();
 }
@@ -126,7 +126,7 @@ function startStrangerReply(id){
  if(snapshot)endCard(false);
  resetMaker();drawStationery();newDelivery('bestie');showScreen('result');
  recipientMode='stranger';strangerReply=id||'';strangerRef=crypto.randomUUID();
- state.emojis=['🎄','✨','💌'];applyStrangerPresentation();updateRecipientMode();renderResult();beginCard();
+ state.strangerWishIcons=null;state.emojis=['🎄','✨','💌'];applyStrangerPresentation();updateRecipientMode();renderResult();beginCard();
 }
 function openStrangerRoute(){
  if(localFile||location.pathname!=='/')return false;
@@ -140,6 +140,7 @@ function openStrangerInbox(shelf='received'){
 function strangerFrameURL(data,ref,replyId=''){
  const art=strangerArt(data),params=new URLSearchParams({mode:'stranger',art:String(art),stamp:String(data.postmark),em:JSON.stringify(data.e),ref,
   theme:document.documentElement.dataset.xmasTheme==='day'?'day':'night',lang:String(activeLanguage).slice(0,2)});
+ if(data.wish?.length)params.set('wish',JSON.stringify(data.wish));
  const color=cleanArtColor(data.artColor);if(color)params.set('color',JSON.stringify(color));
  if(replyId)params.set('reply',replyId);
  return '/emoji-connect/#'+params.toString();
@@ -152,18 +153,18 @@ async function sendStrangerCard(){
  if(postView.open||snapshot)return;
  try{await loadStrangerCatalog()}catch{showToast('Unable to load emoji. Try again.');return}
  const data=cardData();
- const key=JSON.stringify([strangerArt(data),data.postmark,data.e,cleanArtColor(data.artColor),strangerReply]);
+ const key=JSON.stringify([strangerArt(data),data.postmark,data.e,data.wish||[],cleanArtColor(data.artColor),strangerReply]);
  if(strangerSent&&strangerPayloadKey===key){openStrangerInbox(strangerReply?'received':'sent');return}
  if(strangerPayloadKey&&strangerPayloadKey!==key){strangerRef=crypto.randomUUID();strangerSent=false;}
  strangerPayloadKey=key;
- if(!data.e.length||data.e.length>MAX_CARD_EMOJI||!data.e.every(strangerCatalog.isAcceptedEmoji)||!strangerWish.validBrandRuns(data.e)){showToast(uiPhrase('Use 1 to 16 emoji'));return}
+ if(!data.e.length||data.e.length>MAX_CARD_EMOJI||!data.e.every(strangerCatalog.isAcceptedEmoji)||!strangerWish.validBrandRuns(data.e)||(data.wish&&(data.wish.length>MAX_CARD_EMOJI||!data.wish.every(strangerCatalog.isAcceptedEmoji)||!strangerWish.validBrandRuns(data.wish)))){showToast(uiPhrase('Use 1 to 16 emoji'));return}
  if(!strangerRef)strangerRef=crypto.randomUUID();
  const ref=strangerRef;
  openPostView(strangerFrameURL(data,ref,strangerReply),{type:'xmas-send-random',ref});
 }
 function refreshStrangerAfterEdit(){
  if(!isStrangerMode())return;
- const data=cardData(),key=JSON.stringify([strangerArt(data),data.postmark,data.e,cleanArtColor(data.artColor),strangerReply]);
+ const data=cardData(),key=JSON.stringify([strangerArt(data),data.postmark,data.e,data.wish||[],cleanArtColor(data.artColor),strangerReply]);
  if(strangerPayloadKey&&strangerPayloadKey!==key){strangerRef=crypto.randomUUID();strangerSent=false;strangerPayloadKey=''}updateRecipientMode();
 }
 document.addEventListener('xmas-language-change',()=>{updateRecipientMode();if(isStrangerMode()&&!snapshot){applyStrangerPresentation();renderResult()}});

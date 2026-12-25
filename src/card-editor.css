@@ -129,3 +129,7 @@ html[data-xmas-theme=day] #screen-result[data-guide-action=recipient] .maker-rec
 #editorDock #album .samples.postmarks button{flex-basis:calc((100% - var(--stamp-gaps))/var(--stamp-cols));min-width:0}
 @media(max-width:820px){#editorDock #album .samples.postmarks{--stamp-gaps:32px;--stamp-cols:5}}
 @media(max-width:480px){#editorDock #album .samples.postmarks{--stamp-gaps:24px;--stamp-cols:4}}
+
+/* In Stranger mode only the wish and emoji are writable; the name and signature stay anonymous. */
+#screen-result[data-stranger-mode].writing #result-message-display[contenteditable=true]{cursor:text;outline:none;pointer-events:auto}
+#screen-result[data-stranger-mode].writing #result-message-display[contenteditable=true]:focus{background:#cb9b3b14;border-bottom-color:#9d3024}

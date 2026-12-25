@@ -105,6 +105,7 @@ function syncDeskEmoji(){
 }
 function openDeskPanel(label){
  if(isStrangerMode()){
+  if(label==='Text')label='Emoji';
   if(!['Artwork','Stamp','Emoji'].includes(label))return;
   closeTools();
   if(label==='Emoji'){strangerTools.hidden=false;return}
@@ -151,7 +152,7 @@ desk.insertBefore(strangerTools,toolRow);
 const strangerInput=strangerTools.querySelector('input'), strangerConvert=strangerTools.querySelector('button'),strangerStatus=strangerTools.querySelector('.stranger-emoji-status'),strangerCategories=strangerTools.querySelector('.stranger-emoji-categories'),strangerGrid=strangerTools.querySelector('.stranger-emoji-grid');
 function strangerEditorWords(){
  const lang=String(activeLanguage).slice(0,2);
- return ({zh:['写任意语言，转成 Emoji 后再发送','输入文字或 Emoji…','最多 16 个 Emoji','已转换，发送前可直接编辑','部分内容无法准确转换，请核对 Emoji','更多','加载失败，重新打开编辑重试'],ja:['文章を絵文字に変換して送信','文字や絵文字を入力…','最大16個の絵文字','変換済み。送信前に編集できます','一部を正確に変換できません。ご確認ください','もっと見る','読み込み失敗。編集を開き直してください'],es:['Convierte palabras en emoji antes de enviar','Escribe palabras o emoji…','Hasta 16 emoji','Convertido. Puedes editar antes de enviar','Revisa los emoji de la conversión parcial','Más','No se pudo cargar. Vuelve a editar.']})[lang]||['Turn words into emoji before sending','Type words or emoji…','Up to 16 emoji','Converted. Edit the emoji before sending.','Some words could not be matched. Review the emoji.','More','Could not load. Reopen editing to retry.'];
+ return ({zh:['点击贺卡祝福语或下方输入框，完成时转成 Emoji','输入文字或 Emoji…','最多 16 个 Emoji','已转换，发送前可直接编辑','部分内容无法准确转换，请核对 Emoji','更多','加载失败，重新打开编辑重试'],ja:['カードに願いを書いて、完了時に絵文字に変換','文字や絵文字を入力…','最大16個の絵文字','変換済み。送信前に編集できます','一部を正確に変換できません。ご確認ください','もっと見る','読み込み失敗。編集を開き直してください'],es:['Escribe un deseo en la tarjeta; se convierte en emoji al terminar','Escribe palabras o emoji…','Hasta 16 emoji','Convertido. Puedes editar antes de enviar','Revisa los emoji de la conversión parcial','Más','No se pudo cargar. Vuelve a editar.']})[lang]||['Write a wish on the card; it becomes emoji when you tap Done','Type words or emoji…','Up to 16 emoji','Converted. Edit the emoji before sending.','Some words could not be matched. Review the emoji.','More','Could not load. Reopen editing to retry.'];
 }
 function paintStrangerTools(){
  const w=strangerEditorWords();strangerTools.querySelector('.stranger-emoji-hint').textContent=w[0];strangerInput.placeholder=w[1];
@@ -184,16 +185,32 @@ async function prepareStrangerEmojiTools(){
  strangerCategories.replaceChildren(...strangerCatalog.groupIcons.map((icon,i)=>{const b=document.createElement('button');b.type='button';b.textContent=icon;b.onclick=()=>chooseStrangerEmojiGroup(i);return b}));
  chooseStrangerEmojiGroup(0);
 }
+function translateStrangerField(raw){
+ const native=strangerCatalog.nativeEmoji(raw);
+ const translated=native?{icons:native,matched:true}:strangerWish.translateMessage(raw);
+ const icons=strangerWish.safeEmojiDraft(translated.icons.filter(strangerCatalog.isAcceptedEmoji));
+ return {...translated,icons,valid:!translated.clipped&&icons.length>0&&icons.length<=MAX_CARD_EMOJI&&strangerWish.validBrandRuns(icons)};
+}
 function convertStrangerInput(){
  if(!snapshot||!isStrangerMode()||!strangerCatalog||!strangerWish)return false;
  const cardText=directEmoji.innerText.trim();
  const raw=strangerInput.value.trim()||(!strangerCatalog.nativeEmoji(cardText)?cardText:'');
  if(!raw)return true;
- const native=strangerCatalog.nativeEmoji(raw),translated=native?{icons:native,matched:true}:strangerWish.translateMessage(raw);
- const icons=strangerWish.safeEmojiDraft(translated.icons.filter(strangerCatalog.isAcceptedEmoji));
- if(translated.clipped||!icons.length||icons.length>MAX_CARD_EMOJI){openDeskPanel('Emoji');strangerStatus.textContent=strangerEditorWords()[2];if(!strangerInput.value)strangerInput.value=raw;strangerInput.focus({preventScroll:true});return false}
- state.emojis=icons;directEmoji.textContent=icons.join(' ');strangerInput.value='';fitText(resultCard);
+ const translated=translateStrangerField(raw);
+ if(!translated.valid){openDeskPanel('Emoji');strangerStatus.textContent=strangerEditorWords()[2];if(!strangerInput.value)strangerInput.value=raw;strangerInput.focus({preventScroll:true});return false}
+ state.emojis=translated.icons;directEmoji.textContent=translated.icons.join(' ');strangerInput.value='';fitText(resultCard);
  strangerStatus.textContent=strangerEditorWords()[translated.matched?3:4];return true;
+}
+function convertStrangerWish(){
+ if(snapshot.strangerWishDraft===undefined)return true;
+ const raw=resultMessageDisplay.innerText.trim();
+ if(raw===state.message.trim())return true;
+ if(!raw){state.strangerWishIcons=null;return true}
+ const translated=translateStrangerField(raw);
+ if(!translated.valid){openDeskPanel('Emoji');strangerStatus.textContent=strangerEditorWords()[2];resultMessageDisplay.focus({preventScroll:true});return false}
+ state.strangerWishIcons=translated.icons;
+ resultMessageDisplay.textContent=translated.icons.join(' ');
+ return true;
 }
 strangerConvert.onclick=convertStrangerInput;
 strangerInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();convertStrangerInput()}});

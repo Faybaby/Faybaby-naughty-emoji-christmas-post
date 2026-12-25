@@ -10,6 +10,12 @@ add('你好吗|how are you|cómo estás|お元気ですか|잘 지내|comment ç
 add('早上好|good morning|buenos días|おはよう|좋은 아침|bonjour|guten morgen','☀️','👋');
 add('晚安|good night|buenas noches|おやすみ|잘 자|bonne nuit|gute nacht','🌙','😴');
 add('圣诞快乐|merry christmas|feliz navidad|メリークリスマス|메리 크리스마스|joyeux noël|frohe weihnachten','🎄','😊');
+add('祝你|祝您|祝愿你|祝福你|wish you|wishing you|te deseo|les deseo|あなたに願う|je te souhaite|ich wünsche dir','🙏','👉');
+add('祝愿|祝福|祝|best wishes|blessings|bendiciones|祝福|bénédictions|segen','🙏','💖');
+add('幸福|happiness|felicidad|幸せ|행복|bonheur|glück','😊','💖');
+add('平安|平安无事|peace|paz|平和|평화|paix|frieden','🕊️');
+add('万事如意|心想事成|梦想成真|dreams come true|que tus sueños se cumplan|夢が叶う','💭','✨','✅');
+add('好运|good luck|buena suerte|幸運|행운|bonne chance|viel glück','🍀');
 add('新年快乐|happy new year|feliz año nuevo|あけましておめでとう|새해 복 많이|bonne année|frohes neues jahr','🎉','🆕','😊');
 add('生日快乐|happy birthday|feliz cumpleaños|お誕生日おめでとう|생일 축하|joyeux anniversaire|alles gute zum geburtstag','🎂','🎉');
 add('谢谢|感谢|thank you|thanks|gracias|ありがとう|감사합니다|merci|danke','🙏','❤️');

@@ -8,7 +8,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  const btn=(txt,fn,cl='')=>{const e=make('button',cl,txt);e.type='button';e.onclick=fn;return e};
  const max=16;
  const allChoices=()=>[...new Set([...cards,...viewerCards])];
- let stamp=0,color=neutralColor(),feedbackTimer,retrying=false,pendingError=null,lastActionError=null;
+ let wish=[],stamp=0,color=neutralColor(),feedbackTimer,retrying=false,pendingError=null,lastActionError=null;
  let renderedListKey="",shelf="received",opening=false,version=0,art=cards[0],choices=allChoices(),icons=[],letters=[],replyId=null,viewerReply=null,safetyId=null,busy=false,timer,mode='compose',handoff=null,lockedHandoff=false,requestId=crypto.randomUUID(),knownReplies=new Set(),loaded=false,refreshing=false,listFailed=false,savedDraft=null,reviewing=false;
  function status(key){$(mode==='inbox'?'mail-inbox-status':'mail-status').textContent=T(key)}
  function show(which){$('mail-status').textContent='';$('mail-inbox-status').textContent='';mode=which;$('mail-compose').hidden=which!=='compose';$('mail-inbox').hidden=which!=='inbox';$('mail-compose-tab').setAttribute('aria-pressed',String(which==='compose'));$('mail-inbox-tab').setAttribute('aria-pressed',String(which==='inbox'));if(which==='inbox')renderList();}
@@ -128,7 +128,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  pickGroup(0);
  $('mail-preview').onclick=()=>{
   if(lockedHandoff||!convert())return;
-  openCard({value:art,em:icons,color,stamp},false,true);
+  openCard({value:art,em:icons,color,stamp,wish},false,true);
  };
  function convert(){
   const raw=$('mail-input').value.trim();if(!raw)return true;
@@ -173,22 +173,22 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  }
  function reset(){
   retrying=false;pendingError=null;replyId=null;viewerReply=null;art=cards[0];choices=allChoices();
-  stamp=0;color=neutralColor();feedback.hidden=true;row.scrollLeft=0;icons=[];handoff=null;lockedHandoff=false;
+  wish=[];stamp=0;color=neutralColor();feedback.hidden=true;row.scrollLeft=0;icons=[];handoff=null;lockedHandoff=false;
   requestId=crypto.randomUUID();$('mail-input').value='';
  }
  function draft(){
-  return {art,choices,icons:[...icons],color:[...color],stamp,requestId,handoff,lockedHandoff,retrying,pendingError,
+  return {art,choices,icons:[...icons],color:[...color],stamp,wish:[...wish],requestId,handoff,lockedHandoff,retrying,pendingError,
    input:$('mail-input').value,scroll:row.scrollLeft};
  }
  // Never pass the local conversion input or an in-progress reply to a live match.
  function handoffCard(){
-  const d=savedDraft||{art,icons,color,stamp,handoff};
-  return d.handoff?{id:d.art,em:[...d.icons],color:[...d.color],stamp:d.stamp}:null;
+  const d=savedDraft||{art,icons,color,stamp,wish,handoff};
+  return d.handoff?{id:d.art,em:[...d.icons],color:[...d.color],stamp:d.stamp,wish:[...(d.wish||[])]}:null;
  }
  function finishDraft(){
   reset();
   if(savedDraft){
-   ({art,choices,icons,color,stamp,requestId,handoff,lockedHandoff,retrying,pendingError}=savedDraft);
+   ({art,choices,icons,color,stamp,wish,requestId,handoff,lockedHandoff,retrying,pendingError}=savedDraft);
    $('mail-input').value=savedDraft.input;
   }
   labels();row.scrollLeft=savedDraft?.scroll||0;savedDraft=null;show(editorOnly?'compose':'inbox');
@@ -203,7 +203,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  async function cardOpen(letter,which){
   if(opening||busy)return;
   const incoming=which==='incoming',reply=which==='reply';
-  const present=x=>{const mayReply=incoming&&x.state==='opened';viewerReply=mayReply?x.id:null;openCard({value:reply?x.replyArt:x.art,em:reply?x.replyEmoji:x.emoji,color:reply?x.replyColor:x.color,stamp:reply?x.replyStamp:x.stamp},mayReply)};
+  const present=x=>{const mayReply=incoming&&x.state==='opened';viewerReply=mayReply?x.id:null;openCard({value:reply?x.replyArt:x.art,em:reply?x.replyEmoji:x.emoji,color:reply?x.replyColor:x.color,stamp:reply?x.replyStamp:x.stamp,wish:reply?x.replyWish:x.wish},mayReply)};
   if((incoming&&letter.state==='delivered')||(reply&&!letter.replyOpened)){
    opening=true;let opened=null;
    try{
@@ -284,7 +284,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   const stop=flyEmoji($('flight-world'),[40,-74],[32,120],'');
   try{
    const ok=await action(currentReply?'reply':'send',
-    {...(currentReply?{id:currentReply}:{request:requestId}),art,emoji:icons,color,stamp},
+    {...(currentReply?{id:currentReply}:{request:requestId}),art,emoji:icons,color,stamp,wish},
     null,null,controller.signal);
    if(!ok){
     retrying=true;sendLabel();
@@ -342,7 +342,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   const current=savedDraft?.handoff||handoff;
   if(card&&card.ref!==current){
    savedDraft=null;reset();
-   art=card.id;stamp=Number.isInteger(card.stamp)&&card.stamp>=0&&card.stamp<18?card.stamp:0;color=safeColor(card.color);choices=[...new Set([art,...allChoices()])];
+   art=card.id;wish=Array.isArray(card.wish)?card.wish.filter(isAcceptedEmoji).slice(0,16):[];stamp=Number.isInteger(card.stamp)&&card.stamp>=0&&card.stamp<18?card.stamp:0;color=safeColor(card.color);choices=[...new Set([art,...allChoices()])];
    icons=card.em.slice(0,max);handoff=card.ref;
    // Only old maker tabs can explicitly request immediate delivery.
    lockedHandoff=sendNow&&!!card.locked;

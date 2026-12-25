@@ -1571,7 +1571,7 @@ function renderResult(opening=false) {
    postmark:state.postmark,coverIndex:state.coverIndex,artColor:cleanArtColor(state.artColor),classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
    opening:state.opening||'ring',...(state.occasion?{occasion:state.occasion}:{}),foldFormat:automaticFoldFormat(message),clue:state.clue,flight:cleanFlight(state.flight),rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
-   e:[...state.emojis],m:message,
+   e:[...state.emojis],m:message,...(isStrangerMode()&&state.strangerWishIcons?.length?{wish:[...state.strangerWishIcons]}:{}),
    f:state.sender.trim()||ROLES[state.role].defaultSign,r:state.ref||''
  };
 }
@@ -3043,6 +3043,7 @@ const draftFoldNote=document.createElement('p');
  function updateDraftMessage(){
   if(!snapshot)return;
   const text=resultMessageDisplay.innerText;
+  if(isStrangerMode()){snapshot.strangerWishDraft=text;fitText(resultCard);return}
   updateDraftFold(text);updateWishEmoji(text);
  }
  resultMessageDisplay.addEventListener('input',e=>{if(!e.isComposing)updateDraftMessage()});
@@ -3085,16 +3086,18 @@ function beginCard(recipientRole=null){
  lift();
 }
 function paintDraft(values=[state.recipient||ROLES[state.role].toLabel.replace('To:', 'To'),state.message,state.sender]){
- paintRich(editable,state.rich,values,true);updateDraftFold(values[1]);
+ if(snapshot&&isStrangerMode()&&snapshot.strangerWishDraft!==undefined)values=[values[0],snapshot.strangerWishDraft,values[2]];
+ paintRich(editable,state.rich,values,true);
+ if(isStrangerMode())draftFoldNote.hidden=true;else updateDraftFold(values[1]);
  recipient.value=state.recipient||'';
  directEmoji.textContent=state.emojis.join(' ');
- for(const el of editable)el.contentEditable=isStrangerMode()?'false':'true';
+ for(const el of editable)el.contentEditable=isStrangerMode()&&el!==resultMessageDisplay?'false':'true';
  directEmoji.contentEditable='true';
  fitText(resultCard);
 }
 function syncDraft(){
   if(isStrangerMode()){
-   if(!convertStrangerInput())return false;
+   if(!convertStrangerInput()||!convertStrangerWish())return false;
    const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
    if(!strangerCatalog||!strangerWish||!icons.length||icons.length>MAX_CARD_EMOJI||!icons.every(strangerCatalog.isAcceptedEmoji)||!strangerWish.validBrandRuns(icons)){
     openDeskPanel('Emoji');strangerStatus.textContent=uiPhrase('Use 1 to 16 emoji');strangerInput.focus({preventScroll:true});return false
@@ -4175,6 +4178,7 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
             const g=strangerGreeting(Number(image),postParams.get('lang')||document.documentElement.lang.slice(0,2));message=g.message;to=g.to;
           }
         }catch{}
+        try{const wish=JSON.parse(postParams.get('wish')||'null');if(Array.isArray(wish)&&wish.length&&wish.length<=MAX_CARD_EMOJI&&wish.every(x=>typeof x==='string'&&x.length<=90&&/^[\p{Emoji}\p{Emoji_Component}\p{M}\u200d\uFE0F]+$/u.test(x)))message=wish.join(' ')}catch{}
         const isPreview=postParams.get('preview')==='1';
         if(window.parent!==window)btnRoastBack.addEventListener('click',e=>{
           e.stopImmediatePropagation();if(!isPreview)window.parent.postMessage('emoji-post-reply',location.origin);

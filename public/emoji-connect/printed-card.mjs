@@ -9,8 +9,9 @@ const copy={
 export function postCardModel(message,language){
  const id=Number(message?.value),valid=Number.isInteger(id)&&allCards.includes(id);
  const icons=Array.isArray(message?.em)?message.em.filter(x=>typeof x==='string'&&isAcceptedEmoji(x)).slice(0,48):[];
+ const wish=Array.isArray(message?.wish)?message.wish.filter(x=>typeof x==='string'&&isAcceptedEmoji(x)).slice(0,16):[];
  const text=copy[String(language||'en').slice(0,2)]||copy.en;
- return {id,kind:valid&&viewerCards.includes(id)?'interactive':valid?'print':'missing',src:valid?artUrl(id):null,icons,text,color:safeColor(message?.color),stamp:Number.isInteger(message?.stamp)&&message.stamp>=0&&message.stamp<18?message.stamp:0};
+ return {id,kind:valid&&viewerCards.includes(id)?'interactive':valid?'print':'missing',src:valid?artUrl(id):null,icons,wish,text,color:safeColor(message?.color),stamp:Number.isInteger(message?.stamp)&&message.stamp>=0&&message.stamp<18?message.stamp:0};
 }
 export function printedCard(model,doc=document){
  const make=(tag,cl,txt)=>{const e=doc.createElement(tag);if(cl)e.className=cl;if(txt)e.textContent=txt;return e};
@@ -24,6 +25,6 @@ export function printedCard(model,doc=document){
  }
  paper.append(missing);
  if(model.icons.length)paper.append(make('p','post-print-emoji',model.icons.join(' ')));
- paper.append(make('p','post-print-wish',model.text.wish),make('small','post-print-sig','— Emoji Post 💌'));
+ paper.append(make('p','post-print-wish',model.wish.length?model.wish.join(' '):model.text.wish),make('small','post-print-sig','— Emoji Post 💌'));
  article.append(paper);return article;
 }
