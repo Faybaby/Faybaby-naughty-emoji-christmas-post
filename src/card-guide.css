@@ -310,8 +310,26 @@ html[data-stranger-preview] #screen-unwrap .recipient-actions{display:none!impor
 #stranger-editor .stranger-selected{gap:7px;min-height:42px;align-items:center}
 #stranger-editor .stranger-selected button{position:relative;font-size:21px;min-width:39px;min-height:36px;border-radius:10px}
 #stranger-editor .stranger-selected button:after{content:'×';position:absolute;top:-2px;right:-3px;width:15px;height:15px;border-radius:50%;background:#a6352b;color:white;font:650 13px/14px system-ui}
-#stranger-editor .stranger-categories{border-block:1px solid #b89e6550;padding-block:5px}
-#stranger-editor .stranger-categories button[aria-pressed=true]{background:#f6ddaa;box-shadow:inset 0 -2px 0 #b48a4c}
+/* A quiet category rail, distinct from the full-size selectable emoji grid. */
+#stranger-editor .stranger-categories{
+ background:#0a2b233b;border:0;border-radius:9px;
+ padding:3px;gap:3px;margin:0 0 6px;
+}
+#stranger-editor .stranger-categories button{
+ flex:0 0 40px;min-width:40px;min-height:40px;position:relative;
+ display:grid;place-items:center;font-size:18px;filter:saturate(.7);opacity:.78;
+}
+#stranger-editor .stranger-categories button[aria-pressed=true]{
+ background:#f3e3bc19;box-shadow:none;filter:none;opacity:1
+}
+#stranger-editor .stranger-categories button[aria-pressed=true]::after{
+ content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+ width:15px;height:2px;background:#e6bc79;border-radius:2px;pointer-events:none
+}
+html[data-xmas-theme=day] #stranger-editor .stranger-categories{background:#b2a58a26}
+html[data-xmas-theme=day] #stranger-editor .stranger-categories button[aria-pressed=true]{background:#89794b1a}
+html[data-xmas-theme=day] #stranger-editor .stranger-categories button[aria-pressed=true]::after{background:#92632e}
+#stranger-editor .stranger-picker{margin-top:7px}
 #stranger-editor .stranger-actions{grid-template-columns:1fr 1.5fr}
 #stranger-editor .stranger-actions button{border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px}
 #stranger-editor .stranger-actions svg{width:18px;height:18px;flex:none}
