@@ -510,3 +510,20 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 
 .mail-locked #mail-preview{display:none}
 .mail-locked .mail-actions{grid-template-columns:1fr}
+
+/* Same editor, embedded in the actual writing desk without duplicated app chrome. */
+html:has(body.post-result-editor),body.post-result-editor{background:transparent!important;min-height:0}
+.post-result-editor header,.post-result-editor .illustration,.post-result-editor .paper>small,.post-result-editor .postmark,.post-result-editor .mail-top,.post-result-editor .mail-intro,.post-result-editor .mail-tabs,.post-result-editor .mail-fine{display:none!important}
+.post-result-editor #lobby{display:block;padding:0;width:100%;max-width:none;min-height:0;margin:0}
+.post-result-editor .paper{padding:18px 16px;border-width:5px;border-radius:14px;box-shadow:none}
+.post-result-editor #mail-compose{min-width:0}
+.post-result-editor:not([data-mail-review]) .mail-actions{display:none!important}
+.post-result-editor[data-mail-review] :is(#mail-art,.mail-editor,#mail-art-count){display:none!important}
+.post-result-editor[data-mail-review] #mail-print{cursor:default;touch-action:auto}
+.post-result-editor[data-mail-review] .mail-preview{grid-template-columns:40% minmax(0,1fr);padding:16px;min-height:200px}
+.post-result-editor[data-mail-review] #mail-tokens .mail-token{opacity:1;pointer-events:none}
+.post-result-editor[data-mail-review] #mail-tokens .mail-token::after{display:none}
+.post-result-editor[data-mail-review] .mail-actions{margin-top:20px}
+.mailbox-inbox-only #mailbox .mail-tabs,.mailbox-inbox-only #mail-compose{display:none!important}
+.mailbox-inbox-only .mail-top #mail-badge{position:static;margin-left:auto;flex:none}
+@media(max-width:480px){.post-result-editor .paper{padding:14px 11px}.post-result-editor[data-mail-review] .mail-preview{min-height:160px;padding:12px}}

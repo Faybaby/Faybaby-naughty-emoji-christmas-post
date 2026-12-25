@@ -3,13 +3,13 @@ import {viewerCards,cards,artUrl,nativeEmoji,isAcceptedEmoji,groups,groupIcons} 
 import {translateMessage,safeEmojiDraft} from './wish.mjs';
 import {neutralColor,safeColor,dragColor,installColorFilter} from './card-color.mjs';
 
-export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedded=false}){
+export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedded=false,editorOnly=false,inboxOnly=false,onReplyNavigate=()=>{},onEditorSent=()=>{},onEditorCancel=()=>{}}){
  const $=id=>document.getElementById(id), make=(tag,cl='',txt='')=>{const e=document.createElement(tag);e.className=cl;if(txt)e.textContent=txt;return e};
  const btn=(txt,fn,cl='')=>{const e=make('button',cl,txt);e.type='button';e.onclick=fn;return e};
  const max=16;
  const allChoices=()=>[...new Set([...cards,...viewerCards])];
  let color=neutralColor(),feedbackTimer,retrying=false,pendingError=null,lastActionError=null;
- let version=0,art=cards[0],choices=allChoices(),icons=[],letters=[],replyId=null,viewerReply=null,safetyId=null,busy=false,timer,mode='compose',handoff=null,lockedHandoff=false,requestId=crypto.randomUUID(),knownReplies=new Set(),loaded=false,refreshing=false,listFailed=false,savedDraft=null;
+ let version=0,art=cards[0],choices=allChoices(),icons=[],letters=[],replyId=null,viewerReply=null,safetyId=null,busy=false,timer,mode='compose',handoff=null,lockedHandoff=false,requestId=crypto.randomUUID(),knownReplies=new Set(),loaded=false,refreshing=false,listFailed=false,savedDraft=null,reviewing=false;
  function status(key){$('mail-status').textContent=T(key)}
  function show(which){$('mail-status').textContent='';mode=which;$('mail-compose').hidden=which!=='compose';$('mail-inbox').hidden=which!=='inbox';$('mail-compose-tab').setAttribute('aria-pressed',String(which==='compose'));$('mail-inbox-tab').setAttribute('aria-pressed',String(which==='inbox'));if(which==='inbox')renderList();}
  function sendLabel(){
@@ -18,7 +18,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  }
  function labels(){
   $('mail-compose').classList.toggle('mail-locked',lockedHandoff);
-  document.querySelector('.mail-tabs').hidden=lockedHandoff&&!retrying;
+  document.querySelector('.mail-tabs').hidden=editorOnly||inboxOnly||lockedHandoff&&!retrying;
   $('mail-back').hidden=lockedHandoff&&embedded&&!retrying;
   $('mail-art').hidden=lockedHandoff;
   $('mail-art-count').hidden=lockedHandoff;
@@ -28,7 +28,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   $('mail-print').setAttribute('aria-label',T(lockedHandoff?'mailDesign':'mailColorGesture'));
   $('mail-print').title=lockedHandoff?'':T('mailColorGesture');
   document.querySelector('.mail-editor').hidden=lockedHandoff;
-  $('mail-compose-heading').textContent=T(lockedHandoff?'yourCard':replyId?'mailReplyChoose':'mailChoose');
+  $('mail-compose-heading').textContent=T(lockedHandoff||reviewing?'yourCard':replyId?'mailReplyChoose':'mailChoose');
   $('mail-groups').setAttribute('aria-label',T('mailGroups'));
   $('mail-groups').children[0]?.setAttribute('aria-label',T('mailQuick'));
   const more=$('mail-quick').querySelector('.picker-more');if(more)more.textContent=T('moreEmoji');
@@ -86,11 +86,11 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   feedback.textContent=axis==='x'?T('mailColorTone')+' '+(color[1]>0?'+':'')+color[1]:axis==='y'?T('mailColorSat')+' '+color[0]+'%':T('mailColorReset');
   feedback.hidden=false;clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>feedback.hidden=true,1000);
  }
- print.addEventListener('pointerdown',e=>{if(lockedHandoff||!e.isPrimary||e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:[...color],axis:null};print.setPointerCapture(e.pointerId)});
+ print.addEventListener('pointerdown',e=>{if(reviewing||lockedHandoff||!e.isPrimary||e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:[...color],axis:null};print.setPointerCapture(e.pointerId)});
  print.addEventListener('pointermove',e=>{if(gesture?.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(!gesture.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;gesture.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'}setColor(dragColor(gesture.start,dx,dy,gesture.axis),gesture.axis)});
  const endColor=e=>{if(gesture?.id!==e.pointerId)return;if(e.type==='pointerup'&&!gesture.axis){const now=performance.now();if(now-lastTap<320){setColor(neutralColor());lastTap=0}else lastTap=now}gesture=null};
  print.addEventListener('pointerup',endColor);print.addEventListener('pointercancel',endColor);print.addEventListener('lostpointercapture',endColor);
- print.addEventListener('keydown',e=>{if(lockedHandoff)return;const keys={ArrowUp:[0,-8,'y'],ArrowDown:[0,8,'y'],ArrowLeft:[-8,0,'x'],ArrowRight:[8,0,'x']};if(e.key==='Home'){e.preventDefault();setColor(neutralColor())}else if(keys[e.key]){e.preventDefault();setColor(dragColor(color,...keys[e.key]),keys[e.key][2])}});
+ print.addEventListener('keydown',e=>{if(reviewing||lockedHandoff)return;const keys={ArrowUp:[0,-8,'y'],ArrowDown:[0,8,'y'],ArrowLeft:[-8,0,'x'],ArrowRight:[8,0,'x']};if(e.key==='Home'){e.preventDefault();setColor(neutralColor())}else if(keys[e.key]){e.preventDefault();setColor(dragColor(color,...keys[e.key]),keys[e.key][2])}});
  function renderIcons(){
   const box=$('mail-tokens');box.replaceChildren();
   icons.forEach((icon,i)=>{const b=btn(icon,()=>{icons.splice(i,1);edited();renderIcons()},'mail-token');b.setAttribute('aria-label',T('mailRemoveEmoji')+' '+icon);b.disabled=lockedHandoff;box.append(b)});
@@ -191,9 +191,10 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
    ({art,choices,icons,color,requestId,handoff,lockedHandoff,retrying,pendingError}=savedDraft);
    $('mail-input').value=savedDraft.input;
   }
-  labels();row.scrollLeft=savedDraft?.scroll||0;savedDraft=null;show('inbox');
+  labels();row.scrollLeft=savedDraft?.scroll||0;savedDraft=null;show(editorOnly?'compose':'inbox');
  }
  function beginReply(id){
+  if(inboxOnly){onReplyNavigate(id);return}
   if(replyId!==id){if(!replyId)savedDraft=draft();reset();replyId=id}
   labels();show('compose');$('mail-compose-heading').scrollIntoView({block:'nearest'})
  }
@@ -231,9 +232,9 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
  let sending=false;
  flight.oncancel=e=>e.preventDefault();
  async function send(){
-  if(busy||sending)return;
+  if(busy||sending||inboxOnly&&!lockedHandoff||editorOnly&&!reviewing)return;
   if($('mail-input').value.trim()){convert();return}
-  const currentReply=replyId,wasHandoff=handoff;let refreshAfterFailure=false;
+  const currentReply=replyId,wasHandoff=handoff;let refreshAfterFailure=false,completed=false;
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),15000);
   sending=true;
@@ -256,7 +257,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
     }
     return;
    }
-   if(wasHandoff)onHandoffSent();
+   completed=true;if(wasHandoff)onHandoffSent();
    finishDraft();$('mail-status').textContent='';
    if(!reduced)await pause(Math.max(0,1250-(performance.now()-start)));
    flight.classList.add('sent');
@@ -268,12 +269,13 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
    const target=mode==='inbox'?$('mail-inbox-tab'):$('mail-status');
    target.scrollIntoView({block:'nearest'});
    if(mode==='inbox')target.focus({preventScroll:true});
+   if(completed&&editorOnly){setReview(false);onEditorSent()}
   }
  }
  $('mail-send').onclick=send;$('mail-pending-retry').onclick=send;
- $('mail-compose-tab').onclick=()=>{show('compose')};
+ $('mail-compose-tab').onclick=()=>{if(!inboxOnly)show('compose')};
  $('mail-inbox-tab').onclick=()=>{show('inbox');refresh()};
- $('mail-cancel-reply').onclick=finishDraft;
+ $('mail-cancel-reply').onclick=()=>{finishDraft();if(editorOnly){setReview(false);onEditorCancel()}};
  $('mail-claim').onclick=()=>action('claim',{},null,r=>status(r.found?'mailFound':'mailNone'));
  $('mail-refresh').onclick=()=>refresh();
  async function safety(kind){
@@ -282,7 +284,15 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   if(ok)$('mail-safety').close();else $('mail-safety-status').textContent=T('safetyFailed');
  }
  $('mail-block').onclick=()=>safety('block');$('mail-report').onclick=()=>safety('report');
- function start(card,{sendNow=false,inbox=false}={}){
+ function setReview(value){
+  if(!editorOnly||busy||sending)return false;
+  if(value&&!convert())return false;
+  reviewing=!!value;document.body.toggleAttribute('data-mail-review',reviewing);
+  $('mail-compose-heading').textContent=T(reviewing?'yourCard':replyId?'mailReplyChoose':'mailChoose');
+  $('mail-tokens').querySelectorAll('button').forEach(b=>b.disabled=reviewing);
+  $('mail-print').tabIndex=reviewing?-1:0;return true;
+ }
+ function start(card,{sendNow=false,inbox=false,reply=''}={}){
   clearInterval(timer);
   const current=savedDraft?.handoff||handoff;
   if(card&&card.ref!==current){
@@ -296,12 +306,15 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
    // The attached letter was removed or delivered during a live match.
    if(replyId)savedDraft=null;else reset();
   }
+  if(editorOnly&&/^[a-f0-9-]{36}$/.test(reply))replyId=reply;
   labels();
-  if(card)show('compose');
+  if(editorOnly)show('compose');
+  else if(inboxOnly&&!sendNow)show('inbox');
+  else if(card)show('compose');
   else show(inbox||letters.some(unread)?'inbox':mode);
-  timer=setInterval(()=>{if(active()&&!document.hidden)refresh()},15000);
+  if(!editorOnly)timer=setInterval(()=>{if(active()&&!document.hidden)refresh()},15000);
   if(sendNow&&lockedHandoff)return send();
-  return refresh();
+  return editorOnly?refresh(false,true,false):refresh();
  }
- return {start,handoffCard,stop(){clearInterval(timer)},refresh,refreshBadge:({collect=false}={})=>refresh(false,true,collect),localize:labels,replyFromViewer(){if(viewerReply)beginReply(viewerReply)}};
+ return {start,setReview,handoffCard,stop(){clearInterval(timer)},refresh,refreshBadge:({collect=false}={})=>refresh(false,true,collect),localize:labels,replyFromViewer(){if(viewerReply)beginReply(viewerReply)}};
 }

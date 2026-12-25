@@ -251,3 +251,26 @@ html body #screen-result:not(.writing)[data-guide-action=share] .editRow>.send-p
 /* The mailbox supplies the preview header and close button. */
 html[data-stranger-preview] #screen-unwrap>#recipient-actions{display:none!important}
 html[data-stranger-preview] #screen-unwrap.recipient-redesign:not(.locked,.hidden){padding-bottom:max(16px,env(safe-area-inset-bottom))}
+
+/* Recipient switch belongs to the writing desk, not the sharing sheet. */
+#screen-result .stranger-mode-switch{display:none}
+#screen-result.writing:not([data-stranger-review]) .stranger-mode-switch:not([hidden]){
+ display:flex;align-self:center;gap:4px;width:min(320px,94%);padding:4px;box-sizing:border-box;
+ border:1px solid #e3be802c;border-radius:12px;background:#e6c59012;margin:0 auto 12px
+}
+#screen-result .stranger-mode-switch button{flex:1;min-height:40px;min-width:0;padding:6px 8px;border:0;border-radius:8px;background:none;color:#e4d6b8;font:650 13px/1.25 system-ui}
+#screen-result .stranger-mode-switch [aria-pressed=true]{background:#e6c78a;color:#17382e;box-shadow:0 2px 5px #0002}
+html[data-xmas-theme=day] #screen-result .stranger-mode-switch{border-color:#e3be8044;background:#e6c59014}
+html[data-xmas-theme=day] #screen-result .stranger-mode-switch button{color:#f1dfbd}
+html[data-xmas-theme=day] #screen-result .stranger-mode-switch [aria-pressed=true]{background:#e6c78a;color:#17382e}
+#screen-result[data-stranger-mode] .card-result-stage-content{max-width:650px!important;justify-content:flex-start;padding:0 10px 10px;flex:1;min-height:0}
+#screen-result[data-stranger-mode] .card-result-stage-content>:not(.stranger-mode-switch,#stranger-editor){display:none!important}
+#screen-result[data-stranger-mode] .result-viewport>.box-drafts,#screen-result[data-stranger-mode]>.editRow{display:none!important}
+#screen-result[data-stranger-mode] .result-viewport{display:flex!important;overflow:auto}
+#stranger-editor{width:100%;min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+#stranger-editor[hidden]{display:none!important}
+#stranger-editor .stranger-inbox-link{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;min-height:34px;border:0;background:none;color:#edd2a0;font:650 12px system-ui;padding:3px 8px}
+html[data-xmas-theme=day] #stranger-editor .stranger-inbox-link{color:#edd2a0}
+#stranger-editor iframe{display:block;flex:1 0 auto;width:100%;height:clamp(350px,calc(100dvh - 184px),900px);border:0;border-radius:14px;background:transparent}
+#stranger-editor iframe[hidden]{display:none}
+#screen-result[data-stranger-review] #stranger-editor iframe{height:clamp(350px,calc(100dvh - 108px),780px)}

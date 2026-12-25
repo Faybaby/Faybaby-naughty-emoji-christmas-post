@@ -32,12 +32,21 @@ try{
  const id=Number(handoffParams.get('art')),ref=handoffParams.get('ref'),em=safeEmojiDraft(JSON.parse(handoffParams.get('em')||'[]').filter(isAcceptedEmoji));
  if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16),color:safeColor(JSON.parse(handoffParams.get('color')||'null')),locked:handoffParams.get('mode')==='stranger'};
 }catch{}
-const embedded=window.parent!==window&&!!pendingCard;
+const modeParam=handoffParams.get('mode');
+const resultEditor=modeParam==='result'&&window.parent!==window&&!!pendingCard;
+const embeddedInbox=modeParam==='inbox'&&window.parent!==window;
+const embedded=window.parent!==window&&(!!pendingCard||embeddedInbox);
+const inboxOnly=!resultEditor&&!(embedded&&pendingCard&&['compose','stranger'].includes(modeParam));
+const editorRef=resultEditor?pendingCard.ref:null;
+let editorActive=true;
+const editorReply=resultEditor&&/^[a-f0-9-]{36}$/.test(handoffParams.get('reply')||'')?handoffParams.get('reply'):'';
+if(resultEditor)document.body.classList.add('post-result-editor');
+if(inboxOnly)document.body.classList.add('mailbox-inbox-only');
 if(embedded){
  document.body.classList.add('post-embedded');
  const lang=handoffParams.get('lang');if(['en','zh','ja','es'].includes(lang))language=lang;
 }
-if(pendingCard)historyReplace();
+if(pendingCard&&!resultEditor)historyReplace();
 function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search)}
 function renderHandoff(){
  const preview=$('handoff-card');preview.hidden=!pendingCard;
@@ -63,7 +72,7 @@ function characterName(key){return helperNames[language]?.[key]||helperNames.en[
 function roleName(a){const role=helpers.find(h=>h.animal===a);return role?characterName(role.key):T('stranger')}
 function updateSelected(){const role=helpers.find(h=>h.animal===animal);$('selected-character').textContent=role?T('selectedRole')+' '+characterName(role.key):'';for(const b of $('animals').children)b.setAttribute('aria-label',b.textContent+' '+roleName(b.textContent));}
 function updatePartner(){if(!partner)return;const title=practice?characterName(practice.key):T('stranger');const text=el('span','match-label');text.append(el('strong','',title));text.append(el('small','practice-badge',practice?T('autoLabel'):T('humanLabel')));$('match').replaceChildren(avatar(partner.animal,partner.flag),text);$('real-match').hidden=!practice;$('safety').hidden=!!practice||!token;$('room-tip').textContent=practice?(practice.key==='santa'?T('santaOpening'):T('practiceTip')):T('tip')}
-function localize(){if(embedded){const brand=document.querySelector('header .brand');brand.textContent='← '+T('backToCard');brand.setAttribute('aria-label',T('backToCard'))}$('language-code').textContent=({en:'EN',zh:'中',ja:'日',es:'ES'})[language]||'EN';$('language-options').querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.lang===language)));document.documentElement.lang=language==='zh'?'zh-CN':language;document.querySelectorAll('[data-text]').forEach(e=>e.textContent=T(e.dataset.text));if(embedded)document.querySelector('#setup .friend').textContent=T('backToCard');updateCountry();$('wish-input').placeholder=T('typeMessage');$('wish-input').setAttribute('aria-label',T('typeMessage'));updateSelected();updatePartner();localizeSafety();renderDraft();renderHandoff();mail.localize();updateOnlineLabel()}
+function localize(){if(embedded){const brand=document.querySelector('header .brand');brand.textContent='← '+T('backToCard');brand.setAttribute('aria-label',T('backToCard'))}$('language-code').textContent=({en:'EN',zh:'中',ja:'日',es:'ES'})[language]||'EN';$('language-options').querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.lang===language)));document.documentElement.lang=language==='zh'?'zh-CN':language;document.querySelectorAll('[data-text]').forEach(e=>e.textContent=T(e.dataset.text));if(embedded)document.querySelector('#setup .friend').textContent=T('backToCard');updateCountry();$('wish-input').placeholder=T('typeMessage');$('wish-input').setAttribute('aria-label',T('typeMessage'));updateSelected();updatePartner();localizeSafety();renderDraft();renderHandoff();mail.localize();if(inboxOnly){document.querySelector('.mail-intro').textContent=T('mailInboxIntro');}updateOnlineLabel()}
 function show(state){phase=state;$('mailbox').hidden=state!=='mailbox';document.body.classList.toggle('mailbox-mode',state==='mailbox');if(state!=='mailbox')mail.stop();$('setup').hidden=state!=='setup';$('waiting').hidden=state!=='waiting';$('lobby').hidden=state==='room';$('room').hidden=state!=='room';document.body.classList.toggle('chatting',state==='room')}
 function renderDraft(){
  const tray=$('draft'),x=tray.scrollLeft;
@@ -282,9 +291,14 @@ window.addEventListener('pagehide',()=>{if(token)fetch(RELAY+'/api/emoji/leave',
 let onlineCount=null;
 function updateOnlineLabel(){const box=$('post-online');box.hidden=onlineCount===null;if(onlineCount!==null)$('online-count').textContent=T('onlineNow').replace('{n}',String(onlineCount))}
 async function presence(){if(document.hidden)return;try{const r=await api('presence',{device:safetyDevice});onlineCount=Number.isFinite(r.online)?r.online:null}catch{onlineCount=null}updateOnlineLabel()}
-const mail=createMailbox({embedded,api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox',openCard:showCard,onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
+function goReply(id){
+ if(!/^[a-f0-9-]{36}$/.test(id||''))return;
+ if(embeddedInbox)window.parent.postMessage({type:'xmas-reply-result',id},location.origin);
+ else location.href='/#'+new URLSearchParams({'stranger-reply':id}).toString();
+}
+const mail=createMailbox({embedded,editorOnly:resultEditor,inboxOnly,onReplyNavigate:goReply,onEditorSent:()=>{if(resultEditor)window.parent.postMessage({type:'xmas-editor-sent',ref:editorRef},location.origin)},onEditorCancel:()=>{if(resultEditor)window.parent.postMessage({type:'xmas-editor-sent',ref:editorRef},location.origin)},api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox'&&(!resultEditor||editorActive),openCard:showCard,onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
 function openMailbox(){
- show('mailbox');mail.start(pendingCard);
+ show('mailbox');mail.start(inboxOnly?null:pendingCard,{inbox:inboxOnly,reply:editorReply});
  $('mail-back').focus({preventScroll:true});
 }
 $('mail-entry').onclick=()=>{
@@ -297,11 +311,30 @@ $('mail-back').onclick=()=>{
 };
 // One quiet lobby check per heartbeat. The relay only collects a letter for
 // a browser that has already sent one; new visitors aren't silently enrolled.
-function refreshLobby(){if(!document.hidden){presence();if(phase==='setup')mail.refreshBadge({collect:!pendingCard})}}
-setInterval(refreshLobby,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshLobby();if(phase==='mailbox')mail.refresh()}});
+function refreshLobby(){if(!document.hidden&&!resultEditor&&!embeddedInbox){presence();if(phase==='setup')mail.refreshBadge({collect:!pendingCard})}}
+setInterval(refreshLobby,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshLobby();if(phase==='mailbox'&&!resultEditor)mail.refresh()}});
 $('save').disabled=true;localize();picker(0);renderDraft();flyEmoji($('world'),[40.71,-74.01],[35.68,139.69],'💌',true);
 
-if(pendingCard&&handoffParams.get('mode')==='compose')openMailbox();
+if(resultEditor||embeddedInbox||pendingCard&&modeParam==='compose'&&embedded)openMailbox();
+if(resultEditor){
+ window.addEventListener('message',event=>{
+  if(event.source!==window.parent||event.origin!==location.origin)return;
+  const data=event.data;
+  if(data?.type==='xmas-editor-review'&&data.ref===editorRef){
+   if(mail.setReview(data.review))window.parent.postMessage({type:'xmas-editor-reviewed',ref:editorRef,review:!!data.review},location.origin);
+  }else if(data?.type==='xmas-editor-active'){
+   editorActive=data.active===true;
+   if(['en','zh','ja','es'].includes(data.lang)&&language!==data.lang){language=data.lang;localize()}
+   if(['day','night'].includes(data.theme)){document.documentElement.dataset.xmasTheme=data.theme;paintTheme()}
+  }
+ });
+ window.parent.postMessage({type:'xmas-editor-ready',ref:editorRef},location.origin);
+}
+if(inboxOnly){
+ const heading=document.querySelector('.mail-top h2');
+ heading.after($('mail-badge'));
+ $('mail-compose').hidden=true;
+}
 refreshLobby();
 
 // A handoff URL by itself never sends anything. The authenticated same-origin

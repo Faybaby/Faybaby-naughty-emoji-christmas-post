@@ -1390,6 +1390,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
+ if(name!=='result'&&isStrangerMode())switchStrangerMode(false);
  if(name==='hero')boxSession?.leave();
  document.body.classList.toggle('card-result-stage',name==='result');
  document.body.classList.toggle('card-recipient-stage',name==='unwrap');
@@ -3118,8 +3119,8 @@ function endCard(save){
  resultViewport.scrollTop=0;
  return true
 }
-document.body.append(cropBox);btnResultCustomize.onclick=()=>snapshot?endCard(true):beginCard();
-cancel.onclick=()=>{const fromHero=snapshot?.fromHero;if(endCard(false)&&fromHero)showScreen('hero')};
+document.body.append(cropBox);btnResultCustomize.onclick=()=>isStrangerMode()?strangerDone():snapshot?endCard(true):beginCard();
+cancel.onclick=()=>{if(isStrangerMode()){switchStrangerMode(false);return}const fromHero=snapshot?.fromHero;if(endCard(false)&&fromHero)showScreen('hero')};
 
       btnResultPreview.addEventListener('click',event=>previewCard('result',event));
 
@@ -4179,6 +4180,7 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
       }
 
       showScreen('hero');
+      if(openStrangerRoute())return;
       if(!localFile&&location.pathname==='/'&&new URLSearchParams(location.search).get('flight')==='1'){
         location.replace('/emoji-connect/');
       }

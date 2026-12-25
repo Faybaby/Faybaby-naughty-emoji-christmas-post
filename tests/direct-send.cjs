@@ -15,32 +15,31 @@ function gate(type){
 }
 let [card,opts]=gate('xmas-send-random');assert.equal(card.ref,ref);assert(opts.sendNow);
 [card,opts]=gate('xmas-show-mailbox');assert.equal(card,null);assert(opts.inbox);
-// The current maker must open the shared editor. Old tabs still get the
-// origin/ref-checked, one-shot compatibility path tested above.
-assert.doesNotMatch(maker,/stranger-mode-switch|stranger-editor|switchStrangerMode|xmas-send-random/);
-let opened;
-const link={lastElementChild:{},setAttribute(){}};
+// One editor mounted in the writing desk; the old share-sheet entry is absent.
+assert(maker.includes("strangerModes.className='stranger-mode-switch'"));
+assert.doesNotMatch(maker,/const strangerLink=document.createElement/);
 const fields={coverIndex:0,artColor:[125,-30],m:'private message',to:'private recipient',f:'private signature',e:['🏠'],photo:'private photo'};
-const share=maker.slice(maker.indexOf("const strangerLink=document.createElement("),maker.indexOf("openingRow.before(strangerLink);"));
-vm.runInNewContext(share,{
- document:{createElement:()=>link,documentElement:{dataset:{xmasTheme:'day'}}},
- quizLabel(){},videoJob:false,pictureData:fields,covers:['/art/131.webp'],crypto,URLSearchParams,
- activeLanguage:'zh-CN',cleanArtColor:c=>c,openPostView:path=>{opened=new URL(path,'https://test.example')}
+const share=maker.slice(maker.indexOf("function strangerFrameURL("),maker.indexOf("const currentFrame="));
+const createURL=vm.runInNewContext(share+';strangerFrameURL',{
+ document:{documentElement:{dataset:{xmasTheme:'day'}}},covers:['/art/131.webp'],URLSearchParams,
+ activeLanguage:'zh-CN',cleanArtColor:c=>c
 });
-link.onclick();
+const opened=new URL(createURL(fields,ref),'https://test.example');
 assert.equal(opened.pathname,'/emoji-connect/');
 const params=new URLSearchParams(opened.hash.slice(1));
-assert.deepEqual(Object.fromEntries(params),{art:'131',color:'[125,-30]',mode:'compose',em:'["🎄","✨","💌"]',ref:params.get('ref'),theme:'day',lang:'zh'});
-assert.match(params.get('ref'),/^[a-f0-9-]{36}$/);
+assert.deepEqual(Object.fromEntries(params),{art:'131',color:'[125,-30]',mode:'result',em:'["🎄","✨","💌"]',ref,theme:'day',lang:'zh'});
+assert(!opened.href.includes('private'));
+const replyURL=new URL(createURL(fields,ref,'00000000-0000-4000-8000-000000000222'),'https://test.example');
+assert.equal(new URLSearchParams(replyURL.hash.slice(1)).get('reply'),'00000000-0000-4000-8000-000000000222');
 class N{
  constructor(){this.children=[];this.dataset={};this.classList={toggle(){},add(){},remove(){}};this.style={};this.value='';this.textContent='';this.hidden=false;this.scrollLeft=0;}
- append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}querySelector(){return null}
+ append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}querySelector(){return null}querySelectorAll(){return this.children}toggleAttribute(){}
  setAttribute(){} addEventListener(){} focus(){} scrollIntoView(){} showModal(){this.open=true}close(){this.open=false}
 }
 async function testMailbox(){
  const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,new N);return nodes.get(id)};
  const called=[],previews=[];let success=0,fail=true,listing=null;
- const mock={document:{documentElement:{lang:'en'},getElementById:get,createElement:()=>new N,querySelector:()=>new N},crypto,performance:{now:()=>0},AbortController,
+ const mock={document:{body:new N,documentElement:{lang:'en'},getElementById:get,createElement:()=>new N,querySelector:()=>new N},crypto,performance:{now:()=>0},AbortController,
   setTimeout:(f,ms)=>{if(ms<15000)queueMicrotask(f);return 1},clearTimeout(){},setInterval(){return 1},clearInterval(){},matchMedia:()=>({matches:true}),
   groups:[['😀','🎄']],groupIcons:['😀'],viewerCards:[127,131,134],cards:[127,131,134],artUrl:n=>'/art/'+n+'.webp',neutralColor:()=>[100,0],safeColor:x=>x||[100,0],installColorFilter:()=>'',flyEmoji:()=>()=>{},
   nativeEmoji:()=>null,safeEmojiDraft:x=>x,isAcceptedEmoji:()=>true};
@@ -81,6 +80,23 @@ async function testMailbox(){
  listing=listing.map(l=>l.state==='delivered'?{...l,state:'opened'}:l.id==='r1'?{...l,replyOpened:true}:l);
  await mail.refreshBadge();assert.equal(called.at(-1).body.collect,false);assert.equal(get('mail-entry-badge').hidden,true);assert.equal(get('mail-entry-badge').textContent,'');
  get('mail-compose-tab').onclick();get('mail-quick').children[0].onclick();const before=called.length;get('mail-preview').onclick();assert.equal(called.length,before);assert.equal(previews.at(-1)[2],true);assert.equal(previews.at(-1)[1],false);assert.equal(previews.at(-1)[0].em[0],'🎄');
+ // Public inbox has no usable Write tab and routes replies to the maker.
+ called.length=0;nodes.clear();let replyTarget=null;
+ const inbox=create({inboxOnly:true,api:async(action,body)=>{called.push({action,body});return {letters:[{...base,id:ref,mine:false,state:'opened'}]}},T:x=>x,active:()=>true,openCard(){},orbit(){},onHandoffSent(){},onReplyNavigate:id=>{replyTarget=id}});
+ await inbox.start(null);assert.equal(get('mail-compose').hidden,true);assert.equal(get('mail-inbox').hidden,false);
+ get('mail-compose-tab').onclick();assert.equal(get('mail-compose').hidden,true);
+ await get('mail-send').onclick();assert(called.every(x=>x.action==='list'));
+ const item=get('mail-list').children[0];const actions=item.children.at(-1);actions.children[1].onclick();assert.equal(replyTarget,ref);assert.equal(get('mail-compose').hidden,true);
+ inbox.stop();
+ // Inline maker: review first, explicit send only; callback after confirmed success.
+ called.length=0;nodes.clear();let completed=0;
+ const inline=create({editorOnly:true,api:async(action,body)=>{called.push({action,body});return {letters:[]}},T:x=>x,active:()=>true,openCard(){},orbit(){},onHandoffSent(){},onEditorSent(){completed++}});
+ await inline.start(draftCard,{reply:ref});
+ assert.equal(get('mail-compose').hidden,false);await get('mail-send').onclick();assert(called.every(x=>x.action==='list'));
+ assert(inline.setReview(true));await get('mail-send').onclick();
+ assert.equal(called.filter(x=>x.action==='reply').length,1);assert.equal(called.find(x=>x.action==='reply').body.id,ref);
+ assert.equal(completed,1);assert.equal(get('mail-compose').hidden,false);
+ inline.stop();
 
 }
 testMailbox().then(()=>console.log('PASS shared editor, private fields omitted, preview without send, double-tap protection, legacy same-origin one-shot handshake, stable request id on retry, no false receipt, successful inbox, reopen without second send; actual unread count and zero state.')).catch(e=>{console.error(e);process.exitCode=1});

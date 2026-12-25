@@ -82,3 +82,8 @@ Object.assign(labels['en'],{mailPreview:'Preview',mailQuick:'Favorites',mailGrou
 Object.assign(labels['zh'],{mailPreview:'预览',mailQuick:'常用',mailGroups:'表情分类',mailWords:'把文字转换成表情…'});
 Object.assign(labels['ja'],{mailPreview:'プレビュー',mailQuick:'よく使う',mailGroups:'絵文字の種類',mailWords:'言葉を絵文字に変換…'});
 Object.assign(labels['es'],{mailPreview:'Vista previa',mailQuick:'Favoritos',mailGroups:'Categorías de emojis',mailWords:'Convertir texto en emojis…'});
+
+Object.assign(labels.en,{mailInboxIntro:'Your sent letters and replies from around the world.'});
+Object.assign(labels.zh,{mailInboxIntro:'查看你寄出的信，以及来自世界各地的回信。'});
+Object.assign(labels.ja,{mailInboxIntro:'送った手紙と世界中から届く返信を確認しましょう。'});
+Object.assign(labels.es,{mailInboxIntro:'Tus cartas enviadas y las respuestas de todo el mundo.'});

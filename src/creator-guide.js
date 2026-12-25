@@ -34,19 +34,118 @@ postView.addEventListener('close',()=>{
 });
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!postFrame||event.source!==postFrame.contentWindow)return;
- if(event.data?.type==='xmas-post-ready'){postReady=true;postView.classList.toggle('post-view-ready',event.data.embeddedHeader===true)}
+ if(event.data?.type==='xmas-post-ready'){postReady=true;postFrame.style.visibility='';postView.classList.toggle('post-view-ready',event.data.embeddedHeader===true)}
  else if(event.data?.type==='xmas-post-returned')closePostView();
+ else if(event.data?.type==='xmas-reply-result'&&/^[a-f0-9-]{36}$/.test(event.data.id||'')){
+  closePostView();switchStrangerMode(true,event.data.id);
+ }
 });
 function openPostView(url){
  if(postView.open)return;
  if(popup.open)popup.close();
  postFrame=document.createElement('iframe');postFrame.title='Emoji Post';postFrame.referrerPolicy='no-referrer';
  postReady=false;postView.classList.remove('post-view-ready');postFrame.src=url;
+ if(url.includes('mode=inbox'))postFrame.style.visibility='hidden';
  postView.append(postFrame);refreshPostBack();postView.showModal();postBack.focus({preventScroll:true});
 }
 
 const formatRow=document.createElement('div');formatRow.className='result-format-row';
 switcher.before(formatRow);formatRow.append(switcher);
+
+// A single recipient choice at the start of editing. The stranger composer is
+// the existing shared mailbox editor, mounted inline instead of in the inbox.
+const strangerModes=document.createElement('div');strangerModes.className='stranger-mode-switch';strangerModes.setAttribute('role','group');
+const friendMode=document.createElement('button'),strangerMode=document.createElement('button');
+friendMode.type=strangerMode.type='button';
+strangerModes.append(friendMode,strangerMode);formatRow.before(strangerModes);
+const strangerSection=document.createElement('section');strangerSection.id='stranger-editor';strangerSection.hidden=true;
+const strangerInbox=document.createElement('button');strangerInbox.type='button';strangerInbox.className='stranger-inbox-link';
+strangerInbox.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span></span>';
+strangerSection.append(strangerInbox);strangerModes.after(strangerSection);
+const strangerWords={en:['For Friend','For Stranger','My Inbox','Stranger card'],zh:['送给朋友','送给陌生人','我的信箱','陌生人贺卡'],ja:['友達へ','知らない人へ','受信箱','知らない人へのカード'],es:['Para un amigo','Para un desconocido','Mi buzón','Tarjeta para un desconocido']};
+function strangerLabel(i){return (strangerWords[String(activeLanguage).slice(0,2)]||strangerWords.en)[i]}
+function isStrangerMode(){return screenResult.hasAttribute('data-stranger-mode')}
+let strangerFrames=new Map(),activeStranger=null,strangerReview=false;
+function localizeStrangerMode(){
+ friendMode.textContent=strangerLabel(0);strangerMode.textContent=strangerLabel(1);
+ strangerModes.setAttribute('aria-label',strangerLabel(0)+' / '+strangerLabel(1));
+ friendMode.setAttribute('aria-pressed',String(!isStrangerMode()));strangerMode.setAttribute('aria-pressed',String(isStrangerMode()));
+ strangerInbox.lastElementChild.textContent=strangerLabel(2);
+ if(isStrangerMode()){editTitle.textContent=strangerLabel(3);btnResultCustomize.textContent=uiPhrase(strangerReview?'Edit':'Done')}
+ else editTitle.textContent=uiPhrase('Edit card');
+}
+function strangerFrameURL(data,ref,replyId=''){
+ // Only public art, bounded tint and neutral emoji cross this boundary.
+ const art=Number(covers[data.coverIndex]?.match(/^\/?art\/(\d+)\.webp$/)?.[1])||127;
+ const params=new URLSearchParams({mode:'result',art:String(art),em:JSON.stringify(['🎄','✨','💌']),ref,
+  theme:document.documentElement.dataset.xmasTheme==='day'?'day':'night',lang:String(activeLanguage).slice(0,2)});
+ const color=cleanArtColor(data.artColor);if(color)params.set('color',JSON.stringify(color));
+ if(replyId)params.set('reply',replyId);
+ return '/emoji-connect/#'+params.toString();
+}
+const currentFrame=()=>activeStranger&&strangerFrames.get(activeStranger);
+function syncStrangerFrames(){
+ for(const [key,entry] of strangerFrames){
+  entry.frame.hidden=!isStrangerMode()||key!==activeStranger;
+  if(entry.ready)entry.frame.contentWindow.postMessage({type:'xmas-editor-active',active:!entry.frame.hidden&&!screenResult.classList.contains('hidden'),lang:String(activeLanguage).slice(0,2),theme:document.documentElement.dataset.xmasTheme||'night'},location.origin);
+ }
+}
+function setStrangerReview(on){
+ strangerReview=!!on;screenResult.toggleAttribute('data-stranger-review',strangerReview);
+ localizeStrangerMode();resultViewport.scrollTop=0;
+}
+function openStrangerInbox(){
+ openPostView('/emoji-connect/#'+new URLSearchParams({mode:'inbox',lang:String(activeLanguage).slice(0,2),theme:document.documentElement.dataset.xmasTheme||'night'}).toString());
+}
+strangerInbox.onclick=openStrangerInbox;
+function switchStrangerMode(on,replyId=''){
+ if(localFile)return;
+ if(on){
+  // The friend snapshot remains mounted, including unsaved formatted text.
+  if(!snapshot)beginCard();
+  const key=replyId||'new';
+  activeStranger=key;
+  if(!strangerFrames.has(key)){
+   const ref=crypto.randomUUID(),frame=document.createElement('iframe');frame.title=strangerLabel(3);frame.referrerPolicy='no-referrer';
+   const entry={frame,ref,ready:false,review:false};strangerFrames.set(key,entry);
+   frame.style.visibility='hidden';frame.src=strangerFrameURL(cardData(),ref,replyId);strangerSection.append(frame);
+  }
+  screenResult.setAttribute('data-stranger-mode','');strangerSection.hidden=false;setStrangerReview(currentFrame().review);
+ }else{
+  screenResult.removeAttribute('data-stranger-mode');strangerSection.hidden=true;setStrangerReview(false);
+ }
+ syncStrangerFrames();localizeStrangerMode();showMakerStep();resultViewport.scrollTop=0;
+}
+function resetStrangerMode(){
+ for(const {frame} of strangerFrames.values())frame.remove();strangerFrames.clear();activeStranger=null;
+ screenResult.removeAttribute('data-stranger-mode');screenResult.removeAttribute('data-stranger-review');strangerReview=false;strangerSection.hidden=true;localizeStrangerMode();
+}
+function strangerDone(){
+ const entry=currentFrame();if(!entry?.ready)return;
+ entry.frame.contentWindow.postMessage({type:'xmas-editor-review',review:!strangerReview,ref:entry.ref},location.origin);
+}
+friendMode.onclick=()=>switchStrangerMode(false);strangerMode.onclick=()=>switchStrangerMode(true);
+document.addEventListener('xmas-language-change',()=>{localizeStrangerMode();syncStrangerFrames()});
+localizeStrangerMode();
+if(localFile)strangerModes.hidden=true;
+window.addEventListener('message',event=>{
+ const entry=currentFrame(),data=event.data;
+ if(!entry||event.origin!==location.origin||event.source!==entry.frame.contentWindow||data?.ref!==entry.ref)return;
+ if(data.type==='xmas-editor-ready'){entry.ready=true;entry.frame.style.visibility='';syncStrangerFrames()}
+ else if(data.type==='xmas-editor-reviewed'){entry.review=!!data.review;setStrangerReview(entry.review)}
+ else if(data.type==='xmas-editor-sent'){
+  entry.review=false;setStrangerReview(false);openStrangerInbox();
+ }
+});
+// The standalone inbox uses a fragment so the reply identifier is never sent
+// in the page request. The relay still verifies the receiving browser.
+function openStrangerRoute(){
+ if(localFile||location.pathname!=='/')return false;
+ const params=new URLSearchParams(location.hash.slice(1)),reply=params.get('stranger-reply');
+ if(params.get('stranger-write')!=='1'&&!/^[a-f0-9-]{36}$/.test(reply||''))return false;
+ history.replaceState(null,'',location.pathname+location.search);
+ beginCard();switchStrangerMode(true,reply||'');return true;
+}
 
 function strangerGreeting(id,lang){
  const greetings={
@@ -61,7 +160,7 @@ function strangerGreeting(id,lang){
 }
 
 function resetMaker(){
- resetGuideDone();
+ resetStrangerMode();resetGuideDone();
  reviewed=false;
  handoff='';
  state.recipient='';
@@ -86,6 +185,7 @@ guideInHeader.addEventListener('change',()=>{
  if(!screenResult.classList.contains('hidden'))showMakerStep();
 });
 function showMakerStep(){
+ if(isStrangerMode()){makerGuide.show(null);return}
  if(!handoff)resetGuideDone();
  const stage=!screenResult.classList.contains('hidden')&&!snapshot&&!handoff?(reviewed?'share':'edit'):'';
  screenResult.dataset.guideAction=stage;
@@ -170,27 +270,6 @@ const shareMethods=document.createElement('div');
 shareMethods.className='share-methods';
 shareMethods.append(previewLink,emailCard);
 openingRow.after(shareMethods);
-// Only the public illustration and its tint carry over. Start with neutral emoji.
-if(!localFile){
- const strangerLink=document.createElement('button');
- strangerLink.id='global-connect-entry';strangerLink.type='button';
- strangerLink.setAttribute('aria-haspopup','dialog');
- strangerLink.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></svg><span></span>';
- quizLabel(strangerLink.lastElementChild,'Send to a Stranger');
- strangerLink.onclick=()=>{
-  if(videoJob||!pictureData)return;
-  const art=Number(covers[pictureData.coverIndex]?.match(/^\/?art\/(\d+)\.webp$/)?.[1]);
-  if(!Number.isInteger(art)||art<1){shareHint.textContent=uiPhrase('Choose an illustrated card first.');return}
-  const params=new URLSearchParams({
-   mode:'compose',art:String(art),em:JSON.stringify(['🎄','✨','💌']),ref:crypto.randomUUID(),
-   theme:document.documentElement.dataset.xmasTheme==='day'?'day':'night',lang:activeLanguage.slice(0,2)
-  });
-  const color=cleanArtColor(pictureData.artColor);
-  if(color)params.set('color',JSON.stringify(color));
-  openPostView('/emoji-connect/#'+params.toString());
- };
- openingRow.before(strangerLink);
-}
 function showShareChoices(){
  const url=getCurrentCardUrl(pictureData);
  const fileOnly=localFile||needsCardFile(url);
