@@ -66,6 +66,7 @@ for(const [key,choices] of Object.entries(recipientWishPresets)){
 for(const {message,deck} of Object.values(secretWishCards).flat()){
  for(const line of Object.values(message))matchedMessages.set(line,deck);
 }
+for(const [key,items] of Object.entries(roleMovieWishes))for(const [film,icons,...lines] of items)for(const line of lines)matchedMessages.set(line,presetArt[key]);
 const printIds=[...sceneNotes.keys()];
 const nextPlainScene=stationeryBag(printIds.length);
 function chooseAnother(items,previous){

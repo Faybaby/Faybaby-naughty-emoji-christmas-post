@@ -52,7 +52,15 @@ const draftFoil=document.createElement('input');
 draftFoil.type='checkbox';draftFoil.id='desk-gold-foil';
 const foilLabel=document.createElement('span');
 quizLabel(foilLabel,'Scratch-off gold foil');
-foilOption.append(draftFoil,foilLabel);
+const foilNotice=document.createElement('small');foilNotice.className='foil-editor-notice';foilNotice.setAttribute('aria-live','polite');
+foilOption.append(draftFoil,foilLabel,foilNotice);
+function syncFoilEditor(){
+ const enabled=draftFoil.checked;
+ resultCard.classList.toggle('draft-foil-enabled',enabled);
+ foilNotice.textContent=enabled?({'en':'Gold foil on — the recipient scratches to reveal your wish.','zh-CN':'金箔已开启 · 收卡人刮开后才能看到祝福','ja':'金箔オン・受け取った人が削ってメッセージを読みます','es':'Lámina activada · el destinatario raspa para descubrir tu deseo'})[activeLanguage]||'Gold foil on':'';
+}
+draftFoil.onchange=()=>{scratchMode=draftFoil.checked;syncFoilEditor()};
+document.addEventListener('xmas-language-change',syncFoilEditor);
 recipient.setAttribute('aria-label','Recipient name');
 recipient.placeholder='Name or relationship';
 resultRoleHeading.addEventListener('input',()=>{
@@ -60,14 +68,15 @@ resultRoleHeading.addEventListener('input',()=>{
 });
 const deskItems=[
  ['Recipient','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0',[roleSelect,recipient,btnDrawBlindbox]],
- ['Artwork','M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',wrapBtn],
- ['Stamp','M4 3h16v3q-3 2 0 4v4q-3 2 0 4v3H4v-3q3-2 0-4v-4q3-2 0-4zM12 7l-3 5h1l-2 4h8l-2-4h1z',stampBtn],
+ ['Artwork','M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',[]],
+ ['Stamp','M4 3h16v3q-3 2 0 4v4q-3 2 0 4v3H4v-3q3-2 0-4v-4q3-2 0-4zM12 7l-3 5h1l-2 4h8l-2-4h1z',[]],
  ['Text','M3 8V5h12v3M9 5v14M6 19h6M14 13v-2h8v2M18 11v8M16 19h4',[bar,styleBar,btnRandomRoast,btnMovieOnly,presetPicker,foilOption,builderRefBadge]],
  ['Emoji','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9v1m6-1v1M8 14q4 6 8 0',[byId('btn-auto-encode').parentElement,emojiSlotsEl,pickerPanel,clueEditor]],
- ['Photo','M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',[byId('coverTools')]]
+ ['Photo','M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',[byId('coverTools'),cropBox]]
 ];
 const deskPanels=new Map();
 function closeTools(){
+ if(!cropBox.hidden)closeEditorCrop();
  for(const panel of tray.children)panel.hidden=true;
  for(const b of toolRow.children)if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false');
 }
@@ -82,7 +91,7 @@ for(const [label,path,items] of deskItems){
  panel.hidden=true;panel.id='desk-'+label;panel.append(...items);tray.append(panel);
  b.setAttribute('aria-controls',panel.id);b.setAttribute('aria-expanded','false');
  deskPanels.set(label,{panel,button:b});
- b.onclick=()=>{if(panel.hidden)openDeskPanel(label);else closeTools()};
+ b.onclick=()=>{if(panel.hidden){openDeskPanel(label);if(['Artwork','Stamp'].includes(label))requestAnimationFrame(()=>desk.scrollIntoView({block:'nearest'}))}else closeTools()};
 }
 function syncDeskEmoji(){
  const icons=graphemes(directEmoji.innerText.replace(/\s/g,''));
@@ -101,6 +110,7 @@ function openDeskPanel(label){
  }
  entry.panel.hidden=false;
  entry.button.setAttribute('aria-expanded','true');
+ if(['Artwork','Stamp'].includes(label)){entry.panel.append(album);pickDesign(label==='Stamp')}
 }
 // Both touch/click and keyboard focus use the existing tools without moving the caret.
 const cardEditingPanels=[

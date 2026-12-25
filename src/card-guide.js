@@ -55,8 +55,9 @@ function createCardGuide(t, tips) {
   bar.classList.toggle('path-destinations',!secondary.hidden);
  }
  help.onclick=()=>{
-  const dialog=document.createElement('dialog');
-  dialog.className='path-guide';
+  const inline=step===2&&document.querySelector('#screen-result.writing')!==null;
+  const dialog=document.createElement(inline?'section':'dialog');
+  dialog.className=inline?'desk-guide-panel':'path-guide';
   dialog.setAttribute('aria-labelledby','card-guide-title');
   dialog.innerHTML=`<form method="dialog"><h2 id="card-guide-title"></h2>
    <ol></ol><details><summary></summary></details><button type="submit" autofocus></button></form>`;
@@ -86,6 +87,11 @@ function createCardGuide(t, tips) {
    };
    option.append(input,t(name));
    dialog.querySelector('details').append(option);
+  }
+  if(inline){
+   closeTools();tray.querySelector('.desk-guide-panel')?.remove();tray.append(dialog);
+   dialog.querySelector('form').onsubmit=event=>{event.preventDefault();dialog.remove();if(help.isConnected)help.focus({preventScroll:true})};
+   requestAnimationFrame(()=>desk.scrollIntoView({block:'nearest'}));return;
   }
   document.body.append(dialog);
   dialog.onclose=()=>{dialog.remove();if(help.isConnected)help.focus({preventScroll:true})};

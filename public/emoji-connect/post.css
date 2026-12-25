@@ -645,3 +645,6 @@ html:has(body.post-result-editor),body.post-result-editor{background:transparent
 #mail-inbox-status:not(:empty){margin:4px 0!important;padding:7px 8px!important}
 @media(max-width:365px){.mail-letter-open{grid-template-columns:56px minmax(0,1fr) auto;gap:7px}.mail-letter-art{width:55px;height:72px}.mail-letter-more{min-width:30px}.mail-letter-date{font-size:10px}.mail-letter-title strong{font-size:14px}}
 @media(hover:hover){.mail-letter-open:hover{background:#e6d4b32e}.mail-letter-menu button:hover{background:#efe2c7!important}}
+
+/* Keep the open language menu above the page-level winter-forest stacking contexts. */
+body>header:has(#language-options:not([hidden])){position:relative;z-index:30}

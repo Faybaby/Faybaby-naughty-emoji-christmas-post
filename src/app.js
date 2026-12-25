@@ -1134,11 +1134,10 @@ const bookTools=document.createElement('div');
 bookTools.id='bookTools';
 bookTools.innerHTML='<button type="button" id="swapWrap"><span></span>Matching sets</button><button type="button" id="swapPrint"><span></span>Choose stamp</button>';
 styleBar.before(bookTools);
-const album=document.createElement('dialog');
+const album=document.createElement('section');
 album.id='album';album.setAttribute('aria-labelledby','albumTitle');
-album.innerHTML='<div class="album-head"><h2 id="albumTitle"></h2><button type="button" aria-label="Close">×</button><div class="album-filters"></div></div><div class="samples"></div>';
-document.body.append(album);
-album.querySelector('button').onclick=()=>album.close();
+album.innerHTML='<div class="album-head"><div class="album-filters"></div></div><div class="samples"></div>';
+album.removeAttribute('aria-labelledby');album.setAttribute('aria-label','Artwork');
 const wrapBtn=bookTools.firstElementChild,stampBtn=bookTools.lastElementChild;
 function paintClassicSample(sample){
  const text=document.createElement('em');
@@ -1155,8 +1154,8 @@ function updateBookTools(){
  stampBtn.firstElementChild.dataset.stamp=String(state.postmark);
 }
 /* @embed choose-set.js */
-wrapBtn.onclick=()=>pickDesign(false);
-stampBtn.onclick=()=>pickDesign(true);
+wrapBtn.onclick=()=>{if(!snapshot)beginCard();openDeskPanel('Artwork')};
+stampBtn.onclick=()=>{if(!snapshot)beginCard();openDeskPanel('Stamp')};
 
 function coverHue(key,id){
  if(specialRecipients[key])return specialRecipients[key][6];
@@ -1783,7 +1782,11 @@ saveCardFile.onclick=()=>{
  if(popup.classList.contains('creator-share'))void download(picture);
  else chooseOpening(picture,'Save card file',download);
 };
-const byId=id=>document.getElementById(id), chooser=byId('coverFile'),cropBox=byId('cropBox'),crop=byId('cropImage'),brush=crop.getContext('2d'),zoom=cropBox.querySelector('[type=range]'),greeting=cropBox.querySelector('[type=checkbox]');
+const byId=id=>document.getElementById(id),chooser=byId('coverFile'),oldCropBox=byId('cropBox'),cropBox=document.createElement('section');
+cropBox.id='cropBox';cropBox.className='inline-crop';cropBox.hidden=true;cropBox.setAttribute('aria-labelledby','cropTitle');
+cropBox.append(...oldCropBox.childNodes);oldCropBox.replaceWith(cropBox);
+const crop=byId('cropImage'),brush=crop.getContext('2d'),zoom=cropBox.querySelector('[type=range]'),greeting=cropBox.querySelector('[type=checkbox]');
+function closeEditorCrop(){cropBox.hidden=true;draft=null;drag=null;brush.clearRect(0,0,crop.width,crop.height)}
 
 function refreshPhoto(){
  const active=!!applied;
@@ -1811,7 +1814,7 @@ function drawCover(){
  }
 }
 function editCover(item){
- draft={...item};zoom.value=draft.zoom;greeting.checked=draft.title;cropBox.showModal();drawCover();document.fonts.load('137px Pen').then(drawCover)
+ if(!snapshot)beginCard();openDeskPanel('Photo');draft={...item};zoom.value=draft.zoom;greeting.checked=draft.title;cropBox.hidden=false;drawCover();document.fonts.load('137px Pen').then(drawCover)
 }
 byId('uploadCover').onclick=()=>chooser.click();
 chooser.onchange=async()=>{
@@ -1836,10 +1839,9 @@ crop.onkeydown=e=>{
 zoom.oninput=greeting.onchange=drawCover;
 byId('cropApply').onclick=()=>{
  drawCover();applied={...draft,zoom:zoom.value,title:greeting.checked,src:crop.toDataURL('image/jpeg',.94)};
- refreshPhoto();cropBox.close()
+ refreshPhoto();closeEditorCrop()
 };
-byId('cropCancel').onclick=()=>cropBox.close();
-cropBox.onclose=()=>{draft=null;drag=null;brush.clearRect(0,0,crop.width,crop.height)};
+byId('cropCancel').onclick=closeEditorCrop;
 byId('recrop').onclick=()=>editCover(applied);
 byId('defaultArt').onclick=()=>{applied=null;refreshPhoto()};
 // Measure a clean copy in the same layout as the card. Using the browser's line
@@ -3073,7 +3075,7 @@ function beginCard(recipientRole=null){
  editorHeader.append(btnResultCustomize);
  btnResultCustomize.textContent=uiPhrase('Done');
  resetClueEditor();
- draftFoil.checked=scratchMode;
+ draftFoil.checked=scratchMode;syncFoilEditor();
  renderBuilder();
  paintDraft(values);
  emojiFlight.refresh();
@@ -3133,7 +3135,7 @@ function endCard(save){
   setPostmark(state.postmark);setCoverIndex(state.coverIndex);
   applied=snapshot.applied;scratchMode=snapshot.scratchMode;setDesign(snapshot.design);refreshPhoto();
  }
- closeTools();strangerTools.hidden=true;draftFoldNote.hidden=true;
+ closeTools();resultCard.classList.remove('draft-foil-enabled');strangerTools.hidden=true;draftFoldNote.hidden=true;
  for(const el of [...editable,directEmoji])el.removeAttribute('contenteditable');
  stopPencilPreview?.();screenResult.classList.remove('writing');
  snapshot=null;row.prepend(btnResultCustomize);btnResultCustomize.textContent=uiPhrase('Edit');
@@ -3143,7 +3145,7 @@ function endCard(save){
  resultViewport.scrollTop=0;
  return true
 }
-document.body.append(cropBox);btnResultCustomize.onclick=()=>snapshot?endCard(true):beginCard();
+btnResultCustomize.onclick=()=>snapshot?endCard(true):beginCard();
 cancel.onclick=()=>{const fromHero=snapshot?.fromHero;if(endCard(false)&&fromHero)showScreen('hero')};
 
       btnResultPreview.addEventListener('click',event=>previewCard('result',event));
@@ -3277,13 +3279,10 @@ function syncFriendDock(preview){
       btnMovieOnly.addEventListener('click', () => {
         const list = templatesFor(ROLES[state.role]);
         const movieIndices = list.map((t, i) => (t.ref ? i : -1)).filter((i) => i >= 0);
-        if (movieIndices.length === 0) {
-          showToast('No movie quote in this role yet!');
-          return;
-        }
+        if (movieIndices.length === 0) return;
         const nextIdx = movieIndices.find((i) => i > state.templateIdx) ?? movieIndices[0];
         loadRoleTemplate(state.role, nextIdx, false);
-        showToast(`Loaded movie quote: ${list[nextIdx].ref}`);
+
       });
 
       btnAutoEncode.addEventListener('click', () => {

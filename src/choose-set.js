@@ -1,12 +1,12 @@
 function pickDesign(stamps){
  const grid=album.querySelector('.samples');
  const title=stamps?'Choose a stamp':'Matching sets';
- album.querySelector('h2').textContent=uiPhrase(title);
+ album.setAttribute('aria-label',uiPhrase(title));
  const filters=album.querySelector('.album-filters');
  filters.hidden=stamps;
  filters.replaceChildren();
  grid.classList.toggle('postmarks',stamps);
- const selected=stamps?state.postmark:state.classic?coverCount:state.coverIndex;
+ let selected=stamps?state.postmark:state.classic?coverCount:state.coverIndex;
  const groups={
   'All':()=>true,
   'Niu Lai':id=>id>=28&&id<=35,
@@ -30,16 +30,12 @@ function pickDesign(stamps){
    else if(classic)paintClassicSample(sample);
    else sample.style.backgroundImage='url("'+covers[i]+'")';
    button.append(sample);
-   if(!stamps&&!applied){
-    const inside=document.createElement('span');
-    inside.dataset.scene=id||design;
-    button.append(inside);
-   }
    button.onclick=()=>{
     if(stamps)setPostmark(i);
     else choosePair(i);
-    updateBookTools();
-    album.close();fitVisibleText();
+    updateBookTools();selected=i;
+    for(const option of grid.children)option.setAttribute('aria-pressed',String(option===button));
+    fitVisibleText();
    };
    grid.append(button);
   }
@@ -47,7 +43,7 @@ function pickDesign(stamps){
   (stamps?stampTitles:coverNames).forEach((_,i)=>{
     if(stamps||groups[group](pairedIllustration(i)))add(i);
   });
-  album.scrollTop=0;
+  grid.scrollLeft=0;
  }
  if(!stamps)for(const group of Object.keys(groups)){
   const b=document.createElement('button');
@@ -55,8 +51,7 @@ function pickDesign(stamps){
   filters.append(b);
  }
  fill('All');
- album.showModal();
  const current=grid.querySelector('[aria-pressed=true]');
- current?.focus({preventScroll:true});
- current?.scrollIntoView({block:'nearest'});
+ requestAnimationFrame(()=>{if(current?.isConnected)grid.scrollLeft=Math.max(0,current.offsetLeft-grid.firstElementChild.offsetLeft-grid.clientWidth/2+current.offsetWidth/2)});
+ grid.onwheel=e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;const next=Math.max(0,Math.min(grid.scrollWidth-grid.clientWidth,grid.scrollLeft+e.deltaY));if(Math.abs(next-grid.scrollLeft)>1){e.preventDefault();grid.scrollLeft=next}};
 }
