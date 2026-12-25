@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';import {handle} from '../worker/index.mjs';
 const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../drizzle/0000_sessions.sql',import.meta.url),'utf8').replaceAll('--> statement-breakpoint',';'));
+db.exec(readFileSync(new URL('../drizzle/0001_safety.sql',import.meta.url),'utf8').replaceAll('--> statement-breakpoint',';'));
 const D1={prepare(sql){return {bind(...args){const st=()=>db.prepare(sql);return{first:async()=>st().get(...args)||null,all:async()=>({results:st().all(...args)}),run:async()=>({meta:{changes:Number(st().run(...args).changes)}}),_result:()=>{const x=st();if(/^\s*SELECT/i.test(sql)||/\bRETURNING\b/i.test(sql))return{results:x.all(...args),meta:{changes:0}};return{meta:{changes:Number(x.run(...args).changes)},results:[]};}}}}},async batch(stmts){db.exec('BEGIN');try{const result=stmts.map(s=>s._result());db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}}};
 const origin='https://animatedxmascards.com',base='https://relay.example';
 const post=async(action,payload,from=origin)=>{const r=await handle(new Request(base+'/api/emoji/'+action,{method:'POST',headers:{Origin:from,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify(payload)}),{DB:D1});return {status:r.status,data:await r.json(),headers:r.headers}};
@@ -40,3 +41,32 @@ const rows=db.prepare("SELECT id,partner FROM sessions WHERE state='matched'").a
 for(const row of rows)assert.equal(rows.find(r=>r.id===row.partner).partner,row.id);
 for(const t of pairs)await post('leave',{token:t});
 console.log('PASS D1-compatible SQL simulation: two independent matched pairs, atomic reciprocal pairing, 20 emoji, preset card, receipt/sticker, acknowledgement retry, leave/purge, custom text/third-party origin rejected.');
+
+// Blocks survive a fresh session in the same browser; only mutual exclusion,
+// no public device identifiers, no content or names retained in the report.
+db.exec('DELETE FROM rate');
+const deviceA=crypto.randomUUID(),deviceB=crypto.randomUUID(),deviceC=crypto.randomUUID();
+const dj=async(device)=>{const r=await post('join',{animal:'🧑',flag:'',device});assert.equal(r.status,200,JSON.stringify(r));return r.data.token};
+const aa=await dj(deviceA),bb=await dj(deviceB);
+assert.equal((await post('poll',{token:aa})).data.state,'matched');
+assert.equal((await post('report',{token:aa,reason:'harassment',text:'ignored'})).status,200);
+assert.equal(db.prepare('SELECT count(*) n FROM reports').get().n,1);
+assert.equal((await post('poll',{token:bb})).data.state,'ended');
+await post('leave',{token:aa});await post('leave',{token:bb});
+const anew=await dj(deviceA),bnew=await dj(deviceB);
+assert.equal((await post('poll',{token:anew})).data.state,'waiting');
+assert.equal((await post('poll',{token:bnew})).data.state,'waiting');
+const cnew=await dj(deviceC);
+assert.equal((await post('poll',{token:anew})).data.state,'matched');
+assert.equal((await post('poll',{token:bnew})).data.state,'waiting');
+assert.equal((await post('block',{token:anew})).status,200);
+assert.equal((await post('poll',{token:cnew})).data.state,'ended');
+for(const t of [anew,bnew,cnew])await post('leave',{token:t});
+db.exec('DELETE FROM rate');
+const sa=await dj(crypto.randomUUID()),sb=await dj(crypto.randomUUID());
+assert.equal((await post('send',{token:sa,kind:'emoji',value:['🎄']})).status,200);
+assert.equal((await post('send',{token:sa,kind:'emoji',value:['🎄']})).status,429);
+for(let i=0;i<10;i++)await post('send',{token:sa,kind:'emoji',value:['🎄']});
+assert.equal((await post('send',{token:sa,kind:'emoji',value:['🎄']})).status,429);
+await post('leave',{token:sa});await post('leave',{token:sb});
+console.log('PASS report, persistent mutual block, clean next match, and server anti-spam.');

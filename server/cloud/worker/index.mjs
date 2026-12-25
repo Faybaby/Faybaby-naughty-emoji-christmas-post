@@ -36,7 +36,7 @@ export async function handle(request,env){
    q("DELETE FROM sessions WHERE seen<? OR (state='waiting' AND created<?) OR (state='ended' AND seen<?)",now-heartbeat,now-idle,now-15000),
    q("DELETE FROM events WHERE created<? OR recipient NOT IN(SELECT id FROM sessions WHERE state='matched')",now-idle),
    q("DELETE FROM letters WHERE created<? OR sender NOT IN(SELECT id FROM sessions WHERE state='matched') OR recipient NOT IN(SELECT id FROM sessions WHERE state='matched')",now-idle),
-   q("DELETE FROM rate WHERE expires<?",now)
+   q("DELETE FROM rate WHERE expires<?",now),q("DELETE FROM blocks WHERE expires<?",now),q("DELETE FROM reports WHERE expires<?",now)
   ]);
  };
  try{
@@ -48,9 +48,13 @@ export async function handle(request,env){
   const rate=await q("INSERT INTO rate(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count",rateKey,now+120000).first();
   if(rate.count>12)return reply(429,{error:'wait before retrying'});
   const token=uuid()+uuid(),id=await hash(token);
+  if(body.device!==undefined&&(typeof body.device!=='string'||!/^[a-f0-9-]{36}$/.test(body.device)))return reply(400,{error:'device'});
+  const device=body.device?await hash('emoji-device:'+body.device):id;
+  const restricted=await q("SELECT COUNT(DISTINCT reporter) AS n FROM reports WHERE target=? AND created>=?",device,now-86400000).first();
+  if(restricted.n>=3)return reply(429,{error:'safety cooldown'});
   const results=await db.batch([
-   q("INSERT INTO sessions(id,animal,flag,mode,state,created,seen,activity) SELECT ?,?,?,?,'waiting',?,?,? WHERE (SELECT COUNT(*) FROM sessions)< ?",id,body.animal,body.flag,'emoji',now,now,now,maxSessions),
-   q("UPDATE sessions SET state='matched',partner=?,activity=? WHERE id=(SELECT id FROM sessions WHERE state='waiting' AND mode=? AND id<>? AND seen>=? ORDER BY created LIMIT 1) AND EXISTS(SELECT 1 FROM sessions WHERE id=? AND state='waiting')",id,now,'emoji',id,now-heartbeat,id),
+   q("INSERT INTO sessions(id,animal,flag,mode,state,created,seen,activity,device) SELECT ?,?,?,?,'waiting',?,?,?,? WHERE (SELECT COUNT(*) FROM sessions)< ?",id,body.animal,body.flag,'emoji',now,now,now,device,maxSessions),
+   q("UPDATE sessions SET state='matched',partner=?,activity=? WHERE id=(SELECT id FROM sessions WHERE state='waiting' AND mode=? AND id<>? AND seen>=? AND COALESCE(device,id)<>? AND NOT EXISTS(SELECT 1 FROM blocks b WHERE b.expires>? AND ((b.owner=? AND b.target=COALESCE(sessions.device,sessions.id)) OR (b.target=? AND b.owner=COALESCE(sessions.device,sessions.id)))) ORDER BY created LIMIT 1) AND EXISTS(SELECT 1 FROM sessions WHERE id=? AND state='waiting')",id,now,'emoji',id,now-heartbeat,device,now,device,device,id),
    q("UPDATE sessions SET state='matched',partner=(SELECT id FROM sessions WHERE partner=? AND state='matched' LIMIT 1),activity=? WHERE id=? AND state='waiting' AND EXISTS(SELECT 1 FROM sessions WHERE partner=? AND state='matched')",id,now,id,id),
    q("SELECT state FROM sessions WHERE id=?",id)
   ]);
@@ -84,6 +88,27 @@ export async function handle(request,env){
   await db.batch([q("UPDATE sessions SET state='ended' WHERE partner=?",id),q("DELETE FROM events WHERE recipient=? OR recipient IN(SELECT id FROM sessions WHERE partner=?)",id,id),q("DELETE FROM letters WHERE sender=? OR recipient=?",id,id),q("DELETE FROM sessions WHERE id=?",id)]);
   return reply(200,{ok:true});
  }
+ if(action==='block'||action==='report'){
+  const reasons=['harassment','sexual','spam','other'];
+  if(action==='report'&&!reasons.includes(body.reason))return reply(400,{error:'reason'});
+  const p=await q("SELECT COALESCE(s.device,s.id) owner, COALESCE(p.device,p.id) target FROM sessions s JOIN sessions p ON p.id=s.partner AND p.partner=s.id WHERE s.id=? AND s.state='matched' AND p.state='matched'",id).first();
+  if(!p)return reply(409,{error:'session ended'});
+  const expires=now+30*86400000;
+  const statements=[
+   q("INSERT INTO blocks(owner,target,expires) VALUES(?,?,?) ON CONFLICT(owner,target) DO UPDATE SET expires=excluded.expires",p.owner,p.target,expires)
+  ];
+  if(action==='report')statements.push(q("INSERT INTO reports(id,reporter,target,reason,created,expires) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM reports WHERE reporter=? AND target=? AND created>=?)",uuid(),p.owner,p.target,body.reason,now,expires,p.owner,p.target,now-86400000));
+  statements.push(q("UPDATE sessions SET state='ended' WHERE id=? OR partner=?",id,id),q("DELETE FROM events WHERE recipient=? OR recipient IN(SELECT id FROM sessions WHERE partner=?)",id,id),q("DELETE FROM letters WHERE sender=? OR recipient=?",id,id));
+  await db.batch(statements);
+  return reply(200,{ok:true});
+ }
+ const throttle=async(name,limit,window)=>{
+  const actor=await q("SELECT COALESCE(device,id) AS device FROM sessions WHERE id=? AND state='matched'",id).first();
+  if(!actor)return false;
+  const key=await hash('emoji-action:'+name+':'+actor.device+':'+Math.floor(now/window));
+  const rate=await q("INSERT INTO rate(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count",key,now+window*2).first();
+  return rate.count<=limit;
+ };
  if(action==='send'){
   let value;
   if(body.kind==='emoji'&&Array.isArray(body.value)&&body.value.length>=1&&body.value.length<=48&&body.value.every(x=>validEmoji(x))&&validBrandRuns(body.value))value=body.value;
@@ -91,16 +116,20 @@ export async function handle(request,env){
   else return reply(400,{error:'unsupported content'});
   const em=body.em;
   if(em!==undefined&&(body.kind!=='card'||!Array.isArray(em)||em.length<1||em.length>16||!em.every(validEmoji)||!validBrandRuns(em)))return reply(400,{error:'unsupported emoji'});
+  if(!await throttle('send-short',8,10000)||!await throttle('send-minute',35,60000))return reply(429,{error:'slow down'});
   const op=uuid(),letter={type:'letter',id:uuid(),kind:body.kind,value,...(em?{em}:{}),huge:body.huge===true&&body.kind==='emoji'&&value.length===1};
   const r=await db.batch([
    q("UPDATE sessions SET sent=?,seen=?,activity=?,operation=? WHERE id=? AND state='matched' AND sent<=? AND EXISTS(SELECT 1 FROM sessions p WHERE p.id=sessions.partner AND p.state='matched' AND p.partner=? AND p.seen>=?) AND (SELECT COUNT(*) FROM events WHERE recipient=sessions.partner)<100",now,now,now,op,id,now-700,id,now-heartbeat),
    q("INSERT INTO letters(id,sender,recipient,created) SELECT ?,id,partner,? FROM sessions WHERE id=? AND operation=?",letter.id,now,id,op),
    q("INSERT INTO events(id,recipient,created,payload) SELECT ?,partner,?,? FROM sessions WHERE id=? AND operation=?",uuid(),now,JSON.stringify(letter),id,op)
   ]);
-  return r[0].meta.changes===1?reply(200,{letter}):reply(409,{error:'not matched or busy'});
+  if(r[0].meta.changes===1)return reply(200,{letter});
+  const current=await q('SELECT sent,state FROM sessions WHERE id=?',id).first();
+  return current?.state==='matched'&&current.sent>now-700?reply(429,{error:'slow down'}):reply(409,{error:'not matched or busy'});
  }
  if(action==='open'||action==='sticker'){
   if(typeof body.id!=='string'||body.id.length!==36||action==='sticker'&&!validEmoji(body.value))return reply(400,{error:'letter'});
+  if(action==='sticker'&&!await throttle('sticker',8,10000))return reply(429,{error:'slow down'});
   const op=uuid(), e={type:action,id:body.id,...(action==='sticker'?{value:body.value}:{automatic:body.automatic===true})};
   const r=await db.batch([
    q("UPDATE sessions SET activity=?,seen=?,operation=? WHERE id=? AND state='matched' AND EXISTS(SELECT 1 FROM letters l WHERE l.id=? AND l.recipient=? AND l.sender=sessions.partner AND (?='open' OR l.opened=1))",now,now,op,id,body.id,id,action),

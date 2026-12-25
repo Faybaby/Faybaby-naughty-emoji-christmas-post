@@ -340,3 +340,15 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
  .post-embedded .brand.post-back{min-height:38px;font-size:13px;padding:5px 9px}
  .settings #theme svg{width:19px;height:19px}
 }
+
+/* Compact matching controls; no extra toolbar row. */
+.roomhead .room-icon{flex:none;width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;color:var(--gold)}
+.roomhead .room-icon svg{width:21px;height:21px}
+#safety-dialog label{margin-top:16px}
+#report-reason{width:100%;border:1px solid #bdab8a;border-radius:9px;padding:10px 12px;background:#fff9ec;color:#184639}
+#safety-dialog .safety-action{width:100%;min-height:43px;border:1px solid #b48661;border-radius:9px;color:#8b3529;background:#fff5e5;padding:8px 12px}
+#safety-dialog #report-visitor{background:#a7392d;color:#fff9ec;border-color:#8f2d24}
+#safety-dialog .safety-note{font-size:13px;margin:9px 0 12px}
+#safety-status:empty{display:none}
+#safety-dialog form{justify-content:flex-end;margin-top:8px}
+@media(max-width:600px){.roomhead .room-icon{width:40px;height:40px;min-height:40px}.roomhead .room-icon svg{width:19px;height:19px}}
