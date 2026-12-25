@@ -78,7 +78,7 @@ const template=read('index.html')
   (s,id)=>'#album [data-scene="'+id+'"],'+s)
  .replace(/<script src="([\w./-]+)"><\/script>/g,(_,file)=>{
   const script=read(file)
-   .replace(/\/\* @embed ([\w-]+\.js) \*\/\n/g,(_,name)=>read(name)+'\n')
+   .replace(/\/\* @embed ([\w-]+\.js) \*\/\n/g,(_,name)=>(name==='card-color.js'?fs.readFileSync('public/emoji-connect/card-color.mjs','utf8').replace(/^export /gm,''):read(name))+'\n')
    .replace('/* @embed readings.json */{}',()=>read('readings.json').trim())
    .replace('/* @embed pranks.json */{}',()=>json(pranks))
    .replace('/* @embed wish-translations.json */{}',()=>json(require('./src/wish-translations.json')))
@@ -424,9 +424,23 @@ fs.writeFileSync(postCatalog,postCatalogSource.replace(/export const viewerCards
 
 fs.writeFileSync(postDir+'globe.js',read('emoji-globe.js')+'\nexport {flyEmoji};\n');
 const postBrand=read('index.html').match(/<header class="hero-header">\s*<strong>(<svg.*?<\/svg>)/)[1];
+// Ship the postal UI as a consistent release graph. Keep historical plain
+// paths for existing tabs, while new pages refer to one content-addressed set.
+const postFiles=[...fs.readdirSync('public/emoji-connect').filter(name=>/\.mjs$/.test(name)),'globe.js','post.css'].sort();
+const postHash=createHash('sha256');
+for(const name of postFiles){postHash.update(name+'\0');postHash.update(fs.readFileSync(postDir+name));}
+const postRelease=postHash.digest('hex').slice(0,14);
+const postNames=Object.fromEntries(postFiles.map(name=>[name,name.replace(/(\.(?:m?js|css))$/,'.'+postRelease+'$1')]));
+for(const name of postFiles){
+ const source=fs.readFileSync(postDir+name,'utf8');
+ const versioned=source.replace(/(from\s+['"]\.\/)([\w.-]+)(['"])/g,(match,lead,file,quote)=>postNames[file]?lead+postNames[file]+quote:match);
+ fs.writeFileSync(postDir+postNames[name],versioned);
+}
 fs.writeFileSync(postDir+'index.html',readFileForPost());
 function readFileForPost(){
- return fs.readFileSync(postDir+'index.html','utf8').replace('<img src="/favicon.svg" width="36" height="36" alt="">',postBrand);
+ return fs.readFileSync(postDir+'index.html','utf8').replace('<img src="/favicon.svg" width="36" height="36" alt="">',postBrand)
+  .replace('href="./post.css"','href="./'+postNames['post.css']+'"')
+  .replace('src="./post.mjs"','src="./'+postNames['post.mjs']+'"');
 }
 
 site=site.replace("const originalDocument='<!DOCTYPE html>\\n'+document.documentElement.outerHTML;",'let originalDocument=null;');

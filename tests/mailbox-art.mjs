@@ -29,6 +29,6 @@ for(const id of [2,63,149]){
 }
 const invalid=printedCard(postCardModel({value:'../../bad',em:['🎄']},'es'),doc);
 assert(!walk(invalid).some(n=>n.tag==='img'));assert(!walk(invalid).find(n=>n.className==='post-print-missing').hidden);
-const mailbox=fs.readFileSync('./public/emoji-connect/mailbox.mjs','utf8');assert(mailbox.includes('choices=[...viewerCards]'));
+const mailbox=fs.readFileSync('./public/emoji-connect/mailbox.mjs','utf8');assert(mailbox.includes('...cards,...viewerCards'));assert(mailbox.includes("im.loading='lazy'"));
 const post=fs.readFileSync('./public/emoji-connect/post.mjs','utf8');assert(post.includes('frame.after(printedCard(model))'));assert(post.includes('mail.replyFromViewer()'));
 console.log('PASS: exact 70 mapped interactive IDs, 150 existing art assets, 80 fallback originals; sample 02/63/149 preserve emoji and provide explicit missing-image state; no invalid art URL; reply handler retained.');

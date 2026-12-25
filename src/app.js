@@ -223,6 +223,7 @@
       // 2. APP STATE
       // =========================================================
       let boxSession;
+      /* @embed card-color.js */
       const state = {
         role: 'mom',
          flight:null,
@@ -474,6 +475,9 @@
         set('.postage-stamp span:last-child',words.stamp);
       }
 
+      function cleanArtColor(value){
+        return Array.isArray(value)&&value.length===2&&Number.isInteger(value[0])&&value[0]>=0&&value[0]<=180&&Number.isInteger(value[1])&&Math.abs(value[1])<=100&&!(value[0]===100&&value[1]===0)?[...value]:null;
+      }
       function compactCard(obj){
         const flags=(obj.wide===true?1:0)|(obj.auto===true?2:0)|(obj.scratch===true?4:0)
           |(obj.classic===true?8:0)|(obj.voice===true?16:0)|(typeof obj.wide==='boolean'?32:0)
@@ -482,16 +486,17 @@
         const signed=typeof obj.f==='string'&&obj.f!==ROLES[ROLE_KEYS[role]]?.defaultSign?obj.f:'';
         const fields=[2,role,flags,obj.deck??null,obj.postmark??0,obj.coverIndex??0,obj.e,obj.m,
           obj.to||'',signed,obj.r||'',obj.v||0,obj.rich||null,obj.classic===true?classicInk(obj.classicColor):null,cleanCardClue(obj.clue),cleanFlight(obj.flight)];
+        if(cleanArtColor(obj.artColor)||cleanArtColor(obj.coverColor))fields.push([cleanArtColor(obj.artColor),cleanArtColor(obj.coverColor)]);
         while(fields.length>8&&['',0,null].includes(fields.at(-1)))fields.pop();
         return fields;
       }
       function expandCard(fields){
-        if(![2,3].includes(fields[0])||fields.length<8||fields.length>16)return null;
-        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor,clue,flight]=fields;
+        if(![2,3].includes(fields[0])||fields.length<8||fields.length>17)return null;
+        const [,role,flags,deck,postmark,coverIndex,e,m,to,f,r,v,rich,classicColor,clue,flight,colors]=fields;
         if(!Number.isInteger(role)||!Number.isInteger(flags)||flags<0||flags>7167||(flags&3072)===3072||((flags&4096)&&(flags&384)))return null;
         return {k:ROLE_KEYS[role],wide:flags&32?!!(flags&1):undefined,auto:!!(flags&2),scratch:!!(flags&4),
           classic:!!(flags&8),voice:!!(flags&16),cardStyle:flags&64?'editorial':undefined,
-          deck,postmark,coverIndex,e,m:fields[0]===3?(Number.isInteger(m)&&m>=0?sharePresets[m]:undefined):m,
+          deck,postmark,coverIndex,e,artColor:cleanArtColor(colors?.[0]),coverColor:cleanArtColor(colors?.[1]),m:fields[0]===3?(Number.isInteger(m)&&m>=0?sharePresets[m]:undefined):m,
           to,f,r,v:v??0,rich:rich??undefined,classicColor,clue,flight:cleanFlight(flight),opening:flags&4096?'sleigh':shareOpenings[(flags>>7)&3],...((flags&512)?{foldFormat:'portrait'}:{}),...((flags>>10)&3?{occasion:cardOccasions[(flags>>10)&3]}:{})};
       }
       function encodePayload(obj) {
@@ -531,7 +536,7 @@
           const coverIndex=checkedIndex(parsed.coverIndex,coverCount);
           const {occasion,...safeCard}=parsed;
           const selected=normalizeOccasion(occasion);
-          return {...safeCard,...(selected?{occasion:selected}:{}),k,postmark,coverIndex,flight:cleanFlight(parsed.flight),clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
+          return {...safeCard,...(selected?{occasion:selected}:{}),k,postmark,coverIndex,artColor:cleanArtColor(parsed.artColor),coverColor:cleanArtColor(parsed.coverColor),flight:cleanFlight(parsed.flight),clue:parsed.e.length?cleanCardClue(parsed.clue):null,opening:shareOpenings.includes(parsed.opening)?parsed.opening:'envelope',
             classicColor:parsed.classic===true?classicInk(parsed.classicColor):null,to:field('to',56),f:field('f',64)||ROLES[k].defaultSign,r:field('r',100)};
         } catch (e) {
           return null;
@@ -1165,6 +1170,7 @@ function syncFoldFace(){
  // Anchor hosted artwork at the site root and leave offline data URLs intact.
  const image=state.classic?'none':'url("'+covers[state.coverIndex].replace(/^art\//,'/art/')+'")';
  foldFace.style.backgroundImage=image;
+ paintArtworkColor(foldFace,'post-cover-color',state.unwrapData?.coverColor);
  foldFace.style.setProperty('--fold-focus',(foldFocus[state.coverIndex]??50)+'%');
 }
 const showCover=(onFinish,musical=false,tarotBack=null,still=false,sleighRhythm=false)=>{
@@ -1182,6 +1188,7 @@ const showCover=(onFinish,musical=false,tarotBack=null,still=false,sleighRhythm=
   artwork=document.createElement('img');
   artwork.alt=coverNames[index];artwork.src=covers[index];
   jacketArtSlot.append(artwork);
+  paintArtworkColor(artwork,'post-jacket-color',state.unwrapData?.coverColor);
  }
  if(tarotBack){
   tarotBack.className='tarot-back';
@@ -1351,6 +1358,7 @@ function renderResult(opening=false) {
         const role = ROLES[state.role] || ROLES.bestie;
         applyCardTheme(resultCard, role.key);
         paintOccasion(resultCard,state.occasion);
+        paintArtworkColor(resultCard.querySelector('.village'),'friend-scene-color',state.artColor);
         resultRarityPill.textContent = `✦ ${role.name}`;
         resultRoleHeading.textContent = state.recipient||role.toLabel.replace('To:', 'To');
         resultRoleSub.textContent = role.subtitle;
@@ -1382,6 +1390,7 @@ function renderResult(opening=false) {
       }
 
       function showScreen(name,opening=false) {
+ if(name!=='result'&&screenResult.hasAttribute('data-stranger-mode'))switchStrangerMode(false);
  if(name==='hero')boxSession?.leave();
  document.body.classList.toggle('card-result-stage',name==='result');
  document.body.classList.toggle('card-recipient-stage',name==='unwrap');
@@ -1553,7 +1562,7 @@ function renderResult(opening=false) {
   const message=state.message.trim()||'Merry Christmas, you chaotic legend!';
   return {
    wide,auto:manualLayout===null,scratch:scratchMode,deck:design,cardStyle:'editorial',
-   postmark:state.postmark,coverIndex:state.coverIndex,classic:!!state.classic,
+   postmark:state.postmark,coverIndex:state.coverIndex,artColor:cleanArtColor(state.artColor),classic:!!state.classic,
    classicColor:state.classic?state.classicColor:null,
    opening:state.opening||'ring',...(state.occasion?{occasion:state.occasion}:{}),foldFormat:automaticFoldFormat(message),clue:state.clue,flight:cleanFlight(state.flight),rich:state.rich,v:selection,to:state.recipient||'',k:state.role,
    e:[...state.emojis],m:message,
@@ -2082,6 +2091,7 @@ async function makePicture(data,live=false,portrait=false,video=false,letterOnly
  const cancellation=new Image();
  if(stamp.w){postage.src=stamp.src;cancellation.src=stamp.cancel}
  await Promise.all([image.decode(),...(stamp.w?[postage.decode(),cancellation.decode()]:[])]);
+ if(cleanArtColor(data.artColor))await tintPicture(image,data.artColor);
  const seal=stamp.w?postOffice(stamp,postage,cancellation):null;
  if(W<180||H>7250)throw Error('media-size');
  const c=document.createElement('canvas');c.width=W;c.height=H;
@@ -2743,6 +2753,7 @@ function renderUnwrap() {
         const role = ROLES[data.k] || ROLES.bestie;
         applyCardTheme(unwrapCard, role.key);
         paintOccasion(unwrapCard,data.occasion);
+        paintArtworkColor(unwrapCard.querySelector('.village'),'recipient-scene-color',data.artColor);
         unwrapRoleTag.textContent = `${role.icon} ${role.name}`;
         screenUnwrap.querySelector('.voice-wand span').textContent=uiPhrase(data.voice===true?'Play voice card':'Voice card');
         unwrapFromBadge.textContent = `From ${data.f}`;
@@ -2892,6 +2903,41 @@ btnResultCustomize.textContent=uiPhrase('Edit');
 const editable=[resultRoleHeading,resultMessageDisplay,resultSignoffDisplay];
 const titles=['Recipient','Message','Signature'], limits=[28,null,32];
 const cover=resultCard.querySelector('.village');
+function paintArtworkColor(element,id,value){
+ if(!element)return;
+ const color=cleanArtColor(value);
+ if(color)element.style.filter=installColorFilter(document,id,color);
+ else element.style.removeProperty('filter');
+}
+async function tintPicture(image,value){
+ const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;
+ const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);
+ const p=g.getImageData(0,0,c.width,c.height),m=colorMatrix(value).split(' ').map(Number),d=p.data;
+ for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2];d[i]=m[0]*r+m[1]*gg+m[2]*b+m[4]*255;d[i+1]=m[5]*r+m[6]*gg+m[7]*b+m[9]*255;d[i+2]=m[10]*r+m[11]*gg+m[12]*b+m[14]*255}
+ g.putImageData(p,0,0);image.src=c.toDataURL('image/png');await image.decode();
+}
+function bindArtColor(element,get,change,finished=()=>{}){
+ element.style.touchAction='none';element.style.cursor='move';element.tabIndex=0;element.draggable=false;
+ const label=()=>({zh:'上下调饱和度，左右调冷暖，双击还原',ja:'上下で彩度、左右で色温度、ダブルタップで戻す',es:'Arrastra para cambiar saturación y temperatura; doble toque para restaurar'}[String(activeLanguage).slice(0,2)]||'Drag up/down for saturation, left/right for warmth; double-click to reset');
+ const localize=()=>{element.title=label();element.setAttribute('aria-label',label())};
+ localize();document.addEventListener('xmas-language-change',localize);
+ let drag=null,movedUntil=0,lastTap=0,clickTimer;
+ const commit=(value,axis)=>{change(value);const lang=String(activeLanguage).slice(0,2),words={zh:['饱和度','冷暖','原色'],ja:['彩度','色温度','元の色'],es:['Saturación','Temperatura','Color original']}[lang]||['Saturation','Warmth','Original color'];
+  showNearbyFeedback(element,axis==='y'?words[0]+' '+value[0]+'%':axis==='x'?words[1]+' '+(value[1]>0?'+':'')+value[1]:words[2])};
+ element.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:safeColor(get()),axis:null};element.setPointerCapture(e.pointerId)});
+ element.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y'}clearTimeout(clickTimer);commit(dragColor(drag.start,dx,dy,drag.axis),drag.axis);movedUntil=performance.now()+350});
+ const end=e=>{if(drag?.id!==e.pointerId)return;if(drag.axis){movedUntil=performance.now()+350;finished()}drag=null};
+ element.addEventListener('pointerup',end);element.addEventListener('pointercancel',end);element.addEventListener('lostpointercapture',end);
+ // Preserve the existing tap-to-edit action, suppress it after a drag or reset.
+ element.addEventListener('click',e=>{const now=performance.now();if(now<movedUntil){e.preventDefault();e.stopImmediatePropagation();return}
+  if(e.detail===0)return;
+  if(now-lastTap<320&&lastTap){clearTimeout(clickTimer);lastTap=0;e.preventDefault();e.stopImmediatePropagation();commit(neutralColor());finished();return}
+  lastTap=now;if(element.onclick){const handler=element.onclick;e.preventDefault();e.stopImmediatePropagation();clickTimer=setTimeout(()=>{lastTap=0;handler.call(element,e)},330)}
+ },true);
+ element.addEventListener('keydown',e=>{const keys={ArrowUp:[0,-8,'y'],ArrowDown:[0,8,'y'],ArrowLeft:[-8,0,'x'],ArrowRight:[8,0,'x']};if(e.key==='Home'){e.preventDefault();commit(neutralColor());finished()}else if(keys[e.key]){e.preventDefault();commit(dragColor(safeColor(get()),...keys[e.key]),keys[e.key][2]);finished()}});
+}
+bindArtColor(cover,()=>state.artColor,value=>{state.artColor=cleanArtColor(value);paintArtworkColor(cover,'friend-scene-color',state.artColor)},()=>{if(!snapshot)boxSession?.store()});
+
 const palette=['#9d3024','#193f38','#30578c','#905b15'];
 let snapshot=null,activeText,storedRange;
 function validated(runs,txt){
@@ -4111,7 +4157,8 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
           e.stopImmediatePropagation();if(!isPreview)window.parent.postMessage('emoji-post-reply',location.origin);
         },true);
         if(isPreview){btnRoastBack.hidden=true;document.documentElement.setAttribute('data-stranger-preview','')}
-        return encodePayload({deck,coverIndex,k:'bestie',auto:!isPreview||!postParams.has('wide'),wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
+        let coverColor=null;try{coverColor=cleanArtColor(JSON.parse(postParams.get('color')))}catch{}
+        return encodePayload({deck,coverIndex,coverColor,k:'bestie',auto:!isPreview||!postParams.has('wide'),wide:postParams.get('wide')==='1',cardStyle:'editorial',opening:'direct',
           m:message,e:emojis.length?emojis:[],f:'Emoji Post 💌',to});
       }
       const packed=hashMatch?.[1]||includedCard||postPreset();

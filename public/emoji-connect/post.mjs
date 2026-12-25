@@ -1,3 +1,4 @@
+import {safeColor,installColorFilter} from './card-color.mjs';
 import {humanAvatars,regionFlag,cards,allCards,artUrl,isAcceptedEmoji,groups,groupIcons,nativeEmoji,MAX_EMOJI} from './catalog.mjs';
 import {labels} from './labels.mjs';
 import {flyEmoji} from './globe.js';
@@ -29,7 +30,7 @@ const handoffParams=new URLSearchParams(location.hash.slice(1));
 let pendingCard=null,sendingHandoff=false;
 try{
  const id=Number(handoffParams.get('art')),ref=handoffParams.get('ref'),em=safeEmojiDraft(JSON.parse(handoffParams.get('em')||'[]').filter(isAcceptedEmoji));
- if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16)};
+ if(allCards.includes(id)&&ref&&/^[a-f0-9-]{36}$/.test(ref))pendingCard={id,ref,em:em.slice(0,16),color:safeColor(JSON.parse(handoffParams.get('color')||'null')),locked:handoffParams.get('mode')==='stranger'};
 }catch{}
 const embedded=window.parent!==window&&!!pendingCard;
 if(embedded){
@@ -41,14 +42,14 @@ function historyReplace(){window.history.replaceState(null,'',location.pathname+
 function renderHandoff(){
  const preview=$('handoff-card');preview.hidden=!pendingCard;
  $('match-action').textContent=T(pendingCard?'matchSend':'matchLive');
- if(pendingCard){$('handoff-art').src=artUrl(pendingCard.id);$('handoff-em').textContent=pendingCard.em.join(' ')}
+ if(pendingCard){$('handoff-art').src=artUrl(pendingCard.id);$('handoff-art').style.filter=installColorFilter(document,'handoff-color',pendingCard.color);$('handoff-em').textContent=pendingCard.em.join(' ')}
 }
 async function sendHandoff(){
  if(!pendingCard||sendingHandoff||phase!=='room')return;
  const card=pendingCard;sendingHandoff=true;
  // Automatic characters are practice, never a delivery receipt for a real user.
- if(practice){await send('card',card.id,card.em.length?card.em:undefined);sendingHandoff=false;return;}
- const ok=await send('card',card.id,card.em.length?card.em:undefined);
+ if(practice){await send('card',card.id,card.em.length?card.em:undefined,card.color);sendingHandoff=false;return;}
+ const ok=await send('card',card.id,card.em.length?card.em:undefined,card.color);
  sendingHandoff=false;
  if(ok){pendingCard=null;$('handoff-retry').hidden=true;renderHandoff();if(typeof BroadcastChannel==='function'){const bc=new BroadcastChannel('xmas-post-handoff-v1');bc.postMessage({type:'sent',ref:card.ref});bc.close()}if(window.parent!==window)window.parent.postMessage({type:'sent',ref:card.ref},location.origin)}
  else {$('handoff-retry').hidden=false;status(T('handoffFailed'));}
@@ -118,7 +119,7 @@ function showCard(m,mayReply=true,preview=false){
  resetCardViewer();$('reply').hidden=!mayReply;$('preview-title').hidden=!preview;
  const model=postCardModel(m,language),frame=$('cardView');
  if(model.kind==='interactive'){
-  frame.src='/c/#'+new URLSearchParams({post:String(model.id),lang:language,...(preview?{preview:'1'}:{}),...(model.icons.length?{em:JSON.stringify(model.icons)}:{})});
+  frame.src='/c/#'+new URLSearchParams({post:String(model.id),lang:language,...(preview?{preview:'1'}:{}),...(model.color[0]!==100||model.color[1]!==0?{color:JSON.stringify(model.color)}:{}),...(model.icons.length?{em:JSON.stringify(model.icons)}:{})});
  }else{
   // Old queued letters must retain their original artwork and actual emoji.
   // The existing viewer header / Reply controls remain fully intact.
@@ -143,9 +144,9 @@ $('cardView').addEventListener('load',()=>{
 function sticker(m){stickerTarget=m.id;$('sticker-options').replaceChildren();for(const e of groups[0])$('sticker-options').append(button(e,async()=>{try{if(!practice)await api('sticker',{id:stickerTarget,value:e});renderSticker(m.id,e);$('stickers').close()}catch(err){status(T(err.status===429?'slowDown':'error'))}},e));$('stickers').showModal()}
 function renderSticker(id,value){const m=letters.get(id);if(!m||!m.opened)return;m.content.querySelector('.sticker')?.remove();m.content.append(el('span','sticker',value));}
 $('viewer').onclose=resetCardViewer;
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('cardView').contentWindow&&e.data==='emoji-post-reply')$('reply').click()});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('cardView').contentWindow&&e.data==='emoji-post-reply'&&!$('reply').hidden)$('reply').click()});
 function renderLetter(m,mine){const p=el('article','letter'+(mine?' mine':''));const other=mine?{animal,flag:$('country').value}:partner;p.append(avatar(other?.animal||'💌',other?.flag||''));const content=el('div','content');const receipt=el('small','receipt',T('sealed'));const rec={...m,mine,opened:mine,receipt,content};letters.set(m.id,rec);history.push(rec);$('save').disabled=false;if(history.length>200){const old=history.shift();letters.delete(old.id);old.cancel?.();old.content.parentElement.remove()}
- function opened(automatic=false){rec.opened=true;const b=el(m.kind==='card'?'button':'div','bubble'+(m.huge?' huge':'')+(m.kind==='card'?' print-card':''));if(m.kind==='card'){const im=el('img');im.src=artUrl(m.value);im.alt='Christmas card';b.append(im,el('span','',T('tapCard')));if(m.em?.length)b.append(el('span','card-emoji',m.em.join(' ')));b.onclick=()=>showCard(m)}else{b.textContent=m.value.join(' ');if(!mine)b.onclick=()=>sticker(m)}content.replaceChildren(b,receipt);receipt.textContent=mine?T('sealed'):T(automatic?'autoRevealed':'opened');scroll();}
+ function opened(automatic=false){rec.opened=true;const b=el(m.kind==='card'?'button':'div','bubble'+(m.huge?' huge':'')+(m.kind==='card'?' print-card':''));if(m.kind==='card'){const im=el('img');im.src=artUrl(m.value);im.alt='Christmas card';if(m.color)im.style.filter=installColorFilter(document,'chat-card-'+m.id,safeColor(m.color));b.append(im,el('span','',T('tapCard')));if(m.em?.length)b.append(el('span','card-emoji',m.em.join(' ')));b.onclick=()=>showCard(m)}else{b.textContent=m.value.join(' ');if(!mine)b.onclick=()=>sticker(m)}content.replaceChildren(b,receipt);receipt.textContent=mine?T('sealed'):T(automatic?'autoRevealed':'opened');scroll();}
  if(mine)opened();else{
   const n=epoch;let timer,observer,visible=false;
   const cancel=()=>{clearTimeout(timer);observer?.disconnect();document.removeEventListener('visibilitychange',schedule)};
@@ -173,7 +174,7 @@ function renderLetter(m,mine){const p=el('article','letter'+(mine?' mine':''));c
 
  }
  p.append(content);$('messages').append(p);scroll();}
-async function send(kind,value,em){if(practice&&phase==='room'&&!busy){practiceSend(kind,value,em);return true}if(!token||phase!=='room'||busy)return false;busy=true;renderDraft();try{const r=await api('send',{kind,value,...(em?{em}:{}),huge:huge&&kind==='emoji'&&value.length===1});renderLetter(r.letter,true);if(kind==='emoji'){draft=[];selectedDraftIndex=null;$('wish-feedback').textContent=''}return true}catch(e){status(T(e.status===429?'slowDown':'error'));return false}finally{busy=false;renderDraft()}}
+async function send(kind,value,em,color){if(practice&&phase==='room'&&!busy){practiceSend(kind,value,em,color);return true}if(!token||phase!=='room'||busy)return false;busy=true;renderDraft();try{const r=await api('send',{kind,value,...(em?{em}:{}),...(kind==='card'&&color?{color}:{}),huge:huge&&kind==='emoji'&&value.length===1});renderLetter(r.letter,true);if(kind==='emoji'){draft=[];selectedDraftIndex=null;$('wish-feedback').textContent=''}return true}catch(e){status(T(e.status===429?'slowDown':'error'));return false}finally{busy=false;renderDraft()}}
 async function beginPractice(manual){
  if(practice||phase==='room'||(!manual&&phase!=='waiting'))return;
  const n=epoch,t=token;
@@ -190,11 +191,11 @@ async function beginPractice(manual){
  renderLetter({id:crypto.randomUUID(),kind:'emoji',value:helper.hello},false);
  if(pendingCard)sendHandoff();else practiceJob=setTimeout(()=>{if(epoch===activeEpoch&&practice===helper){renderLetter({id:crypto.randomUUID(),kind:'card',value:helper.cards[0]},false)}},900);
 }
-function practiceSend(kind,value,em){
+function practiceSend(kind,value,em,color){
  if(!practice||busy)return;
  clearTimeout(practiceJob);busy=true;renderDraft();
  const n=epoch,helper=practice,id=crypto.randomUUID(),turn=++practiceTurn;
- renderLetter({id,kind,value,...(em?{em}:{}),huge:huge&&kind==='emoji'&&value.length===1},true);if(kind==='emoji'){draft=[];selectedDraftIndex=null;$('wish-feedback').textContent=''};
+ renderLetter({id,kind,value,...(em?{em}:{}),...(kind==='card'&&color?{color}:{}),huge:huge&&kind==='emoji'&&value.length===1},true);if(kind==='emoji'){draft=[];selectedDraftIndex=null;$('wish-feedback').textContent=''};
  const outgoing=letters.get(id);
  const reply=response(helper,turn,kind,value,practiceContext);
  practiceJob=setTimeout(()=>{if(epoch!==n||practice!==helper)return;if(outgoing)outgoing.receipt.textContent=T('autoOpened');renderLetter({id:crypto.randomUUID(),...reply},false);if(reply.goal&&!practiceRewarded){practiceRewarded=true;renderLetter({id:crypto.randomUUID(),kind:'card',value:reply.bonus},false)}busy=false;renderDraft()},650+Math.floor(Math.random()*600));
@@ -281,38 +282,37 @@ window.addEventListener('pagehide',()=>{if(token)fetch(RELAY+'/api/emoji/leave',
 let onlineCount=null;
 function updateOnlineLabel(){const box=$('post-online');box.hidden=onlineCount===null;if(onlineCount!==null)$('online-count').textContent=T('onlineNow').replace('{n}',String(onlineCount))}
 async function presence(){if(document.hidden)return;try{const r=await api('presence',{device:safetyDevice});onlineCount=Number.isFinite(r.online)?r.online:null}catch{onlineCount=null}updateOnlineLabel()}
-const mail=createMailbox({
- api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),
- T,active:()=>phase==='mailbox',openCard:showCard,
- onHandoffSent(){
-  if(!pendingCard)return;
-  if(embedded)window.parent.postMessage({type:'queued',ref:pendingCard.ref},location.origin);
-  pendingCard=null;renderHandoff();
- },
- orbit(){
-  const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');
-  clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900);
- }
-});
-function openMailbox(){
+const mail=createMailbox({embedded,api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox',openCard:showCard,onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
+$('mail-entry').onclick=()=>{
  show('mailbox');mail.start(pendingCard);
  $('mail-back').focus({preventScroll:true});
-}
-$('mail-entry').onclick=()=>{
- openMailbox();
  document.querySelector('.paper').scrollIntoView({block:'start'});
 };
-$('mail-back').onclick=()=>{
- if(pendingCard){Object.assign(pendingCard,mail.handoffCard());renderHandoff()}
- show('setup');mail.refreshBadge();$('mail-entry').focus();
-};
-setInterval(presence,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){presence();if(phase==='mailbox')mail.refresh();else if(phase==='setup')mail.refreshBadge()}});
-presence();
+$('mail-back').onclick=()=>{show('setup');mail.refreshBadge({collect:!pendingCard});$('mail-entry').focus()};
+// One quiet lobby check per heartbeat. The relay only collects a letter for
+// a browser that has already sent one; new visitors aren't silently enrolled.
+function refreshLobby(){if(!document.hidden){presence();if(phase==='setup')mail.refreshBadge({collect:!pendingCard})}}
+setInterval(refreshLobby,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshLobby();if(phase==='mailbox')mail.refresh()}});
+refreshLobby();
 $('save').disabled=true;localize();picker(0);renderDraft();flyEmoji($('world'),[40.71,-74.01],[35.68,139.69],'💌',true);
-// Older maker tabs also use this editable composer, with no read-only send step.
-if(pendingCard&&['compose','stranger'].includes(handoffParams.get('mode')))openMailbox();
-else mail.refreshBadge();
 
+if(pendingCard&&handoffParams.get('mode')==='compose'){show('mailbox');mail.start(pendingCard)}
+
+// A handoff URL by itself never sends anything. The authenticated same-origin
+// parent must explicitly authorize this exact locked card after its Send click.
+let makerCommandConsumed=false;
+window.addEventListener('message',event=>{
+ const data=event.data;
+ if(!embedded||makerCommandConsumed||event.source!==window.parent||event.origin!==location.origin||
+    !pendingCard?.locked||data?.ref!==pendingCard.ref||!['xmas-send-random','xmas-show-mailbox'].includes(data.type))return;
+ makerCommandConsumed=true;
+ show('mailbox');
+ if(data.type==='xmas-show-mailbox'){
+  pendingCard=null;renderHandoff();mail.start(null,{inbox:true})
+ }else mail.start(pendingCard,{sendNow:true});
+ document.querySelector('.paper').scrollIntoView({block:'start'});
+ window.parent.postMessage({type:'xmas-mailbox-ready',ref:data.ref},location.origin);
+});
 if(embedded){
  const brand=document.querySelector('header .brand');brand.classList.add('post-back');brand.href='#';
  brand.textContent='← '+T('backToCard');

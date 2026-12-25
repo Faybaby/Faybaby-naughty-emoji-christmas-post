@@ -167,19 +167,30 @@ html body.card-result-stage #screen-result>.result-toolbar:has(.card-path){
 .card-path.path-complete .path-steps [data-phase=done] b{background:var(--route-accent);color:var(--route-paper);border-color:var(--route-accent)}
 .card-path.path-destinations .path-prompt{flex-wrap:wrap}
 
-/* Keep orientation controls centered above the private card. */
+/* One coherent toolbar: two layout segments, then a distinct postal action. */
 #screen-result .result-format-row{display:flex;align-items:center;justify-content:center;gap:0;width:max-content;max-width:96%;margin:2px auto 8px;padding:3px;box-sizing:border-box;min-width:0;border:1px solid rgba(244,229,190,.17);border-radius:999px;background:rgba(244,229,190,.075);box-shadow:0 2px 5px #061a1625}
 #screen-result.writing .result-format-row{display:none!important}
 #screen-result:not(.writing) .result-format-row #layoutSwitch{margin:0;flex:0 0 auto;max-width:100%;gap:1px;padding:0;border:0;background:transparent;box-sizing:border-box;height:auto}
 #screen-result .result-format-row #layoutSwitch button{display:inline-flex;align-items:center;justify-content:center;min-height:33px;font:600 12px/1 system-ui,sans-serif;padding:5px 9px;gap:4px;white-space:nowrap}
 #screen-result .result-format-row #layoutSwitch button::before{width:8px;height:11px;flex:none}
 #screen-result .result-format-row #layoutSwitch button:last-child::before{width:11px;height:8px}
+#result-connect-entry{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-height:33px;margin-left:5px;padding:5px 9px;border:0;border-radius:999px;background:transparent;color:#efd5a5;font:650 12px/1 system-ui,sans-serif;text-align:center;text-decoration:none;box-sizing:border-box;white-space:nowrap}
+#result-connect-entry::before{content:'';position:absolute;left:-3px;top:50%;transform:translateY(-50%);width:1px;height:18px;background:#e9ce9640}
+#result-connect-entry svg{width:16px;height:16px;flex:none}
+#result-connect-entry span{white-space:nowrap;display:block}
+#result-connect-entry:hover{background:#f4e5be18;color:#fff1ce}
+#result-connect-entry:focus-visible{outline:2px solid #779b8d;outline-offset:-3px}
+#result-connect-entry:active{transform:translateY(1px);background:#f4e5be22}
 @media(max-width:480px){
  #screen-result .result-format-row{max-width:98%;padding:3px}
  #screen-result .result-format-row #layoutSwitch button{font-size:11.5px;padding:5px 6px;gap:3px}
+ #result-connect-entry{font-size:11.5px;padding:5px 7px;gap:4px}
+ #result-connect-entry svg{width:15px;height:15px}
 }
 @media(max-width:360px){
  #screen-result .result-format-row #layoutSwitch button{font-size:10.5px;padding-inline:4px;gap:3px}
+ #result-connect-entry{font-size:10.5px;padding-inline:5px;gap:3px}
+ #result-connect-entry svg{width:14px;height:14px}
 }
 #maker-post-view{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#10352d;color:#fff3dc;overflow:hidden;box-sizing:border-box}
 #maker-post-view[open]{display:flex;flex-direction:column}
@@ -215,6 +226,7 @@ html[data-xmas-theme=day] .maker-post-bar strong{color:#24503e}
 #screen-result:not(.writing) .result-format-row{margin-top:2px;margin-bottom:9px;border-color:#e9ce962c;background:#e9ce960d}
 #screen-result .result-format-row #layoutSwitch [aria-pressed=true]{background:#efd5a52b;color:#fff2d8}
 #screen-result .result-format-row #layoutSwitch button:not([aria-pressed=true]){color:#d2c6aa}
+#result-connect-entry{color:#efd5a5;font-weight:600;padding-right:11px}
 
 .card-path .path-prompt:not(:has(> :not([hidden]))){display:none!important}
 
@@ -232,6 +244,119 @@ html body #screen-result:not(.writing)[data-guide-action=share] .editRow>.send-p
  background:rgba(239,213,165,.12)!important;
  box-shadow:inset 0 0 0 1px rgba(239,213,165,.24)!important;
  color:#fff1ce!important
+}
+
+/* Anonymous mode is a separate surface; it never edits the private card DOM. */
+#screen-result .stranger-mode-switch{display:flex;align-items:center;border-left:1px solid #e9ce9640;margin-left:4px;padding-left:4px;gap:2px;flex:none}
+#screen-result .stranger-mode-switch button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:33px;padding:5px 10px;border:0;border-radius:999px;background:transparent;color:#d2c6aa;font:600 12px/1.1 system-ui;white-space:nowrap;cursor:pointer}
+#screen-result .stranger-mode-switch button[aria-pressed=true]{background:#efd5a52b;color:#fff2d8}
+#screen-result .stranger-mode-switch svg{width:15px;height:15px;flex:none}
+#screen-result[data-stranger-mode] .card-result-stage-content>:not(.result-format-row):not(#stranger-editor),
+#screen-result[data-stranger-mode]>.editRow,#screen-result[data-stranger-mode] .card-path,#screen-result[data-stranger-mode] #replay,
+#screen-result[data-stranger-mode] #result-rarity-pill{display:none!important}
+#stranger-editor[hidden]{display:none!important}
+#stranger-editor{width:100%;max-width:560px;margin:0 auto 16px;box-sizing:border-box;display:grid;gap:10px;color:#f4e5be}
+body.wide #stranger-editor{max-width:740px}
+.stranger-paper{padding:6px;background:repeating-linear-gradient(135deg,#bb3b34 0 10px,#ffefce 10px 20px,#286052 20px 30px,#ffefce 30px 40px);border-radius:15px;box-shadow:0 4px 18px #0003}
+.stranger-paper-inner{background:linear-gradient(135deg,#fffdf3,#f8ecd6);border-radius:10px;color:#243e34;padding:clamp(14px,4vw,24px);text-align:center;overflow:hidden}
+.stranger-card-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;text-align:left}
+.stranger-card-top img{width:100%;height:auto;max-height:255px;object-fit:contain;mix-blend-mode:multiply;display:block}
+.stranger-card-top h2{color:#9d3024;font:500 clamp(27px,6vw,45px)/1.02 Georgia,serif;font-style:italic;overflow-wrap:anywhere;margin:7px 0 12px;text-wrap:balance}
+.stranger-greeting{color:#224f3c;font:700 11px/1.25 Georgia,serif;text-transform:uppercase;letter-spacing:.12em}
+.stranger-postmark{font:600 9px/1.3 Georgia,serif;color:#856237;letter-spacing:.1em}
+.stranger-emoji-line{font-size:clamp(20px,5vw,29px);line-height:1.38;overflow-wrap:anywhere;border-block:1px dashed #aa8b5860;padding:10px 0;margin:9px 0 14px;min-height:47px}
+.stranger-message{font:italic 500 clamp(17px,4.5vw,24px)/1.38 Georgia,serif;margin:0 0 8px;text-wrap:balance;color:#51382c}
+.stranger-sign{color:#876638;font:italic 13px/1.5 Georgia,serif}
+.stranger-editor-tools{background:#1c3d34;border:1px solid #e9ce9640;border-radius:14px;padding:12px;min-width:0}
+.stranger-tool-head{display:flex;justify-content:space-between;align-items:center;font:600 14px/1.3 system-ui}
+.stranger-count,.stranger-help,.stranger-status{font:13px/1.35 system-ui;color:#e5d3af}
+.stranger-help{margin:5px 0 8px}.stranger-status:empty{display:none}
+.stranger-selected,.stranger-categories{display:flex;gap:4px;overflow:auto;scrollbar-width:thin;padding:3px}
+.stranger-selected button,.stranger-categories button,.stranger-picker button{background:transparent;border:0;border-radius:8px;color:inherit;font-size:23px;min-width:40px;min-height:40px;padding:3px;cursor:pointer;line-height:1}
+.stranger-selected button{font-size:22px;background:#f0dfb31a;white-space:nowrap}
+.stranger-categories button[aria-pressed=true]{background:#f0dfb32b}
+.stranger-picker{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;max-height:132px;overflow:auto;margin:6px 0;overscroll-behavior:contain}
+.stranger-picker button{min-width:0;min-height:39px;font-size:24px}
+.stranger-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:9px;margin-top:10px}
+.stranger-actions button{min-height:46px;padding:8px;border:1px solid #edd5a86b;border-radius:10px;color:#fff0cc;background:#25463a;font:650 14px/1.2 system-ui;cursor:pointer}
+.stranger-actions .stranger-send{background:#a6352b;border-color:#ecb47d80;box-shadow:0 2px 0 #72291f}
+.stranger-actions button:disabled{opacity:.5;cursor:default}
+html[data-xmas-theme=day] #screen-result .stranger-mode-switch button{color:#365445}
+html[data-xmas-theme=day] #screen-result .stranger-mode-switch button[aria-pressed=true]{color:#193c31;background:#214c321a}
+html[data-xmas-theme=day] #stranger-editor{color:#284a39}
+html[data-xmas-theme=day] .stranger-editor-tools{background:#fff6e5;border-color:#c4ad84}
+html[data-xmas-theme=day] .stranger-count,html[data-xmas-theme=day] .stranger-help,html[data-xmas-theme=day] .stranger-status{color:#625238}
+html[data-xmas-theme=day] .stranger-selected button,html[data-xmas-theme=day] .stranger-categories button[aria-pressed=true]{background:#d0b67d40}
+@media(max-width:400px){#screen-result .stranger-mode-switch button{padding-inline:7px;font-size:11.5px}.stranger-picker{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+.stranger-card-top h2{font-size:clamp(20px,5.8vw,29px);overflow-wrap:normal;word-break:normal}
+.stranger-categories,.stranger-selected{scrollbar-width:none}
+.stranger-categories::-webkit-scrollbar,.stranger-selected::-webkit-scrollbar{display:none}
+body.wide #stranger-editor .stranger-paper-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head art" "emoji art" "body art" "sign art";column-gap:20px;text-align:left;align-items:center}
+body.wide #stranger-editor .stranger-card-top{display:contents}
+body.wide #stranger-editor .stranger-card-top>div{grid-area:head}
+body.wide #stranger-editor .stranger-card-top img{grid-area:art;max-height:380px;align-self:center}
+body.wide #stranger-editor .stranger-emoji-line{grid-area:emoji;text-align:center}
+body.wide #stranger-editor .stranger-message{grid-area:body}
+body.wide #stranger-editor .stranger-sign{grid-area:sign}
+html[data-stranger-preview] #screen-unwrap .recipient-actions{display:none!important}
+
+/* Keep the anonymous draft, emoji tray and actions together on a phone. */
+#stranger-editor .stranger-card-top img{justify-self:center;width:auto;max-width:96%;max-height:clamp(135px,23svh,210px);transform:rotate(3deg);border:4px solid #fffcf0;border-radius:5px;box-shadow:0 4px 12px #532f1740;mix-blend-mode:normal}
+#stranger-editor .stranger-card-top h2{font-size:clamp(24px,5.8vw,32px);line-height:1.1}
+#stranger-editor .stranger-postmark{display:inline-block;border-block:1px solid #ae946999;padding-block:4px;letter-spacing:.14em}
+#stranger-editor .stranger-editor-tools{border-radius:17px;box-shadow:0 6px 20px #001a171a}
+#stranger-editor .stranger-count{font-variant-numeric:tabular-nums;font-size:12px}
+#stranger-editor .stranger-selected{gap:7px;min-height:42px;align-items:center}
+#stranger-editor .stranger-selected button{position:relative;font-size:21px;min-width:39px;min-height:36px;border-radius:10px}
+#stranger-editor .stranger-selected button:after{content:'×';position:absolute;top:-2px;right:-3px;width:15px;height:15px;border-radius:50%;background:#a6352b;color:white;font:650 13px/14px system-ui}
+/* A quiet category rail, distinct from the full-size selectable emoji grid. */
+#stranger-editor .stranger-categories{
+ background:#0a2b233b;border:0;border-radius:9px;
+ padding:3px;gap:3px;margin:0 0 6px;
+}
+#stranger-editor .stranger-categories button{
+ flex:0 0 40px;min-width:40px;min-height:40px;position:relative;
+ display:grid;place-items:center;font-size:18px;filter:saturate(.7);opacity:.78;
+}
+#stranger-editor .stranger-categories button[aria-pressed=true]{
+ background:#f3e3bc19;box-shadow:none;filter:none;opacity:1
+}
+#stranger-editor .stranger-categories button[aria-pressed=true]::after{
+ content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+ width:15px;height:2px;background:#e6bc79;border-radius:2px;pointer-events:none
+}
+html[data-xmas-theme=day] #stranger-editor .stranger-categories{background:#b2a58a26}
+html[data-xmas-theme=day] #stranger-editor .stranger-categories button[aria-pressed=true]{background:#89794b1a}
+html[data-xmas-theme=day] #stranger-editor .stranger-categories button[aria-pressed=true]::after{background:#92632e}
+#stranger-editor .stranger-picker{margin-top:7px}
+#stranger-editor .stranger-actions{grid-template-columns:1fr 1.5fr}
+#stranger-editor .stranger-actions button{border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px}
+#stranger-editor .stranger-actions svg{width:18px;height:18px;flex:none}
+#stranger-editor .stranger-actions .stranger-send{background:linear-gradient(172deg,#bc4232,#9d3025);box-shadow:0 3px 0 #7a261f}
+html[data-xmas-theme=day] #stranger-editor .stranger-preview{background:#ede8d4;border-color:#baa479;color:#214e3d}
+@media(max-width:600px){
+ #stranger-editor .stranger-paper-inner{padding:12px}
+ #stranger-editor .stranger-emoji-line{margin:9px 0;padding:7px 0;min-height:40px}
+ #stranger-editor .stranger-message{font-size:16px;line-height:1.3}
+ #stranger-editor .stranger-help{font-size:12px;margin:3px 0 7px}
+ #stranger-editor .stranger-picker{max-height:clamp(82px,14dvh,130px)}
+}
+
+/* A globe turns on its own axis; the button stays perfectly still. */
+#screen-result .stranger-mode-switch button:last-child svg ellipse,
+#picture.creator-share #global-connect-entry svg ellipse{
+ transform-box:fill-box;transform-origin:center;
+ animation:stranger-globe-turn 4.8s ease-in-out infinite;
+}
+@keyframes stranger-globe-turn{
+ 0%,100%{transform:scaleX(1)}
+ 25%,75%{transform:scaleX(.12)}
+ 50%{transform:scaleX(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ #screen-result .stranger-mode-switch button:last-child svg ellipse,
+ #picture.creator-share #global-connect-entry svg ellipse{animation:none}
 }
 
 /* The mailbox supplies the preview header and close button. */

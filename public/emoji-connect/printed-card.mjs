@@ -1,3 +1,4 @@
+import {safeColor,installColorFilter} from './card-color.mjs';
 import {allCards,viewerCards,artUrl,isAcceptedEmoji} from './catalog.mjs';
 const copy={
  en:{heading:'A little surprise from somewhere in the world',wish:'Merry Christmas! May something wonderful find you today.',missing:'This illustration is unavailable. Your emoji message is still here.',art:'Christmas card illustration'},
@@ -9,7 +10,7 @@ export function postCardModel(message,language){
  const id=Number(message?.value),valid=Number.isInteger(id)&&allCards.includes(id);
  const icons=Array.isArray(message?.em)?message.em.filter(x=>typeof x==='string'&&isAcceptedEmoji(x)).slice(0,48):[];
  const text=copy[String(language||'en').slice(0,2)]||copy.en;
- return {id,kind:valid&&viewerCards.includes(id)?'interactive':valid?'print':'missing',src:valid?artUrl(id):null,icons,text};
+ return {id,kind:valid&&viewerCards.includes(id)?'interactive':valid?'print':'missing',src:valid?artUrl(id):null,icons,text,color:safeColor(message?.color)};
 }
 export function printedCard(model,doc=document){
  const make=(tag,cl,txt)=>{const e=doc.createElement(tag);if(cl)e.className=cl;if(txt)e.textContent=txt;return e};
@@ -18,7 +19,7 @@ export function printedCard(model,doc=document){
  paper.append(heading);
  const missing=make('p','post-print-missing',model.text.missing);missing.hidden=!!model.src;
  if(model.src){
-  const img=make('img','post-print-art');img.alt=model.text.art;img.addEventListener('error',()=>{img.hidden=true;missing.hidden=false});img.src=model.src;paper.append(img);
+  const img=make('img','post-print-art');img.alt=model.text.art;img.addEventListener('error',()=>{img.hidden=true;missing.hidden=false});img.src=model.src;if(model.color[0]!==100||model.color[1]!==0)img.style.filter=installColorFilter(doc,'post-received-color',model.color);paper.append(img);
  }
  paper.append(missing);
  if(model.icons.length)paper.append(make('p','post-print-emoji',model.icons.join(' ')));

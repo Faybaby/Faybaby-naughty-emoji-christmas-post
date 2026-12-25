@@ -69,6 +69,10 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    assert.equal(saved({...sample,flight:['newyork','newyork',0]}).flight,null);
    assert.equal(saved({...sample,flight:['newyork','paris',100]}).flight,null);
    assert.equal(decodePayload(old).flight,null);
+   assert.deepEqual([...saved({...sample,artColor:[142,-63]}).artColor],[142,-63]);
+   assert.deepEqual([...saved({...sample,coverColor:[85,40]}).coverColor],[85,40]);
+   assert.equal(saved({...sample,artColor:[181,0]}).artColor,null);
+   assert.equal(decodePayload(old).artColor,null);
    assert.equal(saved({...sample,clue:['Same','same','Something else']}).clue,null);
    const now=encodePayload(sample);
    assert(now.length<old.length*.72);
