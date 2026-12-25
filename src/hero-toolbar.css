@@ -129,7 +129,7 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
  #screen-hero .intro{container-type:inline-size}
  #screen-hero .intro h1{font-size:min(118px,15.1cqw)}
  html body .app-layer #screen-hero:not(.hidden) .actions :is(#btn-start,#take-set){
-  width:min(100%,clamp(254px,21vw,302px));min-width:0;min-height:clamp(56px,4.6vw,66px);
+  width:min(100%,clamp(284px,23.5vw,338px));min-width:0;min-height:clamp(56px,4.6vw,66px);
   font-size:clamp(15px,1.28vw,18px);white-space:normal
  }
  #screen-hero .actions #btn-hero-create svg{width:1.12em;height:1.12em;flex:none}
@@ -189,7 +189,7 @@ html[data-xmas-theme=day] #screen-hero .actions #btn-hero-create{color:var(--day
  #screen-hero .hero-pager{margin-top:-13px}
  #screen-hero:not(.hidden) .actions{display:flex;gap:5px;margin-top:0}
  html body .app-layer #screen-hero:not(.hidden) .actions :is(#btn-start,#take-set){
-  width:min(100%,200px);min-width:0;min-height:53px;
+  width:min(100%,224px);min-width:0;min-height:53px;
   padding-block:10px;font-size:clamp(14px,4vw,16px);
   white-space:normal;overflow-wrap:anywhere
  }
