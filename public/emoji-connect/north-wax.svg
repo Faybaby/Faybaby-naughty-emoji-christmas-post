@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200" width="200" height="200">
+ <title>North Pole pine in red sealing wax</title>
+ <defs>
+  <path id="wax" d="M95 5C108 3 117 8 128 10S143 11 151 17C157 22 157 27 166 32C179 39 186 52 187 63C188 75 196 79 194 97C193 108 191 112 192 124C191 138 183 139 179 148C176 156 172 162 164 166C151 171 152 177 140 183C126 190 121 186 108 190C97 193 84 192 74 188C67 185 63 186 56 183C48 180 46 173 38 170C23 165 17 153 15 143C14 136 10 133 7 126C2 115 8 107 6 92C5 82 7 76 11 70C14 65 13 59 16 53C19 46 26 43 30 36C38 25 48 24 54 18C64 8 72 13 81 9Z"/>
+  <radialGradient id="pool" cx=".33" cy=".24" r=".77">
+   <stop stop-color="#ff7551"/><stop offset=".4" stop-color="#e33322"/><stop offset=".71" stop-color="#c11012"/><stop offset=".88" stop-color="#9a070c"/><stop offset="1" stop-color="#680613"/>
+  </radialGradient>
+  <radialGradient id="rim" cx=".5" cy=".5" r=".53">
+   <stop offset=".65" stop-color="#70020a"/><stop offset=".72" stop-color="#93030a"/>
+   <stop offset=".83" stop-color="#fa3920"/><stop offset=".9" stop-color="#ee2b1e"/><stop offset="1" stop-color="#8b020b"/>
+  </radialGradient>
+  <linearGradient id="light" x1=".17" y1=".08" x2=".8" y2=".95">
+   <stop stop-color="#ff9470"/><stop offset=".12" stop-color="#ff5237"/><stop offset=".31" stop-color="#b50a0b"/>
+   <stop offset=".6" stop-color="#ad0406"/><stop offset=".85" stop-color="#76010d"/><stop offset="1" stop-color="#4f020b"/>
+  </linearGradient>
+  <linearGradient id="press" x1=".21" y1=".08" x2=".85" y2=".92">
+   <stop stop-color="#61000b"/><stop offset=".42" stop-color="#98010a"/><stop offset=".86" stop-color="#ff6044"/><stop offset="1" stop-color="#ff9671"/>
+  </linearGradient>
+  <radialGradient id="face" cx=".58" cy=".62" r=".64">
+   <stop stop-color="#de2715"/><stop offset=".49" stop-color="#c51212"/><stop offset=".84" stop-color="#b0070a"/><stop offset="1" stop-color="#71000a"/>
+  </radialGradient>
+  <linearGradient id="foil" x1=".11" y1=".1" x2=".79" y2="1">
+   <stop stop-color="#b46b22"/><stop offset=".14" stop-color="#f7bc5d"/><stop offset=".33" stop-color="#fff1ae"/>
+   <stop offset=".55" stop-color="#edaf49"/><stop offset=".72" stop-color="#ffdf86"/><stop offset=".94" stop-color="#ffe49a"/><stop offset="1" stop-color="#c57c25"/>
+  </linearGradient>
+  <linearGradient id="gilt" x1=".12" y1=".15" x2=".84" y2=".83">
+   <stop stop-color="#fff4c2"/><stop offset=".28" stop-color="#fee08a"/><stop offset=".5" stop-color="#c78136"/><stop offset=".82" stop-color="#ffe98c"/><stop offset="1" stop-color="#ca7b22"/>
+  </linearGradient>
+  <filter id="soft" x="-.15" y="-.15" width="1.3" height="1.3"><feGaussianBlur stdDeviation="1.4"/></filter>
+  <filter id="grain" x="0" y="0" width="1" height="1">
+   <feTurbulence baseFrequency=".48" numOctaves="3" type="fractalNoise" stitchTiles="stitch"/>
+   <feColorMatrix type="saturate" values="0"/>
+   <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+  <path id="spark" d="M0 -10C1 -3 2 -2 7.5 0C2 1.4 1 3 0 10C-1 3 -2 1.4 -7.5 0C-2 -2 -1 -3 0 -10Z"/>
+  <g id="mark">
+   <path d="M100 42L103.4 49L111 50L105 55L106.5 62L100 58.5L93.5 62L95 55L89 50L96.5 49Z"/>
+   <path d="M100 63Q107 75 120 85Q114 86 109 85Q117 96 129 104Q122 106 115 104Q125 118 138 125Q120 130 104 129L105 141L95 141L96 129Q80 130 62 125Q75 118 85 104Q78 106 71 104Q83 96 91 85Q86 86 80 85Q93 75 100 63Z"/>
+   <use xlink:href="#spark" transform="translate(61 87)"/>
+   <use xlink:href="#spark" transform="translate(139 87)"/>
+   <use xlink:href="#spark" transform="translate(74 66) scale(.58)"/>
+   <use xlink:href="#spark" transform="translate(126 66) scale(.58)"/>
+   <circle cx="58" cy="108" r="2.6"/><circle cx="142" cy="108" r="2.6"/>
+  </g>
+ </defs>
+ <!-- The pooled lip rises highest on the lit side. -->
+ <use xlink:href="#wax" transform="translate(0 4)" fill="#57020a"/>
+ <use xlink:href="#wax" transform="translate(0 2)" fill="#88000a"/>
+ <use xlink:href="#wax" fill="url(#pool)" stroke="url(#light)" stroke-width="1.8"/>
+ <use xlink:href="#wax" transform="translate(5 4) scale(.95)" fill="url(#rim)" opacity=".62"/>
+ <g fill="none" stroke-linecap="round">
+  <g stroke="#650310" stroke-width="4" filter="url(#soft)" opacity=".72">
+   <path d="M10 113Q12 130 31 144M27 154Q40 160 46 168M66 178Q85 189 103 186M132 177Q144 173 150 165M165 157Q176 149 179 130M185 117Q185 107 188 101M181 61Q179 51 169 43"/>
+  </g>
+  <g stroke="#ff8960" stroke-width="5" filter="url(#soft)">
+   <path d="M11 95Q9 83 18 70M23 57Q26 47 35 40M44 33Q51 30 58 21M67 19Q73 17 79 17M86 14Q99 6 117 14M132 17Q143 16 148 23M162 39Q172 43 176 53"/>
+   <path d="M11 116Q10 125 17 130M24 144Q26 153 31 155M57 176L62 178M173 143L177 135M186 98Q189 88 185 83" opacity=".48"/>
+  </g>
+  <path stroke="#ffcca4" stroke-width="2.6" d="M12 87Q12 80 16 76M26 51L31 45M46 31Q51 29 56 24M67 18L73 17M90 12Q97 9 108 11M135 16L142 18M168 42L171 45"/>
+  <path stroke="#ffc590" stroke-width="1.8" opacity=".75" d="M13 118L14 123M26 147L28 151M182 80L184 85M36 39L39 36M83 15L84 14M59 22L61 21"/>
+ </g>
+ <!-- Double impression and chased gold edge. -->
+ <circle cx="100" cy="98" r="74" fill="#9e060b" stroke="url(#light)" stroke-width="4"/>
+ <circle cx="100" cy="98" r="71" fill="url(#face)" stroke="url(#press)" stroke-width="6"/>
+ <circle cx="100" cy="98" r="65.5" fill="none" stroke="#740009" stroke-width="4"/>
+ <circle cx="100" cy="97" r="65.5" fill="none" stroke="url(#gilt)" stroke-width="2.5"/>
+ <circle cx="100" cy="97" r="60" fill="none" stroke="#ffd679" stroke-opacity=".75" stroke-linecap="round" stroke-dasharray=".4 6.58" stroke-width="2.3"/>
+ <g stroke-linejoin="round">
+  <use xlink:href="#mark" transform="translate(.7 3.3)" fill="#700407" stroke="#740409" stroke-width="3" filter="url(#soft)"/>
+  <use xlink:href="#mark" transform="translate(.6 1.8)" fill="#aa500f" stroke="#853108" stroke-width="2"/>
+  <use xlink:href="#mark" fill="url(#foil)" stroke="url(#gilt)" stroke-width="1.5"/>
+ </g>
+ <path fill="#a80c0c" d="M87 85Q96 85 105 79Q101 85 93 88ZM80 104Q98 105 116 94Q104 106 86 108ZM74 122Q96 123 120 111Q111 121 79 125Z"/>
+ <path fill="none" stroke="#fff1b8" stroke-width="1.6" stroke-linecap="round" d="M83 84L94 73M76 103Q84 97 91 88M67 124Q77 117 85 107"/>
+ <use xlink:href="#wax" filter="url(#grain)" opacity=".075"/>
+</svg>

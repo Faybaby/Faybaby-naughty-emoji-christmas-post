@@ -230,6 +230,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   $('mail-claim').hidden=shelf==='sent';
   const chosen=shelf==='sent'?sent:arrivals;
   $('mail-empty').hidden=chosen.length>0;
+  $('mail-empty').classList.toggle('mail-quiet-scene',loaded&&!listFailed&&!chosen.length);
   $('mail-empty').textContent=T(listFailed?'mailLoadFailed':!loaded?'mailLoading':shelf==='sent'?'mailSentEmpty':'mailEmpty');
   const key=JSON.stringify([document.documentElement.lang,shelf,chosen]);
   if(key===renderedListKey)return;renderedListKey=key;
@@ -238,7 +239,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
    const reply=shelf==='received'&&l.mine&&l.state==='replied',sealed=shelf==='received'&&unread(l),which=reply?'reply':l.mine?'sent':'incoming';
    const item=make('article','mail-letter'+(sealed?' mail-letter-new':''));item.dataset.id=l.id;
    const name=make('span','mail-letter-title'),image=make('span','mail-letter-art');
-   if(sealed){const stamp=make('span','mail-mini-envelope');stamp.append(make('span','mail-mini-wax','✦'));image.append(stamp)}
+   if(sealed){const stamp=make('span','mail-mini-envelope');stamp.append(make('span','mail-mini-wax'));image.append(stamp)}
    else{
     const id=reply?l.replyArt:l.art;
     if(Number.isInteger(id)&&allChoices().includes(id)){
