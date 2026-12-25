@@ -8,9 +8,14 @@
   <strong id="match-action">Live match</strong><small data-text="matchHint">Chat now</small>
  </button>
  <button id="mail-entry" type="button" class="mail-entry">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9a7 7 0 0 1 14 0v12Z" fill="#a7392d" stroke="#802c24"/><path d="M8 8h8M8 12h8v6H8Z" stroke="#ffe5ac"/><path d="M9.5 7V4l5 1v3" fill="#fff4dc" stroke="#b59762"/></svg>
-  <strong data-text="mailTitle">Stranger Letter</strong><small data-text="mailEntryHint">Read replies later</small>
-  <span id="mail-entry-badge" class="mail-badge" role="status" aria-live="polite" aria-atomic="true" hidden></span>
+  <span class="entry-box">
+   <img src="./pine-postbox.svg" width="100" height="120" alt="" draggable="false">
+   <span id="entry-slot" aria-hidden="true"></span>
+   <span id="mail-entry-badge" class="mail-badge" role="status" aria-live="polite" aria-atomic="true" hidden></span>
+  </span>
+  <span class="entry-copy"><strong data-text="mailInbox">My Inbox</strong><small data-text="mailEntryHint">Read replies later</small>
+   <span id="entry-receipt" role="status" aria-live="polite"></span>
+  </span>
  </button>
 </div><div id="notice" role="status"></div><p class="helper-hint" data-text="fallbackHint">You might meet Santa, a mischievous reindeer, the neighbor’s dog, or even Dad’s smelly sock!</p><p class="privacy" data-text="privacy">No account, no names, no GPS. Only preset emoji and cards. Leave whenever you like.</p><p class="privacy"><a href="/privacy/#emoji">Privacy</a> · <a href="/terms/#emoji">Terms</a></p><a class="friend" href="/" data-text="friend">Create a card for a friend →</a></div><div id="mailbox" hidden>
  <div class="mail-top"><button id="mail-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button><h2 data-text="mailTitle">Stranger Letter</h2></div>
@@ -41,13 +46,20 @@
  </div><div id="waiting" hidden><h2 data-text="waiting">Looking for a match…</h2><div class="searching"><b id="waitingAnimal">🧑🏽</b><span>···</span><b>🌎</b></div><p data-text="waitingHint">Waiting for another real visitor.</p><p class="helper-hint" data-text="fallbackHint">You might meet Santa, a mischievous reindeer, the neighbor’s dog, or even Dad’s smelly sock!</p><button id="cancel" data-text="cancel">Cancel</button></div></section></main>
 <section id="room" hidden aria-label="Emoji chat"><div class="roomhead"><div id="match"></div><button id="real-match" data-text="realMatch" hidden>Find real people</button><button id="save" type="button" class="room-icon" aria-label="Download conversation" title="Download conversation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button><button id="safety" type="button" class="room-icon" aria-label="Safety controls" title="Safety controls" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6L12 3Z"/><path d="M12 8v5m0 3v.1"/></svg></button><button id="leave" data-text="leave">Leave</button></div><button type="button" id="handoff-retry" hidden data-text="retryCard">Retry sending your card</button><div class="log" id="log"><p class="tip" id="room-tip" data-text="tip">Tap a wax seal to open a letter.</p><div id="messages" aria-live="polite"></div></div><div class="write"><div class="compose"><div class="compose-input"><textarea id="wish-input" rows="1" maxlength="400" placeholder="Type in any language…" aria-label="Type a message"></textarea><div id="draft" aria-live="polite" hidden></div></div><span id="count">0/48</span><button id="undo" aria-label="Remove last emoji">⌫</button><button id="send" data-text="send">Send</button></div><div class="tabs"><div id="groups"></div><button id="cards" data-text="cards">Cards</button></div><div id="picker"></div><p id="wish-feedback" role="status"></p><p id="hint" data-text="hint">Choose emoji, then seal your message.</p></div></section>
 <dialog id="mail-unseal" aria-labelledby="mail-unseal-title"><div class="unseal-scene" aria-hidden="true"><div class="unseal-spark">✦</div><div class="unseal-envelope"><div class="unseal-paper">✦</div><span class="unseal-front"></span><span class="unseal-flap"></span><span class="unseal-wax"></span></div></div><h2 id="mail-unseal-title" data-text="mailUnsealing">Opening your letter…</h2></dialog><dialog id="mail-flight" aria-labelledby="flight-title">
- <div class="flight-sky" aria-hidden="true">
-  <canvas id="flight-world" width="360" height="360"></canvas>
-  <div class="flight-path"><span>💌</span></div>
-  <i>✦</i><i>✧</i><i>✦</i>
-  <div class="flight-landing"><div class="flight-mailbox"><span class="landing-slot"></span><span class="landing-door">✦</span></div><span class="landing-letter">💌</span><span class="landing-twinkle">✦</span></div>
+ <div class="flight-sky">
+  <canvas id="flight-world" aria-hidden="true" width="360" height="360"></canvas>
+  <div class="flight-path"></div><i>✦</i><i>✧</i><i>✦</i>
+  <h2 id="flight-title"></h2>
  </div>
- <h2 id="flight-title" role="status"></h2>
+ <span id="travel-letter" aria-hidden="true">
+  <svg viewBox="0 0 60 42" fill="none">
+   <rect x="1" y="1" width="58" height="40" rx="4" fill="#efd6a5" stroke="#b68640" stroke-width="1.6"/>
+   <path d="M2 39 29 17 58 39Q58 40 55 40H5Q2 40 2 39Z" fill="#fff0ce" stroke="#cbaa72"/>
+   <path d="M2 4 26 24Q30 27 34 24L58 4Q58 2 55 2H5Q2 2 2 4Z" fill="#fff9e6" stroke="#c6a069"/>
+   <circle cx="30" cy="22" r="8" fill="#a32c1c" stroke="#da8a5c" stroke-width="1.4"/>
+   <path d="M30 26 26 22C23 18 28 16 30 20 32 16 37 18 34 22Z" fill="#ffda90"/>
+  </svg>
+ </span>
 </dialog>
 <dialog id="quit"><h2 data-text="leave">Leave</h2><p data-text="leaveText">End this conversation? You will not be able to reopen it.</p><form method="dialog"><button value="cancel" data-text="cancel">Cancel</button><button id="confirm" class="primary" value="leave" data-text="leave">Leave</button></form></dialog>
 <dialog id="safety-dialog"><h2 data-text="safetyTitle">Keep your chat safe</h2><p data-text="safetyInfo">Blocking ends this chat and prevents this browser from matching with that visitor for 30 days.</p><button type="button" id="block-visitor" class="safety-action" data-text="blockVisitor">Block & leave</button><label for="report-reason" data-text="reportReason">Report reason</label><select id="report-reason"><option value="harassment" data-text="reportHarassment">Harassment</option><option value="sexual" data-text="reportSexual">Inappropriate content</option><option value="spam" data-text="reportSpam">Spam</option><option value="other" data-text="reportOther">Other</option></select><p class="safety-note" data-text="reportInfo">Only the selected reason and anonymous safety identifiers are sent, not your chat transcript.</p><button type="button" id="report-visitor" class="safety-action" data-text="reportVisitor">Report & block</button><p id="safety-status" role="status"></p><form method="dialog"><button value="cancel" data-text="cancel">Cancel</button></form></dialog>

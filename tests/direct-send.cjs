@@ -10,7 +10,7 @@ function gate(type){
  handler({...event,source:{}});
  handler({...event,data:{type,ref:'wrong'}});
  assert.equal(starts.length,0);
- handler(event);handler(event);assert.equal(starts.length,1);assert.deepEqual(states,['mailbox']);
+ handler(event);handler(event);assert.equal(starts.length,1);assert.deepEqual(states,[type==='xmas-send-random'?'setup':'mailbox']);
  return starts[0];
 }
 let [card,opts]=gate('xmas-send-random');assert.equal(card.ref,ref);assert(opts.sendNow);
@@ -39,10 +39,10 @@ class N{
 }
 async function testMailbox(){
  const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,new N);return nodes.get(id)};
- const called=[],previews=[];let success=0,fail=true,listing=null;
+ const called=[],previews=[],landings=[];let success=0,fail=true,listing=null;
  const mock={document:{body:new N,documentElement:{lang:'en'},getElementById:get,createElement:()=>new N,querySelector:()=>new N},crypto,performance:{now:()=>0},AbortController,
   setTimeout:(f,ms)=>{if(ms<15000)queueMicrotask(f);return 1},clearTimeout(){},setInterval(){return 1},clearInterval(){},matchMedia:()=>({matches:true}),
-  groups:[['😀','🎄']],groupIcons:['😀'],viewerCards:[127,131,134],cards:[127,131,134],artUrl:n=>'/art/'+n+'.webp',neutralColor:()=>[100,0],safeColor:x=>x||[100,0],installColorFilter:()=>'',flyEmoji:()=>()=>{},
+  groups:[['😀','🎄']],groupIcons:['😀'],viewerCards:[127,131,134],cards:[127,131,134],artUrl:n=>'/art/'+n+'.webp',neutralColor:()=>[100,0],safeColor:x=>x||[100,0],installColorFilter:()=>'',beginFlight:()=>({deliver:async text=>landings.push(text),close(){}}),
   nativeEmoji:()=>null,safeEmojiDraft:x=>x,isAcceptedEmoji:()=>true};
  const src=fs.readFileSync('public/emoji-connect/mailbox.mjs','utf8').replace(/^import .*\n/gm,'').replace('export function createMailbox','function createMailbox');
  const create=vm.runInNewContext(src+'\ncreateMailbox',mock);
@@ -64,14 +64,15 @@ async function testMailbox(){
  const sends=called.filter(c=>c.action==='send');assert.equal(sends.length,1,'double tap must send once');
  assert.deepEqual(sends[0].body,{request:sends[0].body.request,art:131,emoji:outgoing.em,color:outgoing.color,stamp:outgoing.stamp,wish:outgoing.wish});
  assert.equal(get('mail-inbox').hidden,false);assert.equal(success,1);editor.stop();
- called.length=0;success=0;
+ assert.deepEqual(landings,['mailSent']);landings.length=0;called.length=0;success=0;
  nodes.clear();
  const mail=create({api:async(action,body)=>{called.push({action,body:JSON.parse(JSON.stringify(body))});if(action==='send'&&fail){const e=Error('daily limit');e.status=429;throw e}return {letters:listing||[{id:'old',mine:true,state:'waiting',created:Date.now()}]}},T:x=>x,active:()=>true,openCard(...args){previews.push(args)},orbit(){},onHandoffSent(){success++}});
  const c={id:131,ref,em:['🎁'],color:[125,-30],locked:true};
  await mail.start(c,{sendNow:true});
  assert.equal(called.length,2);assert.equal(called[1].action,'list');assert.equal(called[0].action,'send');assert.deepEqual(called[0].body,{request:ref,art:131,emoji:['🎁'],color:[125,-30],stamp:0,wish:[]});
  assert.equal(success,0);assert.equal(get('mail-compose').hidden,true);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,false);assert.equal(get('mail-pending-note').textContent,'mailDailyLimit');assert.equal(get('mail-list').children.length,1);get('postbox-sent').onclick();assert.equal(get('mail-list').children.length,1);assert.equal(get('mail-send').textContent,'retryCard');
- fail=false;await get('mail-pending-retry').onclick();assert.equal(called[2].body.request,ref);assert.equal(success,1);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,true);
+ assert.deepEqual(landings,[],'an unconfirmed letter never enters the box');
+ fail=false;await get('mail-pending-retry').onclick();assert.deepEqual(landings,['mailSent']);assert.equal(called[2].body.request,ref);assert.equal(success,1);assert.equal(get('mail-inbox').hidden,false);assert.equal(get('mail-pending').hidden,true);
  mail.start(null);assert.equal(get('mail-inbox').hidden,false);
  await new Promise(setImmediate);
  const now=Date.now(),base={created:now,expires:now+1000};
@@ -104,7 +105,7 @@ async function testMailbox(){
  assert.equal(get('mail-compose').hidden,false);await get('mail-send').onclick();assert(called.every(x=>x.action==='list'));
  assert(inline.setReview(true));await get('mail-send').onclick();
  assert.equal(called.filter(x=>x.action==='reply').length,1);assert.equal(called.find(x=>x.action==='reply').body.id,ref);
- assert.equal(completed,1);assert.equal(get('mail-compose').hidden,false);
+ assert.equal(completed,1);assert.equal(landings.at(-1),'mailReplySent');assert.equal(get('mail-compose').hidden,false);
  inline.stop();
 
 }

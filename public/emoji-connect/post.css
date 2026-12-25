@@ -352,16 +352,44 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 #safety-status:empty{display:none}
 #safety-dialog form{justify-content:flex-end;margin-top:8px}
 @media(max-width:600px){.roomhead .room-icon{width:40px;height:40px;min-height:40px}.roomhead .room-icon svg{width:19px;height:19px}}
-/* An alternate, quiet asynchronous postal route, not another chat room. */
-/* Keep both delivery modes and their timing visible in a single row. */
-.post-routes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 15px}
-.post-routes button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-width:0;min-height:94px;line-height:1.2;padding:12px 6px;margin:0;border-radius:13px}
+/* A red chat button and a freestanding enamel postbox share one row. */
+.post-routes{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px;margin:17px 0 14px}
+.post-routes button{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:82px;line-height:1.2;padding:4px;margin:0;border-radius:13px}
+.post-routes #find{flex-direction:column;gap:3px;padding:9px 5px}
 .post-routes strong{font-size:15px;text-wrap:balance}
 .post-routes small{font:500 12px/1.3 system-ui;text-wrap:balance}
 .post-routes svg,.mail-claim svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.post-routes .mail-entry{color:#184639;border:1px solid #8ca38a;background:#edf0dc;box-shadow:0 3px 0 #97a58a,inset 0 0 0 4px #f8f7e9}
-.post-routes .mail-entry:hover{background:#e0e9cf}
-#mail-entry-badge{position:absolute;top:7px;right:7px;min-width:24px;height:24px;padding:0 5px;border:2px solid #fff8e9;background:#ad382e;color:#fff;box-shadow:0 2px 5px #78302c40;z-index:2;font-size:12px;font-weight:750;line-height:1;letter-spacing:0}
+.post-routes .mail-entry{color:#184639;background:none;gap:7px;text-align:left;padding:0}
+.entry-box{position:relative;flex:none;width:66px;aspect-ratio:5/6;transform-origin:50% 95%}
+.entry-box:before{content:"";position:absolute;inset:89% -7% -6%;background:radial-gradient(ellipse,#6447164a,transparent 70%)}
+.entry-box img{position:relative;width:100%;height:100%;display:block;filter:drop-shadow(1px 4px 2px #4b270e24)}
+/* pine-postbox.svg has a 100 × 120 viewBox and a 54 × 8 slot at (23,39). */
+#entry-slot{position:absolute;left:23%;top:32.5%;width:54%;height:6.6667%;pointer-events:none}
+.entry-copy{position:relative;display:grid;gap:4px;max-width:115px}
+#mail-entry:focus-visible{outline:none}
+#mail-entry:focus-visible strong{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#947443}
+.entry-copy strong:after{content:"";display:inline-block;vertical-align:.1em;margin-left:6px;border:solid currentColor;border-width:1.6px 1.6px 0 0;width:6px;height:6px;transform:rotate(45deg)}
+.entry-copy small{color:#536251}
+#mail-entry-badge{position:absolute;top:0;right:-1px;min-width:23px;height:23px;padding:0 5px;border:2px solid #fff8e9;background:#ad382e;color:#fff;box-shadow:0 2px 5px #78302c40;z-index:2;font-size:12px;font-weight:750;line-height:1;letter-spacing:0}
+#entry-receipt{position:absolute;left:0;bottom:0;right:0;color:#226545;font:700 12px/1.3 system-ui}
+#entry-receipt:not(:empty):before{content:"✓ ";color:#975a18}
+.mail-arrived .entry-copy small{visibility:hidden}
+@media(max-width:460px){
+ .post-routes{gap:8px;grid-template-columns:1.2fr 1fr}
+ .post-routes .mail-entry{flex-direction:column;gap:2px;text-align:center}
+ .entry-box{width:54px}
+ .entry-copy{gap:2px;max-width:100%}
+ .entry-copy small,#entry-receipt{font-size:11px}
+ .entry-copy strong{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .entry-box{transition:transform .22s ease-out}
+ .mail-entry:is(:hover,:focus-visible) .entry-box{transform:translateY(-3px) rotate(-3deg)}
+ .mail-entry.mail-arrived .entry-box{animation:postbox-catch .52s ease-out both}
+ .mail-arrived .entry-box:after{content:"✦";position:absolute;left:85%;top:17%;color:#b47b1b;font-size:22px;animation:postbox-spark .65s ease-out both}
+ @keyframes postbox-catch{0%,100%{transform:none}22%{transform:scale(1.07,.91)}50%{transform:scale(.97,1.04) rotate(3deg)}75%{transform:rotate(-2deg)}}
+ @keyframes postbox-spark{from{opacity:0;transform:scale(.2)}40%{opacity:1}to{opacity:0;transform:translate(10px,-19px) scale(1.3)}}
+}
 #setup .privacy{margin-block:11px}
 .mailbox-mode .paper{min-width:0;scroll-margin:10px}
 .mailbox-mode .postmark{width:42px;height:42px;top:12px;font-size:21px}
@@ -413,20 +441,35 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
 #mail-tokens .mail-token:not(:disabled):hover{background:#f0ddc9}
 #mail-review{font-size:13px;margin:6px 0 0}
 #mail-review:empty{display:none}
-#mail-flight{width:min(84vw,324px);background:radial-gradient(ellipse at top,#27594a,#0b3029);color:#ffedc6;border:1px solid #d4b479;border-radius:22px;text-align:center;padding:15px 20px 25px;overflow:auto}
-#mail-flight::backdrop{background:#071e1bc9;backdrop-filter:blur(6px)}
-#flight-title{font-size:24px;line-height:1.25;margin:0}
-.flight-sky{width:min(100%,48dvh);margin:auto;position:relative}
-#flight-world{width:100%;height:auto;display:block}
+/* The top layer catches clicks while the request is pending. Only the globe
+   and envelope are painted above the lobby, with no dialog panel. */
+#mail-flight{
+ position:fixed;inset:0;margin:0;padding:0;border:0;outline:none;background:transparent;
+ box-shadow:none;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;
+ color:#ffedc6;text-align:center;touch-action:none
+}
+html:has(#mail-flight[open]){overflow:hidden}
+#mail-flight::backdrop{background:rgba(4,27,24,.65);backdrop-filter:blur(3px);transition:background .36s,backdrop-filter .36s}
+#mail-flight.departing::backdrop{background:transparent;backdrop-filter:none}
+.flight-sky{
+ position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);
+ width:min(270px,62vw,47dvh);aspect-ratio:1;filter:drop-shadow(0 10px 24px #001f1a77)
+}
+#flight-title{
+ position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);
+ width:min(90vw,430px);margin:0;font-size:clamp(19px,4.9vw,25px);line-height:1.22;
+ text-shadow:0 2px 5px #001c16,0 0 18px #07271f
+}
+#flight-world{display:block;width:100%;height:auto}
 .flight-sky i{font:20px Georgia;position:absolute;top:12%;left:8%;color:#f7d192}
-.flight-sky i:nth-last-child(2){top:72%;left:89%;font-size:14px}
-.flight-sky i:last-child{top:16%;left:86%;font-size:11px}
-.flight-path{position:absolute;inset:4%;border:1px dashed #e6ce8c90;border-radius:50%;animation:post-trip 1.25s linear infinite}
-.flight-path span{position:absolute;font-size:33px;left:50%;top:0;transform:translate(-50%,-50%);line-height:1;filter:drop-shadow(0 2px 4px #162824aa)}
-@keyframes post-trip{to{transform:rotate(1turn)}}
-#mail-flight.sent .flight-path{animation:none;border:0;display:grid;place-items:center}
-#mail-flight.sent .flight-path span{display:none}
-#mail-flight.sent .flight-path:after{content:'✓';color:#ffe6a5;background:radial-gradient(#b32920,#a62c23 58%,#e6794e 64%,#8b241e 69%);font:700 36px/76px system-ui;width:76px;height:76px;border-radius:50%;box-shadow:0 5px 15px #001e18aa}
+.flight-sky i:nth-of-type(2){top:72%;left:89%;font-size:14px}
+.flight-sky i:last-of-type{top:16%;left:86%;font-size:11px}
+.flight-path{position:absolute;inset:4%;border:1px dashed #fce0a499;border-radius:50%;box-shadow:inset 0 0 14px #efc77814}
+#travel-letter{position:absolute;top:0;left:0;width:clamp(36px,9vw,52px);will-change:transform;filter:drop-shadow(0 4px 4px #07161159)}
+#travel-letter svg{display:block;width:100%;height:auto}
+#mail-flight.departing .flight-sky{opacity:0;transition:opacity .34s ease-out}
+#mail-flight.departing #flight-world{transform:scale(.76);transition:transform .36s ease-out}
+@media(prefers-reduced-motion:reduce){#travel-letter{display:none}#mail-flight::backdrop{transition:none}}
 @media(max-width:850px){
  .mailbox-mode .illustration{display:none}
  .mailbox-mode #lobby{padding:6px 0 24px}
@@ -441,7 +484,7 @@ dialog button{font-weight:680;min-width:44px;min-height:44px}
  .mail-art{gap:4px}
  .mail-preview{gap:10px;padding:9px}
 }
-@media(prefers-reduced-motion:reduce){.flight-path{animation:none}}
+
 .mail-badge{display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;margin-inline-start:auto;border-radius:999px;background:#a7392d;color:#fff;font-size:12px}
 .post-online{display:inline-flex;align-items:center;gap:7px;justify-content:center;font-size:13px;color:var(--gold);margin:14px 0 0}
 .online-dot{width:8px;height:8px;border-radius:50%;background:#70ba83;box-shadow:0 0 6px #70ba8366}
@@ -590,27 +633,7 @@ html:has(body.post-result-editor),body.post-result-editor{background:transparent
 @keyframes mail-check-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#mail-refresh:disabled svg{animation:none}}
 
-/* One complete globe orbit flows into a physical postbox. */
-#mail-flight:focus,#mail-flight:focus-visible,#mail-unseal:focus,#mail-unseal:focus-visible{outline:none}
-.flight-landing{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
-.flight-mailbox{position:absolute;top:38%;width:88px;height:128px;border-radius:44px 44px 13px 13px;background:linear-gradient(100deg,#6f261f,#c9563e 24%,#ad382c 65%,#71261e);box-shadow:0 9px 0 #082a21,0 15px 30px #091e1788,inset 0 0 0 2px #f1bb7670;transform:translateY(10px)}
-.landing-slot{position:absolute;top:27px;left:10px;right:10px;height:13px;background:#51201b;border-top:2px solid #f1c887;border-radius:4px;z-index:3;box-shadow:0 2px 0 #b86541}
-.landing-door{position:absolute;left:11px;right:11px;top:55px;bottom:11px;border:1px solid #e0ae75;border-radius:7px;color:#ffe29e;display:grid;place-items:center;font:39px Georgia;box-shadow:inset 0 0 0 4px #8e2f28}
-.landing-letter{position:absolute;left:50%;top:0;transform:translate(-50%,-35%) rotate(-12deg);font-size:34px;line-height:1;z-index:2;filter:drop-shadow(0 3px 5px #211b1760)}
-.landing-twinkle{position:absolute;top:34%;right:21%;font:32px Georgia;color:#ffe4a0;opacity:0}
-#mail-flight.sent #flight-world{animation:landing-globe .55s ease forwards}
-#mail-flight.sent .flight-path{visibility:hidden}
-#mail-flight.sent .flight-path:after{display:none}
-#mail-flight.sent .flight-landing{opacity:1}
-#mail-flight.sent .flight-mailbox{animation:landing-box .45s ease-out both}
-#mail-flight.sent .landing-letter{animation:landing-letter .87s cubic-bezier(.44,.06,.4,1) both}
-#mail-flight.landed .landing-twinkle{animation:landing-spark .5s ease-out both}
-@keyframes landing-globe{to{opacity:.18;transform:scale(.82)}}
-@keyframes landing-box{from{opacity:0;transform:translateY(24px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes landing-letter{0%{top:0;opacity:1;transform:translate(-50%,-30%) rotate(-12deg) scale(1)}66%{top:calc(38% + 6px);opacity:1;transform:translate(-50%,0) rotate(0) scale(.9)}86%{top:calc(38% + 22px);opacity:1;transform:translate(-50%,0) rotate(0) scale(.75,.3)}100%{top:calc(38% + 31px);opacity:0;transform:translate(-50%,0) scale(.6,0)}}
-@keyframes landing-spark{0%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.5)}}
-@media(max-height:500px){.flight-mailbox{height:100px;width:72px;border-radius:36px 36px 10px 10px;top:32%}.landing-door{top:43px}.landing-slot{top:21px}}
-@media(prefers-reduced-motion:reduce){#mail-flight.sent #flight-world{animation:none;opacity:.18;transform:scale(.82)}#mail-flight.sent .flight-mailbox{animation:none;transform:none}#mail-flight.sent .landing-letter{display:none}#mail-flight.landed .landing-twinkle{animation:none;opacity:1}}
+#mail-unseal:focus,#mail-unseal:focus-visible{outline:none}
 
 /* Postbox shelf: a quiet editorial layout, with no duplicate action rows. */
 .mail-counter{padding:12px 14px;grid-template-columns:44px minmax(0,1fr);gap:13px;border-radius:13px;box-shadow:inset 0 0 0 3px #264f3d,inset 0 0 0 4px #cba96755}

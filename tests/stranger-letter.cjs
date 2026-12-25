@@ -1,6 +1,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root='dist/emoji-connect',html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.equal((html.match(/data-text="mailTitle">Stranger Letter</g)||[]).length,2);
+assert.equal((html.match(/data-text="mailTitle">Stranger Letter</g)||[]).length,1);
+const entry=html.slice(html.indexOf('<button id="mail-entry"'),html.indexOf('</button>',html.indexOf('<button id="mail-entry"')));
+assert(entry.includes('data-text="mailInbox"')&&entry.includes('id="entry-slot"')&&entry.includes('pine-postbox.svg'));
+assert(fs.existsSync(path.join(root,'pine-postbox.svg')));
+assert(html.includes('id="travel-letter"')&&!html.includes('flight-mailbox'));
 assert(!html.includes('Random letter'));
 const first=html.match(/src="\.\/(post\.([a-f0-9]{14})\.mjs)"/);assert(first,'versioned module');
 assert(html.includes('href="./post.'+first[2]+'.css"'));
@@ -13,4 +17,4 @@ function visit(name){
 visit(first[1]);assert(seen.size>=10);
 const label=fs.readFileSync(path.join(root,'labels.'+first[2]+'.mjs'),'utf8');
 for(const title of ['Stranger Letter','陌生人信箱','見知らぬ人との文通','Carta a un desconocido'])assert(label.includes("mailTitle:'"+title+"'"));
-console.log('PASS Stranger Letter on both surfaces, four locales, consistent versioned module graph.');
+console.log('PASS Lobby postbox and Stranger Letter view, four locales, consistent versioned module graph.');

@@ -1,9 +1,9 @@
-import {flyEmoji} from './globe.js';
+import {beginFlight} from './flight.mjs';
 import {viewerCards,cards,artUrl,nativeEmoji,isAcceptedEmoji,groups,groupIcons} from './catalog.mjs';
 import {translateMessage,safeEmojiDraft} from './wish.mjs';
 import {neutralColor,safeColor,dragColor,installColorFilter} from './card-color.mjs';
 
-export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedded=false,editorOnly=false,inboxOnly=false,onReplyNavigate=()=>{},onEditorSent=()=>{},onEditorCancel=()=>{}}){
+export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,onReturnToLobby=()=>{},embedded=false,editorOnly=false,inboxOnly=false,onReplyNavigate=()=>{},onEditorSent=()=>{},onEditorCancel=()=>{}}){
  const $=id=>document.getElementById(id), make=(tag,cl='',txt='')=>{const e=document.createElement(tag);e.className=cl;if(txt)e.textContent=txt;return e};
  const btn=(txt,fn,cl='')=>{const e=make('button',cl,txt);e.type='button';e.onclick=fn;return e};
  const max=16;
@@ -263,12 +263,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   }
  }
  for(const tab of ['received','sent'])$('postbox-'+tab).onclick=()=>{shelf=tab;renderList();$('mail-inbox-status').textContent=''};
- // The lobby globe can be above the viewport on phones. Keep the envelope
- // visible during the request, and acknowledge only a confirmed queue entry.
- const flight=$('mail-flight');
- const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  let sending=false;
- flight.oncancel=e=>e.preventDefault();
  async function send(){
   if(busy||sending||inboxOnly&&!lockedHandoff||editorOnly&&!reviewing)return;
   if($('mail-input').value.trim()){convert();return}
@@ -277,12 +272,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   const timeout=setTimeout(()=>controller.abort(),15000);
   sending=true;
   $('mail-status').textContent='';
-  $('flight-title').textContent=T('mailSending');
-  flight.classList.remove('sent','landed');
-  flight.showModal();
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const start=performance.now();
-  const stop=flyEmoji($('flight-world'),[40,-74],[32,120],'');
+  const flight=beginFlight(T('mailSending'));
   try{
    const ok=await action(currentReply?'reply':'send',
     {...(currentReply?{id:currentReply}:{request:requestId}),art,emoji:icons,color,stamp,wish},
@@ -297,23 +287,17 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
    }
    completed=true;if(!editorOnly)shelf=currentReply?'received':'sent';if(wasHandoff)onHandoffSent();
    finishDraft();$('mail-status').textContent='';
-   if(!reduced){
-    const elapsed=performance.now()-start;
-    await pause(Math.max(0,Math.ceil(Math.max(1,elapsed)/1250)*1250-elapsed));
-   }
-   // Postal drop represents successful submission; it does not imply another
-   // person has received or opened this letter yet.
-   stop();flight.classList.add('sent');
-   if(!reduced)await pause(870);
-   flight.classList.add('landed');
-   $('flight-title').textContent=T(currentReply?'mailReplySent':'mailSent');
-   await pause(reduced?300:500);
+   // Only a confirmed queue entry may animate into the real inbox slot.
+   if(!editorOnly)onReturnToLobby();
+   await flight.deliver(T(currentReply?'mailReplySent':'mailSent'),editorOnly);
   }finally{
-   clearTimeout(timeout);stop();flight.close();sending=false;
+   clearTimeout(timeout);flight.close();sending=false;
    if(refreshAfterFailure)await refresh(false,true);
-   const target=mode==='inbox'?$('mail-claim'):$('mail-status');
-   target.scrollIntoView({block:'nearest'});
-   if(mode==='inbox')$('mail-claim').focus({preventScroll:true});
+   if(completed&&!editorOnly)$('mail-entry').focus({preventScroll:true});
+   else if(refreshAfterFailure){
+    $('mail-pending-retry').scrollIntoView({block:'nearest'});
+    $('mail-pending-retry').focus({preventScroll:true});
+   }
    if(completed&&editorOnly){setReview(false);onEditorSent(currentReply?'received':'sent')}
   }
  }
@@ -358,7 +342,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,embedde
   else if(inboxOnly&&!sendNow)show('inbox');
   else if(card)show('compose');
   else show(inbox||letters.some(unread)?'inbox':mode);
-  if(!editorOnly)timer=setInterval(()=>{if(active()&&!document.hidden)refresh()},15000);
+  if(!editorOnly&&!sendNow)timer=setInterval(()=>{if(active()&&!document.hidden)refresh()},15000);
   if(sendNow&&lockedHandoff)return send();
   return editorOnly?refresh(false,true,false):refresh();
  }

@@ -49,12 +49,14 @@ if(embedded){
 if(pendingCard&&!resultEditor)historyReplace();
 function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search)}
 function renderHandoff(){
- const preview=$('handoff-card');preview.hidden=!pendingCard;
+ const preview=$('handoff-card');preview.hidden=!pendingCard||pendingCard.locked;
+ // An anonymous postal handoff is never an attachment for a live match.
+ if(pendingCard?.locked){$('match-action').textContent=T('matchLive');return}
  $('match-action').textContent=T(pendingCard?'matchSend':'matchLive');
  if(pendingCard){$('handoff-art').src=artUrl(pendingCard.id);$('handoff-art').style.filter=installColorFilter(document,'handoff-color',pendingCard.color);$('handoff-em').textContent=pendingCard.em.join(' ')}
 }
 async function sendHandoff(){
- if(!pendingCard||sendingHandoff||phase!=='room')return;
+ if(!pendingCard||pendingCard.locked||sendingHandoff||phase!=='room')return;
  const card=pendingCard;sendingHandoff=true;
  // Automatic characters are practice, never a delivery receipt for a real user.
  if(practice){await send('card',card.id,card.em.length?card.em:undefined,card.color);sendingHandoff=false;return;}
@@ -198,7 +200,7 @@ async function beginPractice(manual){
  updatePartner();show('room');picker(0);renderDraft();
  const activeEpoch=epoch,helper=practice;
  renderLetter({id:crypto.randomUUID(),kind:'emoji',value:helper.hello},false);
- if(pendingCard)sendHandoff();else practiceJob=setTimeout(()=>{if(epoch===activeEpoch&&practice===helper){renderLetter({id:crypto.randomUUID(),kind:'card',value:helper.cards[0]},false)}},900);
+ if(pendingCard&&!pendingCard.locked)sendHandoff();else practiceJob=setTimeout(()=>{if(epoch===activeEpoch&&practice===helper){renderLetter({id:crypto.randomUUID(),kind:'card',value:helper.cards[0]},false)}},900);
 }
 function practiceSend(kind,value,em,color){
  if(!practice||busy)return;
@@ -296,9 +298,11 @@ function goReply(id){
  if(embedded)window.parent.postMessage({type:'xmas-reply-result',id},location.origin);
  else location.href='/#'+new URLSearchParams({'stranger-reply':id}).toString();
 }
-const mail=createMailbox({embedded,editorOnly:resultEditor,inboxOnly,onReplyNavigate:goReply,onEditorSent:shelf=>{if(resultEditor)window.parent.postMessage({type:'xmas-editor-sent',ref:editorRef,shelf},location.origin)},onEditorCancel:()=>{if(resultEditor)window.parent.postMessage({type:'xmas-editor-sent',ref:editorRef},location.origin)},api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox'&&(!resultEditor||editorActive),openCard:showCard,onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
+// Keep failed submissions with their retry button on the lobby, too.
+if(embedded&&pendingCard?.locked)document.querySelector('.post-routes').after($('mail-pending'));
+const mail=createMailbox({onReturnToLobby:()=>show('setup'),embedded,editorOnly:resultEditor,inboxOnly,onReplyNavigate:goReply,onEditorSent:shelf=>{if(resultEditor)window.parent.postMessage({type:'xmas-editor-sent',ref:editorRef,shelf},location.origin)},onEditorCancel:()=>{if(resultEditor)window.parent.postMessage({type:'xmas-editor-sent',ref:editorRef},location.origin)},api:(action,body={},signal)=>api('mail_'+action,{...body,device:safetyDevice},token,signal),T,language:()=>language,active:()=>phase==='mailbox'&&(!resultEditor||editorActive),openCard:showCard,onHandoffSent:()=>{if(pendingCard){const card=pendingCard;pendingCard=null;renderHandoff();if(card.locked&&window.parent!==window)window.parent.postMessage({type:'queued',ref:card.ref},location.origin)}},orbit:()=>{const o=$('mail-orbit');o.hidden=false;o.classList.remove('flying');void o.offsetWidth;o.classList.add('flying');clearTimeout(o.done);o.done=setTimeout(()=>{o.hidden=true;o.classList.remove('flying')},1900)}});
 function openMailbox(){
- show('mailbox');mail.start(inboxOnly?null:pendingCard,{inbox:inboxOnly,reply:editorReply,shelf:embeddedInbox&&handoffParams.get('shelf')==='sent'?'sent':'received'});
+ show('mailbox');mail.start(inboxOnly&&!pendingCard?.locked?null:pendingCard,{inbox:inboxOnly,reply:editorReply,shelf:embeddedInbox&&handoffParams.get('shelf')==='sent'?'sent':'received'});
  $('mail-back').focus({preventScroll:true});
 }
 $('mail-entry').onclick=()=>{
@@ -345,11 +349,13 @@ window.addEventListener('message',event=>{
  if(!embedded||makerCommandConsumed||event.source!==window.parent||event.origin!==location.origin||
     !pendingCard?.locked||data?.ref!==pendingCard.ref||!['xmas-send-random','xmas-show-mailbox'].includes(data.type))return;
  makerCommandConsumed=true;
- show('mailbox');
  if(data.type==='xmas-show-mailbox'){
-  pendingCard=null;renderHandoff();mail.start(null,{inbox:true})
- }else mail.start(pendingCard,{sendNow:true,reply:handoffParams.get('reply')||''});
- document.querySelector('.paper').scrollIntoView({block:'start'});
+  show('mailbox');pendingCard=null;renderHandoff();mail.start(null,{inbox:true});
+  document.querySelector('.paper').scrollIntoView({block:'start'});
+ }else{
+  show('setup');
+  mail.start(pendingCard,{sendNow:true,reply:handoffParams.get('reply')||''});
+ }
  window.parent.postMessage({type:'xmas-mailbox-ready',ref:data.ref},location.origin);
 });
 if(embedded){
