@@ -103,6 +103,13 @@ for(const id of [127,134,131])a(web.includes('src="/art/'+id+'.webp" width="537"
 
 const snowPath='/snowfall-christmas-cards/',snowCover='/snowfall-share.jpg';
 const ideas=web.match(/<section id="card-ideas"[^>]*>[\s\S]*?<\/section>/)?.[0];
+const rackPosition=ideas.indexOf('data-recipient-rack');
+for(const {path,key} of require('../src/occasion-content.cjs')){
+ const link='href="'+path+'"';
+ a.equal(ideas.split(link).length-1,1,'Keep exactly one link in Card Ideas: '+path);
+ const position=ideas.indexOf(link);
+ a(rackPosition>=0 && (['thanks','new-year'].includes(key)?position<rackPosition:position>rackPosition),'Preserve seasonal entry ordering: '+path);
+}
 a.equal(web.split('href="'+snowPath+'"').length-1,1,'Keep a single homepage link to the snow card');
 a.match(ideas,/<a\b[^>]*href="\/snowfall-christmas-cards\/"[^>]*>Snowy Christmas Cards with Music<\/a>/);
 a(web.includes('<title>Free Animated Christmas Cards (No Sign-Up) — Send by Text</title>'));
