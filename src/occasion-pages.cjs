@@ -48,7 +48,7 @@ function navigation(page){
 function hero(page){
  const prefix=page.title.slice(0,-page.accent.length);
  return `<header class="season-hero">
-  <div class="season-heading">
+  <div class="season-heading">${page.key==='new-year'?'\n   <p class="midnight-edition"><span>01 JAN</span><span>Midnight Post</span></p>':''}
    <h1>${e(prefix)}<em>${e(page.accent)}</em></h1>
    <p id="occasion-intro">${e(page.intro)}</p>
   </div>
@@ -65,7 +65,7 @@ function hero(page){
   </div>
   <div class="season-actions">
    <a class="inner-primary" data-start href="${draftLink(page)}">${icon('pen')}${e(page.cta)}</a>
-   <a class="season-jump" href="#occasion-wishes">${e(page.jump)}${icon('down')}</a>
+   <a class="season-jump" href="#occasion-wishes">${e(page.jump)}${icon('down')}</a>${page.key==='new-year'?'\n   <p class="midnight-assurance">No sign-up <span aria-hidden="true">·</span> Send by text or WhatsApp</p>':''}
   </div>
  </header>`;
 }
@@ -74,7 +74,7 @@ function workedExamples(page){
   <div class="season-brief"><p class="season-kicker">${icon('star')}Writing ideas</p>
    <h2 id="lesson-title">${e(page.feature)}</h2><p>${e(page.context)}</p>
    <div class="season-topics" role="group" aria-label="Choose a writing example" hidden>
-    ${page.lessons.map(({name},i)=>`<button type="button" data-lesson="${i}" aria-pressed="${i===0}" aria-controls="lesson-${i}">${e(name)}${icon('next')}</button>`).join('')}
+    ${page.lessons.map(({name},i)=>`<button type="button" data-lesson="${i}" aria-pressed="${i===(page.key==='new-year'?1:0)}" aria-controls="lesson-${i}">${e(name)}${icon('next')}</button>`).join('')}
    </div>
   </div>
   <div class="season-desk" aria-live="polite">
@@ -85,7 +85,11 @@ function workedExamples(page){
       <span>${e(page.salutation)}</span>
       <span class="season-stamp" aria-hidden="true"><img data-stamp src="/art/${page.art}.webp" width="48" height="64" alt="" loading="lazy">${cancellation}</span>
      </div>
-     <blockquote>${e(draft.message.replace(/^Dear Santa, /,'').replace(/^Dear me, /,''))}</blockquote>
+     ${page.key==='new-year'&&i===1?`<div class="midnight-reveal" data-foil-preview>
+      <blockquote>${e(draft.message)}</blockquote>
+      <button class="midnight-foil" type="button" aria-label="Reveal the sample New Year wish" hidden><canvas aria-hidden="true"></canvas><span class="midnight-foil-label"><span class="midnight-seal" aria-hidden="true">✧</span>Scratch or tap to reveal</span></button>
+      <span class="season-announce" data-foil-status role="status"></span>
+     </div>`:`<blockquote>${e(draft.message.replace(/^Dear Santa, /,'').replace(/^Dear me, /,''))}</blockquote>`}
      <div class="season-printline">North Pole Post <span>${e(page.postmark)}</span></div>
     </div>
     <div class="season-tip"><p>${e(hint)}</p><a data-start href="${draftLink(page,page.notes.length+i)}">${e(page.featureAction)}${icon('next')}</a></div>
@@ -147,7 +151,7 @@ function render(page,css,assets){
   {'@type':'WebPage',name:page.title,url,description:page.desc,primaryImageOfPage:{'@type':'ImageObject',url:image,caption:page.alt}},
   {'@type':'FAQPage',mainEntity:page.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}];
  const fullTitle=page.title+page.titleTail;
- const head=`<meta property="og:description" content="${e(page.desc)}"><meta property="og:image:alt" content="${e(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(page.desc)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${e(page.alt)}"><link rel="stylesheet" href="${assets.css}"><script defer src="${assets.js}"></script>`;
+ const head=`<meta property="og:description" content="${e(page.desc)}"><meta property="og:image:alt" content="${e(page.alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(page.desc)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${e(page.alt)}"><link rel="stylesheet" href="${assets.css}"><script defer src="${assets.js}"></script>${assets.extraCss?`<link rel="stylesheet" href="${assets.extraCss}">`:''}${assets.extraJs?`<script defer src="${assets.extraJs}"></script>`:''}`;
  return layout(page.path,page.title,page.desc,body,graph,css,{
   crumb:page.crumb,titleTag:fullTitle,singleAction:true,brand:assets.brand,nav:navigation(page),image
  }).replace('</head>',head+'</head>');

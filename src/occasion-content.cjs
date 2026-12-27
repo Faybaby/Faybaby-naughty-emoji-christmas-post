@@ -59,7 +59,7 @@ module.exports=[
   key:'new-year',path:'/animated-new-year-cards/',crumb:'Animated New Year Cards',nav:'New Year',
   title:'Free Animated New Year Cards',accent:'New Year Cards',titleTail:' (No Sign-Up) — Send by Text',
   desc:'Send a free animated Happy New Year card by text or WhatsApp. Choose a winter cover, write a New Year wish and let a friend scratch the gold foil to read it.',
-  intro:'Give your New Year message an envelope of its own. Pick a cover and hide a wish under gold foil for midnight.',
+  intro:'Give your New Year message an envelope of its own. Hide a wish under gold foil for someone you love.',
   cta:'Make a New Year card',jump:'Browse New Year wishes',
   prints:[
    [61,'A fox on a crescent moon beneath a shooting star on a Winter Wishes cover'],

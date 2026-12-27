@@ -363,6 +363,11 @@ for(const topic of require('../src/occasion-pages.cjs').pages){
  const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
  a.equal(graph.find(item=>item['@type']==='FAQPage').mainEntity.length,topic.faq.length);
  if(topic.key==='santa')a(doc.includes('No automatic reply is sent.'));
+ if(topic.key==='new-year'){
+  a(doc.includes('data-foil-preview')&&doc.includes('aria-label="Reveal the sample New Year wish" hidden'));
+  a(doc.includes('data-start href="/?collection=new-year&amp;example=9#card-maker"'));
+  a.equal((doc.match(/new-year-occasion\.[a-f0-9]+\.(?:css|js)/g)||[]).length,2,'Load only the separate New Year assets');
+ }else a(!doc.includes('new-year-occasion.')&&!doc.includes('data-foil-preview'),'Other collections are unchanged');
 }
 
 for(const entries of Object.values(require('../src/occasion-pages.cjs').openingPresets))for(const preset of entries){a.equal(new Set(preset.emojis).size,5);a(preset.message);}

@@ -548,9 +548,12 @@ const occasionAssets={
   .replace('DISPLAY_FONT',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))),
  js:writeHash('occasion','js',occasionJs)
 };
+const newYearJs=read('new-year-occasion.js');
+new vm.Script(newYearJs);
+const newYearAssets={...occasionAssets,extraCss:writeHash('new-year-occasion','css',read('new-year-occasion.css')),extraJs:writeHash('new-year-occasion','js',newYearJs)};
 for(const page of occasionPages.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
- fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss,occasionAssets)));
+ fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss,page.key==='new-year'?newYearAssets:occasionAssets)));
 }
 const watchPilot=require('./src/watch-pilot.cjs');
 for(const page of watchPilot.videos){
