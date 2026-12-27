@@ -1,0 +1,28 @@
+/* Seasonal navigation remains separate from the greeting card and its tools. */
+#screen-hero .hero-header .ax-topnav{
+  align-items:center;gap:clamp(5px,1vw,16px);justify-content:center;
+}
+#screen-hero .hero-header .ax-topnav a{
+  color:#f1d39d;text-decoration:none;font-weight:620;
+  display:flex;justify-content:center;align-items:center;text-align:center;
+  min-height:40px;padding:4px 7px;line-height:1.25;
+}
+#screen-hero .hero-header .ax-topnav a.ax-topnav-season{
+  color:#ffe6b4;background:#f3ca861b;border-radius:12px;font-weight:750;
+}
+html[data-xmas-theme=day] #screen-hero .hero-header .ax-topnav a{color:#653b24}
+html[data-xmas-theme=day] #screen-hero .hero-header .ax-topnav a.ax-topnav-season{
+  color:#793626;background:#af5c2814;
+}
+@media(hover:hover){
+  #screen-hero .hero-header .ax-topnav a:hover{text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:1060px){
+  #screen-hero .hero-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand prefs" "links links";row-gap:2px}
+  #screen-hero .hero-header .ax-topnav{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+    font-size:clamp(11px,3vw,13px);line-height:1.25;white-space:normal;
+  }
+  #screen-hero .hero-header .ax-topnav a{min-width:0;padding:4px 2px;min-height:40px}
+  #screen-hero:not(.hidden):has(.ax-topnav){padding-top:108px}
+}

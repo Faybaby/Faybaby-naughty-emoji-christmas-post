@@ -133,7 +133,14 @@ for(const page of [html,offline]){
  a(!header.includes('id="btn-hero-create"'));
  a.equal((page.match(/id="btn-hero-create"/g)||[]).length,1);
  a(/<div class="actions"><button id="btn-start"[^]*?<button id="btn-hero-create"[^>]*><svg/.test(page));
- a(!header.includes('ax-topnav'));
+ if(page===html){
+  const navigation=header.match(/<nav class="ax-topnav"[^>]*>([\s\S]*?)<\/nav>/);
+  a(navigation);
+  a.deepEqual([...navigation[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
+   '/animated-new-year-cards/','/christmas-thank-you-cards/','/animated-christmas-cards-for-whatsapp/','#card-ideas'
+  ]);
+  a(navigation[1].includes('New Year')&&navigation[1].includes('Thank You'));
+ }else a(!header.includes('ax-topnav'));
  if(page===html){
   for(const id of ['how-it-works','card-ideas','faq'])a(page.includes('id="'+id+'"'));
   const footer=page.match(/<footer class="post-footer ax-footer-home" id="site-footer">[\s\S]*?<\/footer>/)[0];

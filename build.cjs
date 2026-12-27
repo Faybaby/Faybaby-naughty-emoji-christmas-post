@@ -293,6 +293,14 @@ site=site.replace(/<img class="mini" alt="" draggable="false">/g,()=>{
  return '<img class="mini" alt="'+seo.e(firstCoverAlt[p.image]||p.name+' Christmas card cover')+'" draggable="false" src="/art/'+p.image+'.webp" width="537" height="716" fetchpriority="high" decoding="async">';
 });
 site=site.replace(/(<header class="hero-header">\s*)<strong>([\s\S]*?)<\/strong>/,(_,head,logo)=>head+'<strong><a href="/">'+logo+'</a></strong>');
+// Expose the seasonal collections at the top of the web home only.
+const heroPrefs='<div id="hero-preferences"></div>';
+assert(site.includes(heroPrefs));
+site=site.replace(heroPrefs,'<nav class="ax-topnav" aria-label="Card collections">'+
+ '<a class="ax-topnav-season" href="/animated-new-year-cards/">New Year</a>'+
+ '<a href="/christmas-thank-you-cards/">Thank You</a>'+
+ '<a href="/animated-christmas-cards-for-whatsapp/">WhatsApp</a>'+
+ '<a href="#card-ideas">Card ideas</a></nav>'+heroPrefs);
 site=site.replace(/<meta name="gift" content="">/,'').replace("const includedCard=gift.content;gift.content='';","const includedCard=gift?.content||'';if(gift)gift.content='';");
 site=site.replace('<img id="miniCover" hidden alt="Cover preview"','<img id="miniCover" hidden alt="Your selected Christmas card cover"');
 const translatedClues=Object.fromEntries(read('quiz-translations.txt').trim().split(/\r?\n/).map(line=>{
@@ -397,6 +405,7 @@ return site;
 const heroEnvelopeInk='#a43a2c';
 const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('emoji-flight.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+read('card-guide.css')+read('control-feedback.css')+'</style></head>');
 site=withToolbar(withSound(site));
+site=site.replace('</head>','<style>'+read('home-top-nav.css')+'</style></head>');
 const forestScript=read('winter-forest.js'),forestCss=read('winter-forest.css');
 new vm.Script(forestScript);
 const offline=withToolbar(withSound(withMeaningQuiz(withLanguages(withSeasonalPool(raw)))))

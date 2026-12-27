@@ -52,6 +52,8 @@ Close video|关闭视频|動画を閉じる|Cerrar vídeo
 Open video file|打开视频文件|動画ファイルを開く|Abrir archivo de vídeo
 8.7 s|8.7 秒|8.7 秒|8,7 s
 North Pole Post|北极邮局|北極郵便局|Correo del Polo Norte
+New Year|新年贺卡|新年カード|Año Nuevo
+Thank You|感谢贺卡|お礼カード|Gracias
 Card ideas|贺卡灵感|カードのアイデア|Ideas de tarjetas
 Crush|心动的人|気になる人|Persona especial
 Bestie|挚友|親友|Mejor amigo
