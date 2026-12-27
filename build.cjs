@@ -564,6 +564,13 @@ for(const page of occasionPages.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
  fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss,page.key==='new-year'?newYearAssets:occasionAssets)));
 }
+const lunar=require('./src/lunar-post.cjs');
+const lunarJS=read('lunar-art.js')+'\n'+read('lunar-post.js');
+new vm.Script(lunarJS);
+const lunarAssets={...occasionAssets,paper:writeHash('lunar-post','css',read('lunar-post.css')),ink:writeHash('lunar-post','js',lunarJS)};
+const lunarDir=output+lunar.path.slice(1);
+fs.mkdirSync(lunarDir,{recursive:true});
+fs.writeFileSync(lunarDir+'index.html',themedPage(lunar.render(contentCss,lunarAssets)));
 const watchPilot=require('./src/watch-pilot.cjs');
 for(const page of watchPilot.videos){
  const watchOutput=output+page.path.slice(1);
@@ -616,13 +623,14 @@ const indexed=[
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
  {path:whatsApp.path,images:[whatsApp.art],lastmod:whatsApp.updated},
- ...occasionPages.pages.map(p=>({path:p.path,images:p.prints.map(print=>print.art),lastmod:occasionPages.lastmod})),
+ {path:lunar.path,images:['/lunar-post.jpg'],lastmod:'2026-12-27'},
+ ...occasionPages.pages.map(p=>({path:p.path,images:p.prints.map(print=>print.art),lastmod:p.key==='new-year'?'2026-12-27':occasionPages.lastmod})),
  ...watchPilot.videos.map(watch=>({path:watch.path,watch})),
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
 ];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'+indexed.map(({path,images,watch,lastmod})=>'<url><loc>'+seo.origin+path+'</loc>'+(lastmod?'<lastmod>'+lastmod+'</lastmod>':'')+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+(watch?watchPilot.sitemapXml(watch):'')+'</url>').join('\n')+'\n</urlset>');
-fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues are optional, with three sender-written choices and no timer. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,...occasionPages.pages,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
+fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards · Christmas Post\n\n> Free, no-signup animated Christmas cards. Open a blind-box envelope, optionally scratch gold foil, or play a Talking Letter. Emoji clues are optional, with three sender-written choices and no timer. Card links do not include local photos; use PNG for photos.\n\n## Pages\n- [Free Christmas card maker]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,lunar,...occasionPages.pages,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
 site=rewriteHomeTheme(site);
@@ -669,6 +677,11 @@ for(const file of [...indexed.map(({path:route})=>output+route.slice(1)+'index.h
 }
 
 const analyticsSrc=writeHash('site-analytics','js',read('site-analytics.js'));
+// Limit extra, consent-gated events to the lunar collection.
+const lunarTracker=read('site-analytics.js').replace("const allowed=new Set([","const allowed=new Set(['card_create','copy_link','recipient_open',");
+assert.notEqual(lunarTracker,read('site-analytics.js'));
+new vm.Script(lunarTracker);
+const lunarMeasure=writeHash('site-analytics','js',lunarTracker);
 const analyticsCss=writeHash('site-analytics','css',read('site-analytics.css'));
 new vm.Script(read('site-analytics.js'));
 for(const item of fs.readdirSync(output,{withFileTypes:true})){
@@ -676,7 +689,7 @@ for(const item of fs.readdirSync(output,{withFileTypes:true})){
  if(!file||!fs.existsSync(file)||item.name==='emoji-connect')continue;
  const html=fs.readFileSync(file,'utf8');
  if(!html.includes('</head>'))continue;
- const tags='<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+analyticsCss+'"><script defer src="'+analyticsSrc+'"></script>';
+ const tags='<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+analyticsCss+'"><script defer src="'+(file===lunarDir+'index.html'?lunarMeasure:analyticsSrc)+'"></script>';
  fs.writeFileSync(file,html.replace('</head>',tags+'</head>'));
 }
 
@@ -703,6 +716,7 @@ const forestTags='<link rel="stylesheet" href="'+writeHash('winter-forest','css'
 function addForest(dir){
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   const file=path.join(dir,entry.name);
+  if(entry.isDirectory()&&entry.name==='lunar-new-year-cards')continue;
   if(entry.isDirectory())addForest(file);
   else if(entry.name.endsWith('.html')){
    const html=fs.readFileSync(file,'utf8');

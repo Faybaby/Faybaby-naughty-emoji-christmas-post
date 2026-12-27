@@ -138,6 +138,7 @@ function related(page){
   <h2 id="more-cards-title">More from the post office</h2>
   <nav aria-label="Related cards">${pages.filter(other=>other!==page).map(other=>
    `<a href="${other.path}"><img src="/art/${other.art}.webp" loading="lazy" width="54" height="72" alt=""><span>${e(other.crumb)}</span>${icon('next')}</a>`).join('')}</nav>
+  ${page.key==='new-year'?'<p>For February 6, 2027, try <a href="/lunar-new-year-cards/">Lunar New Year cards and wishes</a>.</p>':''}
   <p>${e(page.related)} <a href="${page.extra[1]}">${e(page.extra[0])}</a></p>
  </section>`;
 }

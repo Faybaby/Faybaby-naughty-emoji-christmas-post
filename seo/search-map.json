@@ -638,6 +638,45 @@
           }
         }
       ]
+    },
+    {
+      "path": "/lunar-new-year-cards/",
+      "topic": "Chinese New Year card maker and wishes for 2027",
+      "mappings": [
+        {
+          "query": "free animated lunar new year cards",
+          "intent": "make a card",
+          "source": "proposed",
+          "component": "Lunar New Year make a card",
+          "within": {
+            "start": "<article class=\"season-page lunar\"",
+            "end": "</article>",
+            "answer": "Copy card link"
+          }
+        },
+        {
+          "query": "chinese new year wishes",
+          "intent": "choose a greeting",
+          "source": "proposed",
+          "component": "Lunar New Year choose a greeting",
+          "within": {
+            "start": "<article class=\"season-page lunar\"",
+            "end": "</article>",
+            "answer": "Nine wishes for the new year"
+          }
+        },
+        {
+          "query": "chinese new year 2027",
+          "intent": "find the date",
+          "source": "proposed",
+          "component": "Lunar New Year find the date",
+          "within": {
+            "start": "<article class=\"season-page lunar\"",
+            "end": "</article>",
+            "answer": "Saturday, February 6, 2027"
+          }
+        }
+      ]
     }
   ]
 }
