@@ -46,7 +46,7 @@ const paperPrints=[
  {id:12,slug:'peony',name:'Peony',meaning:'A flourishing year',mark:'花'},
  {id:11,slug:'fu',name:'Good fortune',meaning:'Good things ahead',mark:'福'},
 ];
-const paperLink=id=>'/chinese-new-year-cards/#start='+id;
+const paperLink=id=>'/chinese-new-year-cards/#start='+id+'&amp;from=new-year';
 function navigation(page){
  if(page.key==='new-year')return '<nav class="season-nav" aria-label="Card collections"><a href="/animated-new-year-cards/" aria-current="page">New Year</a><a href="/christmas-cards/">Christmas</a><a href="/">Spring Festival</a><a href="/emoji-connect/">Emoji Post</a></nav>';
  return `<nav class="season-nav" aria-label="Card collections">${pages.map(other=>

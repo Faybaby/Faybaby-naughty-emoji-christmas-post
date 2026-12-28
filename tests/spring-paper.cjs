@@ -81,7 +81,7 @@ function launch(hash){
  vm.runInNewContext(landing,{document:doc,window:{addEventListener:noop},location:{hash,origin:'https://animatedxmascards.com'},localStorage:{getItem:()=>null},confirm:()=>true});
  return space.frame?.src;
 }
-for(const id of [0,12,11])assert.equal(launch('#start='+id),'/spring-paper/studio/#p='+id+'&lang=en&fold=1');
+for(const id of [0,12,11])assert.equal(launch('#start='+id+'&from=new-year'),'/spring-paper/studio/#p='+id+'&lang=en&fold=1');
 assert.equal(launch('#start'),'/spring-paper/studio/#p=0&lang=en&fold=1');
 assert.equal(launch('#start=99'),undefined);
 assert.equal(launch('#demo-wings'),'/spring-paper/studio/#p=9&sample=1&lang=en');

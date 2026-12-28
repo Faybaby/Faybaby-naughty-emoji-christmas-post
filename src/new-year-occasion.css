@@ -99,3 +99,8 @@ html [data-topic="new-year"] a.inner-primary:active{box-shadow:inset 0 0 0 4px #
  [data-topic="new-year"] .season-hero{padding-top:18px}
  html:has(.season-page[data-topic="new-year"]) .seo-top .season-nav a{font-size:clamp(.72rem,3.35vw,.91rem);white-space:nowrap}
 }
+/* The shared daytime SEO styles use green text on white elsewhere. */
+html:has(.season-page[data-topic="new-year"]) .crumb,html:has(.season-page[data-topic="new-year"]) .crumb a,html:has(.season-page[data-topic="new-year"]) .crumb .crumb-current{color:var(--ny-muted)}
+html:has(.season-page[data-topic="new-year"]) .season-page a.season-jump{color:var(--ny-title)}
+html:has(.season-page[data-topic="new-year"]) .season-page a.season-jump:hover{color:var(--ny-gold)}
+html:has(.season-page[data-topic="new-year"]) .post-footer a,html:has(.season-page[data-topic="new-year"]) .post-footer h2{color:var(--ny-title)}

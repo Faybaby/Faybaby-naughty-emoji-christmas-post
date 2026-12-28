@@ -2,6 +2,7 @@
 (()=>{
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],root=document.documentElement,dialog=$('#studio'),space=$('#workspace');
 const lang=$('#lang');let zh=false,ready=false,frame=null,chosen='',gift=false;
+const fromNewYear=()=>/^#start=(?:[0-9]|1[0-3])&from=new-year$/.test(location.hash);
 function translate(){
  root.lang=zh?'zh-CN':'en-US';lang.textContent=zh?'English':'简体中文';
  all('[data-cn]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=zh?el.dataset.cn:el.dataset.en});
@@ -39,6 +40,12 @@ function close(){dialog.close()}
 $('#close').onclick=close;$('#return').onclick=close;
 dialog.addEventListener('close',()=>{
  document.body.classList.remove('modal');
+ if(fromNewYear()){
+  const ref=document.referrer;
+  if(ref&&new URL(ref).origin===location.origin&&new URL(ref).pathname==='/animated-new-year-cards/')history.back();
+  else location.replace('/animated-new-year-cards/');
+  return;
+ }
  if(gift){space.replaceChildren();ready=false;frame=null;gift=false}
  if(/^#(gift=|demo-|start)/.test(location.hash))history.replaceState(null,'',location.pathname)
 });
@@ -47,7 +54,7 @@ function parse(){
  const h=location.hash.slice(1);
  if(h.startsWith('gift=')){gift=true;show(h)}
  else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
- else if(h==='start'||/^start=(?:[0-9]|1[0-3])$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?0:Number(h.slice(6)))+locale()+'&fold=1');
+ else if(h==='start'||/^start=(?:[0-9]|1[0-3])(?:&from=new-year)?$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?0:Number(h.slice(6).split('&')[0]))+locale()+'&fold=1');
  else root.classList.remove('opening')
 }
 window.addEventListener('hashchange',parse);parse();
