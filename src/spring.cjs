@@ -28,7 +28,7 @@ const small=(i)=>action('Try online','在线试剪','data-play="'+i+'"','play');
 const sections=['Cards','Crafts','Cut online','Templates'],labels=['贺卡','手工','剪纸','模板'];
 const k=['Online paper cutting','Family workshop','Paper cutting game','Print at home'];
 const kzh=['一纸生花 · 春节贺卡','亲子手工','剪纸游戏','在家打印'];
-const def=[9,3,1,10];
+const def=[0,3,0,10];
 const title=(en,zh)=>'<h2>'+t(en,zh)+'</h2>';
 const faqPairs=[
  [['When is Chinese New Year in 2027?','2027 年春节是哪天？'],['Chinese New Year starts on Saturday, February 6, 2027. January 1 is a separate New Year celebration.','2027 年春节是 2 月 6 日，星期六。元旦是 1 月 1 日。']],
@@ -77,7 +77,7 @@ function tool(){
 }
 function hero(i){
  const intro=[['Fold a red square, cut out a secret pattern and write a wish. Send a free Lunar New Year card your friend opens one fold at a time.','一张红纸，剪出藏起来的花样。写好祝福，免费送给朋友，让对方亲手展开每一折。'],['Eight easy Chinese New Year crafts for families and classrooms. Pick a project by age and time, then print the pattern or use the online scissors.','八款适合家庭与课堂的春节手工。按年龄和时间挑选，打印纸样或用在线剪刀完成。'],['Draw a cut on folded paper and watch it repeat. Start with a guide or try your own pattern. Save the result as a transparent PNG.','在折好的红纸上剪一刀，展开看它如何对称。跟着剪或自由创作，完成后保存透明 PNG。'],['Fourteen original patterns, from a little goat to a layered peony. Each comes with two printable PDFs, a flat SVG and an online version.','从卷角小羊到层层牡丹，14 款原创剪纸。每款提供两种打印 PDF、展开版 SVG 和在线体验。']][i];
- const more=[action('Try a Sample Card','拆一张样卡','data-sample="9"','cream'),link('#projects','Browse crafts','挑选手工'),action('Try free cutting','自由剪','data-free="4"','cream'),link('#patterns','See all 14 patterns','查看全部纸样')][i];
+ const more=[action('Try a Sample Card','拆一张样卡','data-sample="9"','cream'),link('#projects','Browse crafts','挑选手工'),action('Try free cutting','自由剪','data-free="2"','cream'),link('#patterns','See all 14 patterns','查看全部纸样')][i];
  return '<section id="start" class="hero"><div class="intro"><div class="eyebrow"><i></i>'+t(k[i],kzh[i])+'</div><h1>'+t(heads[i],zh[i])+'</h1><p>'+tr(intro)+'</p><div class="actions">'+(i===3?more:'')+action(i===3?'Try online':'Start Cutting',i===3?'在线试剪':'开始剪纸','data-play="'+def[i]+'"',i===3?'cream':'red')+(i===3?'':more)+'</div><small>'+t(i===3?'A4 and US Letter · No login required':'Free to use · No account required',i===3?'A4 与美式信纸 · 无需登录':'免费使用 · 无需注册')+'</small></div>'+
  '<div class="stage">'+img(S+'plum.svg','',400,360,true)+'<button class="desk" data-play="'+def[i]+'" '+(i===0||i===2?'data-first':'')+'><span class="paper">'+(i===3?img(P+'goat.webp','Year of the Goat paper cut on a printed sheet',600,600,true):i===1?img(P+'lantern.webp','Red lantern paper craft',600,600,true):'<span class="redsheet"><svg viewBox="0 0 300 300" aria-hidden="true"><path d="M150 0v300" stroke-dasharray="5 6"/><path d="M48 156Q149 63 251 156l-19-2M251 156l-4-20"/><circle cx="48" cy="156" r="5" fill="#ffeab2"/><circle cx="48" cy="156" r="14" class="pulse"/></svg></span>')+'<span class="tip">'+(i===3||i===1?t('Try this pattern','试剪这个花样'):t('Tap the paper to fold','轻点纸面，对折红纸'))+'</span></span>'+img(S+'shears.svg','',300,160,true)+'</button></div></section>'
 }

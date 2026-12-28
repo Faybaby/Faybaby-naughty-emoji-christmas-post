@@ -9,7 +9,7 @@ for(const [i,m] of patterns.entries()){
  m.holes=m.cuts.map(p=>new Path2D(p.d));
 }
 const board=$('#board'),flap=$('#flap'),tools=$('#shears'),action=$('#action');
-let free=false,index=1,color=0,fold=4,shape=1,cuts=[],phase='fold',layer=0,step=0,busy=false;
+let free=false,index=0,color=0,fold=2,shape=1,cuts=[],phase='fold',layer=0,step=0,busy=false;
 let leafStudio=null,redoStack=[];
 let drag=null,route=[],along=0,hold=0,hID=0,anim=0,wasCut=0;
 const earned=new Set(storage.get('earned',[]));

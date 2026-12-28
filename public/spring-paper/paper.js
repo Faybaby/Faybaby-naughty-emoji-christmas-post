@@ -47,7 +47,7 @@ function parse(){
  const h=location.hash.slice(1);
  if(h.startsWith('gift=')){gift=true;show(h)}
  else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
- else if(h==='start')start(frame?'':'p=9'+locale());
+ else if(h==='start')start(frame?'':'p=0'+locale());
  else root.classList.remove('opening')
 }
 window.addEventListener('hashchange',parse);parse();
@@ -60,7 +60,7 @@ all('[data-sample]').forEach(el=>el.onclick=()=>start('p='+el.dataset.sample+'&s
 all('[data-free]').forEach(el=>el.onclick=()=>start('free='+el.dataset.free+locale()));
 all('[data-msg]').forEach(el=>el.onclick=()=>{
  chosen=el.closest('.wish').querySelector(el.dataset.msg.endsWith('zh')?'p[lang=zh-CN]':'p[lang=en]').textContent;
- start(frame&&!gift?'':'p=9'+locale());
+ start(frame&&!gift?'':'p=0'+locale());
 });
 if($('#fold')){
  const fold=$('#fold'),level=$('#level');

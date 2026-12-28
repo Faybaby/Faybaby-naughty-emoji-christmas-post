@@ -47,3 +47,26 @@ for (const route of ['', 'animated-new-year-cards/', 'lunar-new-year-cards/']) {
   assert(read(route + 'index.html').includes('/chinese-new-year-cards/'), route);
 }
 console.log('PASS 4 spring pages, structured data, original entry points, 14 printable sets and recipient exclusion.');
+
+// The default workspace is the simple half fold (Butterfly), not a quarter-fold design.
+// Explicit pattern or DIY fold requests must continue to override that default.
+for(const page of ['index.html','chinese-new-year-cards/index.html','chinese-paper-cutting/index.html']){
+ const markup=read(page);
+ assert.match(markup,/<button[^>]+data-play="0"[^>]*>/);
+}
+const vm=require('node:vm');
+const studio=fs.readFileSync('public/spring-paper/studio/studio.js','utf8');
+const simulate=hash=>{
+ const noop=()=>{}, element={onclick:null}, patterns=Array.from({length:14},(_,i)=>({n:[1,6,7,8,9,12,13].includes(i)?4:2,paths:[]}));
+ const frame={};
+ const ctx={URLSearchParams,location:{hash,origin:'https://animatedxmascards.com'},window:frame,parent:frame,document:{body:{classList:{add:noop}}},localize:noop,controls:noop,newLanguage:noop,patterns,index:99,free:false,fold:99,shape:1,en:true,draw:noop,action:{click:noop},openEnvelope:noop,receive:{addEventListener:noop},$:()=>element};
+ frame.addEventListener=noop;
+ vm.runInNewContext(studio,ctx);
+ return [ctx.index,ctx.free,ctx.free?ctx.fold:patterns[ctx.index].n];
+};
+assert.deepEqual(simulate(''),[0,false,2]);
+assert.deepEqual(simulate('#p=9'),[9,false,4]);
+assert.deepEqual(simulate('#free=2'),[0,true,2]);
+assert.deepEqual(simulate('#free=4'),[0,true,4]);
+assert.deepEqual(simulate('#p=not-a-number'),[0,false,2]);
+console.log('PASS guided Half default and explicit quarter/DIY fold overrides.');

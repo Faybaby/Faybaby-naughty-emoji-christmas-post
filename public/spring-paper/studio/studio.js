@@ -6,9 +6,9 @@
  if(!p.has('gift')){
   if(p.has('lang'))en=p.get('lang')!=='zh';
   localize();controls();newLanguage();
-  let i=p.has('p')?Number(p.get('p')):1;
-  if(!Number.isInteger(i)||!patterns[i])i=1;
-  index=i;free=p.has('free');fold=[2,4,6,8].includes(+p.get('free'))?+p.get('free'):4;
+  let i=p.has('p')?Number(p.get('p')):0;
+  if(!Number.isInteger(i)||!patterns[i])i=0;
+  index=i;free=p.has('free');fold=[2,4,6,8].includes(+p.get('free'))?+p.get('free'):2;
   if(fold===6)shape=0;
   draw();
   if(p.has('sample')){
