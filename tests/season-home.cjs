@@ -1,8 +1,10 @@
 'use strict';
 const fs=require('node:fs'),a=require('node:assert/strict'),vm=require('node:vm');
 const home=fs.readFileSync('dist/index.html','utf8'),christmas=fs.readFileSync('dist/christmas-cards/index.html','utf8');
-a(home.includes('<h1>Free Animated <em>New Year Cards</em></h1>'));
-a(home.includes('data-foil-preview')&&home.includes('href="/christmas-cards/?collection=new-year#card-maker"'));
+a(home.includes('Free Chinese New Year Cards')&&home.includes('class="season-home-header"')&&home.includes('aria-current="page"><span data-cn="春节">Spring Festival'));
+a(home.includes('data-xmas-theme="day"')&&home.includes('site-theme.')&&home.includes('data-theme-switch'));
+a(home.includes('id="studio"')&&home.includes('/spring-paper/paper.js')&&home.includes('href="/animated-new-year-cards/"'));
+const january=fs.readFileSync('dist/animated-new-year-cards/index.html','utf8');a(january.includes('data-foil-preview')&&january.includes('href="/?collection=new-year#card-maker"'));
 a(home.includes('href="/christmas-cards/"')&&home.includes('href="/chinese-new-year-cards/"'));
 a(christmas.includes('id="btn-start"')&&christmas.includes('id="btn-hero-create"'));
 a(christmas.includes('href="https://animatedxmascards.com/christmas-cards/"'));
@@ -14,4 +16,7 @@ a.equal(route('?preset=bestie&note=2','#card-maker'),'/christmas-cards/?preset=b
 a.equal(route('','#card=abc'),'/c/#card=abc');
 a.equal(route('','#stranger-reply=abc'),'/christmas-cards/#stranger-reply=abc');
 a.equal(route('','#card-ideas'),'/christmas-cards/#card-ideas');
-console.log('PASS January full homepage, Christmas collection, legacy recipient and editor routes.');
+a.equal(route('','#stranger-write=1'),'/christmas-cards/#stranger-write=1');
+a.equal(route('','#x=2&stranger-write=1'),'/christmas-cards/#x=2&stranger-write=1');
+a.equal(route('','#stranger-write=0'),null);
+console.log('PASS Paper Bloom full homepage, Christmas collection, legacy recipient and editor routes.');

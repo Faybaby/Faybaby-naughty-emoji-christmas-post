@@ -1,0 +1,20 @@
+/* The same site-wide tab bar, in the Paper Bloom palette. */
+.season-home-header .shell{gap:clamp(12px,2vw,32px)}
+.season-home-header .brand{font-size:clamp(18px,2.2vw,25px);letter-spacing:-.65px}
+.season-home-header .brand svg{width:36px;height:36px;flex:none}
+.season-home-header .season-nav{gap:clamp(8px,2.2vw,36px);min-width:0}
+.season-home-header .season-nav a{white-space:nowrap;font:650 15px/1.2 system-ui,sans-serif;text-align:center;padding:13px 2px 14px;border-bottom:2px solid transparent}
+.season-home-header .season-nav a[aria-current]{border-color:var(--red);color:var(--red)}
+.season-home-header .season-nav a[aria-current]:after{display:none}
+.home-paper-tools{width:min(90%,840px);margin:0 auto 28px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.home-paper-tools a{padding:9px 4px;border:1px solid var(--rule);border-radius:12px;text-decoration:none;font:600 14px/1.25 system-ui,sans-serif}
+@media(max-width:900px){
+ .season-home-header .shell{flex-wrap:wrap;padding-block:13px 0;gap:8px}
+ .season-home-header .brand{font-size:clamp(16px,4.5vw,23px);gap:6px}
+ .season-home-header .brand svg{width:29px;height:29px}
+ .season-home-header .prefs{margin-left:auto;gap:6px}
+ .season-home-header .season-nav{order:3;width:100%;justify-content:space-between;gap:3px}
+ .season-home-header .season-nav a{font-size:clamp(12px,3.3vw,15px);padding:10px 2px 11px}
+ .home-paper-tools a{font-size:12px}
+}
+@media(max-width:355px){.season-home-header .brand{font-size:15px}.season-home-header .brand svg{width:24px;height:24px}.season-home-header #lang{padding:4px 6px}}

@@ -748,35 +748,39 @@ let christmasHome=oldHome
 fs.mkdirSync(output+christmasPath.slice(1),{recursive:true});
 fs.writeFileSync(output+christmasPath.slice(1)+'index.html',christmasHome);
 
-const newYearHome=fs.readFileSync(output+newYearPath.slice(1)+'index.html','utf8');
-const homeNav='<nav class="season-nav" aria-label="Card collections"><a href="/" aria-current="page">New Year</a><a href="/christmas-cards/">Christmas</a><a href="/chinese-new-year-cards/">Spring Festival</a><a href="/emoji-connect/">Emoji Post</a></nav>';
-const homeLink='<section class="season-related" aria-label="Explore card collections"><h2>More celebrations</h2><nav aria-label="Other greeting card collections"><a href="/christmas-cards/"><img src="/art/131.webp" width="54" height="72" alt="" loading="lazy"><span>Christmas cards &amp; blind boxes</span></a><a href="/chinese-new-year-cards/"><img src="/spring-paper/print/wings.webp" width="54" height="54" alt="" loading="lazy"><span>Spring Festival paper cards</span></a><a href="/lunar-new-year-cards/"><img src="/lunar-post.jpg" width="54" height="54" alt="" loading="lazy"><span>Animated Lunar New Year cards</span></a><a href="/emoji-connect/"><span>Connect with the world</span></a></nav></section>';
+const paperPath='/chinese-new-year-cards/';
+const paperUrl=seo.origin+paperPath;
+const paperHome=fs.readFileSync(output+paperPath.slice(1)+'index.html','utf8');
+const homeNav='<nav class="season-nav" aria-label="Card collections"><a href="/animated-new-year-cards/"><span data-cn="元旦">New Year</span></a><a href="/christmas-cards/"><span data-cn="圣诞">Christmas</span></a><a href="/" aria-current="page"><span data-cn="春节">Spring Festival</span></a><a href="/emoji-connect/"><span data-cn="全球连线">Emoji Post</span></a></nav>';
+const paperTools='<nav class="home-paper-tools" aria-label="Paper Bloom tools"><a href="/chinese-new-year-cards/"><span data-cn="剪纸贺卡">Paper cards</span></a><a href="/chinese-new-year-crafts/"><span data-cn="手工">Crafts</span></a><a href="/chinese-paper-cutting/"><span data-cn="在线剪纸">Cut online</span></a><a href="/chinese-paper-cutting/templates/"><span data-cn="打印模板">Templates</span></a></nav>';
+const homeBrand='<a class="brand" href="/">'+postBrand+'<span>Animated Xmas Cards</span></a>';
 const routeCompat=read('season-home-route.js');
 new vm.Script(routeCompat);
-let freshHome=newYearHome
+let freshHome=paperHome
  .replace('<meta charset="utf-8">','<meta charset="utf-8"><script>'+routeCompat+'</script>')
- .replace('<link rel="canonical" href="'+newYearUrl+'">','<link rel="canonical" href="'+homepage+'">')
- .replace('<meta property="og:url" content="'+newYearUrl+'">','<meta property="og:url" content="'+homepage+'">')
- .replace('<title>Free Animated New Year Cards (No Sign-Up) — Send by Text</title>','<title>Free Animated Greeting Cards — Happy New Year 2027 | Animated Xmas Cards</title>')
- .replace(/<nav class="season-nav"[^>]*>[\s\S]*?<\/nav>/,homeNav)
- .replace(/<nav class="crumb"[^>]*>[\s\S]*?<\/nav>/,'')
- .replaceAll('href="/?collection=','href="/christmas-cards/?collection=')
- .replace('</article>',homeLink+'</article>')
+ .replace('<link rel="canonical" href="'+paperUrl+'">','<link rel="canonical" href="'+homepage+'">')
+ .replace('<meta property="og:url" content="'+paperUrl+'">','<meta property="og:url" content="'+homepage+'">')
+ .replace(/<title>[^<]+<\/title>/,'<title>Free Animated Greeting Cards — Chinese New Year 2027 | Animated Xmas Cards</title>')
+ .replace(/<header><div class="shell"><a class="brand"[\s\S]*?<\/a><nav>[\s\S]*?<\/nav>/,'<header class="season-home-header"><div class="shell">'+homeBrand+homeNav)
+ .replace('<div class="below">',paperTools+'<div class="below">')
  .replace(/<script type="application\/ld\+json">([^<]+)<\/script>/,(tag,jsonText)=>{
   const graph=JSON.parse(jsonText);
   graph['@graph']=graph['@graph'].filter(n=>n['@type']!=='BreadcrumbList');
-  for(const n of graph['@graph'])if(n['@type']==='WebPage'){n.url=homepage;n.name='Animated Xmas Cards — New Year Home';}
+  for(const n of graph['@graph']){
+   if(n['@type']==='WebPage'){n.url=homepage;n['@id']=homepage+'#page';n.name='Animated Xmas Cards — Spring Festival Home';delete n.breadcrumb;}
+   if(n['@type']==='WebApplication')n.url=homepage;
+  }
   graph['@graph'].unshift({'@type':'WebSite',name:'Animated Xmas Cards',url:homepage});
   return '<script type="application/ld+json">'+JSON.stringify(graph).replaceAll('<','\\u003c')+'</script>';
  })
- .replace('</head>','<meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA"></head>');
-assert(freshHome.includes('href="/christmas-cards/"')&&freshHome.includes('href="/chinese-new-year-cards/"')&&freshHome.includes('data-foil-preview'));
+ .replace('</head>','<style>'+read('paper-home.css')+'</style><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA"></head>');
+assert(freshHome.includes('href="/christmas-cards/"')&&freshHome.includes('href="/chinese-new-year-cards/"')&&freshHome.includes('id="studio"')&&freshHome.includes('class="season-home-header"'));
 fs.writeFileSync(output+'index.html',freshHome);
 let seasonalMap=fs.readFileSync(output+'sitemap.xml','utf8');
 const rootEntry=seasonalMap.match(/<url><loc>https:\/\/animatedxmascards\.com\/<\/loc>[\s\S]*?<\/url>/)?.[0];
 assert(rootEntry);
 const christmasEntry=rootEntry.replace('<loc>'+homepage+'</loc>','<loc>'+christmasUrl+'</loc>');
-const januaryEntry='<url><loc>'+homepage+'</loc><lastmod>2026-12-28</lastmod>'+[61,55,46].map(n=>'<image:image><image:loc>'+homepage+'art/'+n+'.webp</image:loc></image:image>').join('')+'</url>';
+const januaryEntry='<url><loc>'+homepage+'</loc><lastmod>2026-12-28</lastmod>'+['wings','goat','peony'].map(n=>'<image:image><image:loc>'+homepage+'spring-paper/print/'+n+'.webp</image:loc></image:image>').join('')+'</url>';
 fs.writeFileSync(output+'sitemap.xml',seasonalMap.replace(rootEntry,januaryEntry+'\n'+christmasEntry));
 fs.appendFileSync(output+'llms.txt','\n## Christmas collection\n- [Free animated Christmas card maker]('+christmasUrl+')\n');
 

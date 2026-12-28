@@ -152,7 +152,7 @@ const next=themePage();a.equal(next.button.attrs['aria-pressed'],'true');
 next.click();a.equal(prefs[key],'night');a.equal(next.root.dataset.xmasTheme,undefined);
 front.sync({key,newValue:'night'});a.equal(front.button.attrs['aria-pressed'],'false');
 const blocked=themePage('en',true);blocked.click();a.equal(blocked.button.attrs['aria-pressed'],'true');
-for(const path of ['/','/guides/','/privacy/','/christmas-card-for-sibling/']){
+for(const path of ['/christmas-cards/','/guides/','/privacy/','/christmas-card-for-sibling/']){
  const html=fs.readFileSync('dist'+path+'index.html','utf8');
  a.equal((html.match(/data-theme-switch/g)||[]).length,1,path);
  a(html.includes(init)&&html.includes(themeAsset),path);
