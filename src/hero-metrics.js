@@ -1,7 +1,7 @@
 function heroExperiment(root) {
   const arm = root.dataset.arm;
   const params = new URLSearchParams(location.search);
-  const excluded = location.pathname !== '/' || params.has('hero') || params.has('preset') ||
+  const excluded = !['/','/christmas-cards/'].includes(location.pathname) || params.has('hero') || params.has('preset') ||
     (location.hash && location.hash !== '#card-maker');
   if (excluded) return () => {};
   const name = goal => 'hero_' + arm + '_' + goal;

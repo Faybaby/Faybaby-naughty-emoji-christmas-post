@@ -14,7 +14,7 @@ for (const [mode,intro] of [['envelope',2240],['ring',3550],['shuffle',4550],['s
 a.equal(timing().mode,'envelope');
 a(timing('shuffle').duration>timing('ring').duration);
 a(source.includes('animator.paint(ms)')&&source.includes('paintVideoEnvelope(g,ms'));
-for(const file of ['dist/index.html','dist/c/index.html','dist/card-source.txt']){
+for(const file of ['dist/christmas-cards/index.html','dist/c/index.html','dist/card-source.txt']){
  const html=require('./hosted.cjs')(file);
  a(html.includes('id="makeCardVideo"')&&html.includes('id="saveCardVideo" download hidden'));
  a(html.includes('canvas.captureStream(30)')&&html.includes('releaseCardVideo();'));

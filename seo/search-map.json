@@ -10,6 +10,23 @@
   "pages": [
     {
       "path": "/",
+      "topic": "seasonal greeting card homepage",
+      "mappings": [
+        {
+          "query": "animated greeting cards",
+          "intent": "choose a seasonal greeting card",
+          "source": "proposed",
+          "component": "collections",
+          "within": {
+            "start": "<nav class=\"season-nav\"",
+            "end": "</nav>",
+            "answer": "Spring Festival"
+          }
+        }
+      ]
+    },
+    {
+      "path": "/christmas-cards/",
       "topic": "card creation",
       "mappings": [
         {

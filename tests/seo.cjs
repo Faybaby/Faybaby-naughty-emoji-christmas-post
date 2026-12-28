@@ -1,6 +1,6 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),url=require('node:url'),vm=require('node:vm');
 const {pages,p,origin}=require('../src/seo-pages.cjs');
-const web=fs.readFileSync('dist/index.html','utf8');
+const web=fs.readFileSync('dist/christmas-cards/index.html','utf8');
 a(Buffer.byteLength(web)<100000);
 a(web.includes('https://animatedxmascards.com/animated-xmas-share.jpg'));
 a(!web.includes('/og-cover.jpg'));
@@ -26,7 +26,7 @@ a(!/<link rel="icon" href="data:/.test(head));
 a.equal(head.match(/<title>([^<]+)<\/title>/)?.[1],'Free Animated Christmas Cards (No Sign-Up) — Send by Text');
 a.equal((head.match(/<meta name="description"/g)||[]).length,1);
 a(head.includes('<meta name="description" content="Send free animated Christmas cards with no sign-up or app.'));
-a(head.includes('<link rel="canonical" href="https://animatedxmascards.com/">'));
+a(head.includes('<link rel="canonical" href="https://animatedxmascards.com/christmas-cards/">'));
 a(head.includes('<meta property="og:description" content="Make a free animated Christmas card.'));
 a(web.includes('Make a Christmas greeting card without signing up. Your friend can open it right in their browser.'));
 a(web.includes('href="/guides/christmas-blind-box/"'));
@@ -68,7 +68,7 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 const {videos}=require('../src/watch-pilot.cjs');
-a.equal((sitemap.match(/<loc>/g)||[]).length,35);
+a.equal((sitemap.match(/<loc>/g)||[]).length,36);
 a.equal((sitemap.match(/<video:video>/g)||[]).length,2);
 for(const watch of videos){
  const watchHtml=fs.readFileSync('dist'+watch.path+'index.html','utf8');
@@ -91,7 +91,7 @@ for(const path of publishedPaths){
  a(pageHead.includes('max-image-preview:large')&&pageHead.includes('href="/favicon-96x96.png"'),path);
 }
 a(!missing.includes('max-image-preview:large'));
-const homepageImages=[...sitemap.split('</url>')[0].matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([,link])=>link);
+const homepageImages=[...sitemap.split('</url>').find(s=>s.includes('<loc>'+origin+'/christmas-cards/</loc>')).matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([,link])=>link);
 a.equal(new Set(homepageImages).size,9);
 for(const link of homepageImages){
  const asset=new URL(link);
@@ -160,8 +160,8 @@ for(const path of ['/','/guides/','/privacy/','/christmas-card-for-sibling/']){
  a(!html.includes('M20 16.1A8.5 8.5'),path);
 }
 a(!fs.readFileSync('dist/card-source.txt','utf8').includes('data-theme-switch'));
-const home=fs.readFileSync('dist/index.html','utf8');
-const homeStyles=require('./hosted.cjs')('dist/index.html');
+const home=fs.readFileSync('dist/christmas-cards/index.html','utf8');
+const homeStyles=require('./hosted.cjs')('dist/christmas-cards/index.html');
 const dayRoleStyle=homeStyles.match(/html\[data-xmas-theme=day\] #screen-hero #chooseRole\s*\{([^}]+)\}/)?.[1]||'';
 a(dayRoleStyle.includes('border:0!important')&&dayRoleStyle.includes('background-color:transparent!important'));
 a(dayRoleStyle.includes('appearance:none')&&dayRoleStyle.includes('var(--day-pine)'));
@@ -248,7 +248,7 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 35 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 36 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
 
 // The same palette tokens serve the plain paper, printed text, and wax buttons.
 const daylight=fs.readFileSync('src/site-theme.css','utf8');
@@ -309,7 +309,7 @@ a(fs.readFileSync('dist/animated-xmas-ballet-preview.jpg').equals(fs.readFileSyn
 a(!fs.readFileSync('dist/sitemap.xml','utf8').includes('<loc>https://animatedxmascards.com/c/</loc>'));
 
 // The recipient-cover JS and offline download must resolve at every share URL.
-for (const route of ['/', '/c/', '/share/rabbit/']) {
+for (const route of ['/christmas-cards/', '/c/', '/share/rabbit/']) {
  const html = fs.readFileSync('dist' + route + 'index.html','utf8');
  const js = [...html.matchAll(/<script defer src="(\/assets\/card-[^"]+\.js)"/g)]
   .map(m => fs.readFileSync('dist' + m[1], 'utf8')).join('\n') + html;

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const dist='dist/';
 const read=f=>fs.readFileSync(f,'utf8');
-const main=require('./hosted.cjs')(dist+'index.html');
+const main=require('./hosted.cjs')(dist+'christmas-cards/index.html');
 const raw=read(dist+'card-source.txt');
 assert.equal((main.match(/<div class="ax-head">/g)||[]).length,4);
 assert(!main.includes('<header class="ax-head">'));

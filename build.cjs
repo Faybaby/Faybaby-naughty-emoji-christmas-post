@@ -730,5 +730,56 @@ function addForest(dir){
 }
 addForest(output);
 
+// January homepage takeover. The original maker is a full Christmas collection,
+// while older /?preset, /?collection and /#card links remain compatible.
+const oldHome=fs.readFileSync(output+'index.html','utf8');
+const christmasPath='/christmas-cards/';
+const christmasUrl=seo.origin+christmasPath;
+const newYearPath='/animated-new-year-cards/';
+const newYearUrl=seo.origin+newYearPath;
+let christmasHome=oldHome
+ .replace('<link rel="canonical" href="'+homepage+'">','<link rel="canonical" href="'+christmasUrl+'">')
+ .replace('<meta property="og:url" content="'+homepage+'">','<meta property="og:url" content="'+christmasUrl+'">')
+ .replace(/<script type="application\/ld\+json">([^<]+)<\/script>/,(tag,jsonText)=>{
+  const graph=JSON.parse(jsonText);
+  for(const n of graph['@graph'])if(n['@type']==='WebApplication')n.url=christmasUrl;
+  return '<script type="application/ld+json">'+JSON.stringify(graph).replaceAll('<','\\u003c')+'</script>';
+ });
+fs.mkdirSync(output+christmasPath.slice(1),{recursive:true});
+fs.writeFileSync(output+christmasPath.slice(1)+'index.html',christmasHome);
+
+const newYearHome=fs.readFileSync(output+newYearPath.slice(1)+'index.html','utf8');
+const homeNav='<nav class="season-nav" aria-label="Card collections"><a href="/" aria-current="page">New Year</a><a href="/christmas-cards/">Christmas</a><a href="/chinese-new-year-cards/">Spring Festival</a><a href="/emoji-connect/">Emoji Post</a></nav>';
+const homeLink='<section class="season-related" aria-label="Explore card collections"><h2>More celebrations</h2><nav aria-label="Other greeting card collections"><a href="/christmas-cards/"><img src="/art/131.webp" width="54" height="72" alt="" loading="lazy"><span>Christmas cards &amp; blind boxes</span></a><a href="/chinese-new-year-cards/"><img src="/spring-paper/print/wings.webp" width="54" height="54" alt="" loading="lazy"><span>Spring Festival paper cards</span></a><a href="/lunar-new-year-cards/"><img src="/lunar-post.jpg" width="54" height="54" alt="" loading="lazy"><span>Animated Lunar New Year cards</span></a><a href="/emoji-connect/"><span>Connect with the world</span></a></nav></section>';
+const routeCompat=read('season-home-route.js');
+new vm.Script(routeCompat);
+let freshHome=newYearHome
+ .replace('<meta charset="utf-8">','<meta charset="utf-8"><script>'+routeCompat+'</script>')
+ .replace('<link rel="canonical" href="'+newYearUrl+'">','<link rel="canonical" href="'+homepage+'">')
+ .replace('<meta property="og:url" content="'+newYearUrl+'">','<meta property="og:url" content="'+homepage+'">')
+ .replace('<title>Free Animated New Year Cards (No Sign-Up) — Send by Text</title>','<title>Free Animated Greeting Cards — Happy New Year 2027 | Animated Xmas Cards</title>')
+ .replace(/<nav class="season-nav"[^>]*>[\s\S]*?<\/nav>/,homeNav)
+ .replace(/<nav class="crumb"[^>]*>[\s\S]*?<\/nav>/,'')
+ .replaceAll('href="/?collection=','href="/christmas-cards/?collection=')
+ .replace('</article>',homeLink+'</article>')
+ .replace(/<script type="application\/ld\+json">([^<]+)<\/script>/,(tag,jsonText)=>{
+  const graph=JSON.parse(jsonText);
+  graph['@graph']=graph['@graph'].filter(n=>n['@type']!=='BreadcrumbList');
+  for(const n of graph['@graph'])if(n['@type']==='WebPage'){n.url=homepage;n.name='Animated Xmas Cards — New Year Home';}
+  graph['@graph'].unshift({'@type':'WebSite',name:'Animated Xmas Cards',url:homepage});
+  return '<script type="application/ld+json">'+JSON.stringify(graph).replaceAll('<','\\u003c')+'</script>';
+ })
+ .replace('</head>','<meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA"></head>');
+assert(freshHome.includes('href="/christmas-cards/"')&&freshHome.includes('href="/chinese-new-year-cards/"')&&freshHome.includes('data-foil-preview'));
+fs.writeFileSync(output+'index.html',freshHome);
+let seasonalMap=fs.readFileSync(output+'sitemap.xml','utf8');
+const rootEntry=seasonalMap.match(/<url><loc>https:\/\/animatedxmascards\.com\/<\/loc>[\s\S]*?<\/url>/)?.[0];
+assert(rootEntry);
+const christmasEntry=rootEntry.replace('<loc>'+homepage+'</loc>','<loc>'+christmasUrl+'</loc>');
+const januaryEntry='<url><loc>'+homepage+'</loc><lastmod>2026-12-28</lastmod>'+[61,55,46].map(n=>'<image:image><image:loc>'+homepage+'art/'+n+'.webp</image:loc></image:image>').join('')+'</url>';
+fs.writeFileSync(output+'sitemap.xml',seasonalMap.replace(rootEntry,januaryEntry+'\n'+christmasEntry));
+fs.appendFileSync(output+'llms.txt','\n## Christmas collection\n- [Free animated Christmas card maker]('+christmasUrl+')\n');
+
+
 console.log('Site with',assets.size,'lazy-loaded local illustrations, full downloadable template and',site.length,'character entry file.');
 

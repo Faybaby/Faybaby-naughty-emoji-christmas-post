@@ -135,7 +135,7 @@ function startStrangerReply(id){
  state.strangerWishIcons=null;state.emojis=['🎄','✨','💌'];applyStrangerPresentation();updateRecipientMode();renderResult();beginCard();
 }
 function openStrangerRoute(){
- if(localFile||location.pathname!=='/')return false;
+ if(localFile||!['/','/christmas-cards/'].includes(location.pathname))return false;
  const params=new URLSearchParams(location.hash.slice(1)),reply=params.get('stranger-reply');
  if(params.get('stranger-write')!=='1'&&!/^[a-f0-9-]{36}$/.test(reply||''))return false;
  history.replaceState(null,'',location.pathname+location.search);startStrangerReply(reply||'');return true;

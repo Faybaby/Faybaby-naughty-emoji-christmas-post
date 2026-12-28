@@ -6,7 +6,7 @@ canvas.setAttribute('aria-hidden','true');
 document.body.prepend(canvas);
 const ctx=canvas.getContext('2d');
 if(!ctx)return;
-const homeScreen=location.pathname==='/'?document.getElementById('screen-hero'):null;
+const homeScreen=['/','/christmas-cards/'].includes(location.pathname)?document.getElementById('screen-hero'):null;
 const homeVisible=()=>!!homeScreen&&!homeScreen.classList.contains('hidden');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const root=document.documentElement;

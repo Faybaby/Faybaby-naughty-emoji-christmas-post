@@ -1,6 +1,6 @@
 const a=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const root='dist/';
-const html=require('./hosted.cjs')(root+'index.html');
+const html=require('./hosted.cjs')(root+'christmas-cards/index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
 const ids=Array.from(html.replace(/<script type="application\/ld\+json">[^<]*<\/script>/g,'').replace(/<img (?:class="(?:mini|post-folio-image|ax-tour-img|ax-rack-img|ax-occasion-img|delivery-mini-img)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
@@ -706,11 +706,11 @@ touchNow+=120;docEvents.pointermove.fn(event(255));
 touchNow+=120;docEvents.pointermove.fn(event(45));
 a.equal(groupAdvances,3,'One mouse round trip still advances');
 a(fs.readFileSync('src/hero-toolbar.css','utf8').includes('-webkit-touch-callout:none'));
-a(!fs.readFileSync('dist/index.html','utf8').includes('data-hero-touch-status'));
+a(!fs.readFileSync('dist/christmas-cards/index.html','utf8').includes('data-hero-touch-status'));
 console.log('PASS native touch: hidden three-round-trip gesture, no long-press menu, natural vertical scroll and unchanged mouse gesture.');
 
 // Exercise real click listeners: the secret gesture changes paint order only.
-for(const file of ['dist/index.html','dist/card-source.txt']){
+for(const file of ['dist/christmas-cards/index.html','dist/card-source.txt']){
  const page=require('./hosted.cjs')(file);
  const start=page.indexOf('let pickedHeroCard='),end=page.indexOf('function syncHeroOpeningGroup()',start);
  let ms=0,opened=0;

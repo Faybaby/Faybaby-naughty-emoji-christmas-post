@@ -291,7 +291,7 @@ assert(wishEmoji('A Nintendo Switch, please.').includes('🎮'));
 assert.equal(wishEmoji('圣诞快乐'),null);
 assert.equal(wishEmoji(''),null);
 
-const liveApp=require('./hosted.cjs')('dist/index.html');
+const liveApp=require('./hosted.cjs')('dist/christmas-cards/index.html');
 const fn=liveApp.slice(liveApp.indexOf('function tapeInset('),liveApp.indexOf('function fitGreetingMessage('));
 const emojiRows=vm.runInNewContext(fn+';layoutEmojiRows');
 for(const [count,expected] of [[5,[5]],[8,[8]],[9,[5,4]],[15,[8,7]],[16,[8,8]]]){
@@ -338,7 +338,7 @@ for(const [i,role] of liveRoles.entries()){
  assert.notEqual(blindBoxRole(true,role,role,()=> i/liveRoles.length),role);
 }
 assert.equal(blindBoxRole(false,'invalid','dad',()=>0),'crush');
-const liveHome=fs.readFileSync('dist/index.html','utf8');
+const liveHome=fs.readFileSync('dist/christmas-cards/index.html','utf8');
 const heroMarkup=liveHome.slice(liveHome.indexOf('<section id="screen-hero"'),liveHome.indexOf('<section id="screen-result"'));
 assert.equal((heroMarkup.match(/id="btn-start"/g)||[]).length,1);
 assert(!heroMarkup.includes('chooseRole')&&!heroMarkup.includes('role-draw'));

@@ -4207,7 +4207,7 @@ const hashMatch = window.location.hash.match(/^#card=([A-Za-z0-9_-]+)$/);
 
       showScreen('hero');
       if(openStrangerRoute())return;
-      if(!localFile&&location.pathname==='/'&&new URLSearchParams(location.search).get('flight')==='1'){
+      if(!localFile&&['/','/christmas-cards/'].includes(location.pathname)&&new URLSearchParams(location.search).get('flight')==='1'){
         location.replace('/emoji-connect/');
       }
     })();

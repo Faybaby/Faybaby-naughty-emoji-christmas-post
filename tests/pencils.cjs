@@ -27,7 +27,7 @@ for (const id of [...Array.from({length:14},(_,i)=>i+1),...Array.from({length:44
  seen.add(paths.join(' '));
 }
 assert.equal(seen.size,58);
-for (const file of ['dist/card-source.txt','dist/index.html']){
+for (const file of ['dist/card-source.txt','dist/christmas-cards/index.html']){
  const html=require('./hosted.cjs')(file);
  assert(html.includes(source)&&html.includes(extra));
  assert(html.includes('sketch:animateArt?sketchOnCard('));

@@ -2,7 +2,7 @@ const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'
 const guides=require('../src/play-guides.cjs');
 const {shotPath,clipPath}=require('../src/guide-postcards.cjs');
 const htmlFor=p=>fs.readFileSync('dist'+p+'index.html','utf8');
-const home=htmlFor('/');
+const home=htmlFor('/christmas-cards/');
 a(home.indexOf('href="/guides/"')>home.indexOf('id="ax-home-guide"'),'Home guide link must be below the tool');
 const hub=htmlFor('/guides/');
 const guideSection=h=>h.match(/<ul class="post-folios"[\s\S]*?<\/ul>/)[0];

@@ -7,7 +7,7 @@ const id=home.match(/name="google-adsense-account" content="ca-(pub-\d+)"/)?.[1]
 assert(id);
 assert.equal(fs.readFileSync('dist/ads.txt','utf8').trim(),'google.com, '+id+', DIRECT, f08c47fec0942fa0');
 assert(!home.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),'No ad-serving script before approval');
-assert(home.includes('Yes. Send Back starts a new card.'));
+assert(get('/christmas-cards/').includes('Yes. Send Back starts a new card.'));
 for(const {path} of pages){
  const html=get(path);
  assert(html.includes('id="writing-guide"')&&html.includes('/guides/sharing-help/'),path+' editorial help missing');
