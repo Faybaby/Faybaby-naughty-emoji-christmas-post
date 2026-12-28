@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 160" width="300" height="160" role="img">
+<title>鎏金缠枝花纹剪</title>
+<defs>
+  <linearGradient id="sh_steel" x1=".34" y1="0" x2=".27" y2="1">
+    <stop stop-color="#fafdf9"/><stop offset=".12" stop-color="#ccd8de"/><stop offset=".28" stop-color="#fffefa"/><stop offset=".46" stop-color="#9aabb6"/><stop offset=".6" stop-color="#687989"/><stop offset=".83" stop-color="#485564"/><stop offset="1" stop-color="#24262a"/>
+  </linearGradient>
+  <linearGradient id="sh_edge" x1=".02" y1=".1" x2=".92" y2=".15">
+    <stop stop-color="#edebdf"/><stop offset=".22" stop-color="#f8ffff"/><stop offset=".47" stop-color="#bdcfd6"/><stop offset=".64" stop-color="#fcffff"/><stop offset=".84" stop-color="#9ca9aa"/><stop offset="1" stop-color="#f7f2d9"/>
+  </linearGradient>
+  <linearGradient id="sh_glint" x1="0" y1="0" x2="1" y2=".1">
+    <stop stop-color="#fff" stop-opacity="0"/><stop offset=".21" stop-color="#fff" stop-opacity=".32"/><stop offset=".31" stop-color="#fff" stop-opacity="0"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".39"/><stop offset=".83" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="sh_bronze" x1=".22" y1="0" x2=".53" y2="1">
+    <stop stop-color="#492210"/><stop offset=".1" stop-color="#ab6520"/><stop offset=".27" stop-color="#f5c768"/><stop offset=".43" stop-color="#8c4913"/><stop offset=".76" stop-color="#deb068"/><stop offset="1" stop-color="#61300f"/>
+  </linearGradient>
+  <linearGradient id="sh_gold" x1=".1" y1="0" x2=".48" y2="1">
+    <stop stop-color="#8b4114"/><stop offset=".14" stop-color="#fad67b"/><stop offset=".28" stop-color="#ffeab9"/><stop offset=".42" stop-color="#cd872c"/><stop offset=".61" stop-color="#f1b84b"/><stop offset=".78" stop-color="#ffc846"/><stop offset=".87" stop-color="#ffdd91"/><stop offset="1" stop-color="#ae6016"/>
+  </linearGradient>
+  <linearGradient id="sh_polish" x1="0" y1=".7" x2="1" y2=".9">
+    <stop stop-color="#fffac5"/><stop offset=".29" stop-color="#fff7c0"/><stop offset=".48" stop-color="#ae5913"/><stop offset=".7" stop-color="#fff3af"/><stop offset=".9" stop-color="#d98b33"/><stop offset="1" stop-color="#fff7d1"/>
+  </linearGradient>
+  <radialGradient id="sh_screw" cx=".35" cy=".25" r=".74">
+    <stop stop-color="#ffffdb"/><stop offset=".26" stop-color="#ffde84"/><stop offset=".55" stop-color="#d6932d"/><stop offset=".9" stop-color="#8b4710"/><stop offset="1" stop-color="#67340e"/>
+  </radialGradient>
+  <path id="sh_blade" d="M3 64C28 59 64 56 101 61L131 65C139 65.9 145 67 151 73L152 85L141 93L129 89L120 85L110 81.5Z"/>
+  <g id="sh_bladeface">
+    <use xlink:href="#sh_blade" fill="url(#sh_steel)" stroke="#382e25" stroke-width="2.6"/>
+    <use xlink:href="#sh_blade" fill="url(#sh_glint)" stroke="#fffcec" stroke-width=".9"/>
+    <path d="M3 64L113 73.5L120 85L110 81.5Z" fill="url(#sh_edge)"/>
+    <path d="M11 64.7L113 73.5L120 85" stroke="#303d4a" stroke-width="1.35" fill="none"/>
+    <path d="M13 64.9L112.6 74L118.6 83.7M19 66.5L109 81" stroke="#fff" stroke-width=".85" fill="none"/>
+    <path d="M13 63C41 59.5 80 58.8 110 64C85 62.1 52 61 13 63Z" fill="#fffefa"/>
+    <path d="M35 64Q82 61 101 65L109 69Z" fill="#3c4955" opacity=".65"/>
+    <path d="M40 64.5L108 69.4" stroke="#edf4fa" stroke-width=".8"/>
+    <path d="M110 63L126 65L121 85L113 73.4Z" fill="#292e32" opacity=".42"/>
+    <path d="M110 63L113 73.5" stroke="#fff" stroke-width="1.2"/>
+  </g>
+  <path id="sh_loop" fill-rule="evenodd" d="M137 71Q148 68 161 61Q177 51 186 52Q196 52 203 42C216 22 234 6 257 5C280 3 296 15 296 34C296 53 279 69 254 73C231 77 217 69 205 66Q195 62 183 67C168 73 157 84 149 88L135 83ZM218 48C230 29 244 18 260 17C274 16 284 23 283 35C282 49 266 60 248 61C229 62 214 56 218 48Z"/>
+  <path id="sh_back" d="M122 86Q126 87 131 91Q148 97 156 82L150 74L138 65L123 65Q129 75 122 86Z"/>
+  <g id="sh_leaf">
+    <path d="M0 0Q3 -9 13 -8Q9 -2 0 0Z" fill="#7d3a0b" stroke="#f9df91" stroke-width=".65"/>
+    <path d="M1 0L9 -6" stroke="#ffd789" stroke-width=".7"/>
+  </g>
+  <g id="sh_bud">
+    <path d="M0 0C-5 -2 -4 -7 0 -7C4 -7 5 -2 0 0Z" fill="url(#sh_polish)" stroke="#854011" stroke-width="1"/>
+    <path d="M0 -1V-4" stroke="#9e4a0b" stroke-width=".9"/>
+  </g>
+  <g id="sh_scroll">
+    <path d="M166 60C173 46 194 36 194 50C194 60 179 61 181 52C182 49 186 48 187 51" fill="none" stroke="#71340b" stroke-width="6"/>
+    <path d="M166 60C173 46 194 36 194 50C194 60 179 61 181 52C182 49 186 48 187 51" fill="none" stroke="url(#sh_gold)" stroke-width="3.7"/>
+    <path d="M169 54Q181 41 190 46M183 49Q186 47 188 50" fill="none" stroke="#fff4b2" stroke-width="1.2"/>
+    <path d="M194 57Q205 52 202 37Q195 44 194 57" fill="#fcdf8b" stroke="#71340d" stroke-width="1.5"/>
+    <path d="M198 48L200 42" stroke="#b7670f" stroke-width="1.5"/>
+  </g>
+  <g id="sh_flower">
+    <circle r="9" stroke="#5c2a07" stroke-width="1.7" fill="#b67620"/>
+    <circle r="8.4" stroke="#ffe299" fill="none" stroke-width=".9"/>
+    <use xlink:href="#sh_bud"/>
+    <use xlink:href="#sh_bud" transform="rotate(72)"/>
+    <use xlink:href="#sh_bud" transform="rotate(144)"/>
+    <use xlink:href="#sh_bud" transform="rotate(216)"/>
+    <use xlink:href="#sh_bud" transform="rotate(288)"/>
+    <circle r="2.5" fill="url(#sh_screw)" stroke="#612a10" stroke-width=".9"/>
+  </g>
+  <path id="sh_vine" d="M218 58Q232 69 251 66T279 55M213 42Q214 35 220 34C227 33 222 43 218 39M212 44C227 42 225 26 239 25C246 25 244 17 240 19Q237 20 239 22M248 17Q256 12 267 11"/>
+  <g id="sh_handle">
+    <use xlink:href="#sh_back" fill="url(#sh_bronze)" stroke="#522207" stroke-width="2.2"/>
+    <use xlink:href="#sh_loop" fill="url(#sh_bronze)" stroke="#4f270c" stroke-width="3.2"/>
+    <use xlink:href="#sh_loop" fill="url(#sh_gold)" stroke="url(#sh_bronze)" stroke-width="2.9" transform="translate(-.2 -1.5)"/>
+    <path d="M154 66Q175 54 185 54Q198 54 205 43C224 15 237 11 256 8C273 5 287 14 291 23M210 64Q225 70 243 70Q271 70 286 51" fill="none" stroke="url(#sh_polish)" stroke-width="2"/>
+    <path d="M281 25C284 27 286 32 285 37C281 53 266 61 249 62C227 64 212 56 217 47" fill="none" stroke="#fff2ad" stroke-width="1.6"/>
+    <path d="M276 17Q256 6 234 25M289 20Q298 38 282 55M209 50C219 32 236 15 251 12Q232 15 213 35" stroke="#683008" stroke-width="1.4" fill="none"/>
+    <path d="M289 22Q295 38 283 52" stroke="#ffed9b" fill="none" stroke-width="1.35"/>
+    <path d="M152 70C164 68 180 50 205 58Q174 56 154 81Z" fill="#8c4914"/>
+    <path d="M153 72C171 64 177 53 201 58M153 84C172 66 189 59 201 62" fill="none" stroke="#ffeb9f" stroke-width="1.65"/>
+    <use xlink:href="#sh_scroll"/>
+    <use xlink:href="#sh_vine" stroke="#fdeb9e" stroke-width="2.8" fill="none" transform="translate(.1 1)"/>
+    <use xlink:href="#sh_vine" stroke="#783b0b" stroke-width="1.35" fill="none"/>
+    <use xlink:href="#sh_leaf" transform="translate(220 60) rotate(36) scale(.9 .72)"/>
+    <use xlink:href="#sh_leaf" transform="translate(230 65) rotate(25) scale(.85 .68)"/>
+    <use xlink:href="#sh_leaf" transform="translate(243 66) rotate(16) scale(.83 .68)"/>
+    <use xlink:href="#sh_leaf" transform="translate(254 65) rotate(9) scale(.88 .7)"/>
+    <use xlink:href="#sh_leaf" transform="translate(264 62) rotate(-1) scale(.72 .62)"/>
+    <path d="M245 12Q262 4 276 12Q261 8 245 12Z" fill="#fffab4"/>
+    <use xlink:href="#sh_flower" transform="translate(207 54)"/>
+    <g fill="#924409" stroke="#ffe396" stroke-width=".85">
+     <circle cx="284" cy="18" r="2"/><circle cx="280" cy="15" r="1.5"/>
+     <circle cx="287" cy="22" r="1.3"/><circle cx="288" cy="29" r="1.2"/>
+     <circle cx="287" cy="37" r="1.3"/><circle cx="284" cy="45" r="1.35"/>
+     <circle cx="280" cy="51" r="1.5"/><circle cx="268" cy="63" r="1.35"/>
+     <circle cx="262" cy="65" r="1.35"/><circle cx="256" cy="66.5" r="1.35"/>
+    </g>
+  </g>
+  <g id="sh_half">
+    <use xlink:href="#sh_bladeface" transform="translate(0 160) scale(1 -1)"/>
+    <use xlink:href="#sh_handle"/>
+  </g>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+  <use xlink:href="#sh_half"/>
+  <use xlink:href="#sh_half" transform="translate(0 160) scale(1 -1)"/>
+  <g transform="translate(140 80)">
+   <circle r="15.3" fill="#4a250f"/>
+   <circle r="14" fill="url(#sh_gold)" stroke="#f8d582" stroke-width=".8"/>
+   <circle r="11.7" fill="none" stroke="#803a0c" stroke-width="2.6"/>
+   <circle r="11.5" fill="none" stroke="#ffe393" stroke-width="1.1" stroke-dasharray=".85 3"/>
+   <circle r="9.6" fill="url(#sh_screw)" stroke="#673210" stroke-width="1.1"/>
+   <path d="M-7 4L7 -4" stroke="#fff4b9" stroke-width="2.9"/>
+   <path d="M-7 3L7 -5" stroke="#522807" stroke-width="2.25"/>
+   <path d="M-8 0Q-7 -7 1 -8" stroke="#fff5b1" fill="none" stroke-width="1.4"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="400" height="360" viewBox="0 0 400 360" role="img">
+<title>春信 · 纸梅</title>
+<defs>
+  <linearGradient id="bark" x1="1" x2="0" y1="0" y2="1">
+    <stop stop-color="#42171b"/><stop offset=".37" stop-color="#602024"/><stop offset=".8" stop-color="#75282a"/><stop offset="1" stop-color="#56191e"/>
+  </linearGradient>
+  <linearGradient id="cinnabar" x1=".16" x2=".7" y1=".1" y2=".85">
+    <stop stop-color="#ff6344"/><stop offset=".4" stop-color="#ed372b"/><stop offset="1" stop-color="#ab0b20"/>
+  </linearGradient>
+  <linearGradient id="ruby" x1=".1" x2=".87" y1=".06" y2=".9">
+    <stop stop-color="#ff4a36"/><stop offset=".46" stop-color="#ca1423"/><stop offset="1" stop-color="#890c1f"/>
+  </linearGradient>
+  <linearGradient id="coral" x1=".3" x2=".8" y1="0" y2=".92">
+    <stop stop-color="#ffb29a"/><stop offset=".6" stop-color="#ff7e65"/><stop offset="1" stop-color="#e23738"/>
+  </linearGradient>
+  <linearGradient id="blush" x1=".14" x2=".86" y1="0" y2="1">
+    <stop stop-color="#fff2de"/><stop offset=".53" stop-color="#ffc8b3"/><stop offset="1" stop-color="#f57570"/>
+  </linearGradient>
+  <linearGradient id="gold" x1=".18" x2=".85" y1="0" y2="1">
+    <stop stop-color="#fff3ae"/><stop offset=".53" stop-color="#ffcf65"/><stop offset="1" stop-color="#e98e35"/>
+  </linearGradient>
+  <linearGradient id="fold" x1=".2" x2=".66" y1=".18" y2=".94">
+    <stop stop-color="#fffad4" stop-opacity=".32"/><stop offset=".5" stop-color="#ffe7c0" stop-opacity=".07"/><stop offset="1" stop-color="#74031a" stop-opacity=".24"/>
+  </linearGradient>
+  <radialGradient id="heart">
+    <stop stop-color="#9b081c"/><stop offset=".46" stop-color="#ae011a" stop-opacity=".77"/><stop offset="1" stop-color="#aa021d" stop-opacity="0"/>
+  </radialGradient>
+
+  <!-- The broad outer petals have slightly different folds and rims. -->
+  <path id="shell" d="M0 2C-8-3-19-14-18-25C-17-37-6-42 1-39Q5-42 11-38C21-32 19-20 13-11Q8-4 0 2Z"/>
+  <g id="petal">
+    <use xlink:href="#shell" stroke="#7b041e" stroke-opacity=".26" stroke-width=".75"/>
+    <path d="M0 2Q-19-12-17-26C-16-36-7-41 1-39C-3-27 3-14 0 2Z" fill="url(#fold)"/>
+    <path d="M0 2Q4-11 2-27Q8-14 0 2M0 2Q-12-10-12-22Q-6-13 0 2" fill="#9a041d" opacity=".21"/>
+    <path d="M-16-26Q-13-40 1-38Q-10-37-16-26M4-38Q11-40 15-31Q11-36 4-38" fill="#fff0bf" opacity=".65"/>
+    <path d="M-5-32Q-7-26-3-18M10-31Q13-27 11-23" stroke="#fff2d2" opacity=".35" stroke-width=".75" fill="none"/>
+    <path d="M-15-22 C-19-35-3-42 1-36 Q12-39 15-28" stroke="#ffe09b" opacity=".7" stroke-width=".42" fill="none"/>
+    <path d="M-5-5L-11-23L-7-17ZM6-6L11-23L7-17Z" fill="#eeb46c" opacity=".35"/>
+    <g fill="#fff3af" opacity=".7">
+      <circle cx="-10.5" cy="-28" r=".7"/><circle cx="-8" cy="-25" r=".45"/><circle cx="-9" cy="-31" r=".45"/>
+      <path d="M8-31L9-29L8-27L7-29Z"/>
+    </g>
+  </g>
+  <g id="flower">
+    <use xlink:href="#petal" transform="rotate(1) scale(1.03 1)"/>
+    <use xlink:href="#petal" transform="rotate(74) scale(.98 .98)"/>
+    <use xlink:href="#petal" transform="rotate(144) scale(1 .96)"/>
+    <use xlink:href="#petal" transform="rotate(215) scale(1.06 1.04)"/>
+    <use xlink:href="#petal" transform="rotate(286) scale(.97 .95)"/>
+    <circle r="28" fill="url(#heart)"/>
+  </g>
+  <g id="pollen">
+    <path d="M0-3Q-5-9-9-16M-2-3Q-7-8-12-10M0-1L0-22M0-3Q1-12 6-16M0-2Q5-11 11-11" stroke="#ffde86" stroke-width="1.1" fill="none"/>
+    <g fill="url(#gold)" stroke="#bd511b" stroke-width=".39">
+      <circle cx="-9" cy="-16" r="1.6"/><circle cx="-12" cy="-10" r="1.3"/><ellipse cy="-21" rx="1.9" ry="2.3"/>
+      <circle cx="6" cy="-16" r="1.55"/><circle cx="10" cy="-11" r="1.6"/>
+    </g>
+  </g>
+  <g id="sun">
+    <use xlink:href="#pollen"/>
+    <use xlink:href="#pollen" transform="rotate(72) scale(.94)"/>
+    <use xlink:href="#pollen" transform="rotate(144) scale(1.05)"/>
+    <use xlink:href="#pollen" transform="rotate(216) scale(.88)"/>
+    <use xlink:href="#pollen" transform="rotate(288)"/>
+    <circle cy="1" r="6.3" fill="#a01b1b"/>
+    <circle r="5.8" fill="url(#gold)"/>
+    <path d="M0-4 1-1 4-1 2 1 3 4 0 2-3 4-2 1-4-1-1-1Z" fill="#a72e0e"/>
+    <circle r="1.5" fill="#fff4b7"/>
+  </g>
+  <g id="double">
+    <use xlink:href="#flower" fill="url(#ruby)" transform="rotate(26)"/>
+    <use xlink:href="#flower" fill="#7d0719" opacity=".62" transform="translate(1 2.1) rotate(-7) scale(.76)"/>
+    <use xlink:href="#flower" fill="url(#cinnabar)" transform="rotate(-7) scale(.765)"/>
+    <use xlink:href="#sun" transform="scale(.92)"/>
+  </g>
+  <g id="single">
+    <use xlink:href="#flower"/>
+    <use xlink:href="#sun" transform="scale(1.06)"/>
+  </g>
+  <g id="bud">
+    <path d="M0 2Q-11-3-10-12Q-8-21-1-21C7-21 11-15 9-8Q8-4 0 2Z" fill="url(#ruby)"/>
+    <path d="M-10-9C-11-19-3-24 4-19Q-5-19-10-9Z" fill="url(#coral)"/>
+    <path d="M-7-8Q-2-20 6-16Q1-11 0-3Q-1-8-7-8" fill="url(#cinnabar)"/>
+    <path d="M-8-5Q0 1 8-6L4 2Q6 6 2 5L0 9-1 5Q-5 4-4 1Z" fill="#6b1c23"/>
+    <path d="M-7-5Q0 0 8-6Q4 1-2 0ZM-6-16Q-5-20 0-19L-5-15Z" fill="url(#gold)"/>
+  </g>
+  <g id="cup">
+    <use xlink:href="#petal" transform="rotate(-10) scale(.69 .84)" fill="url(#ruby)"/>
+    <use xlink:href="#petal" transform="rotate(26) scale(.74 .75)" fill="url(#coral)"/>
+    <use xlink:href="#pollen" transform="translate(0 -3) scale(1.25)"/>
+    <use xlink:href="#petal" transform="rotate(-58) scale(.74 .72)" fill="url(#cinnabar)"/>
+    <use xlink:href="#petal" transform="rotate(52) scale(.72 .68)" fill="url(#ruby)"/>
+    <path d="M-1 2C-18-4-18-18-9-19Q0-21 5-16C12-22 21-13 16-6Q10 2-1 2Z" fill="url(#coral)"/>
+    <path d="M-1 1Q-16-8-11-17Q-4-18-1-12Z" fill="url(#fold)"/>
+    <path d="M-15-5Q-1 0 1-6Q5-1 16-9Q13 1 5 2L0 8-4 3Z" fill="#751326"/>
+    <path d="M-13-4Q1 1 1-6Q4 3-13-4" fill="url(#gold)"/>
+  </g>
+  <g id="bract">
+    <path d="M0 0Q-10-8-4-22Q5-14 0 0" fill="#862124"/>
+    <path d="M0 0Q-9-10-4-22L-1-5Z" fill="#d28b46"/>
+  </g>
+</defs>
+
+<!-- Tapered, knotted cut-paper bough and crossing shoots. -->
+<g fill="url(#bark)">
+  <path d="M406 2L406 28L372 46L346 67L326 96L313 110L282 121L266 130L254 145L231 165L210 176L188 200L158 211L143 222L122 235L99 264L75 276L55 288L33 297L51 285L69 273L93 260L117 226L137 215L153 204L181 191L192 176L206 165L226 156L245 137L256 122L274 110L302 99L316 83L336 51L352 37L367 32Z"/>
+  <path d="M316 104L302 111L278 94L258 79L234 76L213 67L187 64L163 75L148 75L120 72L82 94L54 98L30 108L54 95L79 90L117 68L145 70L162 71L185 58L215 60L234 69L264 72L287 89Z"/>
+  <path d="M343 53L349 58L342 88L341 110L330 134L336 161L324 191L331 224L326 244L302 266L292 294L272 324L288 293L298 263L319 241L324 225L315 190L329 160L322 132L332 108L333 83Z"/>
+  <path d="M233 157L225 166L179 146L149 150L113 169L82 182L59 178L34 184L11 180L36 181L58 174L82 178L109 164L148 144L181 139Z"/>
+  <path d="M206 178L185 205L168 223L161 242L163 269L149 300L127 316L112 340L123 315L144 297L157 267L154 241L161 218L176 199Z"/>
+  <path d="M159 250L157 244L177 228L202 228L227 211L256 206L228 215L204 232L177 232Z"/>
+  <path d="M130 222L119 233L88 221L60 224L20 214L59 221L87 216Z"/>
+  <path d="M258 78L250 76L253 52L239 21L257 51Z"/>
+  <path d="M124 73L117 74L97 54L71 48L60 35L74 46L100 51Z"/>
+  <path d="M344 91L336 89L363 104L385 137L366 101Z"/>
+  <path d="M326 242L321 246L344 251L366 269L346 248Z"/>
+  <path d="M298 269L297 276L266 263L253 246L269 261Z"/>
+</g>
+<g fill="#a74532">
+  <path d="M404 2L404 8L365 37L346 49L321 88L306 100L338 51L353 38L367 33Z"/>
+  <path d="M315 105L281 116L265 127L250 142L273 112L300 102L283 90L295 95L306 102Z"/>
+  <path d="M183 193L205 166L228 157L251 132L229 161L210 169Z"/>
+  <path d="M339 72L338 104L326 130L332 154L322 132L332 107L334 83Z"/>
+  <path d="M83 178L147 144L183 139L153 147L115 166Z"/>
+  <path d="M158 266L154 242L161 219L182 195L165 220L157 242Z"/>
+</g>
+<g fill="#d79152">
+  <path d="M397 10L366 35L356 38ZM330 82L339 59L356 42ZM279 114L260 128L272 116L288 108ZM62 94L80 90L106 75L81 92Z"/>
+  <path d="M172 70L186 58L199 60L186 61ZM326 226L323 202L329 220ZM314 249L324 241L327 228L326 244Z"/>
+  <path d="M128 223L114 229L117 226ZM326 122L331 114L327 126ZM203 230L221 216L216 223Z"/>
+</g>
+
+<!-- Sepals, buds and three-quarter views. -->
+<path fill="#db9654" d="M398 17L369 35L382 25ZM383 30L357 44L375 36ZM231 73L249 74L244 75ZM105 77L89 85L80 91ZM160 73L178 64L174 65Z" opacity=".88"/>
+<use xlink:href="#bract" transform="translate(349 49) rotate(-37) scale(.85)"/>
+<use xlink:href="#bract" transform="translate(254 60) rotate(-74) scale(.83)"/>
+<use xlink:href="#bract" transform="translate(122 70) rotate(-4) scale(.71)"/>
+<use xlink:href="#bract" transform="translate(60 176) rotate(-29) scale(.97)"/>
+<use xlink:href="#bract" transform="translate(54 285) rotate(-35) scale(.72)"/>
+<use xlink:href="#bract" transform="translate(145 299) rotate(149) scale(.94)"/>
+<use xlink:href="#bract" transform="translate(295 274) rotate(118)"/>
+<use xlink:href="#bract" transform="translate(329 135) rotate(62)"/>
+<use xlink:href="#bract" transform="translate(225 215) rotate(115) scale(.8)"/>
+<use xlink:href="#bud" transform="translate(242 28) rotate(-23) scale(.91)"/>
+<use xlink:href="#bud" transform="translate(63 38) rotate(-51) scale(.75)"/>
+<use xlink:href="#bud" transform="translate(33 106) rotate(-110) scale(.9)"/>
+<use xlink:href="#bud" transform="translate(19 181) rotate(-77) scale(.67)"/>
+<use xlink:href="#bud" transform="translate(26 215) rotate(-71) scale(.88)"/>
+<use xlink:href="#bud" transform="translate(114 335) rotate(206) scale(.8)"/>
+<use xlink:href="#bud" transform="translate(253 207) rotate(61) scale(.94)"/>
+<use xlink:href="#bud" transform="translate(381 132) rotate(147) scale(.74)"/>
+<use xlink:href="#bud" transform="translate(363 266) rotate(133) scale(.83)"/>
+<use xlink:href="#bud" transform="translate(257 250) rotate(-29) scale(.76)"/>
+<use xlink:href="#cup" transform="translate(275 319) rotate(208) scale(.78)"/>
+<use xlink:href="#cup" transform="translate(116 74) rotate(-124) scale(.73)"/>
+<use xlink:href="#cup" transform="translate(136 150) rotate(-31) scale(.88)"/>
+<use xlink:href="#cup" transform="translate(50 286) rotate(-158) scale(.92)"/>
+<use xlink:href="#cup" transform="translate(337 105) rotate(60) scale(.71)"/>
+<use xlink:href="#cup" transform="translate(87 180) rotate(-65) scale(.64)"/>
+<use xlink:href="#single" transform="translate(292 103) rotate(19) scale(.615 .56)" fill="url(#cinnabar)"/>
+<use xlink:href="#single" transform="translate(193 64) rotate(-16) scale(.79 .72)" fill="url(#blush)"/>
+<use xlink:href="#single" transform="translate(322 187) rotate(13) scale(.85 .81)" fill="url(#coral)"/>
+<use xlink:href="#single" transform="translate(151 283) rotate(8) scale(.685 .615)" fill="url(#blush)"/>
+<use xlink:href="#single" transform="translate(139 199) rotate(20) scale(.75 .665)" fill="url(#coral)"/>
+<use xlink:href="#double" transform="translate(88 260) rotate(-24) scale(1.02 .96)"/>
+<use xlink:href="#double" transform="translate(195 166) rotate(8) scale(1.205 1.18)"/>
+</svg>

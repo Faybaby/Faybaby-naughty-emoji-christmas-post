@@ -63,6 +63,7 @@ function render(css,assets){
  <div class="season-practical"><section id="ln-date"><h2>Plan your greeting</h2><p>Count down to midnight on February 6 in the time zone you choose.</p>
  <label>Time zone<select id="ln-zone"></select></label><p id="ln-when"></p>
  <p><a href="https://www.hko.gov.hk/en/gts/astron2027/files/2027cal02.pdf">February calendar</a> · <a href="https://www.si.edu/spotlight/lunar-year-goat">Year of the Goat</a></p>
+ <p>Prefer to fold and cut your own? <a href="/chinese-new-year-cards/">Send an interactive paper-cut card</a> or <a href="/chinese-paper-cutting/">try free cutting</a>.</p>
  <p>Sending a January 1 greeting? <a href="/animated-new-year-cards/">Make a New Year card</a>.</p></section>
  <section><h2>Frequently asked questions</h2>${questions.map(([q,a])=>`<details><summary>${e(q)} <span aria-hidden="true">+</span></summary><p>${e(a)}</p></details>`).join('')}</section></div>
  </article>`;
