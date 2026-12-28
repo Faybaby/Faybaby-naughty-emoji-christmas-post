@@ -1,0 +1,76 @@
+'use strict';
+(()=>{
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],root=document.documentElement,dialog=$('#studio'),space=$('#workspace');
+const lang=$('#lang');let zh=false,ready=false,frame=null,chosen='',gift=false;
+function translate(){
+ root.lang=zh?'zh-CN':'en-US';lang.textContent=zh?'English':'简体中文';
+ all('[data-cn]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=zh?el.dataset.cn:el.dataset.en});
+ try{localStorage.setItem('spring-lang',zh?'zh':'en')}catch{}
+}
+lang.onclick=()=>{zh=!zh;translate()};
+try{zh=localStorage.getItem('spring-lang')==='zh'}catch{}
+if(location.hash.startsWith('#demo-')&&location.hash.endsWith('-zh'))zh=true;
+if(zh)translate();
+function show(fragment){
+ if(!dialog.open)dialog.showModal();
+ document.body.classList.add('modal');
+ root.classList.remove('opening');
+ if(!fragment&&frame)return;
+ ready=false;
+ frame=document.createElement('iframe');
+ frame.title=zh?'一纸生花剪纸工坊':'Paper Bloom interactive paper cutting';
+ frame.allow='clipboard-write; web-share';frame.src='/spring-paper/studio/#'+fragment;
+ space.replaceChildren(frame);
+}
+function sendWish(){
+ if(chosen&&ready){frame.contentWindow.postMessage({kind:'wish',value:chosen},location.origin);chosen=''}
+}
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==frame?.contentWindow)return;
+ if(e.data?.kind==='paperReady'){ready=true;sendWish()}
+ if(e.data?.kind==='paperReply'){gift=false;history.replaceState(null,'',location.pathname)}
+});
+function start(fragment){
+ if(fragment&&frame&&!gift&&frame.contentWindow&&!confirm(zh?'开始新作品会清空当前剪口。继续吗？':'Starting a new sheet will clear your current cuts. Continue?'))return;
+ if(fragment)gift=fragment.startsWith('gift=')||fragment.includes('sample');
+ show(fragment);sendWish();
+}
+function close(){dialog.close()}
+$('#close').onclick=close;$('#return').onclick=close;
+dialog.addEventListener('close',()=>{
+ document.body.classList.remove('modal');
+ if(gift){space.replaceChildren();ready=false;frame=null;gift=false}
+ if(/^#(gift=|demo-|start)/.test(location.hash))history.replaceState(null,'',location.pathname)
+});
+const locale=()=>zh?'&lang=zh':'&lang=en';
+function parse(){
+ const h=location.hash.slice(1);
+ if(h.startsWith('gift=')){gift=true;show(h)}
+ else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
+ else if(h==='start')start(frame?'':'p=9'+locale());
+ else root.classList.remove('opening')
+}
+window.addEventListener('hashchange',parse);parse();
+all('[data-play]').forEach(el=>{el.onclick=()=>{
+ const main=el.closest('.hero,.related');
+ if(main&&frame&&!gift){start('');return}
+ start('p='+el.dataset.play+locale()+(el.hasAttribute('data-first')?'&fold=1':''))
+}});
+all('[data-sample]').forEach(el=>el.onclick=()=>start('p='+el.dataset.sample+'&sample=1'+locale()));
+all('[data-free]').forEach(el=>el.onclick=()=>start('free='+el.dataset.free+locale()));
+all('[data-msg]').forEach(el=>el.onclick=()=>{
+ chosen=el.closest('.wish').querySelector(el.dataset.msg.endsWith('zh')?'p[lang=zh-CN]':'p[lang=en]').textContent;
+ start(frame&&!gift?'':'p=9'+locale());
+});
+if($('#fold')){
+ const fold=$('#fold'),level=$('#level');
+ function filter(){
+  let n=0;
+  for(const a of all('[data-level]')){
+   a.hidden=!!((fold.value&&fold.value!==a.dataset.n)||(level.value&&level.value!==a.dataset.level));if(!a.hidden)n++
+  }
+  $('output').textContent=n+' / 14';
+ }
+ fold.onchange=level.onchange=filter;$('#clear').onclick=()=>{fold.value=level.value='';filter()};filter()
+}
+})();

@@ -677,6 +677,228 @@
           }
         }
       ]
+    },
+    {
+      "path": "/chinese-new-year-cards/",
+      "topic": "Free Chinese New Year Cards",
+      "mappings": [
+        {
+          "query": "chinese new year cards",
+          "intent": "Create and send an unfolding greeting",
+          "source": "proposed",
+          "component": "Interactive card",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Start Cutting"
+          }
+        },
+        {
+          "query": "lunar new year cards",
+          "intent": "Create and send an unfolding greeting",
+          "source": "proposed",
+          "component": "Interactive card",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Start Cutting"
+          }
+        },
+        {
+          "query": "chinese new year e greeting cards",
+          "intent": "Create and send an unfolding greeting",
+          "source": "proposed",
+          "component": "Interactive card",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Start Cutting"
+          }
+        }
+      ]
+    },
+    {
+      "path": "/chinese-new-year-crafts/",
+      "topic": "Chinese New Year Crafts for Kids",
+      "mappings": [
+        {
+          "query": "chinese new year crafts",
+          "intent": "Find a supervised craft by age and time",
+          "source": "proposed",
+          "component": "Project instructions",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Supplies"
+          }
+        },
+        {
+          "query": "chinese new year art craft",
+          "intent": "Find a supervised craft by age and time",
+          "source": "proposed",
+          "component": "Project instructions",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Supplies"
+          }
+        },
+        {
+          "query": "easy chinese new year crafts",
+          "intent": "Find a supervised craft by age and time",
+          "source": "proposed",
+          "component": "Project instructions",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Supplies"
+          }
+        },
+        {
+          "query": "lunar new year crafts",
+          "intent": "Find a supervised craft by age and time",
+          "source": "proposed",
+          "component": "Project instructions",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Supplies"
+          }
+        },
+        {
+          "query": "chinese new year children's crafts",
+          "intent": "Find a supervised craft by age and time",
+          "source": "proposed",
+          "component": "Project instructions",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Supplies"
+          }
+        },
+        {
+          "query": "crafts for kids",
+          "intent": "Find a supervised craft by age and time",
+          "source": "proposed",
+          "component": "Project instructions",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Supplies"
+          }
+        }
+      ]
+    },
+    {
+      "path": "/chinese-paper-cutting/",
+      "topic": "Chinese Paper Cutting Online",
+      "mappings": [
+        {
+          "query": "chinese paper cutting",
+          "intent": "Cut a symmetrical design and save it",
+          "source": "proposed",
+          "component": "Symmetry workbench",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Undo"
+          }
+        },
+        {
+          "query": "paper cutting chinese",
+          "intent": "Cut a symmetrical design and save it",
+          "source": "proposed",
+          "component": "Symmetry workbench",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Undo"
+          }
+        },
+        {
+          "query": "paper cutting game",
+          "intent": "Cut a symmetrical design and save it",
+          "source": "proposed",
+          "component": "Symmetry workbench",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Undo"
+          }
+        },
+        {
+          "query": "cutting paper game",
+          "intent": "Cut a symmetrical design and save it",
+          "source": "proposed",
+          "component": "Symmetry workbench",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Undo"
+          }
+        },
+        {
+          "query": "lunar new year paper cutting",
+          "intent": "Cut a symmetrical design and save it",
+          "source": "proposed",
+          "component": "Symmetry workbench",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Undo"
+          }
+        },
+        {
+          "query": "chinese new year paper cutting",
+          "intent": "Cut a symmetrical design and save it",
+          "source": "proposed",
+          "component": "Symmetry workbench",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Undo"
+          }
+        }
+      ]
+    },
+    {
+      "path": "/chinese-paper-cutting/templates/",
+      "topic": "Free Chinese Paper Cutting Templates",
+      "mappings": [
+        {
+          "query": "chinese paper cutting templates",
+          "intent": "Download a printable pattern",
+          "source": "proposed",
+          "component": "Printable patterns",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "US Letter PDF"
+          }
+        },
+        {
+          "query": "paper cutting printable",
+          "intent": "Download a printable pattern",
+          "source": "proposed",
+          "component": "Printable patterns",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "US Letter PDF"
+          }
+        },
+        {
+          "query": "paper cutting patterns",
+          "intent": "Download a printable pattern",
+          "source": "proposed",
+          "component": "Printable patterns",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "US Letter PDF"
+          }
+        }
+      ]
     }
   ]
 }

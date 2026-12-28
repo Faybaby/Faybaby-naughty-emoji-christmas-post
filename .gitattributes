@@ -5,3 +5,5 @@ index.html linguist-generated=true
 src/index.html linguist-generated=false
 src/readings.json linguist-generated=true
 src/vendor/* linguist-vendored=true
+
+public/spring-paper/print/*.pdf binary
