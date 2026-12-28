@@ -359,7 +359,8 @@ for(const topic of require('../src/occasion-pages.cjs').pages){
  const examples=[...topic.notes,...topic.lessons.map(l=>l.draft)];
  a.deepEqual(require('../src/occasion-pages.cjs').openingPresets[topic.key].map(p=>p.message),examples.map(n=>n.message));
  examples.forEach((_,i)=>a(doc.includes('data-start href="/?collection='+topic.key+(i?'&amp;example='+i:'')+'#card-maker"'),topic.path+' example '+i));
- topic.prints.forEach(({art},i)=>a(doc.includes('data-print="'+i+'"')&&doc.includes('src="/art/'+art+'.webp"')));
+ if(topic.key!=='new-year')topic.prints.forEach(({art},i)=>a(doc.includes('data-print="'+i+'"')&&doc.includes('src="/art/'+art+'.webp"')));
+ else for(const [i,id,name] of [[0,0,'butterfly'],[1,12,'peony'],[2,11,'fu']]){a(doc.includes('data-paper-print="'+i+'"')&&doc.includes('href="/chinese-new-year-cards/#start='+id+'"')&&doc.includes('src="/spring-paper/print/'+name+'.webp"'));}
  const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
  a.equal(graph.find(item=>item['@type']==='FAQPage').mainEntity.length,topic.faq.length);
  if(topic.key==='santa')a(doc.includes('No automatic reply is sent.'));

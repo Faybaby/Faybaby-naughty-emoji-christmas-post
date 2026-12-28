@@ -58,7 +58,7 @@ module.exports=[
  {
   key:'new-year',path:'/animated-new-year-cards/',crumb:'Animated New Year Cards',nav:'New Year',
   title:'Free Animated New Year Cards',accent:'New Year Cards',titleTail:' (No Sign-Up) — Send by Text',
-  desc:'Send a free animated Happy New Year card by text or WhatsApp. Choose a winter cover, write a New Year wish and let a friend scratch the gold foil to read it.',
+  desc:'Fold and cut a free animated Happy New Year card, write a wish, and share the link by text or WhatsApp. Classic gold-foil cards are also available.',
   intro:'Give your New Year message an envelope of its own. Hide a wish under gold foil for someone you love.',
   cta:'Make a New Year card',jump:'Browse New Year wishes',
   prints:[
@@ -91,15 +91,15 @@ module.exports=[
     draft:note(null,'In January','My first good idea of the year is breakfast with you. Are you free on Sunday? Happy New Year!','bestie','☀️ 🥐 ☕','To my friend','See you soon')}
   ],
   steps:[
-   ['Pick a winter cover','Open the design you like. The inside reads “Happy New Year” and carries a January 1 postmark.'],
-   ['Choose the reveal','Write your wish and sign it. Keep the gold foil for a surprise or turn it off in the editor for an open greeting.'],
+   ['Choose a paper-cut card','Pick a butterfly, peony or good fortune pattern. Follow the folds and cuts to create your own greeting. Classic illustrated cards are also available below.'],
+   ['Unfold and write','Open every fold, stamp the paper and write a wish. Your friend can unfold the finished card, or scratch gold foil on a classic greeting.'],
    ['Send on your clock','Finish the card and copy its link. Paste it into a text or WhatsApp when you’re ready to send.']
   ],
   faq:[
    ['Can I schedule a New Year card for midnight?','There’s no automatic scheduling. Make the card ahead of time, keep the complete link in a private draft and send it yourself at midnight in the recipient’s time zone.'],
    ['Can I send it to a WhatsApp group?','Yes. Use a greeting that fits everyone, then paste the full link into the group. Everyone with that link sees the same message. Make separate cards for private wishes.'],
-   ['Can I change the year on the card?','The January 1 postmark has no year. Type a year in the wish if it matters to you. The same winter designs work again next year.'],
-   ['What happens when a friend opens the card?','The link opens in their browser. If you kept the foil, they can scratch it to see your wish. A PNG shows a still image without the opening or scratch effect.'],
+   ['Can I change the year on the card?','Type the year in your wish if it matters to you. Classic cards have a January 1 postmark; paper-cut cards can be used any year.'],
+   ['What happens when a friend opens the card?','The link opens in their browser. Paper-cut cards unfold before the wish appears. Classic cards can reveal the wish under gold foil. A PNG is a still image.'],
    ['What can I write after a difficult year?','Offer something small and specific. “I’m glad you’re here. I’d love to take a slow walk together in January.” Leave room for how they actually feel about the year ahead.']
   ],
   related:'Sending a New Year wish in a chat?',extra:['How to send a card on WhatsApp','/animated-christmas-cards-for-whatsapp/']

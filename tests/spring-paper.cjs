@@ -70,3 +70,19 @@ assert.deepEqual(simulate('#free=2'),[0,true,2]);
 assert.deepEqual(simulate('#free=4'),[0,true,4]);
 assert.deepEqual(simulate('#p=not-a-number'),[0,false,2]);
 console.log('PASS guided Half default and explicit quarter/DIY fold overrides.');
+
+// The three New Year cards link directly to the chosen paper toy.
+// Test the landing controller rather than merely asserting the URL in HTML.
+const landing=fs.readFileSync('public/spring-paper/paper.js','utf8');
+function launch(hash){
+ const noop=()=>{},dialog={open:false,showModal(){this.open=true},addEventListener:noop};
+ const lang={},space={replaceChildren(el){this.frame=el}},elements={'#studio':dialog,'#workspace':space,'#lang':lang,'#return':{},'#close':{}};
+ const doc={querySelector:q=>elements[q]||null,querySelectorAll:()=>[],documentElement:{classList:{remove:noop}},body:{classList:{add:noop,remove:noop}},createElement:()=>({})};
+ vm.runInNewContext(landing,{document:doc,window:{addEventListener:noop},location:{hash,origin:'https://animatedxmascards.com'},localStorage:{getItem:()=>null},confirm:()=>true});
+ return space.frame?.src;
+}
+for(const id of [0,12,11])assert.equal(launch('#start='+id),'/spring-paper/studio/#p='+id+'&lang=en&fold=1');
+assert.equal(launch('#start'),'/spring-paper/studio/#p=0&lang=en&fold=1');
+assert.equal(launch('#start=99'),undefined);
+assert.equal(launch('#demo-wings'),'/spring-paper/studio/#p=9&sample=1&lang=en');
+console.log('PASS direct New Year card entries select the pattern and start folding; older demo stays intact.');

@@ -47,7 +47,7 @@ function parse(){
  const h=location.hash.slice(1);
  if(h.startsWith('gift=')){gift=true;show(h)}
  else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
- else if(h==='start')start(frame?'':'p=0'+locale());
+ else if(h==='start'||/^start=(?:[0-9]|1[0-3])$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?0:Number(h.slice(6)))+locale()+'&fold=1');
  else root.classList.remove('opening')
 }
 window.addEventListener('hashchange',parse);parse();

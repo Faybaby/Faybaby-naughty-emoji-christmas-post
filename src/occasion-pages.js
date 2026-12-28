@@ -8,7 +8,7 @@
  const live=one('.season-announce');
  const saved=history.state?.occasion;
  const fan=one('.season-fan'),prints=all('[data-print]');
- const starts=all('[data-start]'),stamps=all('[data-stamp]');
+ const starts=all('[data-start]'),stamps=all('[data-stamp]'),paperStart=one('[data-paper-start]');
  const topics=all('[data-lesson]'),examples=all('.season-example');
  const filters=all('[data-filter]'),notes=all('[data-group]'),more=one('.season-more');
  const initialCount=filters.length-1;
@@ -23,10 +23,11 @@
   prints.forEach((link,i)=>{
    const place=['front','right','left'][(i-front+prints.length)%prints.length];
    link.dataset.place=place;
-   link.setAttribute('aria-label',place==='front'?'Use '+name+' in the editor':'Select '+link.dataset.name+' cover');
+   link.setAttribute('aria-label',paperStart?'Fold and cut '+link.dataset.name:place==='front'?'Use '+name+' in the editor':'Select '+link.dataset.name+' cover');
   });
   one('[data-print-name]').textContent=name;
   one('[data-position]').textContent=(front+1)+' / '+prints.length;
+  if(paperStart){paperStart.href=prints[front].getAttribute('href');return}
   const stamp=prints[front].querySelector('img').getAttribute('src');
   stamps.forEach(img=>img.src=stamp);
   for(const link of starts){
@@ -66,7 +67,7 @@
  fan.addEventListener('click',event=>{
   if(blockClick&&event.detail){event.preventDefault();blockClick=false;return}
   const link=event.target.closest('[data-print]');
-  if(!link||link===prints[front]||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  if(!link||paperStart||link===prints[front]||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
   choose(Number(link.dataset.print));remember();
  });

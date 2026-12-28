@@ -627,7 +627,7 @@ const indexed=[
  {path:whatsApp.path,images:[whatsApp.art],lastmod:whatsApp.updated},
  {path:lunar.path,images:['/lunar-post.jpg'],lastmod:'2026-12-28'},
  ...paperPages,
- ...occasionPages.pages.map(p=>({path:p.path,images:p.prints.map(print=>print.art),lastmod:p.key==='new-year'?'2026-12-28':occasionPages.lastmod})),
+ ...occasionPages.pages.map(p=>({path:p.path,images:p.key==='new-year'?['/spring-paper/print/butterfly.webp','/spring-paper/print/peony.webp','/spring-paper/print/fu.webp',...p.prints.map(print=>print.art)]:p.prints.map(print=>print.art),lastmod:p.key==='new-year'?'2026-12-28':occasionPages.lastmod})),
  ...watchPilot.videos.map(watch=>({path:watch.path,watch})),
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
@@ -720,7 +720,7 @@ const forestTags='<link rel="stylesheet" href="'+writeHash('winter-forest','css'
 function addForest(dir){
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   const file=path.join(dir,entry.name);
-  if(entry.isDirectory()&&['lunar-new-year-cards','spring-paper','chinese-new-year-cards','chinese-new-year-crafts','chinese-paper-cutting'].includes(entry.name))continue;
+  if(entry.isDirectory()&&['animated-new-year-cards','lunar-new-year-cards','spring-paper','chinese-new-year-cards','chinese-new-year-crafts','chinese-paper-cutting'].includes(entry.name))continue;
   if(entry.isDirectory())addForest(file);
   else if(entry.name.endsWith('.html')){
    const html=fs.readFileSync(file,'utf8');

@@ -1,21 +1,30 @@
-/* New Year: a midnight-blue and champagne stationery edition. Keeping all
-   selectors inside this collection leaves the other seasonal pages untouched. */
+/* Fuji-red New Year paper atelier. The deep red remains in both themes. */
 html:has(.season-page[data-topic="new-year"]){
- --ny-title:#f8e6bf;--ny-text:#e4e5e6;--ny-gold:#f0ce86;--ny-muted:#bbc7d4;
- --ny-navy:#10263e;--ny-paper:#fff6df;--ny-border:#e2c69b55;
+ --ny-title:#fff3d9;--ny-text:#fff0e1;--ny-gold:#f4d69b;--ny-muted:#f1c9bc;
+ --ny-fuji:#a73740;--ny-paper:#fff6df;--ny-border:#f3cc9a66;
+ --title:var(--ny-title);--ink:var(--ny-text);--quiet:var(--ny-muted);--foil:var(--ny-gold);--accent:var(--ny-gold);
+ --line:var(--ny-border);--faint:var(--ny-border);--soft:#8d3038;--panel:#952f38;--shadow:#45151d65;
+ background:#842d36;
+}
+html:has(.season-page[data-topic="new-year"]) body{
+ background:radial-gradient(ellipse 88% 28rem at 50% 21rem,#bf525360,transparent 85%),linear-gradient(155deg,#a73740 0%,#842c35 46rem,#74262f 100%)!important;
 }
 html[data-xmas-theme=day]:has(.season-page[data-topic="new-year"]){
- --ny-title:#183b50;--ny-text:#263c48;--ny-gold:#88551a;--ny-muted:#525d62;--ny-border:#966a3e48;
+ --ny-title:#fff8e7;--ny-text:#fff6e7;--ny-gold:#ffe0ac;--ny-muted:#ffe1d4;--ny-border:#ffe0b066;
+ --soft:#a23940;--panel:#9c343b;background:#a73740;
 }
-html:not([data-xmas-theme=day]):has(.season-page[data-topic="new-year"]) body{
- background:radial-gradient(ellipse 70% 33rem at 72% 18rem,#28466a85,transparent),linear-gradient(170deg,#0c2037,#122c45 48rem,#0c2037 84rem)!important;
+html[data-xmas-theme=day]:has(.season-page[data-topic="new-year"]) body{
+ background:radial-gradient(ellipse 85% 28rem at 50% 20rem,#cf72705c,transparent 88%),linear-gradient(155deg,#b7474a,#9c363e 48rem,#8b3039 100%)!important;
 }
+html:has(.season-page[data-topic="new-year"]) .seo-top .inner-brand,html:has(.season-page[data-topic="new-year"]) .seo-top .season-nav a{color:var(--ny-title)}
+html:has(.season-page[data-topic="new-year"]) .seo-top .season-nav a[aria-current]{color:var(--ny-gold)}
+html:has(.season-page[data-topic="new-year"]) .xmas-theme-toggle{color:var(--ny-gold);background:#fff3d914;border-color:var(--ny-border)}
 [data-topic="new-year"]{
  --title:var(--ny-title);--ink:var(--ny-text);--quiet:var(--ny-muted);--foil:var(--ny-gold);--accent:var(--ny-gold);
  --line:var(--ny-border);--faint:var(--ny-border);--spark:var(--ny-gold);
+ --panel:#882b34;--wash:#f9d59d0d;--action:#f3d89f;--on-action:#72252d;
 }
-html:not([data-xmas-theme=day]) [data-topic="new-year"]{--panel:#182f47;--wash:#d9b77912;--action:#eccc91;--on-action:#152b42}
-html[data-xmas-theme=day] [data-topic="new-year"]{--panel:#fff9ed;--action:#1d4054;--on-action:#fff8e7}
+html[data-xmas-theme=day] [data-topic="new-year"]{--panel:#9c343d;--action:#ffe0ad;--on-action:#74272f}
 [data-topic="new-year"] .season-hero{column-gap:clamp(16px,4vw,64px);padding-top:clamp(22px,3vw,42px)}
 [data-topic="new-year"] .season-heading h1{color:var(--ny-title)}
 [data-topic="new-year"] .season-heading h1 em{color:var(--ny-gold)}
@@ -34,9 +43,9 @@ html [data-topic="new-year"] a.inner-primary:active{transform:translateY(2px);bo
 html [data-topic="new-year"] .season-jump{color:var(--ny-title)}
 [data-topic="new-year"] .midnight-assurance{width:100%;font-size:.81rem;line-height:1.5;color:var(--ny-muted);margin-top:8px}
 [data-topic="new-year"] .midnight-assurance span{padding-inline:3px}
-[data-topic="new-year"] .season-feature .season-stationery>span:first-child{color:#1f435b}
-[data-topic="new-year"] .season-feature .season-sheet{background:repeating-linear-gradient(-45deg,#1e415e 0 10px,#f8eed8 10px 20px,#b9873d 20px 30px,#f8eed8 30px 40px)}
-[data-topic="new-year"] .season-feature .season-stationery .season-postmark{color:#23485f}
+[data-topic="new-year"] .season-feature .season-stationery>span:first-child{color:#a73740}
+[data-topic="new-year"] .season-feature .season-sheet{background:repeating-linear-gradient(-45deg,#a73740 0 10px,#f8eed8 10px 20px,#b9873d 20px 30px,#f8eed8 30px 40px)}
+[data-topic="new-year"] .season-feature .season-stationery .season-postmark{color:#96313a}
 [data-topic="new-year"] .midnight-reveal{position:relative;border-radius:8px;isolation:isolate;overflow:hidden;margin-bottom:10px}
 [data-topic="new-year"] .midnight-reveal blockquote{padding:16px 14px 22px;min-height:6.8rem;display:flex;align-items:center;text-align:center;justify-content:center;background:#fff8e89e;border:1px dashed #bf96585c;border-radius:8px;box-sizing:border-box}
 [data-topic="new-year"] .midnight-foil{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border-radius:8px;touch-action:none;cursor:crosshair;background:transparent!important;transform:none!important;transition:opacity .35s ease,transform .35s ease}
@@ -56,3 +65,37 @@ html [data-topic="new-year"] .season-jump{color:var(--ny-title)}
  [data-topic="new-year"] .midnight-reveal blockquote{padding:14px 10px 17px;min-height:7rem}
 }
 @media(prefers-reduced-motion:reduce){[data-topic="new-year"] .midnight-foil{transition:none!important}}
+
+/* A tactile paper fan, all three pieces are real workshop entry links. */
+[data-topic="new-year"] .season-fan{aspect-ratio:520/382}
+[data-topic="new-year"] .paper-card{
+ display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+ width:48%;padding:5.5% 5% 4%;
+ background:repeating-linear-gradient(135deg,#9d6a3810 0 1px,transparent 1px 5px),linear-gradient(145deg,#fff7e6,#f4e3c3);
+ color:#923239;text-decoration:none;border:1px solid #efcd90;border-radius:5px;aspect-ratio:3/4;
+ box-shadow:0 12px 22px #40131965,0 0 0 1px #d8ab69, inset 0 0 0 5px #fff2d7;
+}
+[data-topic="new-year"] .paper-card[data-place="front"]{box-shadow:0 16px 31px #40131980,0 0 0 1px #e6c38e,inset 0 0 0 5px #fff2d7}
+[data-topic="new-year"] .paper-card::after{content:"";position:absolute;inset:9px;border:1px solid #b67d5245;pointer-events:none;border-radius:2px}
+[data-topic="new-year"] .paper-card img{width:112%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 1px #7c29172b);flex:1;min-height:0}
+[data-topic="new-year"] .paper-card-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;color:#a73740}
+[data-topic="new-year"] .paper-card-heading small{font:650 clamp(.38rem,1.3vw,.68rem)/1.2 Georgia,serif;letter-spacing:.13em}
+[data-topic="new-year"] .paper-card-heading b{font:600 clamp(.75rem,2vw,1.3rem)/1 Georgia,serif;color:#a73740}
+[data-topic="new-year"] .paper-card-caption{text-align:center;line-height:1.12;display:grid;gap:4px;justify-items:center;width:100%}
+[data-topic="new-year"] .paper-card-caption strong{font:600 clamp(.78rem,2vw,1.3rem)/1.05 var(--book);color:#95343b}
+[data-topic="new-year"] .paper-card-caption small{font:550 clamp(.45rem,1.5vw,.73rem)/1.15 system-ui;color:#805d42}
+html [data-topic="new-year"] a.inner-primary,html[data-xmas-theme=day] [data-topic="new-year"] a.inner-primary{
+ background:linear-gradient(180deg,#f9e2b1,#e8c483);color:#772a30;border:1px solid #e0bc80;
+ box-shadow:inset 0 0 0 4px #f2d79c,inset 0 0 0 5px #b77e585c,0 4px 0 #65202a,0 9px 17px #531d253c;text-shadow:none;
+}
+html [data-topic="new-year"] a.inner-primary svg{color:#8f333c}
+html [data-topic="new-year"] a.inner-primary:active{box-shadow:inset 0 0 0 4px #f2d79c,inset 0 0 0 5px #b77e585c,0 2px 0 #65202a}
+@media(hover:hover){html [data-topic="new-year"] a.inner-primary:hover,html[data-xmas-theme=day] [data-topic="new-year"] a.inner-primary:hover{color:#772a30;background:linear-gradient(#ffe9bd,#ebcb91)}}
+@media(max-width:740px){
+ [data-topic="new-year"] .season-heading #occasion-intro{max-width:34ch}
+ [data-topic="new-year"] .season-fan{width:min(100%,42svh,350px);min-width:min(95%,300px)}
+ [data-topic="new-year"] .paper-card{padding:5% 4.5% 4%}
+ [data-topic="new-year"] .season-showcase{margin-top:9px}
+ [data-topic="new-year"] .season-hero{padding-top:18px}
+ html:has(.season-page[data-topic="new-year"]) .seo-top .season-nav a{font-size:clamp(.72rem,3.35vw,.91rem);white-space:nowrap}
+}
