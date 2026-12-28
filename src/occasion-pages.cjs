@@ -1,6 +1,7 @@
 const {origin,e,layout}=require('./seo-pages.cjs');
 const covers=require('./covers.json');
 const content=require('./occasion-content.cjs');
+const nyChoice=require('./new-year-choice.cjs');
 const lastmod='2026-12-23';
 
 const pages=content.map(page=>{
@@ -50,6 +51,7 @@ function navigation(page){
   `<a href="${other.path}"${other===page?' aria-current="page"':''}>${e(other.nav)}</a>`).join('')}</nav>`;
 }
 function hero(page){
+ if(page.key==='new-year')return nyChoice.hero(page);
  const prefix=page.title.slice(0,-page.accent.length),paper=page.key==='new-year';
  return `<header class="season-hero">
   <div class="season-heading">${page.key==='new-year'?'\n   <p class="midnight-edition"><span>01 JAN</span><span>New Year · 2027</span></p>':''}
@@ -143,14 +145,14 @@ function related(page){
   ${page.key==='new-year'?'<p class="classic-ny">Prefer a classic illustrated greeting? <a href="'+draftLink(page)+'">Make a gold-foil New Year card</a>.</p>':''}
   <nav aria-label="Related cards">${pages.filter(other=>other!==page).map(other=>
    `<a href="${other.path}"><img src="/art/${other.art}.webp" loading="lazy" width="54" height="72" alt=""><span>${e(other.crumb)}</span>${icon('next')}</a>`).join('')}</nav>
-  ${page.key==='new-year'?'<p>For February 6, 2027, try <a href="/lunar-new-year-cards/">Lunar New Year cards and wishes</a> or <a href="/chinese-new-year-cards/">cut a paper greeting card</a>. For a family activity, try <a href="/chinese-new-year-crafts/">Spring Festival crafts for kids</a>.</p>':''}
+  ${page.key==='new-year'?'<p class="legacy-paper">Previously saved paper cards still work. <a href="/animated-new-year-cards/#start=14">Open the paper studio</a>.</p><p>For February 6, 2027, try <a href="/lunar-new-year-cards/">Lunar New Year cards and wishes</a> or <a href="/chinese-new-year-cards/">cut a paper greeting card</a>. For a family activity, try <a href="/chinese-new-year-crafts/">Spring Festival crafts for kids</a>.</p>':''}
   <p>${e(page.related)} <a href="${page.extra[1]}">${e(page.extra[0])}</a></p>
  </section>`;
 }
 function render(page,css,assets){
  const url=origin+page.path;
- const image=origin+(page.key==='new-year'?'/spring-paper/seasonal/new-year-star.webp':'/art/'+page.art+'.webp');
- const imageAlt=page.key==='new-year'?'Gold wishing star paper-cut New Year greeting card':page.alt;
+ const image=origin+(page.key==='new-year'?'/new-year-game-share.jpg':'/art/'+page.art+'.webp');
+ const imageAlt=page.key==='new-year'?'Three-answer New Year greeting with surprise animated reactions':page.alt;
  const body=`<article class="season-page" data-topic="${page.key}">
   ${hero(page)}${workedExamples(page)}${library(page)}${practical(page)}${related(page)}
   ${page.key==='new-year'?'<dialog id="studio" aria-label="New Year paper studio"><div class="framebar"><button id="return">Back</button><span>New Year paper studio</span><button id="close" aria-label="Close">×</button></div><div id="workspace"></div></dialog>':''}
@@ -159,7 +161,7 @@ function render(page,css,assets){
   {'@type':'WebPage',name:page.title,url,description:page.desc,primaryImageOfPage:{'@type':'ImageObject',url:image,caption:imageAlt}},
   {'@type':'FAQPage',mainEntity:page.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}];
  const fullTitle=page.title+page.titleTail;
- const head=`<meta property="og:description" content="${e(page.desc)}"><meta property="og:image:alt" content="${e(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(page.desc)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${e(imageAlt)}"><link rel="stylesheet" href="${assets.css}"><script defer src="${assets.js}"></script>${assets.extraCss?`<link rel="stylesheet" href="${assets.extraCss}">`:''}${assets.extraJs?`<script defer src="${assets.extraJs}"></script>`:''}${page.key==='new-year'?'<link rel="stylesheet" href="/spring-paper/occasion-bridge.css"><script defer src="/spring-paper/paper.js"></script><script>if(/^#(?:gift=|start)/.test(location.hash))document.documentElement.classList.add("opening")</script>':''}`;
+ const head=`<meta property="og:description" content="${e(page.desc)}"><meta property="og:image:alt" content="${e(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(page.desc)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${e(imageAlt)}"><link rel="stylesheet" href="${assets.css}"><script defer src="${assets.js}"></script>${assets.extraCss?`<link rel="stylesheet" href="${assets.extraCss}">`:''}${assets.extraJs?`<script defer src="${assets.extraJs}"></script>`:''}${page.key==='new-year'?'<link rel="stylesheet" href="'+assets.gameCss+'"><script defer src="'+assets.gameJs+'"></script><link rel="stylesheet" href="/spring-paper/occasion-bridge.css"><script defer src="/spring-paper/paper.js"></script><script>if(/^#(?:gift=|start)/.test(location.hash))document.documentElement.classList.add("opening")</script>':''}`;
  return layout(page.path,page.title,page.desc,body,graph,css,{
   crumb:page.crumb,titleTag:fullTitle,singleAction:true,brand:assets.brand,nav:navigation(page),image
  }).replace('</head>',head+'</head>');

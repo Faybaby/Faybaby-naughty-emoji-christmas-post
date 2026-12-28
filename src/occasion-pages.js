@@ -41,6 +41,7 @@
   choose(front+delta);
   remember();
  }
+ if(prints.length){
  all('[data-move]').forEach(button=>button.addEventListener('click',()=>move(Number(button.dataset.move))));
  one('.season-showcase').addEventListener('keydown',event=>{
   if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
@@ -71,6 +72,7 @@
   event.preventDefault();
   choose(Number(link.dataset.print));remember();
  });
+ }
  function showLesson(index){
   lesson=index;
   topics.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
@@ -128,10 +130,10 @@
  }
  const returned=location.hash.match(/^#paper=(14|15|16)$/);
  const returnIndex=returned?prints.findIndex(link=>link.getAttribute('href').endsWith('#start='+returned[1])):-1;
- choose(returnIndex>=0?returnIndex:prints[saved?.front]?saved.front:0);
+ if(prints.length)choose(returnIndex>=0?returnIndex:prints[saved?.front]?saved.front:0);
  if(returnIndex>=0){remember();history.replaceState(history.state,'',location.pathname+location.search)}
  showLesson(topics[saved?.lesson]?saved.lesson:0);
  filterNotes(filters.some(b=>Number(b.dataset.filter)===saved?.filter)?saved.filter:-1,!!saved?.expanded,false);
- one('.season-switch').hidden=one('.season-topics').hidden=one('.season-filters').hidden=false;
+ if(one('.season-switch'))one('.season-switch').hidden=false;one('.season-topics').hidden=one('.season-filters').hidden=false;
  root.classList.add('season-ready');
 })();

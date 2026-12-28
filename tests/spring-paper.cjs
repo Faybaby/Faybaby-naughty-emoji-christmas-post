@@ -107,7 +107,7 @@ assert(easter.includes('Easter Cards')&&easter.includes('id="studio"'));
 assert.equal(map.split('<loc>https://animatedxmascards.com/easter-cards/</loc>').length,2);
 for(const m of seasonalPatterns) {
  const html=read(m.theme==='easter'?'easter-cards/index.html':'animated-new-year-cards/index.html');
- assert(html.includes('/spring-paper/seasonal/'+m.slug+'.webp'));
+ if(m.theme==='easter')assert(html.includes('/spring-paper/seasonal/'+m.slug+'.webp'));else assert(html.includes('id="studio"'));
  assert(fs.existsSync('dist/spring-paper/seasonal/'+m.slug+'.webp'));
  assert(!read('index.html').includes('/spring-paper/seasonal/'+m.slug+'.webp'));
 }

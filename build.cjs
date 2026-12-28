@@ -559,11 +559,14 @@ const occasionAssets={
 };
 const newYearJs=read('new-year-occasion.js');
 new vm.Script(newYearJs);
-const newYearAssets={...occasionAssets,extraCss:writeHash('new-year-occasion','css',read('new-year-occasion.css')),extraJs:writeHash('new-year-occasion','js',newYearJs)};
+const newYearGame=require('./src/new-year-choice.cjs');
+const newYearGameJs=read('new-year-choice.js');new vm.Script(newYearGameJs);
+const newYearAssets={...occasionAssets,gameJs:writeHash('new-year-choice','js',newYearGameJs),gameCss:writeHash('new-year-choice','css',read('new-year-choice.css')),extraCss:writeHash('new-year-occasion','css',read('new-year-occasion.css')),extraJs:writeHash('new-year-occasion','js',newYearJs)};
 for(const page of occasionPages.pages){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
  fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss,page.key==='new-year'?newYearAssets:occasionAssets)));
 }
+const quizReceive=output+'new-year-card/';fs.mkdirSync(quizReceive,{recursive:true});fs.writeFileSync(quizReceive+'index.html',newYearGame.receivePage(newYearAssets));
 const lunar=require('./src/lunar-post.cjs');
 const lunarJS=read('lunar-art.js')+'\n'+read('lunar-post.js');
 new vm.Script(lunarJS);
@@ -630,7 +633,7 @@ const indexed=[
  {path:lunar.path,images:['/lunar-post.jpg'],lastmod:'2026-12-28'},
  ...paperPages,
  easterPage,
- ...occasionPages.pages.map(p=>({path:p.path,images:p.key==='new-year'?['/spring-paper/seasonal/new-year-star.webp','/spring-paper/seasonal/new-year-firework.webp','/spring-paper/seasonal/new-year-clock.webp',...p.prints.map(print=>print.art)]:p.prints.map(print=>print.art),lastmod:p.key==='new-year'?'2026-12-28':occasionPages.lastmod})),
+ ...occasionPages.pages.map(p=>({path:p.path,images:p.key==='new-year'?['/new-year-game-share.jpg',...p.prints.map(print=>print.art)]:p.prints.map(print=>print.art),lastmod:p.key==='new-year'?'2026-12-28':occasionPages.lastmod})),
  ...watchPilot.videos.map(watch=>({path:watch.path,watch})),
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
@@ -693,7 +696,7 @@ const analyticsCss=writeHash('site-analytics','css',read('site-analytics.css'));
 new vm.Script(read('site-analytics.js'));
 for(const item of fs.readdirSync(output,{withFileTypes:true})){
  const file=item.isDirectory()?output+item.name+'/index.html':item.name==='index.html'?output+item.name:null;
- if(!file||!fs.existsSync(file)||item.name==='emoji-connect'||paperPages.some(p=>p.path==='/'+item.name+'/'))continue;
+ if(!file||!fs.existsSync(file)||item.name==='emoji-connect'||item.name==='new-year-card'||paperPages.some(p=>p.path==='/'+item.name+'/'))continue;
  const html=fs.readFileSync(file,'utf8');
  if(!html.includes('</head>'))continue;
  const tags='<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+analyticsCss+'"><script defer src="'+(file===lunarDir+'index.html'?lunarMeasure:analyticsSrc)+'"></script>';
@@ -723,7 +726,7 @@ const forestTags='<link rel="stylesheet" href="'+writeHash('winter-forest','css'
 function addForest(dir){
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   const file=path.join(dir,entry.name);
-  if(entry.isDirectory()&&['animated-new-year-cards','lunar-new-year-cards','spring-paper','chinese-new-year-cards','chinese-new-year-crafts','chinese-paper-cutting','easter-cards'].includes(entry.name))continue;
+  if(entry.isDirectory()&&['animated-new-year-cards','new-year-card','lunar-new-year-cards','spring-paper','chinese-new-year-cards','chinese-new-year-crafts','chinese-paper-cutting','easter-cards'].includes(entry.name))continue;
   if(entry.isDirectory())addForest(file);
   else if(entry.name.endsWith('.html')){
    const html=fs.readFileSync(file,'utf8');
