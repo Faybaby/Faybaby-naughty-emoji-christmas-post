@@ -1,0 +1,51 @@
+/* An Easter stationery collection, distinct from Fuji-red New Year and
+   the traditional Spring Festival workshop. */
+body[data-page=easter]{
+ --ink:#e8f0dd;--secondary:#c9d8c3;--red:#fac7a9;--gold:#f3d19b;--rule:#bdd0b44a;--cream:#fef9e9;--accent:#fac7a9;
+ background:radial-gradient(ellipse at 65% 25%,#375e4b 0%,transparent 58%),#1a3d34!important;
+}
+html[data-xmas-theme=day] body[data-page=easter]{
+ --ink:#2f5043;--secondary:#52695b;--red:#ae5244;--gold:#80663e;--rule:#76917b55;--accent:#ae5244;
+ background:radial-gradient(ellipse at 65% 25%,#fffaf0 0%,transparent 68%),#e7ecdc!important;
+}
+body[data-page=easter]:before{opacity:.12}
+body[data-page=easter] .season-home-header .season-nav a{color:var(--ink)}
+body[data-page=easter] .season-home-header .season-nav a[aria-current]{color:var(--red)}
+.easter-hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(35px,5vw,94px);padding:clamp(45px,7vw,100px) 0 90px}
+.easter-kicker{font:700 .82rem/1.4 system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.easter-copy h1{font:500 clamp(48px,6vw,86px)/1.02 Georgia,serif;letter-spacing:-.05em;color:var(--ink);max-width:14ch;margin:0 0 22px}
+.easter-copy h1 em{display:block;font-weight:500;font-size:1.04em;color:var(--red);font-style:normal;letter-spacing:-.05em}
+.easter-copy>p:not(.easter-kicker){font-size:clamp(1rem,1.45vw,1.18rem);line-height:1.6;max-width:40ch;color:var(--secondary);margin-bottom:26px}
+.easter-copy small{display:block;color:var(--secondary);font-size:.85rem;margin-top:18px}
+.easter-copy .actions{gap:12px}
+.easter-primary,.easter-secondary{min-height:53px;padding:12px 22px;border-radius:30px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .2s;white-space:nowrap}
+.easter-primary{background:#edc2a0;border:1px solid #f7dfc5;color:#432d29;box-shadow:0 3px 0 #a47459,0 10px 24px #16322833,inset 0 0 0 3px #f7d9bd}
+.easter-secondary{border:1px solid var(--rule);color:var(--ink);background:#ffffff0c}
+.easter-art{text-align:center}
+.easter-fan{position:relative;isolation:isolate;aspect-ratio:1.26;display:grid;place-items:center;margin-bottom:22px}
+.easter-fan:before{content:"";position:absolute;inset:9% -2%;background:radial-gradient(ellipse,#f7dbab38,transparent 66%);z-index:-1}
+.easter-card{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 7px 14px;background:linear-gradient(140deg,#fffdf3,#f7edd4);border:2px solid #e5cda6;border-radius:9px;box-shadow:0 12px 22px #081c263b,inset 0 0 0 4px #f8e9cf;color:#4d4c39;width:49%;aspect-ratio:.76;transform:rotate(-13deg) translate(-39%,6%);transition:transform .22s;text-align:center;container-type:inline-size;overflow:hidden}
+.easter-card:nth-child(2){transform:translateY(-5%);z-index:2;width:51%;border-color:#e9cfad}
+.easter-card:nth-child(3){transform:rotate(13deg) translate(39%,6%);z-index:0}
+.easter-card .card-label{display:flex;align-items:center;justify-content:space-between;width:88%;font:700 clamp(10px,5cqw,15px)/1.1 Georgia,serif;letter-spacing:.13em;color:#9b6a57}
+.easter-card .card-label b{font:500 clamp(18px,11cqw,30px)/1 Georgia,serif}
+.easter-card img{width:82%;height:auto;max-height:70%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(1px 3px 1px #543a2840)}
+.easter-card strong{font:600 clamp(15px,9cqw,24px)/1.18 Georgia,serif;text-wrap:balance}
+.easter-card small{font:500 clamp(10px,5.5cqw,14px)/1.25 system-ui;text-wrap:balance;color:#78694f}
+.easter-card:hover,.easter-card:focus-visible{z-index:4;transform:translateY(-7%) scale(1.025)}
+.easter-art>p{color:var(--secondary);font-size:.94rem}
+.easter-wishes,.easter-faq{max-width:1050px;border-top:1px solid var(--rule);padding:45px 0 60px}
+.easter-wishes h2,.easter-faq h2{color:var(--ink);font:500 clamp(30px,4vw,48px)/1.1 Georgia,serif;margin-bottom:12px}
+.easter-wishes>p{color:var(--secondary)}
+.easter-wish-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:25px}
+.easter-wish-grid .wish{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 20px;border:1px solid #d6d4b5;border-radius:12px;background:#fff8e8;color:#38584a;text-align:left}
+.easter-wish-grid .wish p{font:500 clamp(18px,2vw,24px)/1.35 Georgia,serif;margin:0;min-height:3.5em}
+.easter-wish-grid .wish-link{font:650 .88rem/1.35 system-ui;color:#a04f40;text-decoration:underline;text-underline-offset:4px;padding:5px 0}
+.easter-wish-grid .wish-ornament{font-size:30px;line-height:1;color:#c16a52}
+body[data-page=easter]:lang(zh-CN) .wish p[lang=en]{display:none}body[data-page=easter]:lang(zh-CN) .wish p[lang=zh-CN]{display:block!important}
+.easter-faq details{border-bottom:1px solid var(--rule);padding:14px 0;color:var(--ink)}
+.easter-faq summary{padding:10px 0;cursor:pointer;font-weight:700}
+.easter-faq details p{color:var(--secondary);padding:7px 0 16px}
+@media(max-width:850px){.easter-hero{grid-template-columns:1fr;gap:30px;text-align:center;padding:28px 0 48px}.easter-copy h1{font-size:clamp(44px,11vw,70px);max-width:100%;margin:0 auto 15px}.easter-copy>p:not(.easter-kicker){margin:0 auto 20px}.easter-copy .actions{justify-content:center}.easter-art{width:min(100%,520px);margin:auto}.easter-fan{aspect-ratio:1.23;margin-bottom:10px}.easter-kicker{margin-bottom:12px}.easter-wish-grid{grid-template-columns:1fr}.easter-wish-grid .wish p{min-height:0}.easter-copy small{margin-top:12px}}
+@media(max-width:360px){.easter-primary,.easter-secondary{font-size:.85rem;padding-inline:12px}.easter-card{padding:8px 4px}.easter-copy h1{font-size:43px}}
+@media(prefers-reduced-motion:reduce){.easter-card,.easter-primary,.easter-secondary{transition:none}}

@@ -1,9 +1,9 @@
 'use strict';
 // Coordinates describe the flat sheet. Only its visible sector is painted on the desk.
-const patterns=[foldGarden[0],foldBloom[0],foldRabbit[0],foldRabbit[1],foldGarden[1],foldKoi,foldGarden[2],foldBloom[1],...foldSpecial,...foldFestival];
-const names=[...cn,'同心','雪花','莲花','蝶舞','瑞羊','福字','牡丹','窗花'],titles=[...english,'Hearts','Snow','Lotus','Wings','Goat','Fu','Peony','Lattice'];
+const patterns=[foldGarden[0],foldBloom[0],foldRabbit[0],foldRabbit[1],foldGarden[1],foldKoi,foldGarden[2],foldBloom[1],...foldSpecial,...foldFestival,...seasonalPatterns];
+const names=[...cn,'同心','雪花','莲花','蝶舞','瑞羊','福字','牡丹','窗花',...seasonalPatterns.map(x=>x.zh)],titles=[...english,'Hearts','Snow','Lotus','Wings','Goat','Fu','Peony','Lattice',...seasonalPatterns.map(x=>x.en)];
 for(const [i,m] of patterns.entries()){
- m.n=[1,6,7,8,9,12,13].includes(i)?4:2;
+ m.n=i>=14?m.n:([1,6,7,8,9,12,13].includes(i)?4:2);
  m.paths=[...m.cuts,{name:'外轮廓',en:'Outer edge',d:m.outline}];
  m.edge=new Path2D(m.outline+(m.n===4?' L300 300Z':'Z'));
  m.holes=m.cuts.map(p=>new Path2D(p.d));
@@ -14,7 +14,7 @@ let leafStudio=null,redoStack=[];
 let drag=null,route=[],along=0,hold=0,hID=0,anim=0,wasCut=0;
 const earned=new Set(storage.get('earned',[]));
 const model=()=>patterns[index],sides=()=>free?fold:model().n;
-function current(){return free?{v:1,i:6,c:color,s:shape,n:fold,p:cuts}:{v:2,i:index,c:color,s:step}}
+function current(){return free?{v:1,i:6,c:color,s:shape,n:fold,p:cuts,...(paperOccasion==='spring'?{}:{o:paperOccasion})}:{v:2,i:index,c:color,s:step}}
 function mirrors(c,n,drawFace){
  for(const sx of [1,-1])for(const sy of (n===4?[1,-1]:[1])){
   c.save();c.translate(300,300);c.scale(sx,sy);c.translate(-300,-300);drawFace();c.restore()
@@ -183,7 +183,7 @@ function setupOpen(){
    $('#meter').hidden=total===1;$('#meter').textContent=no+' / '+total;
    $('#hint').textContent=Leaf.direction(arc,en)+t('，或轻点纸面',' or tap the paper');
    label(action,'fold',Leaf.labelStep(left,total,en));
-   $('#caption').textContent=t('新年剪纸  ·  ','New Year  ·  ')+(free?t('自由剪','DIY'):t(names[index],titles[index]));
+   $('#caption').textContent=t(paperTheme().zh+'剪纸  ·  ',paperTheme().en+'  ·  ')+(free?t('自由剪','DIY'):t(names[index],titles[index]));
   },
   after(){freeze(false)},
   final(){ceremony()}
@@ -211,7 +211,7 @@ function controls(){
  patterns.forEach((m,i)=>{
   let tile=button('#models','tile',()=>{if(i!==index&&!busy){pickSheet(i,false)}});
   title(tile,t(names[i],titles[i]));
-  let packet=document.createElement('span');packet.className='packet';packet.innerHTML='<i>'+['蝶','梅','兔','灯','囍','鲤','心','雪','莲','舞','羊','福','丹','窗'][i]+'</i>';
+  let packet=document.createElement('span');packet.className='packet';packet.innerHTML='<i>'+['蝶','梅','兔','灯','囍','鲤','心','雪','莲','舞','羊','福','丹','窗',...seasonalPatterns.map(x=>x.mark)][i]+'</i>';
   tile.append(packet,document.createTextNode(t(names[i],titles[i])));
   let seal=document.createElement('span');seal.className='seal';seal.innerHTML=icon('check');tile.append(seal)
  });
@@ -235,17 +235,17 @@ function pickSheet(i,f){
  const swap=()=>{
   const old=sides();
   if(f&&!free){fold=old;shape=1}
-  if(!f&&free&&old<=4&&patterns[i].n!==old)i=old===2?0:1;
+  if(!f&&free&&old<=4&&patterns[i].n!==old)i=paperTheme().ids.find(id=>patterns[id].n===old)??i;
   const preserve=!step&&!cuts.length&&!along&&phase!=='shown'&&layer>0&&(f?fold:patterns[i].n)===old&&(!free||shape===1);
-  index=i;free=f;
+  index=i;free=f;if(!f&&i>=14)color=patterns[i].color;
   if(preserve){redoStack=[];endMotion();if(phase==='cut')phase='pick';draw()}else resetStudio();
   noise(.24)
  };
  if((step||along||cuts.length)&&phase!=='shown')ask(t('换一张纸？','Start a new sheet?'),t('当前这张纸的剪口会清空。','This clears the cuts on the current sheet.'),swap);
  else swap()
 }
-$('#two').onclick=()=>{if(!busy&&sides()!==2)pickSheet(0,false)};
-$('#four').onclick=()=>{if(!busy&&sides()!==4)pickSheet(1,false)};
+$('#two').onclick=()=>{if(!busy&&sides()!==2)pickSheet(paperTheme().ids.find(i=>patterns[i].n===2)??0,false)};
+$('#four').onclick=()=>{if(!busy&&sides()!==4)pickSheet(paperTheme().ids.find(i=>patterns[i].n===4)??1,false)};
 function chapters(){
  const active=phase==='fold'?0:phase==='pick'||phase==='cut'?1:2;
  $('#chapters').replaceChildren();
@@ -270,10 +270,10 @@ function draw(){
  $('#chooseStack').hidden=free;
  selected($('#two'),sides()===2);selected($('#four'),sides()===4);
  all('.swatch').forEach((b,i)=>selected(b,i===color));
- all('.tile').forEach((b,i)=>{b.hidden=patterns[i].n!==model().n;selected(b,i===index);b.querySelector('.seal').hidden=!earned.has(i)});
+ all('.tile').forEach((b,i)=>{b.hidden=!paperTheme().ids.includes(i)||patterns[i].n!==model().n;selected(b,i===index);b.querySelector('.seal').hidden=!earned.has(i)});
  all('#shapes button').forEach((b,i)=>{selected(b,i===shape);b.disabled=layer>0||last});
  all('#counts button').forEach((b,i)=>{selected(b,[2,4,6,8][i]===fold);b.disabled=layer>0||last});
- $('#caption').textContent=last?(free?t('随心剪纸','My paper cut'):t(['春蝶翩翩','梅开报喜','玉兔衔春','华灯初上','双喜临门','双鲤戏水','心心相印','瑞雪迎春','莲开如意','蝶舞成双','瑞羊迎春','福到万家','花开富贵','团圆窗花'][index],titles[index])):t('新年剪纸  ·  ','New Year  ·  ')+(free?t('自由剪','Freestyle'):t(names[index],titles[index]));
+ $('#caption').textContent=last?(free?t('随心剪纸','My paper cut'):t(['春蝶翩翩','梅开报喜','玉兔衔春','华灯初上','双喜临门','双鲤戏水','心心相印','瑞雪迎春','莲开如意','蝶舞成双','瑞羊迎春','福到万家','花开富贵','团圆窗花',...seasonalPatterns.map(x=>x.zh)][index],titles[index])):t(paperTheme().zh+'剪纸  ·  ',paperTheme().en+'  ·  ')+(free?t('自由剪','Freestyle'):t(names[index],titles[index]));
  $('#imprint').hidden=!last||!studioStamped;
  if(last)label($('#make'),studioStamped?'mail':'stamp',studioStamped?t('写祝福','Add a wish'):t('盖上印章','Stamp card'));
  $('#undo').disabled=last||(!layer&&!along&&!step&&!cuts.length);

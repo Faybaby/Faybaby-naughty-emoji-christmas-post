@@ -14,7 +14,7 @@
  .season-home-header .brand svg{width:29px;height:29px}
  .season-home-header .prefs{margin-left:auto;gap:6px}
  .season-home-header .season-nav{order:3;width:100%;justify-content:space-between;gap:3px}
- .season-home-header .season-nav a{font-size:clamp(12px,3.3vw,15px);padding:10px 2px 11px}
+ .season-home-header .season-nav a{font-size:clamp(11px,2.75vw,14px);padding:10px 2px 11px}
  .home-paper-tools a{font-size:12px}
 }
 @media(max-width:355px){.season-home-header .brand{font-size:15px}.season-home-header .brand svg{width:24px;height:24px}.season-home-header #lang{padding:4px 6px}}

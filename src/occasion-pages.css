@@ -264,9 +264,9 @@ html[data-xmas-theme=day] body{
  .seo-top{flex-wrap:wrap;justify-content:space-between;gap:2px 6px;padding:8px 0 0}
  .seo-top .inner-brand{font-size:1.16rem}
  .seo-top .inner-brand svg{width:29px;height:29px}
- .season-nav{order:3;width:100%;justify-content:space-between;gap:5px;flex-wrap:wrap}
+ .season-nav{order:3;width:100%;justify-content:space-between;gap:3px;flex-wrap:nowrap}
  .season-nav a::after{bottom:-1px}
- .seo-top .season-nav a,.seo-top .season-nav a:first-child{font-size:clamp(.81rem,3.46vw,.96rem);min-height:45px}
+ .seo-top .season-nav a,.seo-top .season-nav a:first-child{font-size:clamp(.70rem,2.8vw,.9rem);min-height:45px}
  .crumb{display:none}
  .season-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "art" "actions";text-align:center;justify-items:center;padding:clamp(29px,5vh,48px) 0 27px}
  .season-heading{padding:0}

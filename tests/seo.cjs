@@ -68,7 +68,7 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 const {videos}=require('../src/watch-pilot.cjs');
-a.equal((sitemap.match(/<loc>/g)||[]).length,36);
+a.equal((sitemap.match(/<loc>/g)||[]).length,37);
 a.equal((sitemap.match(/<video:video>/g)||[]).length,2);
 for(const watch of videos){
  const watchHtml=fs.readFileSync('dist'+watch.path+'index.html','utf8');
@@ -248,7 +248,7 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 36 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 37 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
 
 // The same palette tokens serve the plain paper, printed text, and wax buttons.
 const daylight=fs.readFileSync('src/site-theme.css','utf8');
@@ -360,7 +360,7 @@ for(const topic of require('../src/occasion-pages.cjs').pages){
  a.deepEqual(require('../src/occasion-pages.cjs').openingPresets[topic.key].map(p=>p.message),examples.map(n=>n.message));
  examples.forEach((_,i)=>a(doc.includes('data-start href="/?collection='+topic.key+(i?'&amp;example='+i:'')+'#card-maker"'),topic.path+' example '+i));
  if(topic.key!=='new-year')topic.prints.forEach(({art},i)=>a(doc.includes('data-print="'+i+'"')&&doc.includes('src="/art/'+art+'.webp"')));
- else for(const [i,id,name] of [[0,0,'butterfly'],[1,12,'peony'],[2,11,'fu']]){a(doc.includes('data-paper-print="'+i+'"')&&doc.includes('href="/chinese-new-year-cards/#start='+id+'&amp;from=new-year"')&&doc.includes('src="/spring-paper/print/'+name+'.webp"'));}
+ else for(const [i,id,name] of [[0,14,'new-year-star'],[1,15,'new-year-firework'],[2,16,'new-year-clock']]){a(doc.includes('data-paper-print="'+i+'"')&&doc.includes('href="/animated-new-year-cards/#start='+id+'"')&&doc.includes('src="/spring-paper/seasonal/'+name+'.webp"'));}
  const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
  a.equal(graph.find(item=>item['@type']==='FAQPage').mainEntity.length,topic.faq.length);
  if(topic.key==='santa')a(doc.includes('No automatic reply is sent.'));

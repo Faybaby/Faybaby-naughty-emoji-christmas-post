@@ -57,11 +57,11 @@ for(const page of ['index.html','chinese-new-year-cards/index.html','chinese-pap
 const vm=require('node:vm');
 const studio=fs.readFileSync('public/spring-paper/studio/studio.js','utf8');
 const simulate=hash=>{
- const noop=()=>{}, element={onclick:null}, patterns=Array.from({length:14},(_,i)=>({n:[1,6,7,8,9,12,13].includes(i)?4:2,paths:[]}));
+ const noop=()=>{}, element={onclick:null}, patterns=Array.from({length:20},(_,i)=>({n:[1,6,7,8,9,12,13,15,19].includes(i)?4:2,paths:[],color:0}));
  const frame={};
- const ctx={URLSearchParams,location:{hash,origin:'https://animatedxmascards.com'},window:frame,parent:frame,document:{body:{classList:{add:noop}}},localize:noop,controls:noop,newLanguage:noop,patterns,index:99,free:false,fold:99,shape:1,en:true,draw:noop,action:{click:noop},openEnvelope:noop,receive:{addEventListener:noop},$:()=>element};
+ const ctx={URLSearchParams,location:{hash,origin:'https://animatedxmascards.com'},window:frame,parent:frame,document:{body:{dataset:{},classList:{add:noop}}},localize:noop,controls:noop,newLanguage:noop,patterns,index:99,color:0,free:false,fold:99,shape:1,en:true,draw:noop,action:{click:noop},openEnvelope:noop,receive:{addEventListener:noop},$:()=>element};
  frame.addEventListener=noop;
- vm.runInNewContext(studio,ctx);
+ vm.runInNewContext(fs.readFileSync('public/spring-paper/studio/seasonal-patterns.js','utf8')+'\n'+studio,ctx);
  return [ctx.index,ctx.free,ctx.free?ctx.fold:patterns[ctx.index].n];
 };
 assert.deepEqual(simulate(''),[0,false,2]);
@@ -74,11 +74,11 @@ console.log('PASS guided Half default and explicit quarter/DIY fold overrides.')
 // The three New Year cards link directly to the chosen paper toy.
 // Test the landing controller rather than merely asserting the URL in HTML.
 const landing=fs.readFileSync('public/spring-paper/paper.js','utf8');
-function launch(hash){
+function launch(hash,pathname='/chinese-new-year-cards/'){
  const noop=()=>{},dialog={open:false,showModal(){this.open=true},addEventListener:noop};
  const lang={},space={replaceChildren(el){this.frame=el}},elements={'#studio':dialog,'#workspace':space,'#lang':lang,'#return':{},'#close':{}};
  const doc={querySelector:q=>elements[q]||null,querySelectorAll:()=>[],documentElement:{classList:{remove:noop}},body:{classList:{add:noop,remove:noop}},createElement:()=>({})};
- vm.runInNewContext(landing,{document:doc,window:{addEventListener:noop},location:{hash,origin:'https://animatedxmascards.com'},localStorage:{getItem:()=>null},confirm:()=>true});
+ vm.runInNewContext(landing,{document:doc,window:{addEventListener:noop},location:{hash,pathname,origin:'https://animatedxmascards.com'},localStorage:{getItem:()=>null},confirm:()=>true});
  return space.frame?.src;
 }
 for(const id of [0,12,11])assert.equal(launch('#start='+id+'&from=new-year'),'/spring-paper/studio/#p='+id+'&lang=en&fold=1');
@@ -86,3 +86,52 @@ assert.equal(launch('#start'),'/spring-paper/studio/#p=0&lang=en&fold=1');
 assert.equal(launch('#start=99'),undefined);
 assert.equal(launch('#demo-wings'),'/spring-paper/studio/#p=9&sample=1&lang=en');
 console.log('PASS direct New Year card entries select the pattern and start folding; older demo stays intact.');
+
+const {seasonalPatterns,paperSeasons,paperThemeFor}=require('../public/spring-paper/studio/seasonal-patterns.js');
+assert.deepEqual(seasonalPatterns.map(p=>p.id),[14,15,16,17,18,19]);
+assert.deepEqual(paperSeasons['new-year'].ids,[14,15,16]);
+assert.deepEqual(paperSeasons.easter.ids,[17,18,19]);
+for(const [id,n] of [[14,2],[15,4],[16,2],[17,2],[18,2],[19,4]]) {
+ assert.deepEqual(simulate('#p='+id),[id,false,n]);
+ assert.equal(paperThemeFor({v:2,i:id}),id<17?'new-year':'easter');
+ const route=id<17?'/animated-new-year-cards/':'/easter-cards/';
+ assert.equal(launch('#start='+id,route),'/spring-paper/studio/#p='+id+'&lang=en&fold=1');
+}
+assert.equal(paperThemeFor({v:2,i:0}),'spring');
+assert.equal(paperThemeFor({v:1,i:6,o:'easter'}),'easter');
+assert.equal(paperThemeFor({v:1,i:6}),'spring');
+assert.equal(launch('#start','/easter-cards/'),'/spring-paper/studio/#p=17&lang=en&fold=1');
+const easter=read('easter-cards/index.html');
+assert(easter.includes('rel="canonical" href="https://animatedxmascards.com/easter-cards/"'));
+assert(easter.includes('Easter Cards')&&easter.includes('id="studio"'));
+assert.equal(map.split('<loc>https://animatedxmascards.com/easter-cards/</loc>').length,2);
+for(const m of seasonalPatterns) {
+ const html=read(m.theme==='easter'?'easter-cards/index.html':'animated-new-year-cards/index.html');
+ assert(html.includes('/spring-paper/seasonal/'+m.slug+'.webp'));
+ assert(fs.existsSync('dist/spring-paper/seasonal/'+m.slug+'.webp'));
+ assert(!read('index.html').includes('/spring-paper/seasonal/'+m.slug+'.webp'));
+}
+for(const route of ['index.html','animated-new-year-cards/index.html','christmas-cards/index.html'])assert(read(route).includes('href="/easter-cards/"'));
+assert.equal((read('index.html').match(/<link rel="icon"[^>]*>/g)||[]).length,1);
+console.log('PASS seasonal paper themes, six new IDs, direct workshop links, old cards and Easter discovery.');
+// Exercise actual card codec and season-specific share routing without exposing
+// any personal information. Old v1/v2 links retain their existing route.
+const giftCode=fs.readFileSync('public/spring-paper/studio/gifts.js','utf8');
+const codecs=giftCode.slice(giftCode.indexOf('function safeData('),giftCode.indexOf('function infoNow('));
+const ctx=vm.createContext({TextEncoder,TextDecoder,btoa,atob,location:{origin:'https://animatedxmascards.com'},patterns:Array.from({length:20},(_,i)=>({paths:Array.from({length:seasonalPatterns.find(p=>p.id===i)?.cuts.length+1||1})})),colors:Array(8),drawings:Array.from({length:6},()=>({steps:Array(1)}))});
+vm.runInContext(fs.readFileSync('public/spring-paper/studio/seasonal-patterns.js','utf8')+'\n'+codecs,ctx);
+for(const m of seasonalPatterns){
+ const v={v:2,i:m.id,c:m.color,s:m.cuts.length+1,seal:1,en:true,to:'Test',from:'Sample',msg:'A little wish'};
+ const raw=ctx.encodeCard(v);
+ assert.deepEqual(JSON.parse(JSON.stringify(ctx.decodeCard(raw))),v);
+ assert(ctx.urlFor(v).startsWith('https://animatedxmascards.com'+paperSeasons[m.theme].route+'#gift='));
+}
+const old={v:2,i:0,c:0,s:1,seal:1,en:true,to:'Test',from:'Sample',msg:'Old card'};
+assert(ctx.urlFor(old).includes('/chinese-new-year-cards/#gift='));
+assert.deepEqual(JSON.parse(JSON.stringify(ctx.decodeCard(ctx.encodeCard(old)))),old);
+assert.throws(()=>ctx.decodeCard(ctx.encodeCard({...old,i:20})));
+const diy={v:1,i:6,c:6,s:1,n:2,p:[[[120,180],[180,210]]],o:'easter',en:true,to:'Test',from:'Sample',msg:'Spring'};
+assert.equal(ctx.decodeCard(ctx.encodeCard(diy)).o,'easter');
+assert(ctx.urlFor(diy).includes('/easter-cards/#gift='));
+assert.throws(()=>ctx.decodeCard(ctx.encodeCard({...diy,o:'unknown'})));
+console.log('PASS real codec round trips, themed share URLs and legacy compatibility.');

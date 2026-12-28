@@ -7,6 +7,7 @@ const wishes=[
  ['愿我们在 2027 年，多见几次面，多吃几顿饭。','Here’s to more time together and more meals shared in 2027.'],
  ['新年第一份想念，折进这张小小的纸里，送给你。','My first wish of the year, folded into a little paper gift.']
 ];
+const paperWishes=()=>paperTheme().wishes||wishes;
 const receive=$('#receive'),popup=$('#popup'),opening=$('#opening'),opened=$('#opened');
 let greeting=0,draftArt,composition,received,isTest=false,openTimer;
 function newLanguage(){
@@ -19,7 +20,7 @@ function safeData(v){
  if(v?.v===2){
   return okInt(v.i,patterns.length-1)&&okInt(v.c,colors.length-1)&&v.s===patterns[v.i].paths.length&&typeof v.en==='boolean'&&['to','from','msg'].every(k=>typeof v[k]==='string'&&v[k].length<=(k==='msg'?64:16));
  }
- if(!v||v.v!==1||typeof v.en!=='boolean'||!okInt(v.i,6)||!okInt(v.c,colors.length-1)||!okInt(v.s,v.i===6?1:drawings[v.i].steps.length))return false;
+ if(!v||v.v!==1||(v.o!==undefined&&!['new-year','easter','spring'].includes(v.o))||typeof v.en!=='boolean'||!okInt(v.i,6)||!okInt(v.c,colors.length-1)||!okInt(v.s,v.i===6?1:drawings[v.i].steps.length))return false;
  for(let key of ['to','from','msg'])if(typeof v[key]!=='string'||v[key].length>(key==='msg'?64:16))return false;
  if(v.i===6){
   if(![2,4,6,8].includes(v.n)||!Array.isArray(v.p)||v.p.length>32)return false;
@@ -52,10 +53,10 @@ function decodeCard(raw){
  }
  if(j!==bytes.length||!safeData(o))throw Error('invalid card');return o;
 }
-function urlFor(v){return location.origin+'/chinese-new-year-cards/#gift='+encodeCard(v)}
+function urlFor(v){return location.origin+paperSeasons[paperThemeFor(v)].route+'#gift='+encodeCard(v)}
 function infoNow(){
  let v={...composition,to:$('#to').value.trim(),from:$('#from').value.trim(),msg:$('#msg').value.trim()};
- if(!v.msg)v.msg=wishes[greeting][+v.en];
+ if(!v.msg)v.msg=paperWishes()[greeting%paperWishes().length][+v.en];
  return v;
 }
 function refreshPreview(){
@@ -72,7 +73,7 @@ function freshCard(){
  if(phase!=='shown'||busy)return;
  if(!studioStamped){pressPaperSeal();return}
  const note=draftNote?.en===en?draftNote:null;
- editor({v:1,...current(),seal:1,en,to:note?.to||'',from:note?.from||'',msg:note?.msg||wishes[greeting][+en]})
+ editor({v:1,...current(),seal:1,en,to:note?.to||'',from:note?.from||'',msg:note?.msg||paperWishes()[greeting%paperWishes().length][+en]})
 }
 function pressPaperSeal(){
  if(phase!=='shown'||studioStamped||busy)return;
@@ -96,7 +97,7 @@ function pressPaperSeal(){
  setTimeout(press,420);setTimeout(finish,1250)
 }
 $('#make').onclick=freshCard;
-$('#another').onclick=()=>{greeting=(greeting+1)%wishes.length;$('#msg').value=wishes[greeting][+composition.en];refreshPreview()};
+$('#another').onclick=()=>{greeting=(greeting+1)%paperWishes().length;$('#msg').value=paperWishes()[greeting][+composition.en];refreshPreview()};
 ['to','from','msg'].forEach(id=>$('#'+id).oninput=refreshPreview);
 function collection(){const items=storage.get('album',[]);return Array.isArray(items)?items.filter(safeData).slice(0,18):[]}
 function keep(v){
@@ -136,7 +137,7 @@ $('#copy').onclick=()=>copyLink(infoNow());
 $('#share').onclick=async()=>{
  const v=infoNow(),url=urlFor(v);
  if(navigator.share){
-  try{await navigator.share({title:t('给你的新年剪纸贺卡','Your New Year card'),url});keep(v);return}
+  try{await navigator.share({title:t('给你的'+paperTheme().zh+'剪纸贺卡','Your '+paperTheme().en+' card'),url});keep(v);return}
   catch(e){if(e.name==='AbortError')return}
  }
  copyLink(v);
@@ -169,11 +170,11 @@ function clearGift(){
 }
 function openEnvelope(v,test){
  clearGift();received=v;isTest=test;
- if(!test){en=v.en;localize();controls();draw();newLanguage()}
+ if(!test){setPaperTheme(paperThemeFor(v));if(!paperTheme().ids.includes(index))index=paperTheme().ids.includes(v.i)?v.i:paperTheme().ids[0];if(index>=14)color=patterns[index].color;en=v.en;localize();controls();draw();newLanguage()}
  opening.hidden=false;opened.hidden=true;opening.classList.remove('tearing');
  $('#back').hidden=!test;
  $('#envname').textContent=v.to?(v.en?'To '+v.to:'致 '+v.to):(v.en?'For you':'给你的一封信');
- title($('#envelope'),t('打开新年贺卡','Open New Year card'));
+ title($('#envelope'),t('打开'+paperTheme().zh+'贺卡','Open '+paperTheme().en+' card'));
  label($('#reply'),test?'undo':'cut',test?t('返回编辑','Edit card'):t('我也剪一张','Make my own'));
  if(!receive.open)receive.showModal();
  $('#envelope').focus({preventScroll:true})
@@ -249,7 +250,7 @@ $('#back').onclick=()=>receive.close();
 $('#envelope').onclick=()=>{
  if(opening.classList.contains('tearing'))return;
  opening.classList.add('tearing');snip(.12);noise(.67);
- window.paintStationery($('#stationery'));giftArt=paint(canvas(1200),received);
+ window.paintStationery($('#stationery'),received);giftArt=paint(canvas(1200),received);
  openTimer=setTimeout(unwrap,reduce.matches?0:690)
 };
 $('#again').onclick=()=>{if(stageReady)openEnvelope(received,isTest)};
@@ -273,7 +274,7 @@ receive.addEventListener('close',()=>{
 $('#reply').onclick=()=>{
  if(!stageReady)return;
  if(!isTest){
-  draftNote={en,to:received.from,from:received.to,msg:wishes[0][+en]};resetStudio();
+  draftNote={en,to:received.from,from:received.to,msg:paperWishes()[0][+en]};resetStudio();
  }
  receive.close()
 };

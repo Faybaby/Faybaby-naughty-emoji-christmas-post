@@ -20,7 +20,7 @@ html[data-xmas-theme=day] #screen-hero .hero-header .ax-topnav a.ax-topnav-seaso
 @media(max-width:1060px){
   #screen-hero .hero-header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand prefs" "links links";row-gap:2px}
   #screen-hero .hero-header .ax-topnav{
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
     font-size:clamp(11px,3vw,13px);line-height:1.25;white-space:normal;
   }
   #screen-hero .hero-header .ax-topnav a{min-width:0;padding:4px 2px;min-height:40px}

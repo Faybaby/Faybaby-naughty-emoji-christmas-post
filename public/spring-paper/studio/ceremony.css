@@ -108,3 +108,8 @@ body{overflow-x:clip}
 #chapters span,.tools button,#action{user-select:none;-webkit-user-select:none}
 #chapters .passed i{font-style:normal}
 @media(prefers-reduced-motion:reduce){#foldArrow circle:last-child{display:none}}
+
+body[data-occasion=easter] .packet{background:linear-gradient(145deg,#e9c9a9,#d0a4c9);color:#4c6352}
+body[data-occasion=easter] .letter .greeting b{color:#426956}
+body[data-occasion=easter] .letter .greeting em{color:#557e67}
+body[data-occasion=easter] .receive-decor{opacity:.16}

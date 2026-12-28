@@ -2,8 +2,8 @@
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const drawings=[springButterfly,artExtra[0],artFolk[0],artExtra[1],artFolk[1],artExtra[2]];
 const cn=['春蝶','梅花','玉兔','灯笼','双喜','锦鲤'],english=['Butterfly','Plum','Rabbit','Lantern','Joy','Koi'];
-const colors=['#cc261b','#ec6429','#cd8d20','#207466','#29548d','#873351'];
-const colorNames=['朱砂|Vermilion','橘红|Tangerine','鎏金|Gold','松石|Jade','靛蓝|Indigo','绛紫|Plum'];
+const colors=['#cc261b','#ec6429','#cd8d20','#207466','#29548d','#873351','#df795e','#8062a3'];
+const colorNames=['朱砂|Vermilion','橘红|Tangerine','鎏金|Gold','松石|Jade','靛蓝|Indigo','绛紫|Plum','珊瑚|Coral','薰衣草|Lavender'];
 const svgPaths={
  redo:"M15 4 21 10 15 16M20 10H10Q3 10 3 17V19",
  cut:'M8.5 8.5 20 20M20 4 8.5 15.5M9.5 6.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M9.5 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
@@ -31,13 +31,13 @@ const title=(node,s)=>{node.title=s;node.setAttribute('aria-label',s)};
 function label(node,key,text){node.innerHTML=(key?icon(key):'');if(text){const span=document.createElement('span');span.textContent=text;node.append(span)}}
 function localize(){
  document.documentElement.lang=en?'en':'zh-CN';
- document.title=t('一纸生花 · 2027 新年剪纸贺卡','Paper Bloom · Lunar New Year Cards');
+ document.title='Paper Bloom · '+t(paperTheme().zh+'剪纸贺卡',paperTheme().en+' Paper Cards');
  all('[data-zh],[data-icon]').forEach(el=>{
   let str=en?el.dataset.en:el.dataset.zh;
   if(el.dataset.icon)label(el,el.dataset.icon,str);else el.textContent=str;
   if(el.dataset.lab)title(el,t(...el.dataset.lab.split('|')));
  });
- $('#language').textContent=t('EN','中');title($('#language'),t('English','中文'));drawSound();
+ $('.greeting b').textContent=t(...paperTheme().greeting);$('.greeting em').textContent=paperTheme().year;$('#compose h2').textContent=t('写一封'+paperTheme().zh+'贺卡','Your '+paperTheme().en+' card');$('#language').textContent=t('EN','中');title($('#language'),t('English','中文'));drawSound();
  title($('#album'),t('我的作品集','My cards'));
 }
 function drawSound(){label($('#sound'),sound?'sound':'mute');title($('#sound'),sound?t('关闭音效','Mute sounds'):t('开启音效','Enable sounds'))}

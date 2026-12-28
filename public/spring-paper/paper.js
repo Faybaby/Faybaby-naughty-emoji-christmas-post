@@ -2,16 +2,18 @@
 (()=>{
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],root=document.documentElement,dialog=$('#studio'),space=$('#workspace');
 const lang=$('#lang');let zh=false,ready=false,frame=null,chosen='',gift=false;
-const fromNewYear=()=>/^#start=(?:[0-9]|1[0-3])&from=new-year$/.test(location.hash);
+const fromNewYear=()=>/^#start=(?:[0-9]|1[0-6])&from=new-year$/.test(location.hash);
+const easter=location.pathname==='/easter-cards/',newYear=location.pathname==='/animated-new-year-cards/';
+const basePattern=easter?17:newYear?14:0;
 function translate(){
- root.lang=zh?'zh-CN':'en-US';lang.textContent=zh?'English':'简体中文';
+ root.lang=zh?'zh-CN':'en-US';if(lang)lang.textContent=zh?'English':'简体中文';
  all('[data-cn]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=zh?el.dataset.cn:el.dataset.en});
  try{localStorage.setItem('spring-lang',zh?'zh':'en')}catch{}
 }
-lang.onclick=()=>{zh=!zh;translate()};
+if(lang)lang.onclick=()=>{zh=!zh;translate()};
 try{zh=localStorage.getItem('spring-lang')==='zh'}catch{}
 if(location.hash.startsWith('#demo-')&&location.hash.endsWith('-zh'))zh=true;
-if(zh)translate();
+if(zh&&lang)translate();
 function show(fragment){
  if(!dialog.open)dialog.showModal();
  document.body.classList.add('modal');
@@ -29,7 +31,7 @@ function sendWish(){
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frame?.contentWindow)return;
  if(e.data?.kind==='paperReady'){ready=true;sendWish()}
- if(e.data?.kind==='paperReply'){gift=false;history.replaceState(null,'',location.pathname)}
+ if(e.data?.kind==='paperReply'){gift=false;history.replaceState(history.state,'',location.pathname+location.search)}
 });
 function start(fragment){
  if(fragment&&frame&&!gift&&frame.contentWindow&&!confirm(zh?'开始新作品会清空当前剪口。继续吗？':'Starting a new sheet will clear your current cuts. Continue?'))return;
@@ -43,18 +45,18 @@ dialog.addEventListener('close',()=>{
  if(fromNewYear()){
   const ref=document.referrer;
   if(ref&&new URL(ref).origin===location.origin&&new URL(ref).pathname==='/animated-new-year-cards/')history.back();
-  else location.replace('/animated-new-year-cards/');
+  else location.replace('/animated-new-year-cards/#paper='+Number(location.hash.slice(7).split('&')[0]));
   return;
  }
  if(gift){space.replaceChildren();ready=false;frame=null;gift=false}
- if(/^#(gift=|demo-|start)/.test(location.hash))history.replaceState(null,'',location.pathname)
+ if(/^#(gift=|demo-|start)/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
 });
 const locale=()=>zh?'&lang=zh':'&lang=en';
 function parse(){
  const h=location.hash.slice(1);
  if(h.startsWith('gift=')){gift=true;show(h)}
  else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
- else if(h==='start'||/^start=(?:[0-9]|1[0-3])(?:&from=new-year)?$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?0:Number(h.slice(6).split('&')[0]))+locale()+'&fold=1');
+ else if(h==='start'||/^start=(?:[0-9]|1[0-9])(?:&from=new-year)?$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?basePattern:Number(h.slice(6).split('&')[0]))+locale()+'&fold=1');
  else root.classList.remove('opening')
 }
 window.addEventListener('hashchange',parse);parse();
@@ -67,7 +69,7 @@ all('[data-sample]').forEach(el=>el.onclick=()=>start('p='+el.dataset.sample+'&s
 all('[data-free]').forEach(el=>el.onclick=()=>start('free='+el.dataset.free+locale()));
 all('[data-msg]').forEach(el=>el.onclick=()=>{
  chosen=el.closest('.wish').querySelector(el.dataset.msg.endsWith('zh')?'p[lang=zh-CN]':'p[lang=en]').textContent;
- start(frame&&!gift?'':'p=0'+locale());
+ start(frame&&!gift?'':'p='+basePattern+locale());
 });
 if($('#fold')){
  const fold=$('#fold'),level=$('#level');

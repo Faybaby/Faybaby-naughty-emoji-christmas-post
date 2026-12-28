@@ -132,7 +132,7 @@
           "within": {
             "start": "id=\"occasion-intro\"",
             "end": "id=\"occasion-wishes\"",
-            "answer": "Give your New Year message an envelope of its own."
+            "answer": "Welcome 2027 with a wishing star, midnight clock or fireworks."
           }
         }
       ]
@@ -913,6 +913,23 @@
             "start": "<main>",
             "end": "</main>",
             "answer": "US Letter PDF"
+          }
+        }
+      ]
+    },
+    {
+      "path": "/easter-cards/",
+      "topic": "Interactive Easter greeting cards",
+      "mappings": [
+        {
+          "query": "free animated easter cards",
+          "intent": "Make and send an Easter card that unfolds",
+          "source": "proposed",
+          "component": "Easter card maker",
+          "within": {
+            "start": "<section class=\"easter-hero shell\">",
+            "end": "</section>",
+            "answer": "Make an Easter card"
           }
         }
       ]

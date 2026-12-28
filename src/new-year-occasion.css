@@ -104,3 +104,4 @@ html:has(.season-page[data-topic="new-year"]) .crumb,html:has(.season-page[data-
 html:has(.season-page[data-topic="new-year"]) .season-page a.season-jump{color:var(--ny-title)}
 html:has(.season-page[data-topic="new-year"]) .season-page a.season-jump:hover{color:var(--ny-gold)}
 html:has(.season-page[data-topic="new-year"]) .post-footer a,html:has(.season-page[data-topic="new-year"]) .post-footer h2{color:var(--ny-title)}
+html:has(.season-page[data-topic="new-year"]) .crumb-current{color:var(--ny-muted)}

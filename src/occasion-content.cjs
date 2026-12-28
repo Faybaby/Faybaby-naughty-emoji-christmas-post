@@ -91,7 +91,7 @@ module.exports=[
     draft:note(null,'In January','My first good idea of the year is breakfast with you. Are you free on Sunday? Happy New Year!','bestie','☀️ 🥐 ☕','To my friend','See you soon')}
   ],
   steps:[
-   ['Choose a paper-cut card','Pick a butterfly, peony or good fortune pattern. Follow the folds and cuts to create your own greeting. Classic illustrated cards are also available below.'],
+   ['Choose a paper-cut card','Pick a wishing star, midnight fireworks or a midnight clock pattern. Follow the folds and cuts to create your own greeting. Classic illustrated cards are also available below.'],
    ['Unfold and write','Open every fold, stamp the paper and write a wish. Your friend can unfold the finished card, or scratch gold foil on a classic greeting.'],
    ['Send on your clock','Finish the card and copy its link. Paste it into a text or WhatsApp when you’re ready to send.']
   ],

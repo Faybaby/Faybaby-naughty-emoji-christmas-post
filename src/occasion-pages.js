@@ -126,7 +126,10 @@
   });
   button.hidden=false;
  }
- choose(prints[saved?.front]?saved.front:0);
+ const returned=location.hash.match(/^#paper=(14|15|16)$/);
+ const returnIndex=returned?prints.findIndex(link=>link.getAttribute('href').endsWith('#start='+returned[1])):-1;
+ choose(returnIndex>=0?returnIndex:prints[saved?.front]?saved.front:0);
+ if(returnIndex>=0){remember();history.replaceState(history.state,'',location.pathname+location.search)}
  showLesson(topics[saved?.lesson]?saved.lesson:0);
  filterNotes(filters.some(b=>Number(b.dataset.filter)===saved?.filter)?saved.filter:-1,!!saved?.expanded,false);
  one('.season-switch').hidden=one('.season-topics').hidden=one('.season-filters').hidden=false;

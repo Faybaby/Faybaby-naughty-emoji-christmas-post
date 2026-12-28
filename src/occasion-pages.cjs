@@ -41,14 +41,11 @@ const cancellation=`<svg viewBox="0 0 115 70" class="season-postmark" aria-hidde
  <path d="M33 18v34m-15-25 30 16m-30 0 30-16M28 21l5 5 5-5M28 49l5-5 5 5M18 33l7-2-1-7m18 22-1-7 7-2M18 37l7 2-1 7m18-22-1 7 7 2" stroke-width="1.6"/>
  <path d="M56 20c18 8 34-9 55-2M56 28c18 8 34-9 55-2M56 36c18 8 34-9 55-2M56 44c18 8 34-9 55-2" stroke-width="1.4"/>
 </svg>`;
-const paperPrints=[
- {id:0,slug:'butterfly',name:'Butterfly',meaning:'New beginnings',mark:'春'},
- {id:12,slug:'peony',name:'Peony',meaning:'A flourishing year',mark:'花'},
- {id:11,slug:'fu',name:'Good fortune',meaning:'Good things ahead',mark:'福'},
-];
-const paperLink=id=>'/chinese-new-year-cards/#start='+id+'&amp;from=new-year';
+const {seasonalPatterns}=require('../public/spring-paper/studio/seasonal-patterns.js');
+const paperPrints=seasonalPatterns.filter(p=>p.theme==='new-year').map(({id,slug,en,meaning,mark})=>({id,slug,name:en,meaning,mark}));
+const paperLink=id=>'/animated-new-year-cards/#start='+id;
 function navigation(page){
- if(page.key==='new-year')return '<nav class="season-nav" aria-label="Card collections"><a href="/animated-new-year-cards/" aria-current="page">New Year</a><a href="/christmas-cards/">Christmas</a><a href="/">Spring Festival</a><a href="/emoji-connect/">Emoji Post</a></nav>';
+ if(page.key==='new-year')return '<nav class="season-nav" aria-label="Card collections"><a href="/animated-new-year-cards/" aria-current="page">New Year</a><a href="/christmas-cards/">Christmas</a><a href="/">Spring Festival</a><a href="/easter-cards/">Easter</a><a href="/emoji-connect/">Emoji Post</a></nav>';
  return `<nav class="season-nav" aria-label="Card collections">${pages.map(other=>
   `<a href="${other.path}"${other===page?' aria-current="page"':''}>${e(other.nav)}</a>`).join('')}</nav>`;
 }
@@ -57,12 +54,12 @@ function hero(page){
  return `<header class="season-hero">
   <div class="season-heading">${page.key==='new-year'?'\n   <p class="midnight-edition"><span>01 JAN</span><span>New Year · 2027</span></p>':''}
    <h1>${e(prefix)}<em>${e(page.accent)}</em></h1>
-   <p id="occasion-intro">${paper?'Give your New Year message an envelope of its own. Fold, cut and send a little wish that unfolds in your friend’s hands.':e(page.intro)}</p>
+   <p id="occasion-intro">${paper?'Welcome 2027 with a wishing star, midnight clock or fireworks. Fold, cut and send a little wish that unfolds in your friend’s hands.':e(page.intro)}</p>
   </div>
   <div class="season-showcase${paper?' paper-showcase':''}" role="group" aria-label="${paper?'Choose a paper-cut card':'Choose a cover'}">
    <div class="season-fan">
     ${glints}
-    ${paper?paperPrints.map(({id,slug,name,meaning,mark},i)=>`<a class="season-print paper-card" data-paper-print="${i}" data-print="${i}" data-place="${['front','right','left'][i]}" data-name="${name}" href="${paperLink(id)}" aria-label="Fold and cut ${name}"><span class="paper-card-heading"><small>NEW YEAR</small><b>${mark}</b></span><img src="/spring-paper/print/${slug}.webp" alt="${name} red paper-cut design" width="600" height="600" draggable="false" ${i?'decoding="async"':'fetchpriority="high"'}><span class="paper-card-caption"><strong>${name}</strong><small>${meaning}</small></span></a>`).join(''):page.prints.map(({art,alt,name},i)=>`<a class="season-print" data-print="${i}" data-place="${['front','right','left'][i]}" data-name="${e(name)}" href="${draftLink(page,0,i)}" aria-label="Use ${e(name)} in the editor"><img src="/art/${art}.webp" alt="${e(alt)}" width="537" height="716" draggable="false" ${i?'decoding="async"':'fetchpriority="high"'}></a>`).join('')}
+    ${paper?paperPrints.map(({id,slug,name,meaning,mark},i)=>`<a class="season-print paper-card" data-paper-print="${i}" data-print="${i}" data-place="${['front','right','left'][i]}" data-name="${name}" href="${paperLink(id)}" aria-label="Fold and cut ${name}"><span class="paper-card-heading"><small>NEW YEAR</small><b>${mark}</b></span><img src="/spring-paper/seasonal/${slug}.webp" alt="${name} New Year paper-cut design" width="600" height="600" draggable="false" ${i?'decoding="async"':'fetchpriority="high"'}><span class="paper-card-caption"><strong>${name}</strong><small>${meaning}</small></span></a>`).join(''):page.prints.map(({art,alt,name},i)=>`<a class="season-print" data-print="${i}" data-place="${['front','right','left'][i]}" data-name="${e(name)}" href="${draftLink(page,0,i)}" aria-label="Use ${e(name)} in the editor"><img src="/art/${art}.webp" alt="${e(alt)}" width="537" height="716" draggable="false" ${i?'decoding="async"':'fetchpriority="high"'}></a>`).join('')}
    </div>
    <div class="season-switch" hidden>
     <button type="button" data-move="-1" aria-label="Previous cover">${icon('prev')}</button>
@@ -71,7 +68,7 @@ function hero(page){
    </div>
   </div>
   <div class="season-actions">
-   ${paper?'<a class="inner-primary" data-paper-start href="'+paperLink(0)+'"><svg class="season-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></svg>Fold a New Year card</a>':'<a class="inner-primary" data-start href="'+draftLink(page)+'">'+icon('pen')+e(page.cta)+'</a>'}
+   ${paper?'<a class="inner-primary" data-paper-start href="'+paperLink(paperPrints[0].id)+'"><svg class="season-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 12 12M8 16 20 4"/></svg>Fold a New Year card</a>':'<a class="inner-primary" data-start href="'+draftLink(page)+'">'+icon('pen')+e(page.cta)+'</a>'}
    <a class="season-jump" href="#occasion-wishes">${e(page.jump)}${icon('down')}</a>${page.key==='new-year'?'\n   <p class="midnight-assurance">Tap a card to fold &amp; cut <span aria-hidden="true">·</span> Free, no sign-up</p>':''}
   </div>
  </header>`;
@@ -152,16 +149,17 @@ function related(page){
 }
 function render(page,css,assets){
  const url=origin+page.path;
- const image=origin+(page.key==='new-year'?'/spring-paper/print/butterfly.webp':'/art/'+page.art+'.webp');
- const imageAlt=page.key==='new-year'?'Red butterfly paper-cut New Year greeting card':page.alt;
+ const image=origin+(page.key==='new-year'?'/spring-paper/seasonal/new-year-star.webp':'/art/'+page.art+'.webp');
+ const imageAlt=page.key==='new-year'?'Gold wishing star paper-cut New Year greeting card':page.alt;
  const body=`<article class="season-page" data-topic="${page.key}">
   ${hero(page)}${workedExamples(page)}${library(page)}${practical(page)}${related(page)}
+  ${page.key==='new-year'?'<dialog id="studio" aria-label="New Year paper studio"><div class="framebar"><button id="return">Back</button><span>New Year paper studio</span><button id="close" aria-label="Close">×</button></div><div id="workspace"></div></dialog>':''}
  </article>`;
  const graph=[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:origin+'/'},{'@type':'ListItem',position:2,name:page.crumb,item:url}]},
   {'@type':'WebPage',name:page.title,url,description:page.desc,primaryImageOfPage:{'@type':'ImageObject',url:image,caption:imageAlt}},
   {'@type':'FAQPage',mainEntity:page.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}];
  const fullTitle=page.title+page.titleTail;
- const head=`<meta property="og:description" content="${e(page.desc)}"><meta property="og:image:alt" content="${e(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(page.desc)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${e(imageAlt)}"><link rel="stylesheet" href="${assets.css}"><script defer src="${assets.js}"></script>${assets.extraCss?`<link rel="stylesheet" href="${assets.extraCss}">`:''}${assets.extraJs?`<script defer src="${assets.extraJs}"></script>`:''}`;
+ const head=`<meta property="og:description" content="${e(page.desc)}"><meta property="og:image:alt" content="${e(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(page.desc)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${e(imageAlt)}"><link rel="stylesheet" href="${assets.css}"><script defer src="${assets.js}"></script>${assets.extraCss?`<link rel="stylesheet" href="${assets.extraCss}">`:''}${assets.extraJs?`<script defer src="${assets.extraJs}"></script>`:''}${page.key==='new-year'?'<link rel="stylesheet" href="/spring-paper/occasion-bridge.css"><script defer src="/spring-paper/paper.js"></script><script>if(/^#(?:gift=|start)/.test(location.hash))document.documentElement.classList.add("opening")</script>':''}`;
  return layout(page.path,page.title,page.desc,body,graph,css,{
   crumb:page.crumb,titleTag:fullTitle,singleAction:true,brand:assets.brand,nav:navigation(page),image
  }).replace('</head>',head+'</head>');

@@ -27,3 +27,32 @@
 }
 
 @media(max-width:820px){#models{scrollbar-width:none}#models::-webkit-scrollbar{display:none}}
+
+/* Keep the exact folding engine and desk layout, change the stationery mood. */
+body[data-occasion=easter]{--red:#426956;--ink:#395849;--gold:#98765a;--base:#fff9e9}
+body[data-occasion=easter] .scene{background:radial-gradient(ellipse at 51% 30%,#fffdf0,transparent 67%),linear-gradient(125deg,#b8cbb4,#f2edda 38%,#d8e3cb 78%,#aebfac)}
+body[data-occasion=easter] .scene .branch{content:url(../seasonal/easter-bloom.svg);opacity:.17;filter:none;width:clamp(160px,21vw,360px);transform:rotate(-12deg)}
+body[data-occasion=easter] .receive-decor img{content:url(../seasonal/easter-bloom.svg);filter:none;opacity:.55}
+body[data-occasion=easter] .stack>div{background:var(--grain),#d78d7c}
+body[data-occasion=easter] .stack>div:nth-child(2){background:var(--grain),#e7d2a7}
+body[data-occasion=easter] :is(.stack>div:nth-child(3),.backing,#cardMat:before){background:var(--grain),linear-gradient(130deg,#a5bba5,#779b86)}
+body[data-occasion=easter] :is(.frame,.frame:before,.backing:after){border-color:#8ba78a8c}
+body[data-occasion=easter] .letter{background:var(--grain),radial-gradient(ellipse at 30% 25%,#fffdf3,#fbf5e3 77%,#e1e8d4)}
+body:is([data-occasion=easter],[data-occasion=new-year]) .frame svg{display:none}
+body:is([data-occasion=easter],[data-occasion=new-year]) .stamp{display:none}
+body:is([data-occasion=easter],[data-occasion=new-year]) #imprint{writing-mode:horizontal-tb;border-radius:50%;width:7.5cqw;aspect-ratio:1;display:grid;place-items:center;padding:0}
+body[data-occasion=easter] #imprint{color:#6a927e}
+body[data-occasion=easter] :is(.modes button.active,.primary){color:#fff9e9;background:linear-gradient(125deg,#628b72,#3c6653);box-shadow:0 3px 0 #284b3e,0 8px 18px #304b3430,inset 0 1px 1px #cbe2c7a6}
+body[data-occasion=easter] #receive::backdrop{background:var(--grain),radial-gradient(ellipse at 50% 33%,#fffdf1,#e4ebd6 50%,#b1c6b5 110%)}
+body[data-occasion=easter] #envelope{background:var(--grain),#637f6a}
+body[data-occasion=easter] .envface{background:var(--grain),linear-gradient(90deg,#8ba991,#587e65)}
+body[data-occasion=easter] #envelope:after{background:var(--grain),linear-gradient(12deg,#6f987f,#93b49a)}
+body[data-occasion=easter] .flap{background:var(--grain),linear-gradient(#83a68a,#b0c5a3)}
+body[data-occasion=easter] .wax{background:linear-gradient(135deg,#ffead4,#dea58a);border-color:#c8927b}
+body:is([data-occasion=easter],[data-occasion=new-year]) .wax img{visibility:hidden}
+body:is([data-occasion=easter],[data-occasion=new-year]) .wax:after{content:"★";position:absolute;font:700 clamp(24px,5vw,42px) Georgia;color:#8f4f27}
+body[data-occasion=easter] .wax:after{content:"✿";color:#8c5f5a}
+body[data-occasion=easter] #envname{color:#fffbee}
+body[data-occasion=easter] #models .tile,body[data-occasion=new-year] #models .tile{white-space:normal;text-align:center;line-height:1.12}
+body[data-occasion=new-year] .scene .branch{content:url(../seasonal/new-year-firework.svg);opacity:.13;filter:none;width:clamp(170px,22vw,360px)}
+body[data-occasion=new-year] .receive-decor img{content:url(../seasonal/new-year-firework.svg);opacity:.16;filter:none}

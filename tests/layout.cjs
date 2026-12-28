@@ -137,7 +137,7 @@ for(const page of [html,offline]){
   const navigation=header.match(/<nav class="ax-topnav"[^>]*>([\s\S]*?)<\/nav>/);
   a(navigation);
   a.deepEqual([...navigation[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
-   '/animated-new-year-cards/','/christmas-thank-you-cards/','/animated-christmas-cards-for-whatsapp/','#card-ideas'
+   '/animated-new-year-cards/','/christmas-thank-you-cards/','/animated-christmas-cards-for-whatsapp/','#card-ideas','/easter-cards/'
   ]);
   a(navigation[1].includes('New Year')&&navigation[1].includes('Thank You'));
  }else a(!header.includes('ax-topnav'));

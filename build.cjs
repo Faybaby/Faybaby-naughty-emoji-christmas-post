@@ -300,7 +300,7 @@ site=site.replace(heroPrefs,'<nav class="ax-topnav" aria-label="Card collections
  '<a class="ax-topnav-season" href="/animated-new-year-cards/">New Year</a>'+
  '<a href="/christmas-thank-you-cards/">Thank You</a>'+
  '<a href="/animated-christmas-cards-for-whatsapp/">WhatsApp</a>'+
- '<a href="#card-ideas">Card ideas</a></nav>'+heroPrefs);
+ '<a href="#card-ideas">Card ideas</a><a href="/easter-cards/">Easter</a></nav>'+heroPrefs);
 site=site.replace(/<meta name="gift" content="">/,'').replace("const includedCard=gift.content;gift.content='';","const includedCard=gift?.content||'';if(gift)gift.content='';");
 site=site.replace('<img id="miniCover" hidden alt="Cover preview"','<img id="miniCover" hidden alt="Your selected Christmas card cover"');
 const translatedClues=Object.fromEntries(read('quiz-translations.txt').trim().split(/\r?\n/).map(line=>{
@@ -619,6 +619,8 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
 const snowfall=require('./src/snowfall.cjs');
 const spring=require('./src/spring.cjs');
 const paperPages=spring.build(output,themedPage);
+const easter=require('./src/easter.cjs');
+const easterPage=easter.build(output,themedPage,postBrand,read('paper-home.css'));
 const indexed=[
  {path:'/',lastmod:'2026-12-28',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,115,119]},
  {path:'/emoji-connect/',images:[131,127]},
@@ -627,7 +629,8 @@ const indexed=[
  {path:whatsApp.path,images:[whatsApp.art],lastmod:whatsApp.updated},
  {path:lunar.path,images:['/lunar-post.jpg'],lastmod:'2026-12-28'},
  ...paperPages,
- ...occasionPages.pages.map(p=>({path:p.path,images:p.key==='new-year'?['/spring-paper/print/butterfly.webp','/spring-paper/print/peony.webp','/spring-paper/print/fu.webp',...p.prints.map(print=>print.art)]:p.prints.map(print=>print.art),lastmod:p.key==='new-year'?'2026-12-28':occasionPages.lastmod})),
+ easterPage,
+ ...occasionPages.pages.map(p=>({path:p.path,images:p.key==='new-year'?['/spring-paper/seasonal/new-year-star.webp','/spring-paper/seasonal/new-year-firework.webp','/spring-paper/seasonal/new-year-clock.webp',...p.prints.map(print=>print.art)]:p.prints.map(print=>print.art),lastmod:p.key==='new-year'?'2026-12-28':occasionPages.lastmod})),
  ...watchPilot.videos.map(watch=>({path:watch.path,watch})),
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
@@ -720,7 +723,7 @@ const forestTags='<link rel="stylesheet" href="'+writeHash('winter-forest','css'
 function addForest(dir){
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   const file=path.join(dir,entry.name);
-  if(entry.isDirectory()&&['animated-new-year-cards','lunar-new-year-cards','spring-paper','chinese-new-year-cards','chinese-new-year-crafts','chinese-paper-cutting'].includes(entry.name))continue;
+  if(entry.isDirectory()&&['animated-new-year-cards','lunar-new-year-cards','spring-paper','chinese-new-year-cards','chinese-new-year-crafts','chinese-paper-cutting','easter-cards'].includes(entry.name))continue;
   if(entry.isDirectory())addForest(file);
   else if(entry.name.endsWith('.html')){
    const html=fs.readFileSync(file,'utf8');
@@ -751,7 +754,7 @@ fs.writeFileSync(output+christmasPath.slice(1)+'index.html',christmasHome);
 const paperPath='/chinese-new-year-cards/';
 const paperUrl=seo.origin+paperPath;
 const paperHome=fs.readFileSync(output+paperPath.slice(1)+'index.html','utf8');
-const homeNav='<nav class="season-nav" aria-label="Card collections"><a href="/animated-new-year-cards/"><span data-cn="元旦">New Year</span></a><a href="/christmas-cards/"><span data-cn="圣诞">Christmas</span></a><a href="/" aria-current="page"><span data-cn="春节">Spring Festival</span></a><a href="/emoji-connect/"><span data-cn="全球连线">Emoji Post</span></a></nav>';
+const homeNav='<nav class="season-nav" aria-label="Card collections"><a href="/animated-new-year-cards/"><span data-cn="元旦">New Year</span></a><a href="/christmas-cards/"><span data-cn="圣诞">Christmas</span></a><a href="/" aria-current="page"><span data-cn="春节">Spring Festival</span></a><a href="/easter-cards/"><span data-cn="复活节">Easter</span></a><a href="/emoji-connect/"><span data-cn="全球连线">Emoji Post</span></a></nav>';
 const paperTools='<nav class="home-paper-tools" aria-label="Paper Bloom tools"><a href="/chinese-new-year-cards/"><span data-cn="剪纸贺卡">Paper cards</span></a><a href="/chinese-new-year-crafts/"><span data-cn="手工">Crafts</span></a><a href="/chinese-paper-cutting/"><span data-cn="在线剪纸">Cut online</span></a><a href="/chinese-paper-cutting/templates/"><span data-cn="打印模板">Templates</span></a></nav>';
 const homeBrand='<a class="brand" href="/">'+postBrand+'<span>Animated Xmas Cards</span></a>';
 const routeCompat=read('season-home-route.js');
@@ -775,6 +778,8 @@ let freshHome=paperHome
  })
  .replace('</head>','<style>'+read('paper-home.css')+'</style><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA"></head>');
 assert(freshHome.includes('href="/christmas-cards/"')&&freshHome.includes('href="/chinese-new-year-cards/"')&&freshHome.includes('id="studio"')&&freshHome.includes('class="season-home-header"'));
+freshHome=freshHome.replace(/<link rel="icon" href="\/favicon\.(?:svg|ico)"[^>]*>/g,'');
+assert.equal((freshHome.match(/<link rel="icon"[^>]*>/g)||[]).length,1);
 fs.writeFileSync(output+'index.html',freshHome);
 let seasonalMap=fs.readFileSync(output+'sitemap.xml','utf8');
 const rootEntry=seasonalMap.match(/<url><loc>https:\/\/animatedxmascards\.com\/<\/loc>[\s\S]*?<\/url>/)?.[0];
@@ -782,6 +787,7 @@ assert(rootEntry);
 const christmasEntry=rootEntry.replace('<loc>'+homepage+'</loc>','<loc>'+christmasUrl+'</loc>');
 const januaryEntry='<url><loc>'+homepage+'</loc><lastmod>2026-12-28</lastmod>'+['wings','goat','peony'].map(n=>'<image:image><image:loc>'+homepage+'spring-paper/print/'+n+'.webp</image:loc></image:image>').join('')+'</url>';
 fs.writeFileSync(output+'sitemap.xml',seasonalMap.replace(rootEntry,januaryEntry+'\n'+christmasEntry));
+fs.appendFileSync(output+'llms.txt','\n- [Free Easter cards]('+homepage+'easter-cards/)\n');
 fs.appendFileSync(output+'llms.txt','\n## Christmas collection\n- [Free animated Christmas card maker]('+christmasUrl+')\n');
 
 

@@ -2,7 +2,7 @@
   const W=1200, H=1500;
   const serif="Georgia, 'Times New Roman', 'Songti SC', 'Noto Serif CJK SC', STSong, SimSun, serif";
   const red='#a92c20', gold='#af7732', pale='#d6ab6b', ink='#67291d';
-  let paper;
+  const papers=new Map();
   function dot(g,x,y,r,color) {
     g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
   }
@@ -92,7 +92,13 @@
     draw(g,'M20 0 L'+width+' 0',gold,1.8);
     dot(g,width+7,0,2.45,gold);g.restore();
   }
-  function salutation(g,en) {
+  function salutation(g,en,info) {
+    const season=paperSeasons[paperThemeFor(info)];
+    if(season!==paperSeasons.spring){
+      const color=season===paperSeasons.easter?'#385b4d':red;
+      center(g,season.year,107,36,310,color,'bold');
+      center(g,season.greeting[+en],190,72,850,color,'bold');return;
+    }
     for(const s of [-1,1]) flourish(g,600+s*83,106,100,s);
     center(g,'2 0 2 7',107,36,148,'#996523','bold');
     if(en) center(g,'Happy New Year',190,72,595,red,'bold');
@@ -134,21 +140,32 @@
   function tidy(value,n){
     return String(value||'').slice(0,n).replace(/[\ud800-\udbff]$/,'').replace(/\s+/g,' ').trim();
   }
-  window.paintStationery=function(canvas){
+  window.paintStationery=function(canvas,info={}){
     canvas.width=W;canvas.height=H;
-    const g=canvas.getContext('2d');
-    if(!paper){
-      paperBase(g);
-      paper=g.getImageData(0,0,W,H);
-    }else g.putImageData(paper,0,0);
+    const g=canvas.getContext('2d'),theme=paperThemeFor(info);
+    if(!papers.has(theme)){
+      if(theme==='spring')paperBase(g);
+      else{
+        const easter=theme==='easter',gradient=g.createLinearGradient(0,0,W,H);
+        gradient.addColorStop(0,easter?'#fffcf3':'#fffaf0');gradient.addColorStop(1,easter?'#e6eddb':'#f5dfb7');
+        g.fillStyle=gradient;g.fillRect(0,0,W,H);
+        g.strokeStyle=easter?'#769582':'#ae8645';g.lineWidth=3;g.strokeRect(35,35,W-70,H-70);
+        g.lineWidth=1.5;g.strokeRect(51,51,W-102,H-102);
+        for(const [x,y] of [[92,92],[W-92,92],[92,H-92],[W-92,H-92]]){
+          if(easter){blossom(g,x,y,23,'#d98971',.3);blossom(g,x+24*(x<W/2?1:-1),y+31*(y<H/2?1:-1),12,'#8266a2',.4)}
+          else{g.save();g.translate(x,y);draw(g,'M0 -28 L7 -7 L28 0 L7 7 L0 28 L-7 7 L-28 0 L-7 -7Z',gold);g.restore()}
+        }
+      }
+      papers.set(theme,g.getImageData(0,0,W,H));
+    }else g.putImageData(papers.get(theme),0,0);
     return canvas;
   };
   window.paintPostcard=function(canvas,art,info={}){
     const en=!!info.en,to=tidy(info.to,16),from=tidy(info.from,16),msg=tidy(info.msg,64);
-    window.paintStationery(canvas);
+    window.paintStationery(canvas,info);
     const g=canvas.getContext('2d');
     g.save();g.textAlign='center';g.textBaseline='middle';
-    salutation(g,en);
+    salutation(g,en,info);
     const body=msg?fit(g,msg):{lines:[],size:0};
     const height=body.lines.length*body.size*1.38;
     const space=height+(to?74:0)+(from?68:0);
@@ -175,7 +192,7 @@
       y+=leading;
     });
     if(from) center(g,en?'From '+from:from+'　敬贺',y+44,33,720,red);
-    if(info.seal===1)window.paperSeal?.(g,1070,1065);
+    if(info.seal===1){if(paperThemeFor(info)==='spring')window.paperSeal?.(g,1070,1065);else{g.strokeStyle=paperThemeFor(info)==='easter'?'#769582':'#b18242';g.lineWidth=5;g.beginPath();g.arc(1070,1065,42,0,Math.PI*2);g.stroke();g.fillStyle=g.strokeStyle;g.font='bold 36px '+serif;g.fillText(paperThemeFor(info)==='easter'?'✿':'★',1070,1067)}}
     g.restore();
     return canvas;
   };
