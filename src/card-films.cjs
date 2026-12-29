@@ -24,7 +24,6 @@ const films=[
   story:'Write six different wishes, save the links together, then send each friend their own card.'}
 ];
 const posterAlt={
- 'box-illustrated':'Six Little Cow Winter Ballet boxes opening to reveal their Christmas cards',
  'box-classic':'Christmas Cats cards emerging from their matching red cartons',
  'spring-illustrated':'Four Christmas cards fanned across a dark green background',
  'spring-classic':'Pink, gold, blue and red Christmas cards tumbling vertically',
@@ -49,13 +48,13 @@ function slide(film){
    <svg width="100" height="58" viewBox="0 0 100 58" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ornaments[id]}</svg>
    <p id="film-story-${id}">${story}</p>
    ${id==='box'?`<div class="ax-set-actions">
-    <a class="ax-set-guide" data-recording data-poster="/gameplay/box-sharing.webp" href="/gameplay/box-sharing.mp4" aria-labelledby="film-play film-box-sharing" aria-describedby="film-story-box">
-     ${play}<span data-film-name id="film-box-sharing">How to share</span><span class="ax-set-duration">24 s</span>
+    <a class="ax-set-guide" href="/guides/sharing-help/" aria-labelledby="film-box-sharing" aria-describedby="film-story-box">
+     ${play}<span data-film-name id="film-box-sharing">How to share</span>
     </a>
     <a class="ax-try-box" href="/?hero=box#card-maker">Try a box set</a>
    </div>`:''}
   </div>
-  ${recording(film,'illustrated',id==='box'?'Winter Ballet':'Illustrated cover',1280,800)}
+  ${id==='box'?'':recording(film,'illustrated','Illustrated cover',1280,800)}
   ${recording(film,'classic',id==='box'?'Christmas Cats':'Classic cover',720,1440)}
  </article>`;
 }

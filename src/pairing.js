@@ -82,7 +82,7 @@ function noteForScene(id,key,previous){
 function pairArtwork(id,preferred=state.coverIndex,preserveLegacy=false){
  if(!preserveLegacy&&!isSelectableDeck(id)){
   const prior=pairedIllustration(preferred);
-  id=Number.isInteger(prior)&&isSelectableDeck(prior)?prior:34;
+  id=Number.isInteger(prior)&&isSelectableDeck(prior)?prior:8;
  }
  setCoverIndex(matchingCover(id,preferred));
  setDesign(id);

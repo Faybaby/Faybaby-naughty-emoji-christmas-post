@@ -92,14 +92,14 @@ for(const file of ['dist/christmas-cards/index.html','dist/card-source.txt']){
 
   }
   pairs.forEach(({id},i)=>{
-   if([26,27,36,37,38,39,40,41,42,43].includes(id)){
+   if([26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43].includes(id)){
     const note=api.noteForScene(id,'bestie');
     const legacy=api.decodePayload(api.encodePayload({deck:id,k:'bestie',coverIndex:i,m:note.message,e:note.emojis}));
     api.restorePair(legacy);assert.equal(legacy.deck,id);assert.equal(legacy.coverIndex,i);
     api.state.classic=false;api.newDelivery('bestie');
-    assert(![26,27,36,37,38,39,40,41,42,43].includes(api.design));
+    assert(![26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43].includes(api.design));
     const next=api.decodePayload(api.encodePayload({deck:api.design,k:'bestie',coverIndex:api.state.coverIndex,m:api.state.message,e:api.state.emojis}));
-    api.restorePair(next);assert(![26,27,36,37,38,39,40,41,42,43].includes(next.deck));return;
+    api.restorePair(next);assert(![26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43].includes(next.deck));return;
    }
    api.state.classic=false;api.state.coverIndex=i;
    api.newDelivery('bestie');

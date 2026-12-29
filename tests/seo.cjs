@@ -92,7 +92,7 @@ for(const path of publishedPaths){
 }
 a(!missing.includes('max-image-preview:large'));
 const homepageImages=[...sitemap.split('</url>').find(s=>s.includes('<loc>'+origin+'/christmas-cards/</loc>')).matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([,link])=>link);
-a.equal(new Set(homepageImages).size,9);
+a.equal(new Set(homepageImages).size,6);
 for(const link of homepageImages){
  const asset=new URL(link);
  a.equal(asset.origin,origin);

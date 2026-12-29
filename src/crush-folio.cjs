@@ -1,5 +1,5 @@
 const {renderWritingHelp}=require('./card-writing-help.cjs');
-const coverAlt='A blue Christmas card with a Mona Lisa-inspired portrait.';
+const coverAlt='A white rabbit with a red bow on a snowy Christmas card.';
 const mark=(name)=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(name==='letter'?'<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>':name==='arrow'?'<path d="M5 12h14m-6-6 6 6-6 6"/>':'<path d="M7 19 4 20l1-3 11-11 2 2L7 19ZM15 7l2 2"/>')+'</svg>';
 function renderCrush(page,faq,related,e,exampleLink){
  const open=n=>exampleLink('crush',n,true);

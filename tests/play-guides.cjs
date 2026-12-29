@@ -20,7 +20,7 @@ a(player.includes('preload="none"')&&player.includes('controls')&&player.include
 a.equal(featured.match(/<video\b/g).length,1,'share one on-demand player');
 const sets=featured.match(/<article class="ax-film-set"[\s\S]*?<\/article>/g);
 a.equal(sets.length,4);
-a(sets[3].includes('Try a box set')&&sets[3].includes('Winter Ballet')&&sets[3].includes('Christmas Cats'));
+a(sets[3].includes('Try a box set')&&!sets[3].includes('Winter Ballet')&&sets[3].includes('Christmas Cats'));
 const ids=[...featured.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 a.equal(new Set(ids).size,ids.length);
 for(const [,refs] of featured.matchAll(/aria-(?:labelledby|describedby|controls)="([^"]+)"/g)){
@@ -29,8 +29,8 @@ for(const [,refs] of featured.matchAll(/aria-(?:labelledby|describedby|controls)
 for(const [i,mode] of ['ring','spring','envelope','box'].entries()){
  const slide=sets[i];
  a(slide.includes('id="film-title-'+mode+'"'));
- a.equal(slide.match(/data-recording/g).length,mode==='box'?3:2);
- for(const edition of ['illustrated','classic']){
+ a.equal(slide.match(/data-recording/g).length,mode==='box'?1:2);
+ for(const edition of mode==='box'?['classic']:['illustrated','classic']){
   const path='/gameplay/'+mode+'-'+edition;
   a(slide.includes('href="'+path+'.mp4"')&&slide.includes('src="'+path+'.webp"'));
   const film=fs.readFileSync('dist'+path+'.mp4'),poster=fs.readFileSync('dist'+path+'.webp');
@@ -45,27 +45,8 @@ for(const [i,mode] of ['ring','spring','envelope','box'].entries()){
   a(slide.includes('>'+seconds.toFixed(1)+' s</span>'),path+' duration label');
  }
 }
-// This walkthrough is requested explicitly, separate from the two short autoplay previews.
-const boxGuide=sets[3].match(/<a class="ax-set-guide"[^>]*>[\s\S]*?<\/a>/)?.[0];
-a(boxGuide?.includes('data-recording')&&boxGuide.includes('How to share'));
-a(boxGuide.includes('href="/gameplay/box-sharing.mp4"')&&boxGuide.includes('data-poster="/gameplay/box-sharing.webp"'));
-a(!boxGuide.includes('ax-film--illustrated')&&!boxGuide.includes('ax-film--classic'));
-const walkthrough=fs.readFileSync('dist/gameplay/box-sharing.mp4');
-a(walkthrough.includes('avc1')&&walkthrough.includes('mp4a'));
-a(walkthrough.indexOf('moov')>0&&walkthrough.indexOf('moov')<walkthrough.indexOf('mdat'));
-const header=walkthrough.indexOf('mvhd');
-a(header>0&&walkthrough[header+4]===0);
-const duration=walkthrough.readUInt32BE(header+20)/walkthrough.readUInt32BE(header+16);
-a.equal(duration,24);
-a(boxGuide.includes('>'+duration+' s</span>'));
-a.equal(fs.readFileSync('dist/gameplay/box-sharing.webp').toString('ascii',8,12),'WEBP');
-for(const lang of ['en','zh-CN','ja','es']){
- const captions=fs.readFileSync('dist/gameplay/box-sharing.'+lang+'.vtt','utf8');
- a(captions.startsWith('WEBVTT'));
- const cues=[...captions.matchAll(/00:00:([\d.]+) --> 00:00:([\d.]+)/g)];
- a(cues.length>=6);
- a(cues.every(([,from,to],i)=>+from >= (i?+cues[i-1][2]:0) && +from < +to && +to <= duration));
-}
+// The retired character-specific walkthrough remains archived; link to live help instead.
+a(sets[3].includes('href="/guides/sharing-help/"')&&!sets[3].includes('/gameplay/box-sharing.mp4'));
 const previewKeys=['box','emoji','voice','sharing'];
 a.deepEqual(Array.from(cards.matchAll(/data-demo-motion="([^"]+)"/g),m=>m[1]),previewKeys);
 a(!/<video\b|data-demo-src=|\.mp4\b/.test(cards),'The four Playbook thumbnails use inline art and CSS');
@@ -211,7 +192,7 @@ const covers=require('../src/covers.json');
 const paired=vm.runInNewContext('('+fs.readFileSync('src/pairing.js','utf8').match(/const presetArt=(\{[^}]+\})/)[1]+')');
 for(const [role,scene] of Object.entries(paired)){
  const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+role+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
- const img=({crush:115,sibling:108,lover:131,mom:111})[role]??covers.find(x=>x.id===scene).image;
+ const img=require('../src/home-guide.cjs').rackAlternateCovers[role]??covers.find(x=>x.id===scene).image;
  a(card.includes('class="ax-rack-img" src="/art/'+img+'.webp"'));
  a(card.includes('data-select-recipient="'+role+'"'));
  a(card.includes('class="ax-idea-link"'));
@@ -228,7 +209,8 @@ const extraRack=Object.fromEntries([['santa',138],['self',61]].map(([key,img])=>
 }));
 const greenRabbit=covers.findIndex(x=>x.image===131);
 a(greenRabbit>=0);
-a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex],lover:[covers[greenRabbit].id,greenRabbit],mom:[covers.find(x=>x.image===111).id,covers.findIndex(x=>x.image===111)],...extraRack})+';'));
+const rackExpected=Object.fromEntries(Object.entries(require('../src/home-guide.cjs').rackAlternateCovers).map(([key,img])=>{const index=covers.findIndex(p=>p.image===img);return [key,[covers[index].id,index]]}));
+a(appFiles.includes('const rackSamples='+JSON.stringify(rackExpected)+';'));
 a(/ax-rack-lover[^>]*>[\s\S]*?src="\/art\/131.webp"/.test(home));
 const order=[...home.matchAll(/data-select-recipient="([^"]+)"/g)].map(m=>m[1]);
 a.deepEqual(order,['santa','self','lover','bestie','crush','coworker','mom','dad','sibling','family']);
@@ -270,7 +252,7 @@ for(const key of ['santa','self']){
 a(covers.some(x=>x.image===108&&x.id===28));
 
 const crushPage=htmlFor('/christmas-card-for-crush/');
-a(crushPage.includes('class="crush-letter"')&&crushPage.includes('/art/108.webp'));
+a(crushPage.includes('class="crush-letter"')&&crushPage.includes('/art/131.webp'));
 a(crushPage.includes('edition=pearl#card-maker'));
 a(home.includes('id="delivery-live" type="radio" name="delivery-format" checked'));
 a(home.includes('id="delivery-png" type="radio" name="delivery-format"'));

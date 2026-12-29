@@ -4,7 +4,7 @@ import {allCards,cards,viewerCards,selectableCards} from '../public/emoji-connec
 import {postCardModel,printedCard} from '../public/emoji-connect/printed-card.mjs';
 const coverIds=JSON.parse(fs.readFileSync('./src/covers.json','utf8')).map(x=>x.image);
 assert.deepEqual(viewerCards,coverIds);
-assert.equal(viewerCards.length,70);assert.deepEqual(selectableCards,coverIds.filter(id=>![67,68,69,116,117,118,119,120,121,122,123].includes(id)));assert.equal(allCards.length,150);
+assert.equal(viewerCards.length,70);assert.deepEqual(selectableCards,coverIds.filter(id=>![66,67,68,69,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123].includes(id)));assert.equal(allCards.length,150);
 assert(cards.every(x=>viewerCards.includes(x)));
 const assetDir='dist/art/';
 for(const id of allCards){
