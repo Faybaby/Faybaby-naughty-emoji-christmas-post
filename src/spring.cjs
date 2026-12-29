@@ -31,7 +31,7 @@ const k=['Online paper cutting','Family workshop','Paper cutting game','Print at
 const kzh=['一纸生花 · 春节贺卡','亲子手工','剪纸游戏','在家打印'];
 const def=[0,3,0,10];
 const goat=slugs.indexOf('goat');
-const modified=(id,home=false)=>!home&&(id===0||id===2)?'2026-12-29':'2026-12-28';
+const modified=id=>(id===0||id===2)?'2026-12-29':'2026-12-28';
 const title=(en,zh)=>'<h2>'+t(en,zh)+'</h2>';
 const faqPairs=[
  [['When is Chinese New Year in 2027?','2027 年春节是哪天？'],['Chinese New Year starts on Saturday, February 6, 2027. January 1 is a separate New Year celebration.','2027 年春节是 2 月 6 日，星期六。元旦是 1 月 1 日。']],
@@ -88,17 +88,21 @@ function hero(i,featured){
  return '<section id="start" class="hero"><div class="intro"><div class="eyebrow"><i></i>'+t(k[i],kzh[i])+'</div><h1>'+t(heads[i],zh[i])+'</h1><p>'+lead+'</p><div class="actions">'+(i===3?more:'')+action(i===3?'Try online':'Start Cutting',i===3?'在线试剪':'开始剪纸','data-play="'+def[i]+'"',i===3?'cream':'red')+(i===3?'':more)+'</div><small>'+t(i===3?'A4 and US Letter · No login required':'Free to use · No account required',i===3?'A4 与美式信纸 · 无需登录':'免费使用 · 无需注册')+'</small></div>'+
  '<div class="stage">'+img(S+'plum.svg','',400,360,true)+'<button class="desk" data-play="'+def[i]+'" '+(i===0||i===2?'data-first':'')+'><span class="paper">'+(i===3?img(P+'goat.webp','Year of the Goat paper cut on a printed sheet',600,600,true):i===1?img(P+'lantern.webp','Red lantern paper craft',600,600,true):'<span class="redsheet"><svg viewBox="0 0 300 300" aria-hidden="true"><path d="M150 0v300" stroke-dasharray="5 6"/><path d="M48 156Q149 63 251 156l-19-2M251 156l-4-20"/><circle cx="48" cy="156" r="5" fill="#ffeab2"/><circle cx="48" cy="156" r="14" class="pulse"/></svg></span>')+'<span class="tip">'+(i===3||i===1?t('Try this pattern','试剪这个花样'):t('Tap the paper to fold','轻点纸面，对折红纸'))+'</span></span>'+img(S+'shears.svg','',300,160,true)+'</button></div></section>'
 }
-function article(id,home=false){
- const featured=id===0&&!home;
+// The workshop and the seasonal home share controls, never article content.
+const prefs='<div class="prefs">'+require('./site-theme.cjs').button+'<button id="lang">简体中文</button></div>';
+const boot='<script>try{if(localStorage.getItem("animated-xmas-theme")==="night")delete document.documentElement.dataset.xmasTheme}catch{}if(/^#(gift=|demo-|start)/.test(location.hash))document.documentElement.classList.add("opening")</script><script defer src="'+publicRoot+'paper.js"></script>';
+const studio='<dialog id="studio" aria-label="Paper Bloom"><div class="framebar"><button id="return">'+t('← Back','← 返回')+'</button><span>'+t('Paper Bloom','一纸生花')+'</span><button id="close" aria-label="Close">×</button></div><div id="workspace"></div></dialog>';
+function article(id){
+ const featured=id===0;
  const description=featured?'Make a free Chinese New Year paper-cut card. Find the 2027 Chinese zodiac animal, print a goat pattern and send a wish in English or Chinese.':descriptions[id];
- const questions=featured?[faqPairs[0],...zodiac.questions,...faqPairs.slice(2)]:faqPairs.filter((_,n)=>id===0||[1,3,6].includes(n)||n===(id===2?4:5));
+ const questions=featured?[faqPairs[0],...zodiac.questions,...faqPairs.slice(2)]:faqPairs.filter((_,n)=>[1,3,6].includes(n)||n===(id===2?4:5));
  const nav=routes.map((u,j)=>'<a href="'+u+'" '+(id===j?'aria-current="page"':'')+'>'+t(sections[j],labels[j])+'</a>').join('');
  const url=root+routes[id],pic=root+P+slugs[featured?goat:def[id]]+'.webp';
- const graph=[{'@type':'BreadcrumbList','@id':url+'#breadcrumbs',itemListElement:[['Home','/'],...(id===3?[[heads[2],routes[2]]]:[]),[heads[id],routes[id]]].map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:root+path}))},{'@type':'WebPage','@id':url+'#page',url,name:titles[id],description,inLanguage:'en-US',breadcrumb:{'@id':url+'#breadcrumbs'},image:pic,dateModified:modified(id,home)}];
+ const graph=[{'@type':'BreadcrumbList','@id':url+'#breadcrumbs',itemListElement:[['Home','/'],...(id===3?[[heads[2],routes[2]]]:[]),[heads[id],routes[id]]].map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:root+path}))},{'@type':'WebPage','@id':url+'#page',url,name:titles[id],description,inLanguage:'en-US',breadcrumb:{'@id':url+'#breadcrumbs'},image:pic,dateModified:modified(id)}];
  if(id===2||id===0)graph.push({'@type':'WebApplication',name:'Paper Bloom',url,applicationCategory:'DesignApplication',operatingSystem:'Web browser',isAccessibleForFree:true,inLanguage:['en-US','zh-Hans'],offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},featureList:['Interactive paper folding','Guided and free cutting','PNG export','Interactive greeting card links']});
  if(id===3)graph.push({'@type':'ItemList',name:heads[id],numberOfItems:14,itemListElement:names.map((name,j)=>({'@type':'ListItem',position:j+1,name,url:root+P+slugs[j]+'-letter.pdf'}))});
- return '<!doctype html><html lang="en-US" data-xmas-theme="day"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>'+e(titles[id])+'</title><meta name="description" content="'+e(description)+'"><link rel="canonical" href="'+url+'"><meta property="og:title" content="'+e(titles[id])+'"><meta property="og:url" content="'+url+'"><meta property="og:type" content="website"><meta property="og:description" content="'+e(description)+'"><meta property="og:image" content="'+pic+'"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#faf2df"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+publicRoot+'paper.css">'+(featured?'<link rel="stylesheet" href="/spring-paper/zodiac.css">':'')+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph})+'</script><script>try{if(localStorage.getItem("animated-xmas-theme")==="night")delete document.documentElement.dataset.xmasTheme}catch{}if(/^#(gift=|demo-|start)/.test(location.hash))document.documentElement.classList.add("opening")</script><script defer src="'+publicRoot+'paper.js"></script></head><body data-page="'+id+'">'+
- '<header><div class="shell"><a class="brand" href="'+routes[0]+'">'+img(S+'mark.svg','',36,36,true)+'Paper Bloom<small lang="zh-CN">剪<br>纸</small></a><nav>'+nav+'</nav><div class="prefs">'+require('./site-theme.cjs').button+'<button id="lang">简体中文</button></div></div></header>'+
+ return '<!doctype html><html lang="en-US" data-xmas-theme="day"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>'+e(titles[id])+'</title><meta name="description" content="'+e(description)+'"><link rel="canonical" href="'+url+'"><meta property="og:title" content="'+e(titles[id])+'"><meta property="og:url" content="'+url+'"><meta property="og:type" content="website"><meta property="og:description" content="'+e(description)+'"><meta property="og:image" content="'+pic+'"><meta name="twitter:card" content="summary"><meta name="theme-color" content="#faf2df"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+publicRoot+'paper.css">'+(featured?'<link rel="stylesheet" href="/spring-paper/zodiac.css">':'')+'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph})+'</script>'+boot+'</head><body data-page="'+id+'">'+
+ '<header><div class="shell"><a class="brand" href="'+routes[0]+'">'+img(S+'mark.svg','',36,36,true)+'Paper Bloom<small lang="zh-CN">剪<br>纸</small></a><nav>'+nav+'</nav>'+prefs+'</div></header>'+
  '<main><div class="shell">'+hero(id,featured)+'</div><div class="below"><div class="shell">'+
  (featured?zodiac.render({t,e,downloads,pattern:goat}):'')+[cards,crafts,tool,kits][id]()+
  '<section class="narrow essay"><p class="eyebrow">剪纸 · Jiǎnzhǐ</p>'+title('Why cut paper for the New Year?','过年为什么剪纸？')+'<p>'+t('In Chinese paper cutting, a single folded sheet can become a repeating shape. A window decoration is called a chuānghuā, literally a “window flower.” Designs differ from region to region and from one occasion to the next. These patterns are original interpretations for our studio.','中国剪纸可以将一张折好的纸变成对称纹样。贴在窗上的剪纸常叫窗花。不同地区和节庆的花样各有特色，这里的纸样都是工坊原创设计。')+'</p>'+
@@ -108,11 +112,10 @@ function article(id,home=false){
  '<section class="narrow faq">'+title('Questions before you start','动手前的小问题')+questions.map(([a,b])=>'<details><summary>'+tr(a)+'</summary><p>'+tr(b)+'</p></details>').join('')+'</section>'+
  '<section class="related">'+title('Keep making','继续创作')+'<div>'+routes.map((route,i)=>i===id?'':link(route,heads[i],zh[i])).join('')+'</div>'+action('Back to the studio','回到创作','data-play="'+def[id]+'"','red')+'</section></div></div></main>'+
  '<footer class="shell"><div>'+link('/','Animated Xmas Cards','圣诞贺卡')+' · '+link('/animated-new-year-cards/','New Year cards','元旦贺卡')+' · '+link('/easter-cards/','Easter cards','复活节贺卡')+' · '+link('/lunar-new-year-cards/','Ready-made Lunar New Year cards','生肖贺卡')+'</div><div>'+link('/about/','About','关于我们')+' · '+link('/contact/','Contact','联系')+' · '+link('/privacy/','Privacy','隐私')+' · '+link('/terms/','Terms','条款')+'</div></footer>'+
- '<dialog id="studio" aria-label="Paper Bloom"><div class="framebar"><button id="return">'+t('← Back','← 返回')+'</button><span>'+t('Paper Bloom','一纸生花')+'</span><button id="close" aria-label="Close">×</button></div><div id="workspace"></div></dialog></body></html>'
+ studio+'</body></html>'
 }
 function build(output,themedPage){
  for(let i=0;i<routes.length;i++){const dir=output+routes[i].slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',themedPage(article(i)))}
  return routes.map((path,i)=>({path,images:(i===0?[goat,def[i]]:[def[i]]).map(j=>P+slugs[j]+'.webp'),lastmod:modified(i)}))
 }
-// The homepage shares the general paper collection, without the zodiac guide.
-module.exports={routes,build,titles,heads,descriptions,home:()=>article(0,true)};
+module.exports={routes,build,titles,heads,descriptions,ui:{t,link,img,prefs,boot,studio}};

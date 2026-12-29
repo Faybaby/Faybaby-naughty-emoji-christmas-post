@@ -93,8 +93,7 @@ assert.equal(launch('#start=99'),undefined);
 assert.equal(launch('#demo-wings'),'/spring-paper/studio/#p=9&sample=1&lang=en');
 console.log('PASS direct New Year card entries select the pattern and start folding; older demo stays intact.');
 
-// The seasonal homepage uses the same renderer, but the zodiac guide belongs
-// to the public paper-card page alone. Keep every wish in the initial HTML.
+// The zodiac guide belongs to the paper-card page alone. Keep every wish in the initial HTML.
 const zodiacPage=read(routes[0]+'/index.html');
 const guide=zodiacPage.match(/<section id="zodiac"[^>]*>([\s\S]*?)<\/section>/)[1];
 assert(!read('index.html').includes('id="zodiac"'));

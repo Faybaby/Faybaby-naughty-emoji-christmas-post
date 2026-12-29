@@ -10,8 +10,30 @@
   "pages": [
     {
       "path": "/",
-      "topic": "seasonal greeting card homepage",
+      "topic": "Free animated greeting cards for every celebration",
       "mappings": [
+        {
+          "query": "free animated greeting cards",
+          "intent": "find free animated cards across holidays",
+          "source": "prior_research",
+          "component": "homepage headline",
+          "within": {
+            "start": "<h1>",
+            "end": "</h1>",
+            "answer": "Free Animated Greeting Cards"
+          }
+        },
+        {
+          "query": "seasonal ecards",
+          "intent": "choose an occasion before making a card",
+          "source": "prior_research",
+          "component": "holiday collections",
+          "within": {
+            "start": "<section class=\"season-choices\">",
+            "end": "</section>",
+            "answer": "Choose a celebration"
+          }
+        },
         {
           "query": "animated greeting cards",
           "intent": "choose a seasonal greeting card",

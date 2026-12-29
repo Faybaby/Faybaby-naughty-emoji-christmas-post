@@ -19,4 +19,45 @@ a.equal(route('','#card-ideas'),'/christmas-cards/#card-ideas');
 a.equal(route('','#stranger-write=1'),'/christmas-cards/#stranger-write=1');
 a.equal(route('','#x=2&stranger-write=1'),'/christmas-cards/#x=2&stranger-write=1');
 a.equal(route('','#stranger-write=0'),null);
-console.log('PASS Paper Bloom full homepage, Christmas collection, legacy recipient and editor routes.');
+for(const hash of ['#collection','#open','#wishes','#steps']){
+ a.equal(route('?utm_source=paper',hash),'/chinese-new-year-cards/?utm_source=paper'+hash);
+ a.equal(route('?preset=mom',hash),'/christmas-cards/?preset=mom'+hash);
+}
+for(const hash of ['#gift=sample','#start','#start=0','#demo-butterfly-zh'])a.equal(route('',hash),null);
+
+// The homepage must not become a second copy of the Spring Festival article.
+const paper=fs.readFileSync('dist/chinese-new-year-cards/index.html','utf8');
+const base='https://animatedxmascards.com/';
+const text=s=>s.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+const paragraphs=html=>new Set([...html.match(/<main>([\s\S]*?)<\/main>/)[1]
+ .matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map(m=>text(m[1])).filter(Boolean));
+for(const [html,url,h1] of [[home,base,'Free Animated Greeting Cards for Every Celebration'],[paper,base+'chinese-new-year-cards/','Free Chinese New Year Cards']]){
+ a.deepEqual([...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map(m=>text(m[1])),[h1]);
+ a.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[url]);
+ a(html.includes('property="og:url" content="'+url+'"'));
+ a(html.includes('name="robots" content="index, follow'));
+}
+for(const attr of ['name="description"','property="og:title"','property="og:description"']){
+ const content=html=>html.match(new RegExp('<meta '+attr+' content="([^"]+)"'))[1];
+ a.notEqual(content(home),content(paper),attr);
+}
+const intro=paragraphs(home),article=paragraphs(paper);
+a(intro.size>0&&article.size>0);
+a.deepEqual([...intro].filter(p=>article.has(p)),[],'Keep workshop copy on the specialist page');
+const graph=JSON.parse(home.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+const hub=graph.find(item=>item['@type']==='CollectionPage');
+a.equal(hub.url,base);
+a.equal(hub.isPartOf['@id'],graph.find(item=>item['@type']==='WebSite')['@id']);
+const body=home.match(/<main>([\s\S]*?)<\/main>/)[1];
+for(const {url} of hub.mainEntity.itemListElement)a(body.includes('href="'+new URL(url).pathname+'"'));
+for(const path of require('../src/spring.cjs').routes)a(body.includes('href="'+path+'"'));
+for(const id of ['collection','open','wishes','steps']){
+ a(paper.includes('id="'+id+'"')&&!body.includes('id="'+id+'"'));
+}
+a(body.includes('data-play="0" data-first')&&body.includes('data-sample="0"'));
+const entry=fs.readFileSync('dist/sitemap.xml','utf8').split('<loc>'+base+'</loc>')[1].split('</url>')[0];
+for(const [,image] of entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)){
+ const src=new URL(image).pathname;
+ a(body.includes('src="'+src+'"')&&fs.existsSync('dist'+src),image);
+}
+console.log('PASS distinct seasonal homepage and paper-card page, discovery links, legacy recipients and editor routes.');
