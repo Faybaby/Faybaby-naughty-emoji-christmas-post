@@ -700,6 +700,17 @@
       "topic": "Free Chinese New Year Cards",
       "mappings": [
         {
+          "query": "2027 Chinese Zodiac",
+          "intent": "Identify the lunar year's animal and dates, then make a paper-cut greeting",
+          "source": "prior_research",
+          "component": "Year of the Goat guide and wishes",
+          "within": {
+            "start": "<section id=\"zodiac\"",
+            "end": "</section>",
+            "answer": "Year of the Fire Goat"
+          }
+        },
+        {
           "query": "chinese new year cards",
           "intent": "Create and send an unfolding greeting",
           "source": "proposed",

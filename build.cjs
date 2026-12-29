@@ -680,13 +680,15 @@ assert(homeIconHead.includes('<link rel="icon" href="/favicon-96x96.png"'),'Expe
 fs.writeFileSync(output+'index.html',site);
 snowfall.build(output,{writeHash,hostedMusic,guideFont});
 // Only indexable landing pages get preview permission. Preserve the real 404's noindex.
+const indexPreview='<meta name="robots" content="index, follow, max-image-preview:large">';
+const addPageHead=(html,icons,preview=indexPreview)=>html.replace(/(<meta charset=[^>]+>)/i,'$1'+icons+preview);
 for(const file of [...indexed.map(({path:route})=>output+route.slice(1)+'index.html'),errorFile]){
  const html=fs.readFileSync(file,'utf8');
- const preview=file===errorFile?'':'<meta name="robots" content="index, follow, max-image-preview:large">';
+ const preview=file===errorFile?'':indexPreview;
  assert(!/<link rel="(?:icon|manifest|apple-touch-icon)"/.test(html),file);
  assert.equal(/<meta name="robots"/.test(html),!preview,file);
  const icons=file===output+'index.html'?homeIconHead:iconHead;
- const withIcons=html.replace(/(<meta charset=[^>]+>)/i,'$1'+icons+preview);
+ const withIcons=addPageHead(html,icons,preview);
  assert.notEqual(withIcons,html,file);
  fs.writeFileSync(file,withIcons);
 }
@@ -761,7 +763,7 @@ fs.writeFileSync(output+christmasPath.slice(1)+'index.html',christmasHome);
 
 const paperPath='/chinese-new-year-cards/';
 const paperUrl=seo.origin+paperPath;
-const paperHome=fs.readFileSync(output+paperPath.slice(1)+'index.html','utf8');
+const paperHome=addPageHead(themedPage(spring.home()),homeIconHead);
 const homeNav='<nav class="season-nav" aria-label="Card collections"><a href="/animated-new-year-cards/"><span data-cn="元旦">New Year</span></a><a href="/christmas-cards/"><span data-cn="圣诞">Christmas</span></a><a href="/" aria-current="page"><span data-cn="春节">Spring Festival</span></a><a href="/easter-cards/"><span data-cn="复活节">Easter</span></a><a href="/emoji-connect/"><span data-cn="全球连线">Emoji Post</span></a></nav>';
 const paperTools='<nav class="home-paper-tools" aria-label="Paper Bloom tools"><a href="/chinese-new-year-cards/"><span data-cn="剪纸贺卡">Paper cards</span></a><a href="/chinese-new-year-crafts/"><span data-cn="手工">Crafts</span></a><a href="/chinese-paper-cutting/"><span data-cn="在线剪纸">Cut online</span></a><a href="/chinese-paper-cutting/templates/"><span data-cn="打印模板">Templates</span></a></nav>';
 const homeBrand='<a class="brand" href="/">'+postBrand+'<span>Animated Xmas Cards</span></a>';

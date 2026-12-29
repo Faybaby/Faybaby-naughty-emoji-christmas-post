@@ -74,18 +74,55 @@ console.log('PASS guided Half default and explicit quarter/DIY fold overrides.')
 // The three New Year cards link directly to the chosen paper toy.
 // Test the landing controller rather than merely asserting the URL in HTML.
 const landing=fs.readFileSync('public/spring-paper/paper.js','utf8');
-function launch(hash,pathname='/chinese-new-year-cards/'){
+function landingPage(hash,pathname,buttons=[],confirm=()=>true){
  const noop=()=>{},dialog={open:false,showModal(){this.open=true},addEventListener:noop};
  const lang={},space={replaceChildren(el){this.frame=el}},elements={'#studio':dialog,'#workspace':space,'#lang':lang,'#return':{},'#close':{}};
- const doc={querySelector:q=>elements[q]||null,querySelectorAll:()=>[],documentElement:{classList:{remove:noop}},body:{classList:{add:noop,remove:noop}},createElement:()=>({})};
- vm.runInNewContext(landing,{document:doc,window:{addEventListener:noop},location:{hash,pathname,origin:'https://animatedxmascards.com'},localStorage:{getItem:()=>null},confirm:()=>true});
- return space.frame?.src;
+ const listeners={},messages=[],origin='https://animatedxmascards.com';
+ const doc={querySelector:q=>elements[q]||null,querySelectorAll:q=>q==='[data-msg]'?buttons:[],
+  documentElement:{classList:{remove:noop}},body:{classList:{add:noop,remove:noop}},
+  createElement:()=>({contentWindow:{postMessage(data,target){assert.equal(target,origin);messages.push(data.value)}}})};
+ vm.runInNewContext(landing,{document:doc,window:{addEventListener:(key,fn)=>listeners[key]=fn},location:{hash,pathname,origin},localStorage:{getItem:()=>null},confirm});
+ return {space,messages,ready:()=>listeners.message({origin,source:space.frame.contentWindow,data:{kind:'paperReady'}})};
+}
+function launch(hash,pathname='/chinese-new-year-cards/'){
+ return landingPage(hash,pathname).space.frame?.src;
 }
 for(const id of [0,12,11])assert.equal(launch('#start='+id+'&from=new-year'),'/spring-paper/studio/#p='+id+'&lang=en&fold=1');
 assert.equal(launch('#start'),'/spring-paper/studio/#p=0&lang=en&fold=1');
 assert.equal(launch('#start=99'),undefined);
 assert.equal(launch('#demo-wings'),'/spring-paper/studio/#p=9&sample=1&lang=en');
 console.log('PASS direct New Year card entries select the pattern and start folding; older demo stays intact.');
+
+// The seasonal homepage uses the same renderer, but the zodiac guide belongs
+// to the public paper-card page alone. Keep every wish in the initial HTML.
+const zodiacPage=read(routes[0]+'/index.html');
+const guide=zodiacPage.match(/<section id="zodiac"[^>]*>([\s\S]*?)<\/section>/)[1];
+assert(!read('index.html').includes('id="zodiac"'));
+assert(read(routes[2]+'/index.html').includes('href="/chinese-new-year-cards/#zodiac"'));
+for(const value of ['2027 Chinese Zodiac','Year of the Fire Goat','2027-02-06','2028-01-25','Horse','丁未羊年','/print/goat.webp','/print/goat-letter.pdf','/print/goat-a4.pdf','/print/goat.svg'])assert(guide.includes(value),value);
+assert.equal((guide.match(/data-msg="goat-/g)||[]).length,8);
+const goatWishes=require('../src/spring-zodiac.cjs').greetings;
+for(const [i,wish] of goatWishes.entries()){
+ const article=guide.split('id="zy-note-'+i+'"')[1].split('</article>')[0];
+ const paragraphs=Object.fromEntries([...article.matchAll(/<p lang="([^"]+)">([^<]+)<\/p>/g)]
+  .map(([,lang,textContent])=>['p[lang='+lang+']',{textContent}]));
+ const row={dataset:{pattern:article.match(/data-pattern="(\d+)"/)[1]},querySelector:q=>paragraphs[q]};
+ const buttons=['en','zh'].map(lang=>({dataset:{msg:'goat-'+i+'-'+lang},closest:()=>row}));
+ for(const button of buttons){
+  const value=button===buttons[0]?wish.en:wish.zh;
+  assert(value.length>0&&value.length<=64);
+  assert(article.includes('data-msg="'+button.dataset.msg+'"'));
+  const page=landingPage('','/chinese-new-year-cards/',buttons,()=>false);
+  button.onclick();
+  assert.equal(page.space.frame.src,'/spring-paper/studio/#p=10&lang=en');
+  assert.deepEqual(page.messages,[]);
+  // Cancel a new sheet before the first iframe is ready.
+  buttons.find(b=>b!==button).onclick();
+  page.ready();page.ready();
+  assert.deepEqual(page.messages,[value]);
+ }
+}
+console.log('PASS 2027 zodiac dates and downloads, all eight bilingual goat wishes, draft cancellation and iframe readiness.');
 
 const {seasonalPatterns,paperSeasons,paperThemeFor}=require('../public/spring-paper/studio/seasonal-patterns.js');
 assert.deepEqual(seasonalPatterns.map(p=>p.id),[14,15,16,17,18,19]);

@@ -33,8 +33,10 @@ window.addEventListener('message',e=>{
  if(e.data?.kind==='paperReady'){ready=true;sendWish()}
  if(e.data?.kind==='paperReply'){gift=false;history.replaceState(history.state,'',location.pathname+location.search)}
 });
-function start(fragment){
+function start(fragment,wish=''){
  if(fragment&&frame&&!gift&&frame.contentWindow&&!confirm(zh?'开始新作品会清空当前剪口。继续吗？':'Starting a new sheet will clear your current cuts. Continue?'))return;
+ // Do not leave a pending wish behind if the user keeps their current sheet.
+ if(fragment||wish)chosen=wish;
  if(fragment)gift=fragment.startsWith('gift=')||fragment.includes('sample');
  show(fragment);sendWish();
 }
@@ -68,9 +70,28 @@ all('[data-play]').forEach(el=>{el.onclick=()=>{
 all('[data-sample]').forEach(el=>el.onclick=()=>start('p='+el.dataset.sample+'&sample=1'+locale()));
 all('[data-free]').forEach(el=>el.onclick=()=>start('free='+el.dataset.free+locale()));
 all('[data-msg]').forEach(el=>el.onclick=()=>{
- chosen=el.closest('.wish').querySelector(el.dataset.msg.endsWith('zh')?'p[lang=zh-CN]':'p[lang=en]').textContent;
- start(frame&&!gift?'':'p='+basePattern+locale());
+ const row=el.closest('.wish,[data-pattern]');
+ const message=row.querySelector(el.dataset.msg.endsWith('zh')?'p[lang=zh-CN]':'p[lang=en]').textContent;
+ const pattern=row.dataset.pattern;
+ // A pattern-specific wish always goes with that design. General wishes
+ // still follow the sheet already in progress. The text stays out of the URL.
+ start(!pattern&&frame&&!gift?'':'p='+(pattern||basePattern)+locale(),message);
 });
+const picker=$('#zodiac .zy-switch');
+if(picker){
+ const options=all('#zodiac .zy-switch button'),notes=all('#zodiac [data-pattern]');
+ function select(i){
+  options.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
+  notes.forEach((row,j)=>row.hidden=j!==i);
+  for(const locale of ['zh-CN','en']){
+   const selector='[lang="'+locale+'"]';
+   $('#zodiac .zy-motto '+selector).textContent=notes[i].querySelector('h4 '+selector).textContent;
+  }
+ }
+ options.forEach((button,i)=>button.onclick=()=>select(i));
+ select(0);
+ picker.hidden=false;
+}
 if($('#fold')){
  const fold=$('#fold'),level=$('#level');
  function filter(){
