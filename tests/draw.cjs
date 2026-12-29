@@ -145,7 +145,7 @@ for(const mode of ['random','alwaysFirst','alwaysLast']){
    console.log('Same sample URL:',old.length+35,'→',now.length+35,'characters; old links and rich text preserved.');
  }
  const checkStamp=shuffled('stamp',18,state.postmark);
- const available=pairs.flatMap((p,i)=>[26,27,36,37,38,39,40,41,42,43].includes(p.id)?[]:[i]);
+ const available=pairs.flatMap((p,i)=>[26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43].includes(p.id)?[]:[i]);
  const checkCover=shuffled('cover',available.length,state.coverIndex,available);
  for(const [index,pair] of require('../src/covers.json').entries()){
   assert.equal(script.pairedIllustration(index),pair.id);
@@ -268,17 +268,17 @@ checkMail(gold);
 for(const key of mail.ROLE_KEYS){
  const seen=new Set();
  mail.state.role=key;
- for(let n=0;n<59;n++){
+ for(let n=0;n<50;n++){
   mail.pick(.1);
   const index=mail.state.coverIndex;
   seen.add(index);
   checkMail(pairs[index].backColor,key);
   assert.equal(mail.state.coverIndex,index,'the selected illustration is preserved');
  }
- assert.equal(seen.size,59,key+' must have access to every active illustration');
- assert([...seen].every(i=>![26,27,36,37,38,39,40,41,42,43].includes(pairs[i].id)));
+ assert.equal(seen.size,50,key+' must have access to every active illustration');
+ assert([...seen].every(i=>![26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43].includes(pairs[i].id)));
 }
-console.log('All 59 active illustrated backs and envelopes match across all configured recipients. Saved classic inks and older designs passed.');
+console.log('All 50 active illustrated backs and envelopes match across all configured recipients. Saved classic inks and older designs passed.');
 
 const wishEmoji=vm.runInNewContext(portion('const KEYWORD_MAP =','// 2. APP STATE').split('// =========================================================')[0]
  +fs.readFileSync('src/wish-emoji.js','utf8')+';suggestWishEmojis');

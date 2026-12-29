@@ -9,7 +9,6 @@ function pickDesign(stamps){
  let selected=stamps?state.postmark:state.classic?coverCount:state.coverIndex;
  const groups={
   'All':()=>true,
-  'Little Cow':id=>id>=28&&id<=35,
   'Animals':id=>id>=3&&id<=14||id===24||id>=44&&id<=51||[58,59,60,63].includes(id),
   'Winter':id=>!prankScene(id)&&!groups.Animals(id)
  };

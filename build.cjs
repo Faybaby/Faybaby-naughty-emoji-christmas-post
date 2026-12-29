@@ -15,7 +15,7 @@ const asBase64=file=>fs.readFileSync('src/'+file).toString('base64');
 fs.mkdirSync(output+'art',{recursive:true});
 const pairs=require('./src/covers.json'),scenes=require('./src/scenes.json'),pranks=require('./src/pranks.json');
 const sceneIds=Object.keys(scenes).map(Number);
-const hiddenDecks=new Set([26,27,36,37,38,39,40,41,42,43]);
+const hiddenDecks=new Set([26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43]);
 const activePairs=pairs.filter(p=>!hiddenDecks.has(p.id));
 const activeCoverIndices=pairs.flatMap((p,i)=>hiddenDecks.has(p.id)?[]:[i]);
 const deckNames=[];
@@ -30,9 +30,8 @@ const heroOnlyCovers=[
  {src:'art/148.webp',name:'Christmas Zombie with a gift'}
 ];
 const heroCoverImageGroups=[
- [127,134,131], [115,108,114], [110,112,113],
- [108,111,109], [141,142,66], [110,115,147],
- [51,124,125], [45,43,62],
+ [127,134,131], [51,124,125], [141,142,145],
+ [45,43,62],
  [52,61,53], [44,54,56], [46,55,140],
  [47,57,50], [48,58,49], [59,60,126],
  [127,135,136], [128,129,134], [130,131,132],
@@ -43,13 +42,9 @@ const heroExtraIds=[147,149,148];
 const heroCoverGroups=heroCoverImageGroups.map(group=>group.map(image=>
  heroExtraIds.includes(image)?pairs.length+heroExtraIds.indexOf(image):pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.every(group=>group.length===3&&new Set(group).size===3&&group.every(i=>i>=0)));
-assert.deepEqual(new Set(heroCoverGroups.flat()),new Set([...activeCoverIndices,pairs.length,pairs.length+2]),'Only active covers appear in the homepage rotation');
-const heroSeries=id=>[141,142,147].includes(id)||/^Little Cow/.test(pairs.find(p=>p.image===id)?.name||'');
-const heroLabel=id=>pairs.find(p=>p.image===id)?.name||heroOnlyCovers[heroExtraIds.indexOf(id)]?.name||'';
-for(const group of heroCoverImageGroups){
- if(group.some(heroSeries))assert(group.every(heroSeries),'Keep other artwork out of Little Cow groups');
- assert(group.every(id=>id!==149&&!/^Little Yellow/.test(heroLabel(id))),'Retired artwork stays off the homepage');
-}
+assert.deepEqual(new Set(heroCoverGroups.flat()),new Set([...activeCoverIndices,pairs.length+2]),'Only active covers appear in the homepage rotation');
+const hiddenHeroImages=new Set([...pairs.filter(p=>hiddenDecks.has(p.id)).map(p=>p.image),147,149]);
+assert(heroCoverImageGroups.flat().every(id=>!hiddenHeroImages.has(id)),'Retired artwork stays off the homepage');
 // Deck IDs can repeat. Keep each paper colour alongside its own illustration.
 for(const p of pairs)assert(/^#[0-9a-f]{6}$/i.test(p.backColor),'Missing or invalid backColor on cover '+p.image);
 for(const p of pairs)assert(p.foldFocus==null||Number.isFinite(p.foldFocus)&&p.foldFocus>=0&&p.foldFocus<=100,'Invalid foldFocus on cover '+p.image);
@@ -175,12 +170,12 @@ site=site.replace('</head>',[
  '<meta property="og:image" content="'+ogImage+'">',
  '<meta property="og:image:width" content="1200">',
  '<meta property="og:image:height" content="630">',
- '<meta property="og:image:alt" content="Three illustrated Little Cow Christmas cards in a red envelope, with the ballet card in the center">',
+ '<meta property="og:image:alt" content="Three illustrated Christmas cards in a red envelope, with a rabbit between a puppy and a sheep">',
  '<meta name="twitter:card" content="summary_large_image">',
  '<meta name="twitter:title" content="'+ogTitle+'">',
  '<meta name="twitter:description" content="'+seoDescription+'">',
  '<meta name="twitter:image" content="'+ogImage+'">',
- '<meta name="twitter:image:alt" content="Three illustrated Little Cow Christmas cards in a red envelope, with the ballet card in the center">',
+ '<meta name="twitter:image:alt" content="Three illustrated Christmas cards in a red envelope, with a rabbit between a puppy and a sheep">',
  '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Animated Xmas Cards',alternateName:'AnimatedXmasCards.com',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Animated Xmas Cards',url:homepage,logo:homepage+'icon-512.png',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
@@ -197,7 +192,8 @@ const mainEnd='  </main>';
 assert(site.includes(mainEnd));
 site=site.replace(mainEnd,homeGuide.body+'\n'+mainEnd);
 site=site.replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n document.documentElement.toggleAttribute("data-ax-unwrapping",name!=="hero");');
-const pearlSample=pairs.findIndex(cover=>cover.image===108);
+// Keep legacy edition=pearl links, but route new editing to a visible cover.
+const pearlSample=pairs.findIndex(cover=>cover.image===131);
 const samplePairs=(entries)=>Object.fromEntries(Object.entries(entries).map(([key,image])=>{
  const index=pairs.findIndex(cover=>cover.image===image);
  assert(index>=0,'Missing homepage sample cover: '+key);
@@ -420,6 +416,9 @@ const unwrapAnchor='<div id="unwrap-back-edit-wrap"';
 assert(site.includes(unwrapAnchor));
 site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);
 fs.cpSync('public',output,{recursive:true});
+// Use the existing animal preview, without changing any public share URL.
+fs.copyFileSync(output+'animated-xmas-rabbit-share.jpg',output+'animated-xmas-share.jpg');
+fs.copyFileSync(output+'animated-xmas-rabbit-share.jpg',output+'gameplay/box.jpg');
 // Keep the existing watch URL, but use a recording without the retired character.
 fs.copyFileSync(output+'gameplay/envelope-illustrated.mp4',output+'gameplay/box-demo-clear.mp4');
 const postDir=output+'emoji-connect/';
@@ -493,7 +492,7 @@ const writeHash=(name,ext,data)=>{
  fs.writeFileSync(output+file,data);return '/'+file;
 };
 // Editions may share prints within one series, but never across series.
-const boxGroups=boxSeries.filter(s=>s.name!=='Little Yellow').map(({hero,prints,...design})=>{
+const boxGroups=boxSeries.filter(s=>!['Little Yellow','Little Cow'].includes(s.name)).map(({hero,prints,...design})=>{
  const ids=prints.map(image=>pairs.findIndex(pair=>pair.image===image));
  assert(ids.length>=6 && new Set(ids).size===ids.length && ids.every(i=>i>=0));
  assert(prints.includes(hero));
@@ -505,9 +504,6 @@ for(const {name,ids} of boxGroups){
  for(const id of ids) printsBySeries.get(name).add(id);
 }
 assert.deepEqual([...printsBySeries.values()].flatMap(ids=>[...ids]).sort((a,b)=>a-b),activeCoverIndices);
-for(const ip of ['Little Cow']){
- assert.deepEqual([...printsBySeries.get(ip)].sort((a,b)=>a-b),pairs.flatMap((p,i)=>p.name.startsWith(ip+' ·')?[i]:[]));
-}
 const boxModule=writeHash('holiday-box','js',read('box-scene.js')+'\n'+read('holiday-box.js'));
 site=site.replace('<div class="mail">','<div id="collection-slot"></div><div class="mail">')
  .replace('<section id="screen-hero" class="screen-enter">',tag=>tag+'<script>'+read('hero-split.js')+'</script>')
@@ -630,7 +626,7 @@ const paperPages=spring.build(output,themedPage);
 const easter=require('./src/easter.cjs');
 const easterPage=easter.build(output,themedPage,postBrand,read('paper-home.css'));
 const indexed=[
- {path:'/',lastmod:'2026-12-28',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,115,111]},
+ {path:'/',lastmod:'2026-12-28',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,127,131,134]},
  {path:'/emoji-connect/',images:[131,127]},
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
@@ -718,7 +714,7 @@ const balletImage = 'animated-xmas-ballet-preview.jpg';
 // messaging caches can key the preview HTML and the image independently.
 fs.copyFileSync(output + 'animated-xmas-share.jpg', output + balletImage);
 for (const [route, image, alt] of [
- ['c/', balletImage, 'Three illustrated Little Cow Christmas cards in a red envelope, with the ballet card in the center'],
+ ['c/', balletImage, 'Three illustrated Christmas cards in a red envelope, with a rabbit between a puppy and a sheep'],
  ['share/rabbit/', 'animated-xmas-rabbit-share.jpg', 'Three illustrated Christmas cards in a red envelope, with a rabbit between a puppy and a sheep']
 ]) {
  fs.mkdirSync(output + route, { recursive: true });

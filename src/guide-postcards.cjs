@@ -6,13 +6,13 @@ const marks={
   sharing:'<path d="M4 9v11h16V9m-8 6V3M8 7l4-4 4 4"/>'
 };
 const records=[
-  ['box','01','Unseal','Christmas Blind Box','Open the envelope. See what you drew.','/guides/christmas-blind-box/',114,'Holiday card cover with a ballerina in a pink tutu'],
-  ['emoji','02','Decipher','Emoji Quiz','Three choices, at your own pace.','/guides/emoji-clues/',110,'Little Cow on a turquoise Christmas card'],
-  ['voice','03','Listen','Talking Letter','Hear the wish in a different voice.','/guides/talking-letter/',112,'Holiday card cover with a character reading beside a laptop'],
+  ['box','01','Unseal','Christmas Blind Box','Open the envelope. See what you drew.','/guides/christmas-blind-box/',131,'White rabbit with a red ribbon on a Christmas card'],
+  ['emoji','02','Decipher','Emoji Quiz','Three choices, at your own pace.','/guides/emoji-clues/',47,'A festive winter cat Christmas card'],
+  ['voice','03','Listen','Talking Letter','Hear the wish in a different voice.','/guides/talking-letter/',53,'Snow-covered winter lodge Christmas card'],
   ['sharing','04','Send','Share a Card','Pick a link, PNG, or offline card file.','/guides/sharing-help/',62,'Christmas Express steam train in the snow']
 ];
 const screenshots={
- box:{name:'box',width:593,height:582,alt:'Three illustrated cards inside the red blind-box envelope',caption:'The red envelope on the homepage holds the current set of covers. Draw a Card draws a surprise design.'},
+ box:{name:'box',width:1200,height:630,alt:'Three animal cards inside the red blind-box envelope',caption:'The red envelope on the homepage holds the current set of covers. Draw a Card draws a surprise design.'},
  voice:{name:'voice-letter',width:871,height:936,alt:'A curled, animated talking letter above Tiny Voice, Secret Whisper, Elf Courier and Share voice card',caption:'The paper moves as it reads the wish. Pick a voice below the letter, or use Share voice card to copy the interactive version.'}
 };
 const shotPath=key=>screenshots[key]?'/gameplay/'+screenshots[key].name+'.jpg':null;

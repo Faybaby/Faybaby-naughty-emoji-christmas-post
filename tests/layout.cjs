@@ -19,7 +19,7 @@ for(const m of offline.replace(backDeclaration,'').matchAll(/data:image\/webp;ba
 a.equal(index,150);
 const coverPairs=require('../src/covers.json');
 const bonusArt=[147,149,148];
-const hiddenArt=new Set([67,68,69,116,117,118,119,120,121,122,123,149]);
+const hiddenArt=new Set([66,67,68,69,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,147,149]);
 const activeArt=new Set([...coverPairs.map(p=>p.image),...bonusArt].filter(id=>!hiddenArt.has(id)));
 const label=id=>coverPairs.find(p=>p.image===id)?.name||({147:'Little Cow with Christmas lights',149:'Little Yellow holding a Christmas tree',148:'Christmas Zombie'}[id]||'');
 const character=id=>[141,142].includes(id)||/^(Little Cow|Little Yellow)/.test(label(id));
@@ -35,17 +35,16 @@ for(const page of [html,offline]){
  a.deepEqual(gingerbread,[46,55,140],'Keep the pictured trio: stripes, A Little Joy and centered Gingerbread');
  const remaining=g=>g!==train&&g!==gingerbread&&g!==lodge;
  const rotated=[featureArt[0],train,gingerbread,lodge,...featureArt.slice(1).filter(remaining)];
- a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[110,112,113]]);
+ a.deepEqual(featureArt.slice(0,3),[[127,134,131],[51,124,125],[141,142,145]]);
  a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
  a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
  a.deepEqual(new Set(featureArt.flat()),activeArt);
  for(const group of featureArt){
   a.equal(new Set(group).size,3);
-  if(group.some(character))a(group.every(character),'Little Cow / Little Yellow never share a trio with zombies or gingerbread');
   if(group.some(id=>label(id).startsWith('Little Yellow')))a(label(group[2]).startsWith('Little Cow'));
  }
- a(featureArt.some(g=>g.join(',')==='141,142,66'),'blue and pink are grouped with Little Cow');
- a(featureArt.some(g=>g.includes(147)),'Retain the extra Little Cow cover');
+ a(featureArt.some(g=>g.join(',')==='141,142,145'),'blue and pink are grouped with Zombie Club');
+ a(!featureArt.some(g=>g.includes(147)),'Hide extra Little Cow cover');
  a(featureArt.every(g=>g.every(id=>!hiddenArt.has(id))),'No hidden art rotates');
  a(/body\.wide\[data-front=print\]\[data-deck="4"\] \.post-frame \.village \{\s*background-color:#f2dec6/.test(page));
  const start=page.indexOf('const heroCoverGroups='),end=page.indexOf('const jacket=document.getElementById',start);
@@ -84,7 +83,7 @@ for(const page of [html,offline]){
  handlers.pointerup(point(156,55));a.deepEqual(imagePaths,featureArt[0],'dragging wraps back to the opening set');
  let blocked=false;hostHandlers.click({detail:1,preventDefault(){},stopImmediatePropagation(){blocked=true}});a(blocked,'drag does not open the blind box');
  fake.document.documentElement.dataset.xmasTheme='day';themeChanged();
- a.deepEqual(imagePaths,featureArt[1],'day shows the Little Cow trio immediately');
+ a.deepEqual(imagePaths,featureArt[1],'day shows the holiday classics trio immediately');
  const dayShown=new Set(imagePaths);
  const dayOrder=[featureArt[1],train,gingerbread,lodge,...featureArt.slice(2).filter(remaining),featureArt[0]];
  a.deepEqual(dayOrder[1],[45,43,62],'Christmas Express is centered in the second day trio');
@@ -113,7 +112,7 @@ for(const page of [html,offline]){
  fake.document.hidden=false;handlers.visibilitychange();motion.matches=true;motion.change();a.equal(timers.size,0);
  motion.matches=false;motion.change();fake.visible(false);a.equal(timers.size,0);
  fake.document.documentElement.dataset.xmasTheme='day';vm.runInNewContext(code,{...fake});
- a.deepEqual(imagePaths,featureArt[1],'saved day mode starts with the Little Cow trio');
+ a.deepEqual(imagePaths,featureArt[1],'saved day mode starts with the holiday classics trio');
  a(page.includes('installHeroCoverGesture(heroMail)'));
  a(page.includes('installHeroPairSelection(heroMail)'));
  a.equal((page.match(/<button class="mini-slot" type="button" aria-pressed="false"/g)||[]).length,3);

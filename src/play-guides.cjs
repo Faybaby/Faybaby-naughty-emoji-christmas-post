@@ -5,17 +5,17 @@ const {arrow}=require('./inner-pages.cjs');
 const {gallery,screenshots,shotPath,video,toggle}=require('./guide-postcards.cjs');
 const {e,origin}=seo;
 const pages=[
- {path:'/guides/',title:'Animated Christmas Card Game Guides',art:115,key:'hub',description:'Learn how to open the Christmas blind box, guess the emoji clue, play a talking letter, and send an animated card in a link.'},
- {path:'/guides/christmas-blind-box/',title:'How to Play the Christmas Blind Box',art:114,key:'box',description:'Draw a holiday blind box, unfold the card, try an optional emoji clue and read the message. Follow the exact steps or open a sample card.'},
- {path:'/guides/emoji-clues/',title:'Christmas Card Emoji Quiz Guide',art:110,key:'emoji',description:'Guess the meaning of the full emoji clue. Try an optional three-choice clue at your own pace.'},
- {path:'/guides/talking-letter/',title:'How to Play a Talking Christmas Letter',art:112,key:'voice',description:'Open a Talking Letter, try Tiny Voice, Secret Whisper or Elf Courier, then play or share a voice card from your browser.'},
+ {path:'/guides/',title:'Animated Christmas Card Game Guides',art:127,key:'hub',description:'Learn how to open the Christmas blind box, guess the emoji clue, play a talking letter, and send an animated card in a link.'},
+ {path:'/guides/christmas-blind-box/',title:'How to Play the Christmas Blind Box',art:131,key:'box',description:'Draw a holiday blind box, unfold the card, try an optional emoji clue and read the message. Follow the exact steps or open a sample card.'},
+ {path:'/guides/emoji-clues/',title:'Christmas Card Emoji Quiz Guide',art:47,key:'emoji',description:'Guess the meaning of the full emoji clue. Try an optional three-choice clue at your own pace.'},
+ {path:'/guides/talking-letter/',title:'How to Play a Talking Christmas Letter',art:53,key:'voice',description:'Open a Talking Letter, try Tiny Voice, Secret Whisper or Elf Courier, then play or share a voice card from your browser.'},
  {path:'/guides/sharing-help/',title:'Christmas Card Sharing Help: Links, Photos and PNG',art:125,key:'sharing',description:'Fix an incomplete Christmas card link, include a photo with PNG, or save an interactive HTML card. Find the right format before sending.'}
 ];
 const {records}=require('./guide-postcards.cjs');
 const related=key=>records.filter(record=>record[0]!==key).map(([, , ,title, ,path])=>'<a href="'+path+'">'+e(title)+' <span aria-hidden="true">↗</span></a>').join('');
 const tryCard=data=>'/#card='+Buffer.from(JSON.stringify({
  k:'coworker',m:'Wishing you a Merry Christmas and an inbox that magically stays at zero until January.',
- f:'A friend',to:'My Work Bestie',e:['💻','☕','🎄','🗓️','🎉'],postmark:0,deck:32,coverIndex:28,wide:false,auto:true,scratch:false,...data
+ f:'A friend',to:'My Work Bestie',e:['💻','☕','🎄','🗓️','🎉'],postmark:0,deck:4,coverIndex:43,wide:false,auto:true,scratch:false,...data
 })).toString('base64url');
 const trainScene=57;
 const trainCover=require('./covers.json').findIndex(cover=>cover.id===trainScene&&cover.image===62);

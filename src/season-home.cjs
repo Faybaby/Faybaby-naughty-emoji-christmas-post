@@ -16,7 +16,7 @@ const nav=[
 const celebrations=[
  {path:'/lunar-new-year-cards/',image:paper+'print/lantern.webp',title:['Lunar New Year','生肖贺卡'],copy:['Pick a ready-made design and write in English or Chinese.','选一张现成的年卡，写下中文或英文祝福。']},
  {path:'/easter-cards/',image:paper+'print/rabbit.webp',title:['Easter','复活节'],copy:['Tuck a spring wish into a paper bunny or a patterned egg.','把春日祝福藏进一只纸兔或一枚彩蛋。']},
- {path:'/christmas-cards/',image:'/art/114.webp',cover:true,title:['Christmas','圣诞节'],copy:['Send a surprise envelope with a note under scratch-off foil.','寄出一个惊喜信封，刮开金箔才读得到留言。']},
+ {path:'/christmas-cards/',image:'/art/131.webp',cover:true,title:['Christmas','圣诞节'],copy:['Send a surprise envelope with a note under scratch-off foil.','寄出一个惊喜信封，刮开金箔才读得到留言。']},
  {path:'/animated-new-year-cards/',image:'/art/61.webp',cover:true,title:['New Year','元旦'],copy:['Give a friend three choices, each with a different New Year wish.','出一道跨年选择题，在三个答案里各藏一句祝福。']}
 ];
 const workshop=[
