@@ -7,17 +7,16 @@ const marks={
 };
 const records=[
   ['box','01','Unseal','Christmas Blind Box','Open the envelope. See what you drew.','/guides/christmas-blind-box/',114,'Holiday card cover with a ballerina in a pink tutu'],
-  ['emoji','02','Decipher','Emoji Quiz','Three choices, at your own pace.','/guides/emoji-clues/',120,'Blue Christmas card cover with a yellow character'],
+  ['emoji','02','Decipher','Emoji Quiz','Three choices, at your own pace.','/guides/emoji-clues/',110,'Little Cow on a turquoise Christmas card'],
   ['voice','03','Listen','Talking Letter','Hear the wish in a different voice.','/guides/talking-letter/',112,'Holiday card cover with a character reading beside a laptop'],
   ['sharing','04','Send','Share a Card','Pick a link, PNG, or offline card file.','/guides/sharing-help/',62,'Christmas Express steam train in the snow']
 ];
 const screenshots={
  box:{name:'box',width:593,height:582,alt:'Three illustrated cards inside the red blind-box envelope',caption:'The red envelope on the homepage holds the current set of covers. Draw a Card draws a surprise design.'},
- voice:{name:'voice-letter',width:871,height:936,alt:'A curled, animated talking letter above Tiny Voice, Secret Whisper, Elf Courier and Share voice card',caption:'The paper moves as it reads the wish. Pick a voice below the letter, or use Share voice card to copy the interactive version.'},
- sharing:{name:'sharing',width:600,height:338,alt:'Export menu showing Save PNG, Share image, and Save card file',caption:'Open More actions, then Save or share. Choose Save PNG for a still or Save card file for offline interaction.'}
+ voice:{name:'voice-letter',width:871,height:936,alt:'A curled, animated talking letter above Tiny Voice, Secret Whisper, Elf Courier and Share voice card',caption:'The paper moves as it reads the wish. Pick a voice below the letter, or use Share voice card to copy the interactive version.'}
 };
 const shotPath=key=>screenshots[key]?'/gameplay/'+screenshots[key].name+'.jpg':null;
-const clipSizes={box:[640,650],voice:[390,768],sharing:[640,550]};
+const clipSizes={box:[1280,800],voice:[390,768]};
 const clipPath=key=>clipSizes[key]?'/gameplay/'+key+'-demo-clear.mp4':null;
 const video=(key)=>{const d=clipSizes[key];return d?'<video class="post-demo-video" data-demo-src="'+clipPath(key)+'" width="'+d[0]+'" height="'+d[1]+'" muted playsinline loop preload="none" aria-hidden="true" disablepictureinpicture disableremoteplayback></video>':'';};
 const toggle='<button class="post-demo-toggle" type="button" data-demo-toggle hidden>Pause previews</button>';

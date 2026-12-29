@@ -384,16 +384,19 @@
 
       const coverDecks=/* @embed coverDecks */[];
       const coverCount=coverDecks.length;
+      const activeCoverIndices=/* @embed activeCoverIndices */[];
+      const hiddenDecks=new Set(/* @embed hiddenDecks */[]);
+      const isSelectableDeck=id=>!hiddenDecks.has(id);
       function pairedIllustration(index){return coverDecks[index]??null}
       function matchingCover(id,preferred){
         if(pairedIllustration(preferred)===id)return preferred;
         return coverDecks.lastIndexOf(id);
       }
-      function stationeryBag(count){
+      function stationeryBag(count,choices=null){
         let bag=[];
         return previous=>{
           if(!bag.length){
-            bag=Array.from({length:count},(_,i)=>i);
+            bag=choices?choices.slice():Array.from({length:count},(_,i)=>i);
             for(let i=count-1;i>0;i--){
               const j=Math.floor(Math.random()*(i+1));
               [bag[i],bag[j]]=[bag[j],bag[i]];
@@ -408,7 +411,7 @@
         };
       }
       const nextPostmark=stationeryBag(postmarkCount);
-      const nextCover=stationeryBag(coverCount);
+      const nextCover=stationeryBag(activeCoverIndices.length,activeCoverIndices);
       const coverInks=/* @embed coverInks */[];
       let lastPrint;
       function setPostmark(index){
@@ -433,7 +436,7 @@
       }
       // The opening screen is not a card. Leave both collections full.
       setPostmark(Math.floor(Math.random()*postmarkCount));
-      setCoverIndex(Math.floor(Math.random()*coverCount));
+      setCoverIndex(activeCoverIndices[Math.floor(Math.random()*activeCoverIndices.length)]);
 
       // These numbered texts are frozen. Do not reorder or edit share-presets-v1.json:
       // future copy revisions can add a separate dictionary without breaking old links.

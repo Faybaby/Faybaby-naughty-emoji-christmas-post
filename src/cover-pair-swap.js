@@ -47,7 +47,7 @@ function heroCoverTitle(i){
 function heroCenterPinned(group){
  const center=heroCoverTitle(group[2])||'';
  return center.startsWith('Christmas Zombie')||
-  (center.startsWith('Niu Lai')&&group.slice(0,2).some(i=>heroCoverTitle(i)?.startsWith('Nailong')));
+  (center.startsWith('Little Cow')&&group.slice(0,2).some(i=>heroCoverTitle(i)?.startsWith('Little Yellow')));
 }
 function installHeroPairSelection(mail){
  const buttons=[...mail.querySelectorAll('.mini-slot')];

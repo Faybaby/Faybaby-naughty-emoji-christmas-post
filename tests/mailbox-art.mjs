@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {allCards,cards,viewerCards} from '../public/emoji-connect/catalog.mjs';
+import {allCards,cards,viewerCards,selectableCards} from '../public/emoji-connect/catalog.mjs';
 import {postCardModel,printedCard} from '../public/emoji-connect/printed-card.mjs';
 const coverIds=JSON.parse(fs.readFileSync('./src/covers.json','utf8')).map(x=>x.image);
 assert.deepEqual(viewerCards,coverIds);
-assert.equal(viewerCards.length,70);assert.equal(allCards.length,150);
+assert.equal(viewerCards.length,70);assert.deepEqual(selectableCards,coverIds.filter(id=>![67,68,69,116,117,118,119,120,121,122,123].includes(id)));assert.equal(allCards.length,150);
 assert(cards.every(x=>viewerCards.includes(x)));
 const assetDir='dist/art/';
 for(const id of allCards){
@@ -32,6 +32,6 @@ for(const id of [2,63,149]){
 const invalid=printedCard(postCardModel({value:'../../bad',em:['🎄'],stamp:18},'es'),doc);
 assert.deepEqual(walk(invalid).filter(n=>n.tag==='img').map(n=>[n.className,n.src]),[['post-print-stamp','/art/17.webp']]);
 assert(!walk(invalid).find(n=>n.className==='post-print-missing').hidden);
-const mailbox=fs.readFileSync('./public/emoji-connect/mailbox.mjs','utf8');assert(mailbox.includes('...cards,...viewerCards'));assert(mailbox.includes("im.loading='lazy'"));
+const mailbox=fs.readFileSync('./public/emoji-connect/mailbox.mjs','utf8');assert(mailbox.includes('...cards,...selectableCards'));assert(mailbox.includes("im.loading='lazy'"));
 const post=fs.readFileSync('./public/emoji-connect/post.mjs','utf8');assert(post.includes('frame.after(printedCard(model))'));assert(post.includes('mail.replyFromViewer()'));
 console.log('PASS: exact 70 mapped interactive IDs, 150 existing art assets, 80 fallback originals; sample 02/63/149 preserve emoji and provide explicit missing-image state; no invalid art URL; reply handler retained.');

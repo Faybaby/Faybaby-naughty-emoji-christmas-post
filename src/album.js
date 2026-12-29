@@ -8,8 +8,8 @@ useNote.onclick=()=>{
 };
 prankButton.onclick=()=>{
  if(!snapshot)return;
- const jokes=templatesFor(ROLES[state.role]).filter(t=>prankScene(t.deck));
- const jokesByScene=[...sceneNotes].filter(([id])=>prankScene(id)).flatMap(([,list])=>list.map(localNote));
+ const jokes=templatesFor(ROLES[state.role]).filter(t=>prankScene(t.deck)&&isSelectableDeck(t.deck));
+ const jokesByScene=[...sceneNotes].filter(([id])=>prankScene(id)&&isSelectableDeck(id)).flatMap(([,list])=>list.map(localNote));
  const t=chooseAnother([...jokes,...jokesByScene],resultMessageDisplay.textContent);
  pairArtwork(t.deck);writeNote(t);updateBookTools();
 };

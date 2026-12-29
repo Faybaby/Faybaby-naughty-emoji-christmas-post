@@ -108,7 +108,7 @@ console.log('PASS website + offline script checks, 18 stamp assets, 70 art revea
  };
  vm.runInNewContext(entry.slice(entry.indexOf('function writeFromBox'),entry.indexOf('const slot =')),context);
  const sets=require('../src/box-series.json');
- assert.equal(sets.find(s=>s.name==='Niu Lai').hero,114);
+ assert.equal(sets.find(s=>s.name==='Little Cow').hero,114);
  for(const image of sets.flatMap(s=>s.prints)){
   const index=covers.findIndex(p=>p.image===image);
   assert(index>=0);context.writeFromBox(index);
@@ -116,11 +116,11 @@ console.log('PASS website + offline script checks, 18 stamp assets, 70 art revea
   assert.equal(context.state.opening,'sleigh');
   assert(context.snapshot.fromCollection&&context.snapshot.fromHero);
  }
- const niu=sets.filter(s=>s.name==='Niu Lai');
+ const niu=sets.filter(s=>s.name==='Little Cow');
  assert.equal(niu.length,2);
  assert.equal(new Set(niu.map(s=>s.hero)).size,2);
  for(const set of niu) assert.equal(set.prints.length,6);
- assert.deepEqual(new Set(niu.flatMap(s=>s.prints)),new Set(covers.filter(p=>p.name.startsWith('Niu Lai ·')).map(p=>p.image)));
+ assert.deepEqual(new Set(niu.flatMap(s=>s.prints)),new Set(covers.filter(p=>p.name.startsWith('Little Cow ·')).map(p=>p.image)));
  assert.equal(new Set(ids).size,covers.length);
 }
 {

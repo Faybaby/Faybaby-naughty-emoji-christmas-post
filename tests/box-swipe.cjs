@@ -107,7 +107,7 @@ const renderer = {render(scene,camera){
  });
 }};
 const preview = makeScene(renderer,Array(6).fill(art),{
- name:'Niu Lai',edition:'Winter Ballet',ink:'#a43a2c',paper:'#ffdfc6'
+ name:'Little Cow',edition:'Winter Ballet',ink:'#a43a2c',paper:'#ffdfc6'
 },art);
 for(const clock of [0,Math.PI/2,3*Math.PI/2]){
  for(let step=0;step<=144;step++)preview.draw(0,clock,-1,new Set(),false,step/144*2*Math.PI);

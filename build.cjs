@@ -15,6 +15,9 @@ const asBase64=file=>fs.readFileSync('src/'+file).toString('base64');
 fs.mkdirSync(output+'art',{recursive:true});
 const pairs=require('./src/covers.json'),scenes=require('./src/scenes.json'),pranks=require('./src/pranks.json');
 const sceneIds=Object.keys(scenes).map(Number);
+const hiddenDecks=new Set([26,27,36,37,38,39,40,41,42,43]);
+const activePairs=pairs.filter(p=>!hiddenDecks.has(p.id));
+const activeCoverIndices=pairs.flatMap((p,i)=>hiddenDecks.has(p.id)?[]:[i]);
 const deckNames=[];
 for(const id of sceneIds)deckNames[id]=scenes[id].name;
 assert.deepEqual(new Set(pairs.map(x=>x.id)),new Set(sceneIds),'Each scene must have a cover and vice versa');
@@ -22,14 +25,13 @@ const soundToggle='<button type="button" class="xmas-sfx" aria-pressed="true">So
 // Slots are left, right, center. The rabbit is framed in the center of the opening trio.
 // Display-only art. Do not add indices to the share or blind-box catalog.
 const heroOnlyCovers=[
- {src:'art/147.webp',name:'Niu Lai with Christmas lights'},
- {src:'art/149.webp',name:'Nailong holding a Christmas tree'},
+ {src:'art/147.webp',name:'Little Cow with Christmas lights'},
+ {src:'art/149.webp',name:'Little Yellow holding a Christmas tree'},
  {src:'art/148.webp',name:'Christmas Zombie with a gift'}
 ];
 const heroCoverImageGroups=[
- [127,134,131], [115,108,114], [142,67,66],
- [110,116,112], [120,122,113], [121,123,111], [117,119,109],
- [68,118,108], [68,69,108], [141,142,66], [119,149,147],
+ [127,134,131], [115,108,114], [110,112,113],
+ [108,111,109], [141,142,66], [110,115,147],
  [51,124,125], [45,43,62],
  [52,61,53], [44,54,56], [46,55,140],
  [47,57,50], [48,58,49], [59,60,126],
@@ -41,12 +43,12 @@ const heroExtraIds=[147,149,148];
 const heroCoverGroups=heroCoverImageGroups.map(group=>group.map(image=>
  heroExtraIds.includes(image)?pairs.length+heroExtraIds.indexOf(image):pairs.findIndex(pair=>pair.image===image)));
 assert(heroCoverGroups.every(group=>group.length===3&&new Set(group).size===3&&group.every(i=>i>=0)));
-assert.equal(new Set(heroCoverGroups.flat()).size,pairs.length+heroOnlyCovers.length,'Every cover must appear in the homepage rotation');
-const heroSeries=id=>[141,142,147,149].includes(id)||/^(Niu Lai|Nailong)/.test(pairs.find(p=>p.image===id)?.name||'');
+assert.deepEqual(new Set(heroCoverGroups.flat()),new Set([...activeCoverIndices,pairs.length,pairs.length+2]),'Only active covers appear in the homepage rotation');
+const heroSeries=id=>[141,142,147].includes(id)||/^Little Cow/.test(pairs.find(p=>p.image===id)?.name||'');
 const heroLabel=id=>pairs.find(p=>p.image===id)?.name||heroOnlyCovers[heroExtraIds.indexOf(id)]?.name||'';
 for(const group of heroCoverImageGroups){
- if(group.some(heroSeries))assert(group.every(heroSeries),'Keep other artwork out of Niu Lai / Nailong groups');
- if(group.some(id=>/^Nailong/.test(heroLabel(id))))assert(/^Niu Lai/.test(heroLabel(group[2])),'Niu Lai belongs in the center when paired with Nailong');
+ if(group.some(heroSeries))assert(group.every(heroSeries),'Keep other artwork out of Little Cow groups');
+ assert(group.every(id=>id!==149&&!/^Little Yellow/.test(heroLabel(id))),'Retired artwork stays off the homepage');
 }
 // Deck IDs can repeat. Keep each paper colour alongside its own illustration.
 for(const p of pairs)assert(/^#[0-9a-f]{6}$/i.test(p.backColor),'Missing or invalid backColor on cover '+p.image);
@@ -68,7 +70,7 @@ for(const [role,back] of Object.entries(shuffleBacks)){
   back.image='data:image/'+type+';base64,'+asBase64(back.image);
  }
 }
-const embed={flightCities:require('./src/flight-cities.json'),shuffleBacks,foldFocus:pairs.map(p=>p.foldFocus??50),coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
+const embed={activeCoverIndices,hiddenDecks:[...hiddenDecks],flightCities:require('./src/flight-cities.json'),shuffleBacks,foldFocus:pairs.map(p=>p.foldFocus??50),coverInks:pairs.map(p=>p.backColor),sharePresets:require('./src/share-presets-v1.json'),heroCoverGroups,heroOnlyCovers,soundButton:soundToggle,coverDecks:pairs.map(x=>x.id),deckNames,coverNames:pairs.map(x=>x.name),covers:pairs.map(x=>'art/'+x.image+'.webp')};
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const sheets=sceneIds.filter(id=>id>=28).map(id=>'body[data-deck="'+id+'"]:not(.customPhoto) .village{background-image:url(art/'+(scenes[id].image??id+44)+'.webp)}').join('\n');
 const template=read('index.html')
@@ -173,12 +175,12 @@ site=site.replace('</head>',[
  '<meta property="og:image" content="'+ogImage+'">',
  '<meta property="og:image:width" content="1200">',
  '<meta property="og:image:height" content="630">',
- '<meta property="og:image:alt" content="Three illustrated Niu Lai Christmas cards in a red envelope, with the ballet card in the center">',
+ '<meta property="og:image:alt" content="Three illustrated Little Cow Christmas cards in a red envelope, with the ballet card in the center">',
  '<meta name="twitter:card" content="summary_large_image">',
  '<meta name="twitter:title" content="'+ogTitle+'">',
  '<meta name="twitter:description" content="'+seoDescription+'">',
  '<meta name="twitter:image" content="'+ogImage+'">',
- '<meta name="twitter:image:alt" content="Three illustrated Niu Lai Christmas cards in a red envelope, with the ballet card in the center">',
+ '<meta name="twitter:image:alt" content="Three illustrated Little Cow Christmas cards in a red envelope, with the ballet card in the center">',
  '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite',name:'Animated Xmas Cards',alternateName:'AnimatedXmasCards.com',url:homepage,inLanguage:'en'},{'@type':'Organization',name:'Animated Xmas Cards',url:homepage,logo:homepage+'icon-512.png',contactPoint:{'@type':'ContactPoint',contactType:'support',url:homepage+'contact/'}},schema,seo.itemList,{
   '@type':'FAQPage',mainEntity:homeGuide.faq.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))
  }].map(({ '@context': _context,...entry })=>entry)})+'</script>',
@@ -418,6 +420,8 @@ const unwrapAnchor='<div id="unwrap-back-edit-wrap"';
 assert(site.includes(unwrapAnchor));
 site=site.replace(unwrapAnchor,'<a class="own-card" href="/">Create your own free card →</a>\n      '+unwrapAnchor);
 fs.cpSync('public',output,{recursive:true});
+// Keep the existing watch URL, but use a recording without the retired character.
+fs.copyFileSync(output+'gameplay/envelope-illustrated.mp4',output+'gameplay/box-demo-clear.mp4');
 const postDir=output+'emoji-connect/';
 // Only mapped covers can use the interactive recipient engine. Keep older art
 // IDs valid for the simple printed-card fallback rather than dropping letters.
@@ -426,10 +430,11 @@ const postCatalogSource=fs.readFileSync(postCatalog,'utf8');
 const postAllowed=JSON.parse(postCatalogSource.match(/export const allCards=(\[[^;]+\]);/)[1]);
 const postDefaults=JSON.parse(postCatalogSource.match(/export const cards=(\[[^;]+\]);/)[1]);
 const postViewerIds=pairs.map(p=>p.image);
+const postSelectableIds=activePairs.map(p=>p.image);
 assert(postViewerIds.every(id=>postAllowed.includes(id)),'Every recipient cover must be allowed in Emoji Post');
 assert(postDefaults.every(id=>postViewerIds.includes(id)),'Every default Emoji Post cover must render interactively');
 assert(/export const viewerCards=\[[^;]+\];/.test(postCatalogSource),'Missing Emoji Post viewer list marker');
-fs.writeFileSync(postCatalog,postCatalogSource.replace(/export const viewerCards=\[[^;]+\];/,'export const viewerCards='+JSON.stringify(postViewerIds)+';'));
+fs.writeFileSync(postCatalog,postCatalogSource.replace(/export const viewerCards=\[[^;]+\];/,'export const viewerCards='+JSON.stringify(postViewerIds)+';').replace(/export const selectableCards=\[[^;]+\];/,'export const selectableCards='+JSON.stringify(postSelectableIds)+';'));
 
 fs.writeFileSync(postDir+'globe.js',read('emoji-globe.js')+'\nexport {flyEmoji};\n');
 const postBrand=read('index.html').match(/<header class="hero-header">\s*<strong>(<svg.*?<\/svg>)/)[1];
@@ -488,7 +493,7 @@ const writeHash=(name,ext,data)=>{
  fs.writeFileSync(output+file,data);return '/'+file;
 };
 // Editions may share prints within one series, but never across series.
-const boxGroups=boxSeries.map(({hero,prints,...design})=>{
+const boxGroups=boxSeries.filter(s=>s.name!=='Little Yellow').map(({hero,prints,...design})=>{
  const ids=prints.map(image=>pairs.findIndex(pair=>pair.image===image));
  assert(ids.length>=6 && new Set(ids).size===ids.length && ids.every(i=>i>=0));
  assert(prints.includes(hero));
@@ -499,8 +504,8 @@ for(const {name,ids} of boxGroups){
  if(!printsBySeries.has(name)) printsBySeries.set(name,new Set());
  for(const id of ids) printsBySeries.get(name).add(id);
 }
-assert.deepEqual([...printsBySeries.values()].flatMap(ids=>[...ids]).sort((a,b)=>a-b),pairs.map((_,i)=>i));
-for(const ip of ['Niu Lai','Nailong']){
+assert.deepEqual([...printsBySeries.values()].flatMap(ids=>[...ids]).sort((a,b)=>a-b),activeCoverIndices);
+for(const ip of ['Little Cow']){
  assert.deepEqual([...printsBySeries.get(ip)].sort((a,b)=>a-b),pairs.flatMap((p,i)=>p.name.startsWith(ip+' ·')?[i]:[]));
 }
 const boxModule=writeHash('holiday-box','js',read('box-scene.js')+'\n'+read('holiday-box.js'));
@@ -625,7 +630,7 @@ const paperPages=spring.build(output,themedPage);
 const easter=require('./src/easter.cjs');
 const easterPage=easter.build(output,themedPage,postBrand,read('paper-home.css'));
 const indexed=[
- {path:'/',lastmod:'2026-12-28',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,115,119]},
+ {path:'/',lastmod:'2026-12-28',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,108,115,111]},
  {path:'/emoji-connect/',images:[131,127]},
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
@@ -711,7 +716,7 @@ const balletImage = 'animated-xmas-ballet-preview.jpg';
 // messaging caches can key the preview HTML and the image independently.
 fs.copyFileSync(output + 'animated-xmas-share.jpg', output + balletImage);
 for (const [route, image, alt] of [
- ['c/', balletImage, 'Three illustrated Niu Lai Christmas cards in a red envelope, with the ballet card in the center'],
+ ['c/', balletImage, 'Three illustrated Little Cow Christmas cards in a red envelope, with the ballet card in the center'],
  ['share/rabbit/', 'animated-xmas-rabbit-share.jpg', 'Three illustrated Christmas cards in a red envelope, with a rabbit between a puppy and a sheep']
 ]) {
  fs.mkdirSync(output + route, { recursive: true });

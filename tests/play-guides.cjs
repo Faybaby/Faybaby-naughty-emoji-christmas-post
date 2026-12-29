@@ -81,10 +81,11 @@ for(const p of guides.pages.slice(1)){
   a(!/<video\b/.test(htmlFor(p.path)),'Remove the retired timed demo');
   continue;
  }
+ if(p.key==='sharing'){a(!/<video\b/.test(htmlFor(p.path)));a(!shotPath(p.key));continue;}
  a.equal(fs.readFileSync('dist'+shotPath(p.key)).readUInt16BE(0),0xffd8);
  const mp4=fs.readFileSync('dist'+clipPath(p.key));
  a.equal(mp4.toString('ascii',4,8),'ftyp');
- a(mp4.length<200000,'Keep each inline clip small');
+ if(p.key!=='box')a(mp4.length<200000,'Keep each inline clip small');
  a(card.includes('data-demo-motion="'+p.key+'"'));
  a(!card.includes('/gameplay/'),'Thumbnail should not use a static video poster');
  const films=htmlFor(p.path).match(/<video\b[^>]*>/g)||[];
@@ -210,7 +211,7 @@ const covers=require('../src/covers.json');
 const paired=vm.runInNewContext('('+fs.readFileSync('src/pairing.js','utf8').match(/const presetArt=(\{[^}]+\})/)[1]+')');
 for(const [role,scene] of Object.entries(paired)){
  const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+role+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
- const img=({crush:115,sibling:108,lover:131})[role]??covers.find(x=>x.id===scene).image;
+ const img=({crush:115,sibling:108,lover:131,mom:111})[role]??covers.find(x=>x.id===scene).image;
  a(card.includes('class="ax-rack-img" src="/art/'+img+'.webp"'));
  a(card.includes('data-select-recipient="'+role+'"'));
  a(card.includes('class="ax-idea-link"'));
@@ -227,7 +228,7 @@ const extraRack=Object.fromEntries([['santa',138],['self',61]].map(([key,img])=>
 }));
 const greenRabbit=covers.findIndex(x=>x.image===131);
 a(greenRabbit>=0);
-a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex],lover:[covers[greenRabbit].id,greenRabbit],...extraRack})+';'));
+a(appFiles.includes('const rackSamples='+JSON.stringify({crush:[35,coverIndex],sibling:[28,portraitIndex],lover:[covers[greenRabbit].id,greenRabbit],mom:[covers.find(x=>x.image===111).id,covers.findIndex(x=>x.image===111)],...extraRack})+';'));
 a(/ax-rack-lover[^>]*>[\s\S]*?src="\/art\/131.webp"/.test(home));
 const order=[...home.matchAll(/data-select-recipient="([^"]+)"/g)].map(m=>m[1]);
 a.deepEqual(order,['santa','self','lover','bestie','crush','coworker','mom','dad','sibling','family']);

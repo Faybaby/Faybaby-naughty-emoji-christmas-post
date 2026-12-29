@@ -24,7 +24,7 @@ const films=[
   story:'Write six different wishes, save the links together, then send each friend their own card.'}
 ];
 const posterAlt={
- 'box-illustrated':'Six Niu Lai Winter Ballet boxes opening to reveal their Christmas cards',
+ 'box-illustrated':'Six Little Cow Winter Ballet boxes opening to reveal their Christmas cards',
  'box-classic':'Christmas Cats cards emerging from their matching red cartons',
  'spring-illustrated':'Four Christmas cards fanned across a dark green background',
  'spring-classic':'Pink, gold, blue and red Christmas cards tumbling vertically',

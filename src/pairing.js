@@ -67,7 +67,7 @@ for(const {message,deck} of Object.values(secretWishCards).flat()){
  for(const line of Object.values(message))matchedMessages.set(line,deck);
 }
 for(const [key,items] of Object.entries(roleMovieWishes))for(const [film,icons,...lines] of items)for(const line of lines)matchedMessages.set(line,presetArt[key]);
-const printIds=[...sceneNotes.keys()];
+const printIds=[...sceneNotes.keys()].filter(isSelectableDeck);
 const nextPlainScene=stationeryBag(printIds.length);
 function chooseAnother(items,previous){
  const others=items.filter(t=>t.message!==previous);
@@ -79,7 +79,11 @@ function noteForScene(id,key,previous){
  const roleNotes=templatesFor(ROLES[key]).filter(t=>t.deck===id);
  return chooseAnother([...notes,...roleNotes],previous);
 }
-function pairArtwork(id,preferred=state.coverIndex){
+function pairArtwork(id,preferred=state.coverIndex,preserveLegacy=false){
+ if(!preserveLegacy&&!isSelectableDeck(id)){
+  const prior=pairedIllustration(preferred);
+  id=Number.isInteger(prior)&&isSelectableDeck(prior)?prior:34;
+ }
  setCoverIndex(matchingCover(id,preferred));
  setDesign(id);
 }
@@ -141,7 +145,9 @@ function restorePair(data){
  // supplied inside ID. For an authored prank, restore its own scene first.
  const inside=printableDesign(data.deck,data.cardStyle);
  const known=matchedMessages.get(data.m);
- const id=known??(Number.isInteger(data.deck)?inside:pairedIllustration(data.coverIndex));
- pairArtwork(id,data.coverIndex);
+ // Newly created cards may use the same wish with a replacement active cover.
+ const explicit=Number.isInteger(data.deck)&&pairedIllustration(data.coverIndex)===inside;
+ const id=explicit&&isSelectableDeck(inside)&&hiddenDecks.has(known)?inside:known??(Number.isInteger(data.deck)?inside:pairedIllustration(data.coverIndex));
+ pairArtwork(id,data.coverIndex,true);
  data.deck=id;data.coverIndex=state.coverIndex;
 }

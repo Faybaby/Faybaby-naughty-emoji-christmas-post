@@ -1,9 +1,9 @@
 const {origin,e,layout}=require('./seo-pages.cjs');
 const videos=[
  {path:'/watch/christmas-card-opening/',guide:'/guides/christmas-blind-box/',guideName:'Christmas blind-box guide',label:'Christmas card opening demo',
-  title:'Watch an Animated Christmas Card Open',description:'Watch a sealed Christmas envelope open. An illustrated card unfolds to reveal an emoji greeting.',
-  content:'/gameplay/box-demo-clear.mp4',poster:'/gameplay/christmas-card-opening-poster.jpg',duration:7,width:640,height:650,
-  details:['The pink envelope opens and a note pops out.','The cover flips forward and the card unfolds.','A hand-drawn illustration and an emoji greeting appear inside.']},
+  title:'Watch an Animated Christmas Card Open',description:'Watch a sealed Christmas envelope open as a colorful illustrated card turns into view.',
+  content:'/gameplay/box-demo-clear.mp4',poster:'/gameplay/envelope-illustrated.webp',duration:5,width:1280,height:800,
+  details:['The teal envelope opens amid confetti.','A card rises from the envelope.','The card turns to reveal an illustrated Christmas cover.']},
  {path:'/watch/christmas-card-emoji-clues/',guide:'/guides/emoji-clues/',guideName:'Emoji clues guide',label:'Christmas card emoji clues demo',
   title:'Watch a Christmas Card Emoji Clue Reveal',description:'Watch a short Christmas card demo featuring the emoji clue and its answer choices.',
   content:'/gameplay/emoji-demo-clear.mp4',poster:'/gameplay/emoji-clues-watch-poster.jpg',duration:4,width:540,height:490,
@@ -41,7 +41,7 @@ function render(page,css){
   {'@type':'ListItem',position:2,name:label,item:url}
  ]};
  const extra=path===videos[0].path?
- ['This short recording shows the opening sequence from sealed envelope to unfolded illustration. It is a demonstration of one card, not a live random draw; the cover and wish in your own card can be different.','To try it, open the maker, use Draw a Card for a surprise or Make a card for a chosen message. After editing, preview the card and copy the full link. The recipient can let the opening animation play or use the visible skip control. If you prefer a still keepsake, choose Save PNG instead of sending a recording.']:
+ ['This short recording shows the opening sequence from sealed envelope to illustrated cover. It is a demonstration of one card, not a live random draw; the cover and wish in your own card can be different.','To try it, open the maker, use Draw a Card for a surprise or Make a card for a chosen message. After editing, preview the card and copy the full link. The recipient can let the opening animation play or use the visible skip control. If you prefer a still keepsake, choose Save PNG instead of sending a recording.']:
  ['This recording demonstrates an optional sender-written emoji clue. On an interactive card, compare the whole row of icons with the three meanings rather than guessing from one symbol. The example in the video is not your personal card or a live quiz.','In the editor, choose Add an emoji clue when you want the recipient to guess. Include one correct answer and two different alternatives. Your friend can try a choice or use Read the card to see the greeting without guessing. For a simple Christmas wish, leave the clue off.'];
  const body='<article class="watch-demo"><p class="watch-kicker">Christmas Post · Video demo</p><h1>'+e(title)+'</h1>'+
  '<figure><div class="watch-frame" style="--watch-ratio:'+(height/width*100).toFixed(4)+'%"><video controls playsinline preload="metadata" width="'+width+'" height="'+height+'" poster="'+poster+'" aria-label="'+e(label)+'" aria-describedby="watch-description"><source src="'+content+'" type="video/mp4">Your browser doesn’t support embedded video. <a href="'+content+'">Open the MP4</a>.</video></div>'+

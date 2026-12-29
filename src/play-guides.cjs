@@ -7,7 +7,7 @@ const {e,origin}=seo;
 const pages=[
  {path:'/guides/',title:'Animated Christmas Card Game Guides',art:115,key:'hub',description:'Learn how to open the Christmas blind box, guess the emoji clue, play a talking letter, and send an animated card in a link.'},
  {path:'/guides/christmas-blind-box/',title:'How to Play the Christmas Blind Box',art:114,key:'box',description:'Draw a holiday blind box, unfold the card, try an optional emoji clue and read the message. Follow the exact steps or open a sample card.'},
- {path:'/guides/emoji-clues/',title:'Christmas Card Emoji Quiz Guide',art:120,key:'emoji',description:'Guess the meaning of the full emoji clue. Try an optional three-choice clue at your own pace.'},
+ {path:'/guides/emoji-clues/',title:'Christmas Card Emoji Quiz Guide',art:110,key:'emoji',description:'Guess the meaning of the full emoji clue. Try an optional three-choice clue at your own pace.'},
  {path:'/guides/talking-letter/',title:'How to Play a Talking Christmas Letter',art:112,key:'voice',description:'Open a Talking Letter, try Tiny Voice, Secret Whisper or Elf Courier, then play or share a voice card from your browser.'},
  {path:'/guides/sharing-help/',title:'Christmas Card Sharing Help: Links, Photos and PNG',art:125,key:'sharing',description:'Fix an incomplete Christmas card link, include a photo with PNG, or save an interactive HTML card. Find the right format before sending.'}
 ];
@@ -73,7 +73,7 @@ function render(page,style,js,motionJs){
  const questions=sectionFAQ.length?'<section><h2 id="guide-faq">Quick questions</h2>'+sectionFAQ.map(([q,a])=>'<details><summary>'+e(q)+'</summary><p>'+e(a)+'</p></details>').join('')+'</section>':'';
  const shot=screenshots[k];
  const evidence=shot?'<figure class="field-capture field-capture--'+k+'" data-demo-group><a class="field-demo-stage" href="'+shotPath(k)+'" aria-label="View full-size gameplay screenshot"><img src="'+shotPath(k)+'" width="'+shot.width+'" height="'+shot.height+'" alt="'+e(shot.alt)+'" decoding="async">'+(k==='box'?'':video(k))+'</a><figcaption>'+e(shot.caption)+'</figcaption>'+toggle+'</figure>':'';
- const hubArt=(k==='hub'||k==='emoji')?'<figure><img class="field-cover" src="/art/'+page.art+'.webp" width="540" height="720" alt="Original Christmas card cover used by the game" decoding="async"><figcaption>Original card art from Animated Xmas Cards.</figcaption></figure>':'';
+ const hubArt=(k==='hub'||k==='emoji'||k==='sharing')?'<figure><img class="field-cover" src="/art/'+page.art+'.webp" width="540" height="720" alt="Original Christmas card cover used by the game" decoding="async"><figcaption>Original card art from Animated Xmas Cards.</figcaption></figure>':'';
  const headline={hub:'The Christmas Playbook',box:'Open the Christmas Blind Box',emoji:'Guess the emoji clue',voice:'Play a Talking Letter',sharing:'Send a Christmas card'}[k];
  const mark={hub:'book',box:'gift',emoji:'wink',voice:'voice',sharing:'send'}[k];
  const body='<article class="field-guide"><header class="field-hero'+(shot?' field-hero--with-capture':'')+'"><div><p class="field-kicker">'+icon(mark)+' North Pole field guide</p><h1>'+e(headline)+'</h1><p id="quick-answer">'+e(intro)+'</p>'+links+'</div>'+hubArt+evidence+'</header>'+steps+renderGuideHelp(k)+whatsAppLink+questions+(k==='hub'?'':'<section><h2>Keep exploring</h2><nav class="post-guide-links" aria-label="Other gameplay guides"><a href="/guides/">All guides <span aria-hidden="true">↗</span></a>'+related(k)+'</nav></section>')+'</article>';

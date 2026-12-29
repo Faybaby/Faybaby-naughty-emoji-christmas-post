@@ -611,7 +611,7 @@
       "mappings": [
         {
           "query": "watch an animated Christmas card open",
-          "intent": "watch a short video of an envelope opening and the card unfolding",
+          "intent": "watch a short video of an envelope opening and the card turning",
           "source": "proposed",
           "component": "native video player",
           "within": {

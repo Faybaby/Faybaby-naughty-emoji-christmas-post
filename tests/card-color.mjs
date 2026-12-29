@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {viewerCards,cards} from '../public/emoji-connect/catalog.mjs';
+import {viewerCards,cards,selectableCards} from '../public/emoji-connect/catalog.mjs';
 import {validColor,safeColor,colorMatrix,dragColor} from '../public/emoji-connect/card-color.mjs';
-assert.equal(new Set([...cards,...viewerCards]).size,70);
+assert.equal(new Set([...cards,...viewerCards]).size,70);assert.equal(new Set([...cards,...selectableCards]).size,59);
 assert.equal(colorMatrix([100,0]),'1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0');
 assert.deepEqual(dragColor([100,0],80,80,'x'),[100,88]);
 assert.deepEqual(dragColor([100,0],80,-80,'y'),[180,0]);

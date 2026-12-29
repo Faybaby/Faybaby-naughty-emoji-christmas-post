@@ -42,7 +42,7 @@ async function testMailbox(){
  const called=[],previews=[],landings=[];let success=0,fail=true,listing=null;
  const mock={document:{body:new N,documentElement:{lang:'en'},getElementById:get,createElement:()=>new N,querySelector:()=>new N},crypto,performance:{now:()=>0},AbortController,
   setTimeout:(f,ms)=>{if(ms<15000)queueMicrotask(f);return 1},clearTimeout(){},setInterval(){return 1},clearInterval(){},matchMedia:()=>({matches:true}),
-  groups:[['😀','🎄']],groupIcons:['😀'],viewerCards:[127,131,134],cards:[127,131,134],artUrl:n=>'/art/'+n+'.webp',neutralColor:()=>[100,0],safeColor:x=>x||[100,0],installColorFilter:()=>'',beginFlight:()=>({deliver:async text=>landings.push(text),close(){}}),
+  groups:[['😀','🎄']],groupIcons:['😀'],selectableCards:[127,131,134],cards:[127,131,134],artUrl:n=>'/art/'+n+'.webp',neutralColor:()=>[100,0],safeColor:x=>x||[100,0],installColorFilter:()=>'',beginFlight:()=>({deliver:async text=>landings.push(text),close(){}}),
   nativeEmoji:()=>null,safeEmojiDraft:x=>x,isAcceptedEmoji:()=>true};
  const src=fs.readFileSync('public/emoji-connect/mailbox.mjs','utf8').replace(/^import .*\n/gm,'').replace('export function createMailbox','function createMailbox');
  const create=vm.runInNewContext(src+'\ncreateMailbox',mock);

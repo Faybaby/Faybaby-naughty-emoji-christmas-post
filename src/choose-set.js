@@ -9,8 +9,7 @@ function pickDesign(stamps){
  let selected=stamps?state.postmark:state.classic?coverCount:state.coverIndex;
  const groups={
   'All':()=>true,
-  'Niu Lai':id=>id>=28&&id<=35,
-  'Nailong':id=>prankScene(id)&&!(id>=28&&id<=35),
+  'Little Cow':id=>id>=28&&id<=35,
   'Animals':id=>id>=3&&id<=14||id===24||id>=44&&id<=51||[58,59,60,63].includes(id),
   'Winter':id=>!prankScene(id)&&!groups.Animals(id)
  };
@@ -41,7 +40,7 @@ function pickDesign(stamps){
   }
   if(!stamps&&group==='All'&&!isStrangerMode())add(coverCount);
   (stamps?stampTitles:coverNames).forEach((_,i)=>{
-    if(stamps||groups[group](pairedIllustration(i)))add(i);
+    if(stamps||(isSelectableDeck(pairedIllustration(i))&&groups[group](pairedIllustration(i))))add(i);
   });
   grid.scrollLeft=0;
  }

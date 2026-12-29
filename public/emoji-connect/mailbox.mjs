@@ -1,5 +1,5 @@
 import {beginFlight} from './flight.mjs';
-import {viewerCards,cards,artUrl,nativeEmoji,isAcceptedEmoji,groups,groupIcons} from './catalog.mjs';
+import {selectableCards,cards,artUrl,nativeEmoji,isAcceptedEmoji,groups,groupIcons} from './catalog.mjs';
 import {translateMessage,safeEmojiDraft} from './wish.mjs';
 import {neutralColor,safeColor,dragColor,installColorFilter} from './card-color.mjs';
 
@@ -7,7 +7,7 @@ export function createMailbox({api,T,active,openCard,orbit,onHandoffSent,onRetur
  const $=id=>document.getElementById(id), make=(tag,cl='',txt='')=>{const e=document.createElement(tag);e.className=cl;if(txt)e.textContent=txt;return e};
  const btn=(txt,fn,cl='')=>{const e=make('button',cl,txt);e.type='button';e.onclick=fn;return e};
  const max=16;
- const allChoices=()=>[...new Set([...cards,...viewerCards])];
+ const allChoices=()=>[...new Set([...cards,...selectableCards])];
  let wish=[],stamp=0,color=neutralColor(),feedbackTimer,retrying=false,pendingError=null,lastActionError=null;
  let renderedListKey="",shelf="received",opening=false,version=0,art=cards[0],choices=allChoices(),icons=[],letters=[],replyId=null,viewerReply=null,safetyId=null,busy=false,timer,mode='compose',handoff=null,lockedHandoff=false,requestId=crypto.randomUUID(),knownReplies=new Set(),loaded=false,refreshing=false,listFailed=false,savedDraft=null,reviewing=false;
  function status(key){$(mode==='inbox'?'mail-inbox-status':'mail-status').textContent=T(key)}

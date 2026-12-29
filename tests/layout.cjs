@@ -19,8 +19,10 @@ for(const m of offline.replace(backDeclaration,'').matchAll(/data:image\/webp;ba
 a.equal(index,150);
 const coverPairs=require('../src/covers.json');
 const bonusArt=[147,149,148];
-const label=id=>coverPairs.find(p=>p.image===id)?.name||({147:'Niu Lai with Christmas lights',149:'Nailong holding a Christmas tree',148:'Christmas Zombie'}[id]||'');
-const character=id=>[141,142].includes(id)||/^(Niu Lai|Nailong)/.test(label(id));
+const hiddenArt=new Set([67,68,69,116,117,118,119,120,121,122,123,149]);
+const activeArt=new Set([...coverPairs.map(p=>p.image),...bonusArt].filter(id=>!hiddenArt.has(id)));
+const label=id=>coverPairs.find(p=>p.image===id)?.name||({147:'Little Cow with Christmas lights',149:'Little Yellow holding a Christmas tree',148:'Christmas Zombie'}[id]||'');
+const character=id=>[141,142].includes(id)||/^(Little Cow|Little Yellow)/.test(label(id));
 for(const page of [html,offline]){
  if(page===html){
   a(page.includes('class="ax-pick-pocket"'),'the pick step uses the red wax-seal pocket illustration');
@@ -33,17 +35,18 @@ for(const page of [html,offline]){
  a.deepEqual(gingerbread,[46,55,140],'Keep the pictured trio: stripes, A Little Joy and centered Gingerbread');
  const remaining=g=>g!==train&&g!==gingerbread&&g!==lodge;
  const rotated=[featureArt[0],train,gingerbread,lodge,...featureArt.slice(1).filter(remaining)];
- a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[142,67,66]]);
+ a.deepEqual(featureArt.slice(0,3),[[127,134,131],[115,108,114],[110,112,113]]);
  a(featureArt.some(group=>[51,124,125].every(id=>group.includes(id))));
  a(featureArt.some(group=>[45,43,62].every(id=>group.includes(id))));
- a.deepEqual(new Set(featureArt.flat()),new Set([...coverPairs.map(p=>p.image),...bonusArt]));
+ a.deepEqual(new Set(featureArt.flat()),activeArt);
  for(const group of featureArt){
   a.equal(new Set(group).size,3);
-  if(group.some(character))a(group.every(character),'Niu Lai / Nailong never share a trio with zombies or gingerbread');
-  if(group.some(id=>label(id).startsWith('Nailong')))a(label(group[2]).startsWith('Niu Lai'));
+  if(group.some(character))a(group.every(character),'Little Cow / Little Yellow never share a trio with zombies or gingerbread');
+  if(group.some(id=>label(id).startsWith('Little Yellow')))a(label(group[2]).startsWith('Little Cow'));
  }
- a(featureArt.some(g=>g.join(',')==='141,142,66'),'blue and pink are grouped with Niu Lai');
- a(featureArt.some(g=>g.join(',')==='119,149,147'),'illustrated Niu Lai and Nailong stay together');
+ a(featureArt.some(g=>g.join(',')==='141,142,66'),'blue and pink are grouped with Little Cow');
+ a(featureArt.some(g=>g.includes(147)),'Retain the extra Little Cow cover');
+ a(featureArt.every(g=>g.every(id=>!hiddenArt.has(id))),'No hidden art rotates');
  a(/body\.wide\[data-front=print\]\[data-deck="4"\] \.post-frame \.village \{\s*background-color:#f2dec6/.test(page));
  const start=page.indexOf('const heroCoverGroups='),end=page.indexOf('const jacket=document.getElementById',start);
  a(start>=0&&end>start);
@@ -73,7 +76,7 @@ for(const page of [html,offline]){
   const j=rotated.findIndex(group=>group.join('/')===imagePaths.join('/'));
   a.equal(j,i+2);a.notDeepEqual(prior,imagePaths);for(const id of imagePaths)shown.add(id);
  }
- a.deepEqual(shown,new Set([...coverPairs.map(p=>p.image),...bonusArt]));
+ a.deepEqual(shown,activeArt);
  const still=[...imagePaths];fake.document.hidden=true;fake.manual();a.deepEqual(imagePaths,still);
  fake.document.hidden=false;
  now+=500;hostHandlers.pointerdown(point(160,55,1));handlers.pointermove(point(160,55,1));
@@ -81,13 +84,13 @@ for(const page of [html,offline]){
  handlers.pointerup(point(156,55));a.deepEqual(imagePaths,featureArt[0],'dragging wraps back to the opening set');
  let blocked=false;hostHandlers.click({detail:1,preventDefault(){},stopImmediatePropagation(){blocked=true}});a(blocked,'drag does not open the blind box');
  fake.document.documentElement.dataset.xmasTheme='day';themeChanged();
- a.deepEqual(imagePaths,featureArt[1],'day shows the Niu Lai trio immediately');
+ a.deepEqual(imagePaths,featureArt[1],'day shows the Little Cow trio immediately');
  const dayShown=new Set(imagePaths);
  const dayOrder=[featureArt[1],train,gingerbread,lodge,...featureArt.slice(2).filter(remaining),featureArt[0]];
  a.deepEqual(dayOrder[1],[45,43,62],'Christmas Express is centered in the second day trio');
  a.deepEqual(dayOrder[2],[46,55,140],'Gingerbread is third in the day rotation');
  a(dayOrder.some(g=>g.join(',')==='124,148,145'),'both zombies remain available manually');
- a.equal(featureArt.filter(group=>group.includes(66)&&group.includes(67)).length,1,'gold Niu Lai and yellow Nailong appear together in one trio');
+ a(featureArt.every(g=>!g.includes(67)),'Minimal yellow cover remains hidden');
  for(let i=1;i<featureArt.length;i++){
   fake.manual();a.deepEqual(imagePaths,dayOrder[i]);
   imagePaths.forEach(id=>dayShown.add(id));
@@ -110,7 +113,7 @@ for(const page of [html,offline]){
  fake.document.hidden=false;handlers.visibilitychange();motion.matches=true;motion.change();a.equal(timers.size,0);
  motion.matches=false;motion.change();fake.visible(false);a.equal(timers.size,0);
  fake.document.documentElement.dataset.xmasTheme='day';vm.runInNewContext(code,{...fake});
- a.deepEqual(imagePaths,featureArt[1],'saved day mode starts with the Niu Lai trio');
+ a.deepEqual(imagePaths,featureArt[1],'saved day mode starts with the Little Cow trio');
  a(page.includes('installHeroCoverGesture(heroMail)'));
  a(page.includes('installHeroPairSelection(heroMail)'));
  a.equal((page.match(/<button class="mini-slot" type="button" aria-pressed="false"/g)||[]).length,3);
@@ -728,9 +731,9 @@ for(const file of ['dist/christmas-cards/index.html','dist/card-source.txt']){
  api.coverNames[30]='Christmas Zombie';
  tap(0);tap(2);a.equal(opened,1,'zombie cannot swap out of the center');
  tap(1);a.equal(opened,2,'the two side covers can still swap');
- api.coverNames[30]='Niu Lai';api.coverNames[20]='Nailong';
- tap(0);tap(2);a.equal(opened,2,'Niu Lai stays centered next to Nailong');
- tap(1);a.equal(opened,3,'Niu Lai and Nailong group still allows side swaps');
+ api.coverNames[30]='Little Cow';api.coverNames[20]='Little Yellow';
+ tap(0);tap(2);a.equal(opened,2,'Little Cow stays centered next to Little Yellow');
+ tap(1);a.equal(opened,3,'Little Cow and Little Yellow group still allows side swaps');
 }
 
 // Orthographic portrait fold stays within the desk; desktop and card payloads are unchanged.
