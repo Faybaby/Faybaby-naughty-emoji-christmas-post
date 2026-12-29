@@ -22,22 +22,7 @@ html[data-xmas-theme=day] body{
  background:radial-gradient(ellipse 60% 39rem at 73% 16rem,#fffaef,transparent),
  linear-gradient(#f6eddb,#f9f1df 44rem,#f5ebd6 88rem)
 }
-.seo-top,main#main-content,.post-footer.seo-footer{width:var(--page-width)}
-.seo-top{margin:auto;min-height:78px;gap:25px;padding:10px 0;border-color:var(--line)}
-.seo-top .inner-brand{font:700 clamp(1.12rem,1.6vw,1.38rem)/1.1 Georgia,serif;letter-spacing:-.04em;gap:10px}
-.seo-top .inner-brand svg{width:32px;height:32px;flex:none;transition:transform .22s}
-.seo-top .xmas-theme-toggle svg{width:20px;height:20px}
-.season-nav{display:flex;align-items:center;gap:clamp(16px,2.25vw,36px);margin-left:auto}
-.season-nav a,.seo-top .season-nav a:first-child{
- position:relative;display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;
- font:550 .91rem/1.25 system-ui;transition:color .2s
-}
-.season-nav a::after{
- content:"";position:absolute;inset:auto 0 1px;height:2px;transform:scaleX(0);
- background:var(--accent);transition:transform .22s
-}
-.seo-top .season-nav a[aria-current]{color:var(--accent)}
-.season-nav a[aria-current]::after{transform:scaleX(1)}
+main#main-content,.post-footer.seo-footer{width:var(--page-width)}
 .crumb{padding:5px 0 0;font-size:.82rem;gap:10px}
 .crumb .crumb-current{color:var(--quiet)}
 .season-page{color:var(--ink);font:1rem/1.6 system-ui,-apple-system,sans-serif}
@@ -51,7 +36,7 @@ html[data-xmas-theme=day] body{
 .season-page button{appearance:none;cursor:pointer;padding:0;background:none;border:none;color:inherit;font:inherit}
 .season-page a{color:var(--foil);text-underline-offset:.2em}
 .season-icon{flex:none;width:1.14em;height:1.14em;transition:transform .2s}
-.season-page :is(a,button,summary):focus-visible,.season-nav a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.season-page :is(a,button,summary):focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .season-page :is(section,[id]){scroll-margin-top:24px}
 .season-page .season-kicker{display:flex;align-items:center;gap:8px;font:700 .75rem/1.3 system-ui;letter-spacing:.155em;text-transform:uppercase;color:var(--foil);margin:0 0 13px}
 .season-kicker .season-icon{width:17px;height:17px}
@@ -194,9 +179,7 @@ html[data-xmas-theme=day] body{
 .season-page :is(a,button,summary):active{filter:brightness(.91)}
 .season-page button:active,.season-page .inner-primary:active{transform:scale(.98)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- .seo-top .inner-brand:hover svg{transform:translateY(-2px) rotate(-6deg)}
- .season-nav a:hover,.season-page .season-copy:hover,.season-practical summary:hover,.season-topics button:hover,.season-related nav a:hover,.season-related p a:hover{color:var(--accent)}
- .season-nav a:hover::after{transform:scaleX(1)}
+ .season-page .season-copy:hover,.season-practical summary:hover,.season-topics button:hover,.season-related nav a:hover,.season-related p a:hover{color:var(--accent)}
  .season-page .inner-primary:hover{transform:translateY(-2px);background:linear-gradient(#d04437,#ac2928);box-shadow:inset 0 0 0 4px #bf342d,inset 0 0 0 5px #ffd289a6,0 8px 18px #21141352}
  .season-switch button:hover,.season-page .season-more:hover,.season-filters button:not([aria-pressed=true]):hover{background:var(--wash);border-color:var(--foil)}
  .season-page .season-jump:hover svg{transform:translateY(3px)}
@@ -216,8 +199,8 @@ html[data-xmas-theme=day] body{
  @keyframes post-star{from{opacity:.5}to{opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){
- .season-page *,.season-nav a::after,.seo-top .inner-brand svg{transition:none!important}
- .season-page button:active,.season-page .inner-primary:hover,.season-page a:hover svg,.season-page button:hover svg,.seo-top .inner-brand:hover svg{transform:none}
+ .season-page *{transition:none!important}
+ .season-page button:active,.season-page .inner-primary:hover,.season-page a:hover svg,.season-page button:hover svg{transform:none}
 }
 
 
@@ -240,9 +223,6 @@ html[data-xmas-theme=day] body{
 }
 @media(max-width:860px){
  :root{--page-width:calc(100% - 44px)}
- .seo-top{gap:17px;min-height:68px}
- .seo-top .inner-brand{gap:7px}
- .seo-top .season-nav a,.seo-top .season-nav a:first-child{font-size:.855rem}
  .season-feature,.season-practical{column-gap:26px}
  .season-switch{gap:7px}
  .season-hero{column-gap:12px}
@@ -261,12 +241,6 @@ html[data-xmas-theme=day] body{
 @media(max-width:740px){
  :root{--page-width:calc(100% - clamp(32px,9vw,48px))}
  html body{background:radial-gradient(ellipse 95% 26rem at 50% 26rem,#235345ab,transparent),linear-gradient(#0b2722,#10352d 48rem,#0c2823 80rem)}
- .seo-top{flex-wrap:wrap;justify-content:space-between;gap:2px 6px;padding:8px 0 0}
- .seo-top .inner-brand{font-size:1.16rem}
- .seo-top .inner-brand svg{width:29px;height:29px}
- .season-nav{order:3;width:100%;justify-content:space-between;gap:3px;flex-wrap:nowrap}
- .season-nav a::after{bottom:-1px}
- .seo-top .season-nav a,.seo-top .season-nav a:first-child{font-size:clamp(.70rem,2.8vw,.9rem);min-height:45px}
  .crumb{display:none}
  .season-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "art" "actions";text-align:center;justify-items:center;padding:clamp(29px,5vh,48px) 0 27px}
  .season-heading{padding:0}

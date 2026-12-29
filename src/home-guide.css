@@ -1,7 +1,6 @@
 html:not([data-ax-unwrapping]) main.app-layer{flex-direction:column}
 html[data-ax-unwrapping] .ax-below-fold{display:none}
-.ax-topnav{display:flex;gap:clamp(12px,2.4vw,30px);justify-content:center;font:600 14px/1.3 system-ui;white-space:nowrap}
-.ax-topnav a,.ax-footer a,.ax-tpl-btn{color:#f1d39d;text-decoration:underline;text-underline-offset:4px}
+.ax-footer a,.ax-tpl-btn{color:#f1d39d;text-decoration:underline;text-underline-offset:4px}
 #screen-hero .intro h1{font-size:clamp(42px,6.3vw,92px)}
 #screen-hero .intro h1 span{font-size:.95em}
 .ax-below-fold{width:min(1120px,100%);margin-inline:auto;color:#fff4dc;line-height:1.62;--ax-border:#dfc78f38;--ax-card:#12342d;--ax-muted:#e0e6d7;--ax-gold:#f0d298}
@@ -28,7 +27,7 @@ html[data-ax-unwrapping] .ax-below-fold{display:none}
 .ax-cta-btn{display:inline-block;background:var(--ax-gold);color:#172920;border-radius:999px;padding:12px 22px;margin-top:16px;font-weight:750}
 .ax-footer{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:16px;border-top:1px solid var(--ax-border);padding:26px 0;font-size:.9rem}
 .ax-footer nav{display:flex;flex-wrap:wrap;gap:12px 18px}
-.ax-below-fold :focus-visible,.ax-topnav a:focus-visible{outline:2px solid #f4daab;outline-offset:4px}
+.ax-below-fold :focus-visible{outline:2px solid #f4daab;outline-offset:4px}
 @media(max-width:860px){.ax-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.ax-grid-3{grid-template-columns:1fr}.ax-below-fold{margin-top:10px}}
 @media(max-width:520px){.ax-grid-4,.ax-grid-2{grid-template-columns:1fr}#screen-hero .intro h1{font-size:clamp(36px,11vw,56px)}.ax-card{padding:17px}}

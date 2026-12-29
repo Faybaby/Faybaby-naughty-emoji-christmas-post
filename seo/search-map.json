@@ -40,7 +40,7 @@
           "source": "proposed",
           "component": "collections",
           "within": {
-            "start": "<nav class=\"season-nav\"",
+            "start": "<nav class=\"site-nav\"",
             "end": "</nav>",
             "answer": "Spring Festival"
           }

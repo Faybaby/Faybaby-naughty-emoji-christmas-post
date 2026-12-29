@@ -27,7 +27,7 @@
  }
  window.addEventListener('storage',event=>{
   if(event.key!==key&&event.key!==null)return;
-  if(event.newValue==='day')root.dataset.xmasTheme='day';else delete root.dataset.xmasTheme;
+  if(event.newValue==='day'||(!event.newValue&&window.matchMedia?.('(prefers-color-scheme: light)').matches))root.dataset.xmasTheme='day';else delete root.dataset.xmasTheme;
   update();
  });
  if(typeof MutationObserver==='function')new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['lang']});

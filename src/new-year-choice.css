@@ -20,7 +20,7 @@
 .ny-assurance{font-size:.87rem;color:#f1cbbd;margin-top:15px!important}
 .ny-interaction{min-width:0;isolation:isolate;width:100%;max-width:520px;justify-self:center}
 .ny-trial-heading{display:flex;align-items:center;justify-content:space-between;font-size:.8rem;font-weight:650;letter-spacing:.06em;color:#ffe0ae;margin-bottom:11px}
-.ny-trial-heading span:last-child{opacity:.7;font-variant-numeric:tabular-nums}
+.ny-trial-heading span:last-child{font-variant-numeric:tabular-nums}
 .ny-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:11px}
 .ny-game .ny-modes button{display:flex;justify-content:center;align-items:center;gap:6px;padding:9px 6px;min-height:48px;color:#fff0df;background:#ffffff0b;border:1px solid #f0c19266;border-radius:9px;font-size:clamp(.83rem,1.2vw,.95rem);line-height:1.17;text-wrap:balance;font-weight:700}
 .ny-modes button i{font:normal 1.16em/1 system-ui}
@@ -33,15 +33,15 @@
 .ny-ticket-foot{border-top:1px dashed #b3815368}
 .ny-barcode{height:17px;width:69px;background:repeating-linear-gradient(90deg,#9b623b 0 2px,transparent 2px 4px,#9b623b 4px 5px,transparent 5px 8px);opacity:.7}
 .ny-question-panel{padding:22px clamp(17px,5%,31px) 21px;min-height:328px;display:flex;flex-direction:column;align-items:center}
-.ny-game .ny-ticket-kicker{font-size:.75rem;color:#aa6b47;font-weight:750;letter-spacing:.18em;margin-bottom:13px}
+.ny-game .ny-ticket-kicker{font-size:.75rem;color:#874422;font-weight:750;letter-spacing:.18em;margin-bottom:13px}
 .ny-game .ny-stage h2{color:#703637;font:700 clamp(1.58rem,3vw,2.2rem)/1.18 Georgia,serif;text-wrap:balance;letter-spacing:-.035em;overflow-wrap:anywhere;outline:none}
-.ny-game .ny-pick{margin:11px 0 19px;font-size:.88rem;color:#987457}
+.ny-game .ny-pick{margin:11px 0 19px;font-size:.88rem;color:#765033}
 .ny-answers{display:grid;gap:8px;width:100%;margin-bottom:16px}
 .ny-game .ny-option{border:1px solid #d2a678;border-radius:8px;display:flex;align-items:center;gap:13px;width:100%;min-height:53px;padding:8px 13px;background:#fff9eb;box-shadow:0 2px 0 #be916a45;color:#643c30;text-align:left;font-size:1rem;font-weight:650;overflow-wrap:anywhere}
 .ny-option .ny-letter{border:1px solid #dcb580;background:#f4e1b8;border-radius:7px;color:#8a5139;display:grid;place-items:center;flex:0 0 34px;height:34px;font:750 1.12rem Georgia,serif}
 .ny-game .ny-option:hover,.ny-game .ny-option:focus-visible{background:#ffedc8;border-color:#a95a42}
 .ny-game .ny-option:active{transform:scale(.985)}
-.ny-game .ny-secret{font-size:.75rem;color:#84654e;line-height:1.45}
+.ny-game .ny-secret{font-size:.75rem;color:#674b35;line-height:1.45}
 .ny-stage[data-tone=gold]{--result-bg:#fff0c2;--result-ink:#9a6328}
 .ny-stage[data-tone=rose]{--result-bg:#ffe2e3;--result-ink:#a34b68}
 .ny-stage[data-tone=lilac]{--result-bg:#f0e5ff;--result-ink:#725c9c}
@@ -152,10 +152,16 @@
  .ny-ending{padding:15px 17px 19px}
  .ny-receiver .ny-result-sticker{height:176px}
 }
+/* Space for native select text and the full answer on iOS. */
+@media(max-width:500px){
+ .ny-branch{grid-template-columns:minmax(0,1fr)}
+ .ny-field select{max-width:100%;padding-inline:10px}
+ .ny-trial-heading{flex-wrap:wrap;row-gap:4px}
+}
 @media(max-width:355px){.ny-game .ny-modes button{font-size:.72rem}.ny-mode i{font-size:1em}.ny-intro h1{font-size:2.45rem}.ny-builder-heading h2{font-size:1.6rem}.ny-end-actions{gap:6px}}
 @media(prefers-reduced-motion:reduce){.ny-game *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .ny-trial-heading .ny-trial-controls{display:flex;align-items:center;gap:10px;opacity:1;color:#ffe0ae}
-.ny-trial-heading .ny-trial-controls>small{font-size:.66rem;opacity:.75}
+.ny-trial-heading .ny-trial-controls>small{font-size:.72rem;color:#fff2d8}
 .ny-trial-heading .ny-language{padding:2px;gap:1px}
 .ny-game .ny-trial-heading .ny-language button{font-size:.77rem;min-height:32px;min-width:39px;padding:3px 7px}
 html:has(.ny-game[data-ny-game=create]) .ny-game .ny-primary-row a.ny-gold{color:#722a2e!important}

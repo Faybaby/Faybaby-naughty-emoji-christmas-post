@@ -8,7 +8,7 @@ a(fs.statSync('dist/animated-xmas-share.jpg').size<300000);
 const sample=web.match(/<figure class="ax-card ax-sample"><img src="(.*?)"[^>]+class="ax-sample-cover"/);
 a.equal(sample?.[1],'/art/131.webp');
 a(web.includes('content="Animated Xmas Cards"'));
-a(web.includes('Animated Xmas Cards</span></a></strong>'));
+a.match(web,/<a class="frame-brand" href="\/"[^>]*><svg[^]*?<span>Animated Xmas Cards<\/span><\/a>/);
 a(!/Naughty Emoji/.test(web));
 for(const url of ['privacy','contact','terms','about']){
  const ss=fs.readFileSync('dist/'+url+'/index.html','utf8');
@@ -110,7 +110,8 @@ for(const {path,key} of require('../src/occasion-content.cjs')){
  const position=ideas.indexOf(link);
  a(rackPosition>=0 && (['thanks','new-year'].includes(key)?position<rackPosition:position>rackPosition),'Preserve seasonal entry ordering: '+path);
 }
-a.equal(web.split('href="'+snowPath+'"').length-1,1,'Keep a single homepage link to the snow card');
+a.equal(ideas.split('href="'+snowPath+'"').length-1,1,'Keep a single snow link in Card Ideas');
+a.equal(web.split('href="'+snowPath+'"').length-1,2,'Snow cards belong in the directory and Card Ideas');
 a.match(ideas,/<a\b[^>]*href="\/snowfall-christmas-cards\/"[^>]*>Snowy Christmas Cards with Music<\/a>/);
 a(web.includes('<title>Free Animated Christmas Cards (No Sign-Up) — Send by Text</title>'));
 a(web.includes('<h1>Free Animated<br><span>Christmas Cards</span></h1>'));

@@ -1,6 +1,8 @@
 const fs=require('node:fs');
 const vm=require('node:vm');
 const {origin,e}=require('./seo-pages.cjs');
+const {frame}=require('./site-frame.cjs');
+const theme=require('./site-theme.cjs');
 const {renderFooter}=require('./site-footer.cjs');
 const icon=require('./guide-icons.cjs');
 const weatherPost=require('./christmas-weather-post.cjs');
@@ -105,7 +107,7 @@ function renderWeather(css,js,art){
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:origin+'/'},{'@type':'ListItem',position:2,name:'Christmas Snow Forecast',item:url}]}
  ]};
  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">${theme.init}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(weatherTitle)} | Animated Xmas Cards</title><meta name="description" content="${e(weatherDescription)}">
 <link rel="canonical" href="${url}"><meta name="referrer" content="no-referrer">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Animated Xmas Cards"><meta property="og:url" content="${url}">
@@ -114,7 +116,7 @@ function renderWeather(css,js,art){
 <script type="application/ld+json">${JSON.stringify(graph)}</script><script defer src="${js}"></script></head>
 <body class="wx-tool-page">
 <a class="wx-skip" href="#weather-post">Skip to city weather</a>
-<header class="wx-tool-nav"><a href="/" class="brand">${flake}Animated Xmas Cards</a><nav aria-label="Christmas weather"><a href="#daily-edition">Daily paper</a></nav></header>
+<header class="frame-snow">${frame(weatherPath,'<div class="prefs">'+theme.button+'<a href="#daily-edition">Daily paper</a></div>')}</header>
 <main class="paper">${weatherPost(art,weatherIssue,path+'#studio')}</main>
 ${renderFooter()}
 </body></html>`;
@@ -122,15 +124,16 @@ ${renderFooter()}
 function render(css,js,image,track,weatherArt){
  return `<!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">${theme.init}<meta name="viewport" content="width=device-width, initial-scale=1">
 ${meta()}
 <link rel="stylesheet" href="${css}">
 <script defer src="${js}"></script></head>
 <body>
 <div class="winter">
 <div class="stars" aria-hidden="true">${stars()}</div>
-<header><a href="/" class="brand">${flake}Animated Xmas Cards</a>
-<nav aria-label="Snow card"><a href="#steps">How to send</a><a href="#wallpapers">Wallpapers</a><a href="#questions">FAQ</a></nav></header>
+<header class="frame-snow">${frame(path,
+ '<div class="prefs">'+theme.button+'<a href="#wallpapers">Wallpapers</a></div>',
+ '<div class="frame-shortcuts"><a href="#steps">How to send</a><a href="#questions">FAQ</a></div>')}</header>
 <main>
 <section id="studio" data-view="sample" data-track="${track}" aria-label="Snowy Christmas card">
  <div class="intro">
@@ -225,7 +228,7 @@ ${meta()}
 ${renderFooter()}
 </body></html>`;
 }
-function build(output,{writeHash,hostedMusic,guideFont}){
+function build(output,{writeHash,hostedMusic,guideFont,themedPage}){
  const dir=output+path.slice(1);
  fs.mkdirSync(dir,{recursive:true});
  const image=writeHash('snow-city','webp',fs.readFileSync(__dirname+'/art/snowfall-city.webp'));
@@ -258,7 +261,7 @@ function build(output,{writeHash,hostedMusic,guideFont}){
  const weatherArt={large:printsForPaper[0].src,small:printsForPaper[0].src,prints:printsForPaper};
  const weatherDir=output+weatherPath.slice(1);
  fs.mkdirSync(weatherDir,{recursive:true});
- fs.writeFileSync(weatherDir+'index.html',renderWeather(css,weatherJs,weatherArt));
- fs.writeFileSync(dir+'index.html',render(css,js,image,hostedMusic,weatherArt));
+ fs.writeFileSync(weatherDir+'index.html',themedPage(renderWeather(css,weatherJs,weatherArt)));
+ fs.writeFileSync(dir+'index.html',themedPage(render(css,js,image,hostedMusic,weatherArt)));
 }
 module.exports={build,path,weatherPath,weatherTitle,images:['/snowfall-share.jpg',...prints.map(print=>print.path+'.jpg')]};

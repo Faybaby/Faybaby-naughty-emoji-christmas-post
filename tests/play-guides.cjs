@@ -3,7 +3,8 @@ const guides=require('../src/play-guides.cjs');
 const {shotPath,clipPath}=require('../src/guide-postcards.cjs');
 const htmlFor=p=>fs.readFileSync('dist'+p+'index.html','utf8');
 const home=htmlFor('/christmas-cards/');
-a(home.indexOf('href="/guides/"')>home.indexOf('id="ax-home-guide"'),'Home guide link must be below the tool');
+const belowTool=home.indexOf('id="ax-home-guide"');
+a(belowTool>0&&home.indexOf('href="/guides/"',belowTool)>belowTool,'Keep the guide link below the tool as well as in the directory');
 const hub=htmlFor('/guides/');
 const guideSection=h=>h.match(/<ul class="post-folios"[\s\S]*?<\/ul>/)[0];
 a(home.indexOf('id="features"')>home.indexOf('id="screen-hero"'));
@@ -262,7 +263,9 @@ a.equal((navHtml.match(/class="post-foot-group"/g)||[]).length,3);
 for(const route of ['/guides/','/funny-animated-christmas-cards/','/funny-christmas-card-messages/','/privacy/','/terms/','/about/','/contact/','#how-it-works','#card-ideas','#faq',...Object.values(require('../src/seo-pages.cjs').p).map(p=>p.path)]){
  a(navHtml.includes('href="'+route+'"'),route);
 }
-a(htmlFor('/guides/').includes('href="/#card-ideas"'));
+const guideFooter=htmlFor('/guides/').match(/<nav class="post-footer-nav"[\s\S]*?<\/nav>/)[0];
+for(const section of ['how-it-works','card-ideas','faq'])
+ a(guideFooter.includes('href="/christmas-cards/#'+section+'"'));
 
 const paperRule="repeating-linear-gradient(0deg,#ac72410d 0 1px,transparent 1px 5px)";
 const siteSheets=[...home.matchAll(/rel="stylesheet" href="([^"]+)"/g)].map(x=>fs.readFileSync('dist'+x[1],'utf8')).join('\n');

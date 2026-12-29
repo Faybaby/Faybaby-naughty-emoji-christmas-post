@@ -38,16 +38,8 @@
 }
 @media(max-width:1100px){
  .hero .actions{flex-direction:column;align-items:start}
- .season-home-header .shell{gap:10px}
- .season-home-header .season-nav{gap:clamp(10px,1.5vw,16px)}
-}
-@media(min-width:901px) and (max-width:1050px){
- .season-home-header .brand{font-size:19px;gap:6px}
- .season-home-header .season-nav{gap:10px}
- .season-home-header .season-nav a{font-size:14px;padding-inline:1px}
 }
 @media(max-width:900px){
- .season-home-header .season-nav{gap:3px}
  .hero .actions a{font-size:14px;padding-inline:13px;gap:6px}
  .season-shelf{gap:25px 16px}
  .season-shelf p,.home-paper-tools p{font-size:15px}
@@ -76,18 +68,11 @@
  .home-paper-tools p{margin-top:4px}
 }
 @media(max-width:380px){
- .season-home-header .shell{width:93%;gap:6px}
- .season-home-header .brand{font-size:15.5px;gap:5px}
- .season-home-header .brand svg{width:25px;height:25px}
  .hero .intro .actions a{padding-inline:10px}
  .hero .intro p{font-size:15px}
  .home-paper-tools img{width:15%}
 }
 @media(max-width:359px){
- .season-home-header .shell{width:94%;gap:5px}
- .season-home-header .brand{font-size:14px;gap:5px}
- .season-home-header .season-nav a{font-size:10.5px;letter-spacing:-.02em;padding-inline:1px}
- .season-home-header #lang{font-size:12px}
  .hero .intro .actions{column-gap:9px}
  .hero .intro .actions a{font-size:13px;padding:9px 10px}
  .hero .intro .actions button{font-size:13px;padding:0}

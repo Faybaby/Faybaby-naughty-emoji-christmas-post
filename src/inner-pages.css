@@ -1,7 +1,7 @@
 /* North Pole editorial system: parchment for an action, pine for reading. */
 .seo-top,main#main-content{width:min(calc(100% - 32px),840px)}
 .seo-top{align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #d7b7794d}
-.seo-top .inner-brand,.seo-top .inner-maker{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#fff1d5;text-decoration:none;font:750 .9rem/1.2 system-ui}
+.seo-top .inner-maker{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#fff1d5;text-decoration:none;font:750 .9rem/1.2 system-ui}
 .seo-top .inner-maker{border-radius:8px;padding:0 10px;background:#f1ce92;color:#35271c;white-space:nowrap}
 .seo-top .ax-art-icon,.inner-kicker .ax-art-icon,.inner-actions .ax-art-icon{display:inline-flex;width:19px;height:19px;flex:none}
 .seo-top svg,.inner-kicker svg,.inner-actions svg{width:100%;height:100%}
@@ -80,9 +80,9 @@
 @media(max-width:510px){
  .inner-notes{grid-template-columns:minmax(0,1fr)}
  .inner-art img{max-width:122px}
- .seo-top .inner-brand,.seo-top .inner-maker{font-size:.82rem}
+ .seo-top .inner-maker{font-size:.82rem}
 }
-@media(max-width:360px){.seo-top .inner-brand .ax-art-icon{display:none}.inner-actions a{flex:1 1 100%}.field-guide .field-hero:not(.field-hero--with-capture){grid-template-columns:1fr}.field-guide .field-cover{max-width:120px}}
+@media(max-width:360px){.inner-actions a{flex:1 1 100%}.field-guide .field-hero:not(.field-hero--with-capture){grid-template-columns:1fr}.field-guide .field-cover{max-width:120px}}
 @media(hover:hover){
  .inner-postcard:hover .inner-art img,.inner-postcard:focus-within .inner-art img{rotate:0deg;translate:0 -3px}
  .inner-note-link:hover,.inner-jumps a:hover,.field-guide .field-secondary:hover{background:#efcd94;color:#34271c}

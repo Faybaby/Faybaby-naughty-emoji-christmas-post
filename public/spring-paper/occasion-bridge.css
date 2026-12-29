@@ -4,8 +4,6 @@ html.opening #studio[open]{visibility:visible}
 #studio{width:min(100vw,1500px);max-width:none;height:100dvh;max-height:none;padding:0;margin:auto;border:0;border-radius:0;background:#f5ead5;overflow:hidden;color:#573b29}
 #studio::backdrop{background:#1e2824e8}
 body.modal{overflow:hidden}
-#studio .framebar{display:flex;justify-content:space-between;align-items:center;gap:12px;height:46px;background:#fff8e9;border-bottom:1px solid #bd986580;padding:0 12px;font:600 14px/1.2 system-ui}
-#studio .framebar button{border:0;background:transparent;color:#573b29;min-height:40px;padding:0 8px;font:600 14px system-ui;cursor:pointer}
-#studio #close{font-size:24px}
-#studio #workspace{height:calc(100% - 46px)}
+#studio[open]{display:flex;flex-direction:column;color-scheme:light}
+#studio #workspace{flex:1;min-height:0}
 #studio iframe{display:block;width:100%;height:100%;border:0}

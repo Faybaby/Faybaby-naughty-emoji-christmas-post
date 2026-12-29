@@ -9,8 +9,6 @@ html[data-xmas-theme=day] body[data-page=easter]{
  background:radial-gradient(ellipse at 65% 25%,#fffaf0 0%,transparent 68%),#e7ecdc!important;
 }
 body[data-page=easter]:before{opacity:.12}
-body[data-page=easter] .season-home-header .season-nav a{color:var(--ink)}
-body[data-page=easter] .season-home-header .season-nav a[aria-current]{color:var(--red)}
 .easter-hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(35px,5vw,94px);padding:clamp(45px,7vw,100px) 0 90px}
 .easter-kicker{font:700 .82rem/1.4 system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
 .easter-copy h1{font:500 clamp(48px,6vw,86px)/1.02 Georgia,serif;letter-spacing:-.05em;color:var(--ink);max-width:14ch;margin:0 0 22px}

@@ -107,7 +107,7 @@ html[data-xmas-theme=day] .post-footer{
  --foot-foil:var(--day-gold);--foot-hover:var(--day-wax);--foot-paper:var(--day-paper)
 }
 html[data-xmas-theme=day] :is(.seo-top,.inner-section,.crush-page,.crush-examples,.crush-help,.crush-related){border-color:var(--day-rule)}
-html[data-xmas-theme=day] :is(.seo-top .inner-brand,.crumb a,.inner-document a){color:var(--day-pine)}
+html[data-xmas-theme=day] :is(.crumb a,.inner-document a){color:var(--day-pine)}
 html[data-xmas-theme=day] :is(.crumb,.crumb-current,.inner-heading>p:last-child:not(.inner-kicker),.inner-section-note,
  .crush-header .crush-tip,.crush-examples>p:not(.crush-kicker)){color:var(--day-muted)}
 html[data-xmas-theme=day] :is(.inner-kicker,.field-guide .field-kicker,.crush-page .crush-kicker,.inner-note-group>h3,.crush-note-group>h3){color:var(--day-gold)}

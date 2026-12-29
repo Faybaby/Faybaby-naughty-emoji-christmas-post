@@ -5,6 +5,7 @@ const playGuides=require('./src/play-guides.cjs');
 const occasionPages=require('./src/occasion-pages.cjs');
 const {utility}=require('./src/inner-pages.cjs');
 const theme=require('./src/site-theme.cjs');
+const siteFrame=require('./src/site-frame.cjs');
 const {shotPath}=require('./src/guide-postcards.cjs');
 const seo=require('./src/seo-pages.cjs'),{createHash}=require('node:crypto');
 const languageMode=require('./src/language-mode.cjs');
@@ -290,15 +291,11 @@ site=site.replace(/<img class="mini" alt="" draggable="false">/g,()=>{
  const i=heroCoverGroups[0][coverSlot++],p=pairs[i];
  return '<img class="mini" alt="'+seo.e(firstCoverAlt[p.image]||p.name+' Christmas card cover')+'" draggable="false" src="/art/'+p.image+'.webp" width="537" height="716" fetchpriority="high" decoding="async">';
 });
-site=site.replace(/(<header class="hero-header">\s*)<strong>([\s\S]*?)<\/strong>/,(_,head,logo)=>head+'<strong><a href="/">'+logo+'</a></strong>');
-// Expose the seasonal collections at the top of the web home only.
+// Keep the shareable offline template free of website navigation.
 const heroPrefs='<div id="hero-preferences"></div>';
 assert(site.includes(heroPrefs));
-site=site.replace(heroPrefs,'<nav class="ax-topnav" aria-label="Card collections">'+
- '<a class="ax-topnav-season" href="/animated-new-year-cards/">New Year</a>'+
- '<a href="/christmas-thank-you-cards/">Thank You</a>'+
- '<a href="/animated-christmas-cards-for-whatsapp/">WhatsApp</a>'+
- '<a href="#card-ideas">Card ideas</a><a href="/easter-cards/">Easter</a></nav>'+heroPrefs);
+site=site.replace(/<header class="hero-header">[\s\S]*?<\/header>/,
+ '<header class="hero-header">'+siteFrame.frame('/christmas-cards/',heroPrefs)+'</header>');
 site=site.replace(/<meta name="gift" content="">/,'').replace("const includedCard=gift.content;gift.content='';","const includedCard=gift?.content||'';if(gift)gift.content='';");
 site=site.replace('<img id="miniCover" hidden alt="Cover preview"','<img id="miniCover" hidden alt="Your selected Christmas card cover"');
 const translatedClues=Object.fromEntries(read('quiz-translations.txt').trim().split(/\r?\n/).map(line=>{
@@ -403,7 +400,6 @@ return site;
 const heroEnvelopeInk='#a43a2c';
 const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('emoji-flight.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+read('card-guide.css')+read('control-feedback.css')+'</style></head>');
 site=withToolbar(withSound(site));
-site=site.replace('</head>','<style>'+read('home-top-nav.css')+'</style></head>');
 const forestScript=read('winter-forest.js'),forestCss=read('winter-forest.css');
 new vm.Script(forestScript);
 const offline=withToolbar(withSound(withMeaningQuiz(withLanguages(withSeasonalPool(raw)))))
@@ -436,7 +432,6 @@ assert(/export const viewerCards=\[[^;]+\];/.test(postCatalogSource),'Missing Em
 fs.writeFileSync(postCatalog,postCatalogSource.replace(/export const viewerCards=\[[^;]+\];/,'export const viewerCards='+JSON.stringify(postViewerIds)+';').replace(/export const selectableCards=\[[^;]+\];/,'export const selectableCards='+JSON.stringify(postSelectableIds)+';'));
 
 fs.writeFileSync(postDir+'globe.js',read('emoji-globe.js')+'\nexport {flyEmoji};\n');
-const postBrand=read('index.html').match(/<header class="hero-header">\s*<strong>(<svg.*?<\/svg>)/)[1];
 // Ship the postal UI as a consistent release graph. Keep historical plain
 // paths for existing tabs, while new pages refer to one content-addressed set.
 const postFiles=[...fs.readdirSync('public/emoji-connect').filter(name=>/\.mjs$/.test(name)),'globe.js','post.css'].sort();
@@ -449,9 +444,11 @@ for(const name of postFiles){
  const versioned=source.replace(/(from\s+['"]\.\/)([\w.-]+)(['"])/g,(match,lead,file,quote)=>postNames[file]?lead+postNames[file]+quote:match);
  fs.writeFileSync(postDir+postNames[name],versioned);
 }
-fs.writeFileSync(postDir+'index.html',readFileForPost());
 function readFileForPost(){
- return fs.readFileSync(postDir+'index.html','utf8').replace('<img src="/favicon.svg" width="36" height="36" alt="">',postBrand)
+ return fs.readFileSync(postDir+'index.html','utf8')
+  .replace(/<header>.*?(<div class="settings">[\s\S]*?)<\/header>/,(_,controls)=>
+   '<header class="frame-post">'+siteFrame.frame('/emoji-connect/',controls).replace('class="frame-brand"','class="frame-brand brand"')+'</header>')
+  .replace('</head>',theme.init+frameAssets+'</head>')
   .replace('href="./post.css"','href="./'+postNames['post.css']+'"')
   .replace('src="./post.mjs"','src="./'+postNames['post.mjs']+'"');
 }
@@ -534,7 +531,13 @@ new vm.Script(tourScript);
 site=site.replace('</head>','<script defer src="'+writeHash('post-office-motion','js',tourScript)+'"></script></head>');
 const themeScript=writeHash('site-theme','js',read('site-theme.js'));
 const themeTag='<script defer src="'+themeScript+'"></script>';
-const themedPage=html=>html.replace('</head>',themeTag+'</head>');
+const frameCss=writeHash('site-frame','css',read('site-frame.css'));
+const frameSource=read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations));
+new vm.Script(frameSource);
+const frameJs=writeHash('site-frame','js',frameSource);
+const frameAssets='<link rel="stylesheet" href="'+frameCss+'"><script defer src="'+frameJs+'"></script>';
+const themedPage=html=>html.replace('</head>',themeTag+(html.includes('id="site-frame"')?frameAssets:'')+'</head>');
+fs.writeFileSync(postDir+'index.html',readFileForPost());
 const rewriteHomeTheme=html=>themedPage(html.replace('</head>','<style>'+read('site-theme.css')+'</style></head>')
  .replace(/(<meta charset="[^"]+"[^>]*>)/i,'$1'+theme.init)
  .replace(/(<div id="hero-preferences"><button\b[\s\S]*?<\/button>)/,'$1'+theme.button));
@@ -552,7 +555,6 @@ fs.writeFileSync(whatsAppDir+'index.html',themedPage(whatsApp.render(contentCss)
 const occasionJs=read('occasion-pages.js');
 new vm.Script(occasionJs);
 const occasionAssets={
- brand:read('index.html').match(/<header class="hero-header">\s*<strong>(<svg.*?<\/svg>)/)[1],
  css:writeHash('occasion','css',read('occasion-pages.css')
   .replace('KALAM_FONT',writeHash('type','woff2',fs.readFileSync('src/fonts/kalam.ttf')))
   .replace('DISPLAY_FONT',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))),
@@ -624,7 +626,7 @@ const snowfall=require('./src/snowfall.cjs');
 const spring=require('./src/spring.cjs');
 const paperPages=spring.build(output,themedPage);
 const easter=require('./src/easter.cjs');
-const easterPage=easter.build(output,themedPage,postBrand,read('paper-home.css'));
+const easterPage=easter.build(output,themedPage);
 const indexed=[
  {path:'/',lastmod:'2026-12-28',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,127,131,134]},
  {path:'/emoji-connect/',images:[131,127]},
@@ -643,7 +645,7 @@ fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<
 fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards\n\n> Free animated greeting cards for Chinese New Year, Easter, Christmas and New Year. Choose a design, add your own wish and send a link. Christmas card links do not include local photos. Use PNG for photos.\n\n## Pages\n- [Free animated greeting cards for every celebration]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,lunar,...occasionPages.pages,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 fs.appendFileSync(output+'llms.txt','\n## Paper Bloom\n'+spring.routes.map((route,i)=>'- ['+spring.heads[i]+']('+seo.origin+route+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
-site=site.replace('</head>','<style>.hero-header>strong>a{display:contents;color:inherit}.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
+site=site.replace('</head>','<style>.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
 site=rewriteHomeTheme(site);
 site=site.replace('</head>','<meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA"></head>');
 const hostedMusic=writeHash('christmas-box','mp3',fs.readFileSync('src/christmas-box.mp3'));
@@ -667,14 +669,14 @@ site=site.replace('<h3>✦ SPELLBOUND POST ✦</h3>','');
 site=site.replace(/(["'])(art\/\d+\.webp)\1/g,(_tag,quote,file)=>quote+'/'+file+quote);
 let nScript=0;
 site=site.replace(/<script>([\s\S]*?)<\/script>/g,(tag,js)=>js.length<900?tag:'<script defer src="'+writeHash('card-'+ ++nScript,'js',js)+'"></script>');
-site=site.replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');
+site=site.replace(/<!--[\s\S]*?-->/g,'').replace(/^[ \t]+/gm,'').replace(/\n{2,}/g,'\n');
 assert(Buffer.byteLength(site)<100*1024,'Hosted HTML size: '+Buffer.byteLength(site));
 // The public homepage advertises a single stable PNG favicon to search crawlers.
 const homeIconHead=iconHead.replace(/<link rel="icon" href="\/favicon\.(?:svg|ico)"[^>]*>/g,'');
 assert.equal((homeIconHead.match(/<link rel="icon"[^>]*>/g)||[]).length,1,'Expected a single homepage favicon');
 assert(homeIconHead.includes('<link rel="icon" href="/favicon-96x96.png"'),'Expected the homepage PNG favicon');
 fs.writeFileSync(output+'index.html',site);
-snowfall.build(output,{writeHash,hostedMusic,guideFont});
+snowfall.build(output,{writeHash,hostedMusic,guideFont,themedPage});
 // Only indexable landing pages get preview permission. Preserve the real 404's noindex.
 const indexPreview='<meta name="robots" content="index, follow, max-image-preview:large">';
 const addPageHead=(html,icons,preview=indexPreview)=>html.replace(/(<meta charset=[^>]+>)/i,'$1'+icons+preview);
@@ -759,10 +761,10 @@ fs.writeFileSync(output+christmasPath.slice(1)+'index.html',christmasHome);
 const homePage=require('./src/season-home.cjs');
 const routeCompat=read('season-home-route.js');
 new vm.Script(routeCompat);
-const seasonCss=writeHash('season-home','css',read('paper-home.css')+'\n'+read('season-home.css'));
+const seasonCss=writeHash('season-home','css',read('season-home.css'));
 const seasonHead='<link rel="stylesheet" href="'+seasonCss+'"><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA">';
 const freshHome=addPageHead(themedPage(homePage.render({
- url:homepage,brand:postBrand,compat:routeCompat,head:seasonHead
+ url:homepage,compat:routeCompat,head:seasonHead
 })),homeIconHead);
 assert(freshHome.includes('href="/christmas-cards/"')&&freshHome.includes('href="/chinese-new-year-cards/"')&&freshHome.includes('id="studio"')&&freshHome.includes('class="season-home-header"'));
 assert.equal((freshHome.match(/<link rel="icon"[^>]*>/g)||[]).length,1);

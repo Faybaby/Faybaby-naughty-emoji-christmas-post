@@ -14,11 +14,8 @@ html[data-xmas-theme=day]:has(.season-page[data-topic="new-year"]){
  --soft:#a23940;--panel:#9c343b;background:#a73740;
 }
 html[data-xmas-theme=day]:has(.season-page[data-topic="new-year"]) body{
- background:radial-gradient(ellipse 85% 28rem at 50% 20rem,#cf72705c,transparent 88%),linear-gradient(155deg,#b7474a,#9c363e 48rem,#8b3039 100%)!important;
+ background:radial-gradient(ellipse 85% 28rem at 50% 20rem,#b74b4b35,transparent 88%),linear-gradient(155deg,#a23539,#942d36 48rem,#8b3039 100%)!important;
 }
-html:has(.season-page[data-topic="new-year"]) .seo-top .inner-brand,html:has(.season-page[data-topic="new-year"]) .seo-top .season-nav a{color:var(--ny-title)}
-html:has(.season-page[data-topic="new-year"]) .seo-top .season-nav a[aria-current]{color:var(--ny-gold)}
-html:has(.season-page[data-topic="new-year"]) .xmas-theme-toggle{color:var(--ny-gold);background:#fff3d914;border-color:var(--ny-border)}
 [data-topic="new-year"]{
  --title:var(--ny-title);--ink:var(--ny-text);--quiet:var(--ny-muted);--foil:var(--ny-gold);--accent:var(--ny-gold);
  --line:var(--ny-border);--faint:var(--ny-border);--spark:var(--ny-gold);
@@ -97,7 +94,6 @@ html [data-topic="new-year"] a.inner-primary:active{box-shadow:inset 0 0 0 4px #
  [data-topic="new-year"] .paper-card{padding:5% 4.5% 4%}
  [data-topic="new-year"] .season-showcase{margin-top:9px}
  [data-topic="new-year"] .season-hero{padding-top:18px}
- html:has(.season-page[data-topic="new-year"]) .seo-top .season-nav a{font-size:clamp(.72rem,3.35vw,.91rem);white-space:nowrap}
 }
 /* The shared daytime SEO styles use green text on white elsewhere. */
 html:has(.season-page[data-topic="new-year"]) .crumb,html:has(.season-page[data-topic="new-year"]) .crumb a,html:has(.season-page[data-topic="new-year"]) .crumb .crumb-current{color:var(--ny-muted)}

@@ -16,14 +16,9 @@ h2:focus,#message:focus{outline:none}
 .stars{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .stars i{position:absolute;aspect-ratio:1;border-radius:50%;background:white;box-shadow:0 0 6px #fff}
 .stars i:nth-child(5n+1){background:#ccaa75;clip-path:polygon(50% 0,59% 40%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 40%);opacity:.62}
-header,header a,header nav,.effects,.primary,.channels,.channels a,#edit,.link-row,#track,.greeting{display:flex;align-items:center}
-header,#studio,.paper section,.post-footer{width:var(--width);margin-inline:auto}
-header{justify-content:space-between;padding-block:16px;border-bottom:1px solid #70492f2b}
-header a{min-height:44px}
-.brand{font:600 27px var(--serif);letter-spacing:-.04em;gap:9px}
-.brand svg{width:30px;height:30px;stroke-width:1.2;color:var(--berry)}
-header nav{gap:28px;font-size:14px;font-weight:550}
-header nav a:hover,#back:hover,#edit:hover{color:var(--berry);text-decoration:underline;text-underline-offset:5px}
+.effects,.primary,.channels,.channels a,#edit,.link-row,#track,.greeting{display:flex;align-items:center}
+#studio,.paper section,.post-footer{width:var(--width);margin-inline:auto}
+#back:hover,#edit:hover{color:var(--berry);text-decoration:underline;text-underline-offset:5px}
 #studio{
  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.94fr);column-gap:7%;
  grid-template-rows:auto auto;align-items:center;
@@ -124,10 +119,6 @@ details p{padding-bottom:20px}
 }
 @media(max-width:835px){
  :root{--width:min(91%,550px)}
- header{padding-block:8px}
- .brand{font-size:clamp(18px,5.3vw,23px);gap:6px}
- .brand svg{width:24px;height:24px}
- header nav{gap:16px;font-size:13px}
  #studio,#studio[data-view=sharing]{display:flex;flex-direction:column;align-items:stretch;padding:22px 0 42px;scroll-margin-top:5px}
  .intro,.actions{align-self:center;text-align:center}
  .intro{margin-bottom:20px}
@@ -161,8 +152,6 @@ details p{padding-bottom:20px}
  #questions{padding-top:35px;margin-top:38px;gap:12px}
 }
 @media(max-width:480px){
- header nav a:last-child{display:none}
- header{padding-block:4px}
  #studio{padding-top:19px;padding-bottom:36px}
  .intro{margin-bottom:16px}
  #track{font-size:17px;margin-top:5px}
@@ -177,7 +166,6 @@ details p{padding-bottom:20px}
  .effects button,.channels a{padding-inline:8px;font-size:12px;gap:4px}
  .effects button svg{width:16px}
  .effects #play{min-width:100px}
- .brand{font-size:17px}
  #copy{padding-inline:12px;font-size:14px}
 }
 @media(max-width:835px) and (max-height:780px){
@@ -241,7 +229,6 @@ details p{padding-bottom:20px}
  .prints figcaption{font-size:24px}
 }
 @media(max-width:480px){
- header nav a:first-child{display:none}
  #wallpapers h2{font-size:clamp(30px,9vw,38px);text-wrap:balance}
  #wallpapers p{font-size:15px}
  #clock+label{margin:6px 0}
@@ -303,3 +290,22 @@ body:has(#snow-try[open]){overflow:hidden}
 #snow-again{margin-top:10px}
 #sharing .channels{flex-wrap:wrap}
 #sharing .channels a{padding-inline:12px;flex:auto}
+
+/* Keep the snow design, foil, and printed newspaper on their own paper. */
+html:not([data-xmas-theme=day]) .winter{
+ background:radial-gradient(ellipse at 74% 25%,#285147,transparent 65%),#102e29;color:#fff5df;
+}
+html:not([data-xmas-theme=day]) #studio>:is(.intro,.actions,#editor,#sharing){
+ --light:#e3eada;--berry:#ffd196;
+}
+html:not([data-xmas-theme=day]) #studio>:is(.intro,.actions,#editor,#sharing) :is(#track,#invalid,#sound-status,.print-meta){color:#ffdfb6}
+html:not([data-xmas-theme=day]) #studio :is(#snow-preview,.effects button,.channels a,.snow-rack button){
+ color:#173930;background:#fff9ec;border-color:#eee2c8;
+}
+html:not([data-xmas-theme=day]) #studio .primary{background:#ffdfab;color:#40291c}
+html:not([data-xmas-theme=day]) #studio .primary:hover{background:#ffe9c8}
+html:not([data-xmas-theme=day]) #studio :is(#snow-preview,.effects button,.channels a,.snow-rack button):hover{background:#ebf4e5}
+html[data-xmas-theme=day] .wx-tool-page .paper{background:#f6eede}
+@media(max-width:480px) and (max-height:795px){
+ #studio[data-view=sample]>.snow-stage{width:min(100%,max(180px,calc(76svh - 260px)),338px)}
+}

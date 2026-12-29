@@ -1,7 +1,6 @@
 'use strict';
-// The root is a collection in its own right. Only the interactive paper
-// controls and the language switch are shared with the four workshop pages.
-const {routes,ui:{t,link,img,prefs,boot,studio}}=require('./spring.cjs');
+const {paperHeader,paperFooter}=require('./site-frame.cjs');
+const {routes,ui:{t,link,img,boot,studio}}=require('./spring.cjs');
 const [cards,crafts,tool,templates]=routes;
 const modified='2026-12-29';
 const name='Free Animated Greeting Cards for Every Celebration';
@@ -9,10 +8,6 @@ const title='Free Animated Greeting Cards | Animated Xmas Cards';
 const description='Choose a free animated card for Chinese New Year, Easter, Christmas or New Year. Add your own note and send a link your friend can open without signing up.';
 const paper='/spring-paper/';
 const butterfly=paper+'print/butterfly.webp';
-const nav=[
- ['/animated-new-year-cards/','New Year','元旦'], ['/christmas-cards/','Christmas','圣诞'],
- ['/','Spring Festival','春节'], ['/easter-cards/','Easter','复活节'], ['/emoji-connect/','Emoji Post','全球连线']
-];
 const celebrations=[
  {path:'/lunar-new-year-cards/',image:paper+'print/lantern.webp',title:['Lunar New Year','生肖贺卡'],copy:['Pick a ready-made design and write in English or Chinese.','选一张现成的年卡，写下中文或英文祝福。']},
  {path:'/easter-cards/',image:paper+'print/rabbit.webp',title:['Easter','复活节'],copy:['Tuck a spring wish into a paper bunny or a patterned egg.','把春日祝福藏进一只纸兔或一枚彩蛋。']},
@@ -86,20 +81,16 @@ function studioLinks(){
   </a>`).join('')}</div>
  </section>`;
 }
-function render({url,brand,compat,head}){
+function render({url,compat,head}){
  return `<!doctype html><html lang="en-US" data-xmas-theme="day"><head><meta charset="utf-8"><script>${compat}</script>
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  ${metadata(url)}
  <meta name="theme-color" content="#faf2df"><meta name="referrer" content="no-referrer">
  <link rel="stylesheet" href="/spring-paper/paper.css">${boot}${head}</head>
  <body data-page="home">
- <header class="season-home-header"><div class="shell">
-  <a class="brand" href="/">${brand}<span>Animated Xmas Cards</span></a>
-  <nav class="season-nav" aria-label="Card collections">${nav.map(([path,en,zh])=>`<a href="${path}"${path==='/'?' aria-current="page"':''}>${t(en,zh)}</a>`).join('')}</nav>
-  ${prefs}
- </div></header>
- <main>${featured()}<div class="below"><div class="shell">${collections()}${studioLinks()}</div></div></main>
- <footer class="shell"><span>Animated Xmas Cards</span><div>${link('/about/','About','关于我们')} · ${link('/contact/','Contact','联系')} · ${link('/privacy/','Privacy','隐私')} · ${link('/terms/','Terms','条款')}</div></footer>
+ ${paperHeader('/')}
+ <main>${featured()}<div class="below"><div id="ax-home-guide" class="shell">${collections()}${studioLinks()}</div></div></main>
+ ${paperFooter()}
  ${studio}</body></html>`;
 }
 module.exports={render,images,modified};

@@ -8,9 +8,11 @@ const basePattern=easter?17:newYear?14:0;
 function translate(){
  root.lang=zh?'zh-CN':'en-US';if(lang)lang.textContent=zh?'English':'简体中文';
  all('[data-cn]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=zh?el.dataset.cn:el.dataset.en});
- try{localStorage.setItem('spring-lang',zh?'zh':'en')}catch{}
 }
-if(lang)lang.onclick=()=>{zh=!zh;translate()};
+if(lang)lang.onclick=()=>{
+ zh=!zh;translate();
+ document.dispatchEvent(new Event('xmas-language-change'));
+};
 try{zh=localStorage.getItem('spring-lang')==='zh'}catch{}
 if(location.hash.startsWith('#demo-')&&location.hash.endsWith('-zh'))zh=true;
 if(zh&&lang)translate();
@@ -21,6 +23,7 @@ function show(fragment){
  if(!fragment&&frame)return;
  ready=false;
  frame=document.createElement('iframe');
+ frame.addEventListener('paperExit',e=>{if(e.currentTarget===frame&&dialog.open)close()});
  frame.title=zh?'一纸生花剪纸工坊':'Paper Bloom interactive paper cutting';
  frame.allow='clipboard-write; web-share';frame.src='/spring-paper/studio/#'+fragment;
  space.replaceChildren(frame);

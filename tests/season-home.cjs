@@ -1,7 +1,10 @@
 'use strict';
 const fs=require('node:fs'),a=require('node:assert/strict'),vm=require('node:vm');
 const home=fs.readFileSync('dist/index.html','utf8'),christmas=fs.readFileSync('dist/christmas-cards/index.html','utf8');
-a(home.includes('Free Chinese New Year Cards')&&home.includes('class="season-home-header"')&&home.includes('aria-current="page"><span data-cn="春节">Spring Festival'));
+a(home.includes('Free Chinese New Year Cards')&&home.includes('class="season-home-header"'));
+const masthead=home.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+a.match(masthead,/<a href="\/" aria-current="page">[\s\S]*?>Home<\/span><\/a>/);
+a.match(masthead,/<a href="\/chinese-new-year-cards\/"><span>Spring Festival/);
 a(home.includes('data-xmas-theme="day"')&&home.includes('site-theme.')&&home.includes('data-theme-switch'));
 a(home.includes('id="studio"')&&home.includes('/spring-paper/paper.js')&&home.includes('href="/animated-new-year-cards/"'));
 const january=fs.readFileSync('dist/animated-new-year-cards/index.html','utf8');a(january.includes('data-foil-preview')&&january.includes('href="/?collection=new-year#card-maker"'));
