@@ -5,8 +5,6 @@ const makerGuide=createCardGuide(uiPhrase,[
  'Preview the opening, then copy the link into a chat. For a personal photo, share the PNG instead.'
 ]);
 let reviewed=false, handoff='';
-let guideDoneTimer=null,guideDoneHidden=false;
-function resetGuideDone(){clearTimeout(guideDoneTimer);guideDoneTimer=null;guideDoneHidden=false}
 
 const postView=document.createElement('dialog');
 postView.id='maker-post-view';
@@ -90,10 +88,7 @@ function mountRecipientPicker(){
  if(showPicker){
   if(recipientPicker.parentElement!==formatRow)formatRow.append(recipientPicker);
  }else recipientPicker.remove();
- // Keep a single pair of controls and the existing selection across resizes.
- if(showPicker&&guideInHeader.matches){
-  if(formatRow.parentElement!==resultTopbar)resultTopbar.insertBefore(formatRow,byId('result-preferences'));
- }else if(formatRow.parentElement!==resultStage)resultStage.prepend(formatRow);
+ mountWorkspace();
 }
 function strangerArt(data=cardData()){return Number(covers[data.coverIndex]?.match(/\/?art\/(\d+)\.webp$/)?.[1])||127}
 function applyStrangerPresentation(){
@@ -116,6 +111,7 @@ function resetStrangerMode(){
 function selectRecipient(mode){
  if(snapshot||isUnboxing||!['friend','stranger'].includes(mode))return;
  if(recipientMode===mode){if(!reviewed)beginCard();return}
+ clearDrawBackup();
  const before=recipientMode;
  if(before)stashRecipientDraft();
  else recipientDrafts.set('friend',{state:JSON.parse(JSON.stringify({...state,unwrapData:null,cameFromBuilder:false})),design,applied,scratchMode,selection,manualLayout,reviewed:false,handoff:'',strangerRef:'',strangerReply:'',strangerSent:false,strangerPayloadKey:''});
@@ -186,8 +182,35 @@ function strangerGreeting(id,lang){
  return {message:(greetings[key]||greetings.en)[Number(id)%4],to:to[key]||to.en};
 }
 
+// A single in-memory undo slot is separate from the tray of six and the
+// anonymous post flow. Nothing here becomes part of a card payload.
+let priorDraw=null;
+const undoDraw=document.createElement('button');
+undoDraw.type='button';
+undoDraw.className='undo-redraw';
+undoDraw.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h10a6 6 0 1 1 0 12h-2M10 4l-6 6 6 6"/></svg><span></span>';
+quizLabel(undoDraw.lastElementChild,'Undo redraw');
+function rememberDraw(){
+ if(boxSession||recipientMode!=='friend')return null;
+ stashRecipientDraft();
+ return recipientDrafts.get('friend');
+}
+function clearDrawBackup(){
+ priorDraw=null;
+ undoDraw.remove();
+}
+undoDraw.onclick=()=>{
+ if(!priorDraw||snapshot||isUnboxing||boxSession||recipientMode!=='friend')return;
+ const backup=priorDraw;
+ clearDrawBackup();
+ restoreRecipientDraft(backup);
+ showScreen('result');
+ btnResultRedraw.focus({preventScroll:true});
+};
 function resetMaker(){
- resetStrangerMode();resetGuideDone();
+ clearDrawBackup();
+ screenResult.removeAttribute('data-gallery-print');
+ resetStrangerMode();
  reviewed=false;
  handoff='';
  state.recipient='';
@@ -201,31 +224,97 @@ function resetMaker(){
  state.artColor=null;paintArtworkColor(cover,'friend-scene-color',null);
  state.opening=drawOpening();
  state.occasion='';
+ state.editionNote=null;
  recipient.value='';
  selection=0;
  scratchMode=false;
  applied=null;
  refreshPhoto();
 }
+// One set of controls. The desktop inspector and the mobile dock must never
+// hold competing copies of inputs, media buttons or contenteditable fields.
+const inspector=document.createElement('aside');
+inspector.className='card-inspector';
+const workTitle=document.createElement('h2'),workHelp=document.createElement('p');
+workTitle.id='work-title';workHelp.className='work-help';
+inspector.setAttribute('aria-labelledby',workTitle.id);
+inspector.append(workTitle,workHelp);
+const splitDesk=matchMedia('(min-width: 1000px)');
+const workCopy={
+ en:['Edit card','Your card','Ready to share','Tap the name, wish or signature to edit.','Make it yours or preview how it opens.','Preview the opening, then share your link.','Edit this card or go to the next one.','Add details','Back to cards','Switch to an emoji wish for a stranger.'],
+ zh:['编辑贺卡','我的贺卡','准备分享','点卡片上的称呼、祝福或署名，直接改写。','可以编辑内容，或预览对方收到时的效果。','先预览开卡效果，再分享链接。','可以修改这张，或继续下一张。','添加内容','返回选卡','用表情符号给陌生人送去祝福。'],
+ ja:['カードを編集','あなたのカード','シェアの準備','宛名、メッセージ、署名を直接編集できます。','編集するか、開封をプレビューできます。','開封を確認してリンクをシェア。','編集するか、次のカードへ。','詳細','カードに戻る','絵文字でメッセージを贈ろう。'],
+ es:['Editar tarjeta','Tu tarjeta','Lista para compartir','Toca el nombre, la nota o la firma para editar.','Personaliza la tarjeta o mira cómo se abre.','Comprueba cómo se abre antes de compartir el enlace.','Edita la tarjeta o pasa a la siguiente.','Añadir detalles','Volver a tarjetas','Dedica un mensaje con emojis.']
+};
+function mountWorkspace(){
+ const wideDesk=splitDesk.matches,copy=workCopy[String(activeLanguage).slice(0,2)]||workCopy.en;
+ const parent=wideDesk?inspector:resultStage;
+ if(priorDraw&&!snapshot&&!boxSession&&recipientMode==='friend'){
+  if(undoDraw.parentElement!==formatRow)formatRow.prepend(undoDraw);
+ }else undoDraw.remove();
+ const tray=screenResult.querySelector('.box-drafts');
+ if(tray){
+  if(wideDesk&&tray.parentElement!==inspector)inspector.prepend(tray);
+  else if(!wideDesk&&tray.parentElement===inspector)resultStage.before(tray);
+ }
+ if(wideDesk&&!inspector.isConnected)resultStage.append(inspector);
+ if(formatRow.parentElement!==parent){
+  if(wideDesk)inspector.append(formatRow,desk,row);
+  else{
+   resultStage.prepend(formatRow);
+   resultCard.after(desk);
+   screenResult.append(row);
+   inspector.remove();
+  }
+  requestAnimationFrame(fitVisibleText);
+ }
+ workTitle.textContent=copy[snapshot?0:reviewed&&!isStrangerMode()?2:1];
+ workHelp.textContent=copy[isStrangerMode()?9:snapshot?3:boxSession?6:reviewed?5:4];
+ desk.querySelector('.desk-hint').textContent=copy[3];
+ if(screenResult.hasAttribute('data-gallery-print')){
+  btnResultHome.lastChild.textContent=' '+copy[8];
+  btnResultHome.setAttribute('aria-label',copy[8]);
+ }else if(btnResultHome.hasAttribute('aria-label')){
+  btnResultHome.removeAttribute('aria-label');btnResultHome.lastChild.textContent=uiPhrase('Home');
+ }
+ if(wideDesk&&snapshot&&!snapshot.inspectorOpened&&!isStrangerMode()){
+  snapshot.inspectorOpened=true;
+  if(!toolRow.querySelector('[aria-expanded="true"]'))openDeskPanel('Recipient');
+ }
+}
+splitDesk.addEventListener('change',()=>{if(!screenResult.classList.contains('hidden'))mountWorkspace()});
+document.addEventListener('xmas-language-change',()=>{updateMakerTitle();if(!screenResult.classList.contains('hidden'))mountWorkspace()});
+
+const screenHeading=document.createElement('h1');
+screenHeading.className='work-screen-title';
+function updateMakerTitle(){
+ const copy=workCopy[String(activeLanguage).slice(0,2)]||workCopy.en;
+ if(!screenResult.classList.contains('hidden')){
+  screenHeading.textContent=copy[snapshot?0:reviewed?2:1];
+  if(screenHeading.parentElement!==screenResult)screenResult.prepend(screenHeading);
+ }else if(!screenUnwrap.classList.contains('hidden')){
+  screenHeading.textContent=state.cameFromBuilder?uiPhrase('Recipient preview'):copy[1];
+  if(screenHeading.parentElement!==screenUnwrap)screenUnwrap.prepend(screenHeading);
+ }else screenHeading.remove();
+}
 const guideInHeader=matchMedia('(min-width: 820px)');
 guideInHeader.addEventListener('change',()=>{
  if(!screenResult.classList.contains('hidden'))showMakerStep();
 });
 function showMakerStep(){
+ updateMakerTitle();
  updateRecipientMode();
- if(!handoff)resetGuideDone();
  const stage=!screenResult.classList.contains('hidden')&&!handoff?(!recipientMode&&!localFile&&!boxSession?'recipient':snapshot?'done':reviewed?'share':'edit'):'';
  screenResult.dataset.guideAction=stage;
  for(const [control,key] of [[btnResultCustomize,'edit'],[imageButton,'share']]){
   if(stage===key||(key==='edit'&&stage==='done'))control.setAttribute('aria-current','step');else control.removeAttribute('aria-current');
  }
- if(!boxSession&&!localFile){makerGuide.show(null);mountRecipientPicker();return}
  if(popup.open&&popup.classList.contains('creator-share')){
   makerGuide.show(popup,shareHint,3,{complete:!!handoff});
  }else if(!screenHero.classList.contains('hidden')){
   makerGuide.show(null);
  }else if(!screenUnwrap.classList.contains('hidden')){
-  if(!state.cameFromBuilder)return makerGuide.show(null);
+  if(!state.cameFromBuilder||!boxSession&&!localFile)return makerGuide.show(null);
   makerGuide.show(screenUnwrap,screenUnwrap.querySelector(':scope > .friend-preview-header ~ :not(.card-path)'),3,{
    stranger:isStrangerMode(),prompt:'Recipient preview',label:isStrangerMode()?'Send':'Share',onAction:()=>{
     btnBackToBuilder.click();
@@ -233,24 +322,16 @@ function showMakerStep(){
    }
   });
  }else if(!screenResult.classList.contains('hidden')){
-  if(handoff&&guideDoneHidden&&!snapshot&&!boxSession&&!isStrangerMode()){makerGuide.show(null);modeStack.remove();return}
   const step=!recipientMode&&!localFile&&!boxSession?1:snapshot||!reviewed?2:3;
   let options;
-  if(snapshot)options={prompt:isStrangerMode()?'': 'Tap the name, wish or signature. Choose Done to review.'};
-  else if(handoff)options={complete:true,prompt:'Card ready ✓',...(boxSession?continueAction():{})};
+  if(snapshot)options={};
+  else if(handoff)options={complete:true};
   else if(!reviewed)options={};
   else options=localFile?{prompt:'Ready to share?',label:'Share',onAction:()=>imageButton.click()}:{};
   options={...options,stranger:isStrangerMode()};
   if(guideInHeader.matches)makerGuide.show(resultTopbar,byId('result-preferences'),step,options);
   else makerGuide.show(resultViewport,screenResult.querySelector('.box-drafts')||resultStage,step,options);
   mountRecipientPicker();
-  // Acknowledge completion, then return the maker to a quiet card-first view.
-  if(handoff&&!snapshot&&!boxSession&&!guideDoneTimer&&!guideDoneHidden){
-   guideDoneTimer=setTimeout(()=>{
-    guideDoneTimer=null;guideDoneHidden=true;
-    if(!popup.open&&!screenResult.classList.contains('hidden')&&!snapshot)showMakerStep();
-   },2400);
-  }
  }else makerGuide.show(null);
  if(screenResult.classList.contains('hidden'))modeStack.remove();
 }
@@ -260,7 +341,6 @@ function continueAction(){
 }
 function completeHandoff(message){
  if(screenResult.classList.contains('hidden'))return;
- resetGuideDone();
  handoff=message;
  reviewed=true;
  if(popup.open){
@@ -284,10 +364,34 @@ shareNext.onclick=()=>{
  popup.close();
  onAction();
 };
-const emailCard=document.createElement('a');
+const emailCard=document.createElement('button');
+emailCard.type='button';
 emailCard.className='share-email';
+emailCard.setAttribute('aria-controls','card-email-draft');
+emailCard.setAttribute('aria-expanded','false');
 emailCard.textContent=uiPhrase('Email card');
-emailCard.onclick=()=>{shareHint.textContent=uiPhrase('Send from your mail app, or copy the link into a chat.')};
+const emailDraft=document.createElement('form');
+emailDraft.id='card-email-draft';
+emailDraft.hidden=true;
+emailDraft.innerHTML='<input type="email"><button type="submit"></button><p role="status"></p>';
+const draftTo=addressField(emailDraft.querySelector('input'),uiPhrase('Email card'));
+const draftSubmit=emailDraft.querySelector('button'),draftNote=emailDraft.querySelector('p');
+emailCard.onclick=()=>{
+ emailDraft.hidden=!emailDraft.hidden;
+ emailCard.setAttribute('aria-expanded',String(!emailDraft.hidden));
+ if(!emailDraft.hidden)draftTo.focus();
+};
+emailDraft.onsubmit=event=>{
+ event.preventDefault();
+ if(emailDraft.hidden||!pictureData||videoJob)return;
+ const url=getCurrentCardUrl(pictureData);
+ if(requestDraft(draftTo,url,pictureData.occasion,draftNote)&&boxSession){
+  const contact=boxSession.contact();
+  contact.email=draftTo.value;
+  contact.draft=url+'|'+draftTo.value;
+ }
+};
+popup.addEventListener('close',()=>{draftTo.value='';draftTo.setCustomValidity('')});
 const previewLink=document.createElement('button');
 previewLink.type='button';
 quizLabel(previewLink,'Preview');
@@ -300,14 +404,19 @@ previewLink.onclick=event=>{
 const shareMethods=document.createElement('div');
 shareMethods.className='share-methods';
 shareMethods.append(previewLink,emailCard);
-openingRow.after(shareMethods);
+openingRow.after(shareMethods,emailDraft);
 function showShareChoices(){
  const url=getCurrentCardUrl(pictureData);
  const fileOnly=localFile||needsCardFile(url);
- emailCard.hidden=fileOnly||!!applied||url.length>1800;
- // Only create a mail draft when the author chooses this action.
- if(emailCard.hidden)emailCard.removeAttribute('href');
- else emailCard.href='mailto:?subject=Merry%20Christmas&body='+encodeURIComponent(url);
+ emailCard.hidden=fileOnly||!!applied||!draftURL('',url,pictureData.occasion);
+ emailDraft.hidden=true;
+ emailCard.setAttribute('aria-expanded','false');
+ draftTo.value=boxSession?.contact().email||'';
+ draftTo.setCustomValidity('');
+ draftTo.placeholder=deliveryText('Email (optional)','邮箱（可选）','メール（任意）','Email (opcional)');
+ draftTo.setAttribute('aria-label',uiPhrase('Email card'));
+ draftSubmit.textContent=mailAppLabel();
+ draftNote.textContent=uiPhrase('Send from your mail app, or copy the link into a chat.');
  emailCard.textContent=uiPhrase('Email card');
  shareNext.hidden=!handoff;
  pictureCopyLink.hidden=fileOnly;

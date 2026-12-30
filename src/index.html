@@ -1006,10 +1006,10 @@ body.animalCard:not(.customPhoto) #screen-result.writing #useNote {
 
 
 /* 2c. Harmonized Evergreen Midnight Sky, Pine Forest & Bespoke Velvet Forest-Pine Hero Envelope */
-html, body {
+html,body:not(.card-result-stage,.card-recipient-stage) {
   background-color: #081715 !important;
 }
-body {
+body:not(.card-result-stage,.card-recipient-stage) {
   background:
     radial-gradient(ellipse at 70% 44%, rgba(224, 178, 96, 0.13) 0%, transparent 44%),
     radial-gradient(ellipse at 68% 58%, #1d443c 0%, transparent 60%),
@@ -1733,7 +1733,7 @@ body.wide[data-front=print].singleArt .post-frame::before { left:3.6cqw }
 @media(max-width:480px) and (orientation:portrait) {
   /* Keep the portrait card wide on short screens instead of scaling it
      down to keep the action row in view. Let the page scroll naturally. */
-  body:not(.wide) main.app-layer:has(> :is(#screen-result,#screen-unwrap):not(.hidden)){
+  body:not(.wide) main.app-layer:has(> #screen-unwrap:not(.hidden)){
     padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));
   }
 }
@@ -2348,7 +2348,7 @@ html:has(#scratchQuiz[open]) { overflow:hidden }
             <label for="recipient">Recipient</label>
             <select id="role-bar" aria-label="Choose a recipient">
              <option value="santa">Santa Claus</option><option value="self">Myself</option><option value="crush">Crush</option><option value="bestie">Bestie</option><option value="lover">Partner</option><option value="coworker">Coworker</option>
-             <option value="mom">Mom</option><option value="dad">Dad</option><option value="sibling">Sibling</option><option value="galpal">Gal Pal</option><option value="child">Child</option><option value="family" hidden>Family</option>
+             <option value="mom">Mom</option><option value="dad">Dad</option><option value="sibling">Sibling</option><option value="galpal">Gal Pal</option><option value="child">Child</option><option value="family">Family</option>
             </select>
           </div>
           <input id="recipient" maxlength="28" class="input-surface">

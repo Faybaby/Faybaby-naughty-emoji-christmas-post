@@ -117,4 +117,4 @@ function build(output,themedPage){
  for(let i=0;i<routes.length;i++){const dir=output+routes[i].slice(1);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(dir+'index.html',themedPage(article(i)))}
  return routes.map((path,i)=>({path,images:(i===0?[goat,def[i]]:[def[i]]).map(j=>P+slugs[j]+'.webp'),lastmod:modified(i)}))
 }
-module.exports={routes,build,titles,heads,descriptions,ui:{t,link,img,boot,studio}};
+module.exports={routes,build,titles,heads,descriptions,patterns:slugs.map((slug,i)=>({slug,en:names[i],zh:cn[i]})),ui:{t,link,img,boot,studio}};

@@ -54,30 +54,28 @@ const rackArt={
 };
 const rackCovers=Object.fromEntries(rackOrder.map(key=>[key,rackArt[key].image]));
 const rackArrow=direction=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(direction==='left'?'M19 12H5m6-6-6 6 6 6':'M5 12h14m-6-6 6 6-6 6')+'"/></svg>';
-function recipientCard(key,position){
+function recipientCard(key){
  const [,label,title,emojis,message]=roles.find(([role])=>key===role);
- const {image,alt,seal,tone}=rackArt[key];
+ const {image,alt}=rackArt[key];
  return `<article class="ax-recipient ax-rack-card ax-rack-${key}" data-rack-card${['santa','self'].includes(key)?' id="card-idea-'+key+'"':''}>
   <div class="ax-rack-art">
-   <div class="ax-rack-seal">${icon(seal,tone)}</div>
-   <span class="ax-rack-num" aria-hidden="true">No. ${String(position+1).padStart(2,'0')}</span>
    <img class="ax-rack-img" src="/art/${image}.webp" width="540" height="720" alt="${e(alt)}" loading="lazy" decoding="async" draggable="false">
    <span class="ax-rack-clue" aria-hidden="true">${e(emojis)}</span>
   </div>
   <div class="ax-rack-copy">
    <p class="ax-rack-to">${e(label.replace(/^\S+\s/,''))}</p>
    <h3 id="rack-${key}">${e(title)}</h3><blockquote>“${e(message)}”</blockquote>
-   <div class="ax-rack-actions"><button class="ax-tpl-btn" type="button" data-select-recipient="${key}" aria-describedby="rack-${key}">${icon('edit')}<span>Use this card</span></button></div>
+   <div class="ax-rack-actions"><button class="ax-tpl-btn" type="button" data-select-recipient="${key}" aria-describedby="rack-${key}"><span>Use this card</span></button></div>
   </div>
  </article>`.replace(/\n +/g,'');
 }
 const rack=`<div class="ax-recipient-rack" id="recipient-cards" data-recipient-rack>
- <div class="ax-rack-controls" hidden><p>Choose a recipient</p><div>
+ <div class="ax-rack-controls" hidden><select aria-label="Choose a recipient" aria-controls="rack-prints"></select><div>
   <button type="button" data-rack-prev aria-label="Previous card">${rackArrow('left')}</button>
   <span data-rack-count aria-live="polite">01 / ${String(rackOrder.length).padStart(2,'0')}</span>
   <button type="button" data-rack-next aria-label="Next card">${rackArrow('right')}</button>
  </div></div>
- <div class="ax-rack-track" role="group" tabindex="0" aria-label="Recipient cards. Use left and right arrows to browse.">${rackOrder.map(recipientCard).join('')}</div>
+ <div class="ax-rack-track" id="rack-prints" role="group" tabindex="0" aria-label="Recipient cards. Use left and right arrows to browse.">${rackOrder.map(recipientCard).join('')}</div>
 </div>`;
 const snowyLink='<a href="/snowfall-christmas-cards/" style="display:block;width:fit-content;margin:16px auto 0;padding-block:10px;color:var(--ax-gold);text-decoration:underline;text-underline-offset:4px">Snowy Christmas Cards with Music</a>';
 const seasonalKeys=new Set(['thanks','new-year']);
@@ -90,9 +88,10 @@ const seasonal=occasionLinks(occasions.filter(({key})=>seasonalKeys.has(key)),'a
 const collections=occasionLinks(occasions.filter(({key})=>!seasonalKeys.has(key)),'ax-occasion-title','More ways to write');
 const paperStudio='<div class="ax-showcase ax-occasions ax-occasions-pair"><h3>Spring Festival paper studio</h3><nav aria-label="Spring Festival"><a href="/chinese-new-year-cards/"><img src="/spring-paper/print/lantern.webp" loading="lazy" width="45" height="45" alt=""><span>Make a Chinese New Year paper card</span>'+rackArrow('right')+'</a><a href="/chinese-paper-cutting/templates/"><img src="/spring-paper/print/goat.webp" loading="lazy" width="45" height="45" alt=""><span>Free printable paper cutting templates</span>'+rackArrow('right')+'</a></nav></div>';
 // Keep recipient shortcuts out of the hero, and in ordinary document flow.
-const body='<div id="ax-home-guide" class="ax-below-fold">'+homeSection()+cardFilms()+
+const body='<div id="ax-home-guide" class="ax-below-fold">'+
+ section('card-ideas','From the postcard rack','Who’s it for?','Choose a card, then make the message your own.',rack+samples+'<div class="ax-directions">'+seasonal+collections+paperStudio+'</div>'+snowyLink)+
+ homeSection()+cardFilms()+
  section('how-it-works','How it works','Send an animated Christmas card in 3 steps','Make a Christmas greeting card without signing up. Your friend can open it right in their browser.',renderTour())+
- section('card-ideas','From the postcard rack','Find a Christmas card for your person','Pick a preset to open the editor with the wish and emojis you see here.',seasonal+rack+samples+collections+paperStudio+snowyLink)+
  section('guide','Delivery','Send your card','',deliveryCompare())+
  section('faq','FAQ','Frequently asked questions','', '<div class="ax-faq">'+faq.map(([q,a],i)=>'<details class="ax-card"'+(i===0?' open':'')+'><summary>'+e(q)+'</summary><p>'+e(a).replace('animated Christmas cards for WhatsApp','<a href="/animated-christmas-cards-for-whatsapp/">animated Christmas cards for WhatsApp</a>')+'</p></details>').join('')+'</div>')+
  '<section class="ax-section ax-cta" aria-label="Create your card"><h2>Ready to send a festive surprise?</h2><p>Write a wish. Give your friend something to open.</p><a href="#card-maker" class="ax-cta-btn" data-ax-start>Create your free card</a></section>'+

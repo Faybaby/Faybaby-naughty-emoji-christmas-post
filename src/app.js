@@ -1342,11 +1342,15 @@ function blindBoxRole(avoidCurrentRole,preferredRole,currentRole,random=Math.ran
 function openBlindBox(avoidCurrentRole,event,preferredRole){
  if(isUnboxing)return;
  const priorMode=avoidCurrentRole&&!screenResult.classList.contains('hidden')?recipientMode:'';
+ const restore=priorMode?rememberDraw():null;
+ const returnToCards=priorMode&&screenResult.hasAttribute('data-gallery-print');
  boxSession?.leave();
  window.xmasMeasure?.('card_start');
  christmasMusic.open(event,true);
  stopPencilPreview?.();
  resetMaker();
+ priorDraw=restore;
+ if(returnToCards)screenResult.setAttribute('data-gallery-print','');
  hideToast();clearInterval(heroInterval);
  const key=blindBoxRole(avoidCurrentRole,preferredRole,state.role),role=ROLES[key];
  const mode=openingMode(state.opening);
@@ -1400,7 +1404,7 @@ function renderResult(opening=false) {
 
       function showScreen(name,opening=false) {
 
- if(name==='hero')boxSession?.leave();
+ if(name==='hero'){boxSession?.leave();clearDrawBackup()}
  document.body.classList.toggle('card-result-stage',name==='result');
  document.body.classList.toggle('card-recipient-stage',name==='unwrap');
  if(wide!==activeCardWide())fitDevice();
@@ -1442,28 +1446,33 @@ function renderResult(opening=false) {
         if(!snapshot)return applyTemplate(role,list[idx%list.length],updateSign);
         if(!syncDraft()){roleSelect.value=state.role;return}
         const {sender,message,rich,emojis,role:oldRole}=state;
-        // A recipient change on a boxed print must not draw another design.
-        if(updateSign&&snapshot.fromCollection){
-         state.role=role.key;
-         if(sender===ROLES[oldRole].defaultSign)state.sender=role.defaultSign;
-         state.templateIdx=0;
-         renderResult();paintDraft();renderBuilder();updateBookTools();
-         return;
+        // A change of recipient may replace a suggested wish, never the sender's
+        // own words. Suggestions for a selected print can't swap out its jacket.
+        const old=ROLES[oldRole],prev=state.editionNote;
+        const keep=updateSign&&message!==prev?.message&&!matchedMessages.has(message)&&!templatesFor(old).some(t=>t.message===message);
+        const autoName=updateSign&&(!state.recipient||state.recipient===starterTo(old)||state.recipient===prev?.to);
+        const autoSign=updateSign&&(sender===uiPhrase(old.defaultSign)||sender===prev?.from);
+        const preset=updateSign&&prev?editionFor(role.key):null;
+        if(autoName)state.recipient='';
+        const manualIcons=state.emojiManual||state.clue;
+        applyTemplate(role,preset||list[idx%list.length],autoSign,snapshot.fromCollection);
+        if(preset){
+         state.editionNote=preset;
+         if(autoName)state.recipient=preset.to;
+         if(autoSign)state.sender=preset.from;
         }
-        const keep=updateSign&&!matchedMessages.has(message)&&!templatesFor(ROLES[oldRole]).some(t=>t.message===message);
-        applyTemplate(role,list[idx%list.length],updateSign&&sender===ROLES[oldRole].defaultSign);
-        if(keep)Object.assign(state,{message,emojis,rich,ref:''});
-        else state.rich=[rich[0],null,rich[2]];
+        if(keep)Object.assign(state,{message,emojis,ref:''});
+        else if(updateSign&&manualIcons)state.emojis=emojis;
+        state.rich=[autoName?null:rich[0],keep?rich[1]:null,autoSign?null:rich[2]];
         renderResult();paintDraft();renderBuilder();updateBookTools();
       }
 
       function renderBuilder({preserveCardEmoji=false}={}) {
- byId('recipient').placeholder=ROLES[state.role].toLabel.replace('To:', 'To');
+        byId('recipient').placeholder=uiPhrase(ROLES[state.role].toLabel.replace('To:', 'To'));
         byId('recipient').value=state.recipient||'';
         const role = ROLES[state.role] || ROLES.bestie;
         applyCardTheme(builderCard, role.key);
 
-        roleSelect.querySelector('[value=family]').hidden=role.key!=='family';
         roleSelect.value=role.key;
         templateCounter.textContent = `${(state.templateIdx % templatesFor(role).length) + 1}/${templatesFor(role).length}`;
         if (state.ref) {
@@ -3054,7 +3063,8 @@ const draftFoldNote=document.createElement('p');
  directEmoji.ondrop=e=>{if(snapshot)e.preventDefault()};
 directEmoji.onkeydown=e=>{if(snapshot&&e.key==='Enter'){e.preventDefault();directEmoji.blur()}};
 function beginCard(recipientRole=null){
-        window.xmasMeasure?.('card_start');
+ clearDrawBackup();
+ window.xmasMeasure?.('card_start');
  stopPencilPreview?.();
  const fromHero=!screenHero.classList.contains('hidden');
  if(fromHero){
@@ -3072,7 +3082,7 @@ function beginCard(recipientRole=null){
  if(isStrangerMode())applyStrangerPresentation();
  resultCard.classList.remove("asking","solved");resultCard.querySelector(".riddle")?.remove();screenResult.classList.remove("locked");autoReveal(false);
  const values=[resultRoleHeading.textContent,state.message.trim(),state.sender.trim()||ROLES[state.role].defaultSign];
- snapshot={applied,design,scratchMode,fromHero,fromCollection:!!boxSession,original:{...state,emojis:[...state.emojis]}};
+ snapshot={applied,design,scratchMode,fromHero,fromCollection:!!boxSession||screenResult.hasAttribute('data-gallery-print'),original:{...state,emojis:[...state.emojis]}};
  updateBookTools();activeText=storedRange=null;
  screenResult.classList.add('writing');
  editorHeader.append(btnResultCustomize);
@@ -3129,7 +3139,7 @@ function syncDraft(){
   [state.recipient,state.message,state.sender]=texts;
   if(state.recipient===ROLES[state.role].toLabel.replace('To:', 'To'))state.recipient='';
   const fixed=matchedMessages.get(state.message);
-  if(fixed&&fixed!==design)pairArtwork(fixed);
+  if(fixed&&fixed!==design&&!snapshot.fromCollection)pairArtwork(fixed);
   state.emojis=icons;state.rich=runs;recipient.value=state.recipient
   return true
 }
@@ -3220,7 +3230,7 @@ friendReplay.removeAttribute('data-quiz-label');
 quizLabel(friendReplay.lastElementChild,'Replay');
 friendVoice.innerHTML=dockMicIcon+'<span></span>';
 quizLabel(friendVoice.lastElementChild,'Voice');
-quizLabel(friendImage,'Share');
+quizLabel(friendImage,'Copy link');
 quizLabel(btnCopyResult,'Copy message');
 styleWaxRedraw(btnRoastBack,'Send Back','recipientDockWax');
 friendImage.classList.add('send-primary');
@@ -3265,10 +3275,20 @@ const dockSave=makeClueButton('Save',async()=>{
 dockSave.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/></svg><span></span>';
 dockSave.removeAttribute('data-quiz-label');
 quizLabel(dockSave.lastElementChild,'Save');
-friendRow.replaceChildren(friendVoice,dockSave,btnRoastBack,dockReplay,friendImage);
+function copyWish(control){
+ const data=state.unwrapData;
+ if(data)copyText((data.m||data.e.join(' '))+'\n— '+data.f,'Message copied',control);
+}
+const dockCopy=makeClueButton('Copy message',()=>copyWish(dockCopy),'recipient-copy-message');
+dockCopy.removeAttribute('data-quiz-label');
+dockCopy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/></svg><span></span>';
+quizLabel(dockCopy.lastElementChild,'Copy message');
 btnCopyResult.remove();
 screenUnwrap.querySelector('.own-card')?.setAttribute('hidden','');
 function syncFriendDock(preview){
+ // In a preview the header leads back to the maker. For a received card it
+ // already offers replay, leaving room for a local copy of the greeting.
+ friendRow.replaceChildren(friendVoice,dockSave,btnRoastBack,preview?dockReplay:dockCopy,friendImage);
  quizLabel(btnRoastBack.lastElementChild,preview?'Edit':'Send Back');
  btnBackToBuilder.hidden=!preview;
  if(preview){
@@ -3314,7 +3334,7 @@ function syncFriendDock(preview){
         state.message = e.target.value;
         updateWishEmoji(state.message);
         const fixed=matchedMessages.get(state.message.trim());
-        if(fixed&&fixed!==design)pairArtwork(fixed);
+        if(fixed&&fixed!==design&&!snapshot.fromCollection)pairArtwork(fixed);
         state.ref = '';
         builderRefBadge.classList.add('hidden');
       });
@@ -3346,10 +3366,7 @@ function syncFriendDock(preview){
         openBlindBox(false,event);
       });
 
-      btnCopyResult.addEventListener('click', () => {
-        const data=state.unwrapData;
-        if(data)copyText((data.m||data.e.join(' '))+'\n— '+data.f,'Message copied',btnCopyResult);
-      });
+      btnCopyResult.addEventListener('click',()=>copyWish(btnCopyResult));
 
       btnBackToBuilder.addEventListener('click', () => {
         state.cameFromBuilder=false;state.unwrapData=null;
@@ -3373,6 +3390,7 @@ function syncFriendDock(preview){
       document.addEventListener('visibilitychange',syncSnow);
       reduced.addEventListener('change',syncSnow);
       /* @embed card-guide.js */
+      /* @embed mail-drafts.js */
       /* @embed creator-guide.js */
       byId('btn-hero-create')?.addEventListener('click', () => beginCard());
       syncSnow();

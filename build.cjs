@@ -18,6 +18,14 @@ const pairs=require('./src/covers.json'),scenes=require('./src/scenes.json'),pra
 const sceneIds=Object.keys(scenes).map(Number);
 const hiddenDecks=new Set([26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43]);
 const activePairs=pairs.filter(p=>!hiddenDecks.has(p.id));
+const catalog=require('./src/print-catalog.cjs');
+const jacketLookup={};
+for(const item of [...catalog.hero,...catalog.selection]){
+ if(item.image==null)continue;
+ const cover=activePairs.find(row=>row.image===item.image);
+ assert(cover,'The gallery must never expose a withdrawn print: '+item.id);
+ jacketLookup[item.id]=[cover.id,pairs.indexOf(cover)];
+}
 const activeCoverIndices=pairs.flatMap((p,i)=>hiddenDecks.has(p.id)?[]:[i]);
 const deckNames=[];
 for(const id of sceneIds)deckNames[id]=scenes[id].name;
@@ -129,6 +137,7 @@ site=site.replace(poolAnchor,()=>[
 const oldShuffle="btnRandomRoast.addEventListener('click', () => loadRoleTemplate(state.role, state.templateIdx + 1, false));";
 assert(site.includes(oldShuffle));
 site=site.replace(oldShuffle,`btnRandomRoast.addEventListener('click', () => {
+ if(state.editionNote&&state.occasion&&shuffleEdition())return;
  const total=namedRecipients.has(state.role)?templatesFor(ROLES[state.role]).length:ROLES[state.role].templates.length;
  if(total<2) return;
  const current=state.templateIdx % total;
@@ -208,16 +217,22 @@ assert(pearlSample>=0);
 const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
 assert(site.includes(initCTA));
 site=site.replace(initCTA,()=>initCTA+`
+      const editionSamples=${json(occasionPages.openingPresets)};
+      ${read('gallery-entry.js')}
       const guidePresets=${JSON.stringify(homeGuide.payload)};
       const rackSamples=${JSON.stringify(rackSamples)};
       const showcaseSamples=${JSON.stringify(showcaseSamples)};
+      const galleryPrints=${json(jacketLookup)};
       function openGuidePreset(key,edition=null) {
         if(!Object.hasOwn(guidePresets,key)||!Object.hasOwn(ROLES,key)) return;
         let choice=guidePresets[key];
         resetMaker();
         drawStationery();
         loadRoleTemplate(key,0,true);
-        if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});
+        if(Object.hasOwn(galleryPrints,edition)){
+          state.classic=false;pairArtwork(...galleryPrints[edition]);
+        }
+        else if(edition==='pearl'&&key==='crush')pairArtwork(${pairs[pearlSample].id},${pearlSample});
         else if(edition==='sample'&&Object.hasOwn(showcaseSamples,key)){
           const [scene,index]=showcaseSamples[key];
           state.classic=false;pairArtwork(scene,index);
@@ -235,8 +250,8 @@ site=site.replace(initCTA,()=>initCTA+`
         if(localizedPreview!==previewPhrase)choice={...choice,message:localizedPreview.slice(1,-1)};
         matchedMessages.set(choice.message,design);
         state.message=choice.message; state.emojis=fillCardEmojis(choice.emojis,choice.message); state.ref='';
-        showScreen('result');
-        beginCard();
+        if(Object.hasOwn(galleryPrints,edition))startSelectedPrint();
+        else {showScreen('result');beginCard()}
       }
       byId('ax-home-guide').addEventListener('click', event=>{
         const alternate=event.target.closest('[data-rack-alternate]');
@@ -256,21 +271,22 @@ site=site.replace(/(<section id="faq"[^>]*><div class="ax-head">)<p class="ax-ey
 const presetNotes=Object.fromEntries(Object.values(seo.p).map(({key,examples})=>[key,examples]));
 const fromUrl=`{
  const q=new URLSearchParams(location.search),key=q.get('preset'),note=q.get('note')||'';
- const collection=q.get('collection'),group=${json(occasionPages.openingPresets)},example=q.get('example')||'0';
- const prints=${json(occasionPages.printChoices)},paper=q.get('print')||'0';
+ const collection=q.get('collection'),group=editionSamples,example=q.get('example')||'0';
+ const prints=${json(catalog.printChoices)},paper=q.get('print')||'0';
  const pick=Object.hasOwn(group,collection)&&/^(0|[1-9][0-9]?)$/.test(example)?group[collection][Number(example)]:null;
  if(pick&&!location.hash.startsWith('#card=')){
   resetMaker();drawStationery();
-  const role=ROLES[pick.role];
   loadRoleTemplate(pick.role,0,true);
   const choices=prints[collection];
   const choice=/^[0-9]$/.test(paper)&&choices[Number(paper)]||choices[0];
   state.classic=false;pairArtwork(...choice);
-  state.message=pick.message;state.emojis=[...pick.emojis];state.emojiManual=true;state.ref='';
+  const sample=localEdition(pick);
+  state.editionNote=sample;
+  state.message=sample.message;state.emojis=[...sample.emojis];state.emojiManual=false;state.ref='';
   state.occasion=pick.occasion;scratchMode=pick.scratch;
-  state.recipient=pick.to||role.toLabel.replace('To:', 'To');
-  state.sender=pick.from||role.defaultSign;
-  showScreen('result');beginCard();
+  state.recipient=sample.to;
+  state.sender=sample.from;
+  startSelectedPrint();
  }else if(!location.hash.startsWith('#card=')&&Object.hasOwn(guidePresets,key)){
    const table=${json(presetNotes)};
    const seasonal=note.startsWith('s')?seasonalMessages[Number(note.slice(1))]:null;
@@ -400,7 +416,7 @@ return site;
 }
 // Keep the envelope ink stable when tuning the separate carton palette.
 const heroEnvelopeInk='#a43a2c';
-const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk).replace('hero-ribbon.svg','data:image/svg+xml;base64,'+asBase64('hero-ribbon.svg'))+read('result-controls.css')+read('card-editor.css')+read('emoji-flight.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+read('card-guide.css')+read('control-feedback.css')+'</style></head>');
+const withToolbar=page=>page.replace('</head>','<style>'+read('hero-toolbar.css').replace('HERO_ENVELOPE_INK',heroEnvelopeInk)+read('result-controls.css')+read('card-editor.css')+read('emoji-flight.css')+read('voice-card.css')+read('unbox-flow.css')+read('share-opening.css')+read('card-guide.css')+read('control-feedback.css')+read('desk-tokens.css').replace(/@font-face\{[^}]+\}/g,'')+read('creator-workspace.css')+read('set-delivery.css')+'</style></head>');
 site=withToolbar(withSound(site));
 const forestScript=read('winter-forest.js'),forestCss=read('winter-forest.css');
 new vm.Script(forestScript);
@@ -510,7 +526,7 @@ site=site.replace('<div class="mail">','<div id="collection-slot"></div><div cla
  .replace("function beginCard(recipientRole=null){","function beginCard(recipientRole=null){\n if(!recipientRole)measureHero('edit');")
  .replace('function showScreen(name,opening=false) {','function showScreen(name,opening=false) {\n if(name!=="hero")closeCollection();else if(screenHero.hasAttribute("data-boxes"))setTimeout(showCollection,0);')
  .replace('</head>',()=>'<style>'+read('holiday-box.css')+'</style></head>')
- .replace(initCTA,()=>initCTA+'\n'+read('hero-metrics.js')+'\n'+read('box-entry.js').replace('BOX_MODULE',boxModule).replace('BOX_GROUPS',json(boxGroups)));
+ .replace(initCTA,()=>initCTA+'\n'+read('hero-metrics.js')+'\n'+read('set-delivery.js')+'\n'+read('box-entry.js').replace('BOX_MODULE',boxModule).replace('BOX_GROUPS',json(boxGroups)));
 assert(site.includes('id="collection-slot"')&&site.includes(boxModule));
 fs.writeFileSync(output+'site.webmanifest',JSON.stringify({
  name:'Animated Xmas Cards',short_name:'Animated Xmas Cards',start_url:'/',display:'standalone',
@@ -533,7 +549,9 @@ new vm.Script(tourScript);
 site=site.replace('</head>','<script defer src="'+writeHash('post-office-motion','js',tourScript)+'"></script></head>');
 const themeScript=writeHash('site-theme','js',read('site-theme.js'));
 const themeTag='<script defer src="'+themeScript+'"></script>';
-const frameCss=writeHash('site-frame','css',read('site-frame.css'));
+const deskCSS=read('desk-tokens.css') .replace('STUDIO_ROMAN',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))
+ .replace('STUDIO_ITALIC',writeHash('cormorant-garamond-latin-500-italic','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-500-italic.woff2')));
+const frameCss=writeHash('site-frame','css',deskCSS+read('site-frame.css')+read('collection-surfaces.css'));
 const frameSource=read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations));
 new vm.Script(frameSource);
 const frameJs=writeHash('site-frame','js',frameSource);
@@ -749,6 +767,7 @@ const oldHome=fs.readFileSync(output+'index.html','utf8');
 const christmasPath='/christmas-cards/';
 const christmasUrl=seo.origin+christmasPath;
 let christmasHome=oldHome
+ .replace(/\n[ \t]+(?=<)/g,'\n')
  .replace('<link rel="canonical" href="'+homepage+'">','<link rel="canonical" href="'+christmasUrl+'">')
  .replace('<meta property="og:url" content="'+homepage+'">','<meta property="og:url" content="'+christmasUrl+'">')
  .replace(/<script type="application\/ld\+json">([^<]+)<\/script>/,(tag,jsonText)=>{
@@ -764,7 +783,19 @@ const homePage=require('./src/season-home.cjs');
 const routeCompat=read('season-home-route.js');
 new vm.Script(routeCompat);
 const seasonCss=writeHash('season-home','css',read('season-home.css'));
-const seasonHead='<link rel="stylesheet" href="'+seasonCss+'"><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA">';
+// Pick the first real message for each recipient. Inserting a new occasion
+// example should not silently turn a family greeting into a coworker note.
+const roleExamples=Object.fromEntries(Object.entries(occasionPages.openingPresets).map(([key,notes])=>{
+ const examples={};
+ notes.forEach(({role},i)=>{examples[role]??=i});
+ return [key,examples];
+}));
+const gallerySource=read('season-gallery.js')
+ .replace('/* @roles */{}',json(catalog.recipients))
+ .replace('/* @examples */{}',json(roleExamples));
+new vm.Script(gallerySource);
+const galleryScript=writeHash('season-gallery','js',gallerySource);
+const seasonHead='<link rel="stylesheet" href="'+seasonCss+'"><script defer src="'+galleryScript+'"></script><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA">';
 const freshHome=addPageHead(themedPage(homePage.render({
  url:homepage,compat:routeCompat,head:seasonHead
 })),homeIconHead);

@@ -13,7 +13,10 @@ if(lang)lang.onclick=()=>{
  zh=!zh;translate();
  document.dispatchEvent(new Event('xmas-language-change'));
 };
-try{zh=localStorage.getItem('spring-lang')==='zh'}catch{}
+try{
+ const language=localStorage.getItem('spring-lang');
+ zh=language==='zh'||(language===null&&localStorage.getItem('xmas-ui-language')==='zh-CN');
+}catch{}
 if(location.hash.startsWith('#demo-')&&location.hash.endsWith('-zh'))zh=true;
 if(zh&&lang)translate();
 function show(fragment){

@@ -80,7 +80,7 @@
           "component": "how-it-works",
           "within": {
             "start": "id=\"how-it-works\"",
-            "end": "id=\"card-ideas\"",
+            "end": "id=\"guide\"",
             "answer": "Paste the card link into iMessage, SMS, WhatsApp, or another chat."
           }
         },

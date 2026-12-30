@@ -12,6 +12,7 @@ class Element {
     return this.parts.get(key);
   }
   append(...nodes) { this.children.push(...nodes); }
+  prepend(...nodes) { this.children.unshift(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
   setAttribute(key, value) { this[key] = value; }
   showModal() { this.open = true; }
@@ -24,7 +25,7 @@ const document = Object.assign(new EventTarget(), {
 let panel, valid = true, preview;
 const state = {};
 const env = {
-  document, Image: Element, state, snapshot: null, boxSession: null,
+  document, Image: Element, needsCardFile:()=>false, state, snapshot: null, boxSession: null,
   covers: Array.from({length:6}, (_,i) => i + '.webp'),
   coverNames: Array.from({length:6}, (_,i) => 'Card ' + i),
   design: 'default', applied: null, selection: 0, scratchMode: false, manualLayout: null,
@@ -48,7 +49,8 @@ const env = {
   imageButton: { click(){ preview = JSON.parse(JSON.stringify(state)); } }
 };
 const code = fs.readFileSync(require.resolve('../src/box-entry.js'), 'utf8');
-const open = vm.runInNewContext(code.slice(code.indexOf('const boxDrafts =')) + '\nopenBoxResult',env);
+const delivery=['mail-drafts','set-delivery'].map(file=>fs.readFileSync(require.resolve('../src/'+file+'.js'),'utf8')).join('\n');
+const open = vm.runInNewContext(delivery+'\n'+code.slice(code.indexOf('const boxDrafts =')) + '\nopenBoxResult',env);
 const tray = {ids:[4,2,5,3,0,1], opened:new Set(), title:'Winter', index:0};
 const slots = () => panel.querySelector('div').children;
 open(0,tray);

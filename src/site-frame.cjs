@@ -36,11 +36,15 @@ const groups=[
  ]]
 ];
 const icon=path=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${path}"/></svg>`;
-const home=icon('M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9');
+const heart=icon('M12 20.5 4 12.7C-1.4 7.1 5.5.4 10.6 5.4L12 6.8l1.4-1.4c5.1-5 12 1.7 6.6 7.3Z');
 const more=icon('M3 5.5h18M3 12h18M3 18.5h18');
 const caret=icon('m6 9 6 6 6-6');
-const moreLabel=['More','更多','もっと見る','Más'];
-const labels=[moreLabel,...primary.map(item=>item.slice(1))];
+const moreLabel=['Explore','探索','もっと見る','Explorar'];
+const holidays=['Occasions','按节日','イベント','Celebraciones'];
+const boxes=['Box sets','盲盒套装','ボックス','Cajas'];
+const favorites=['Saved cards','收藏的贺卡','お気に入り','Guardadas'];
+const menuLabel=['Menu','菜单','メニュー','Menú'];
+const labels=[moreLabel,holidays,boxes,favorites,menuLabel,...primary.map(item=>item.slice(1))];
 for(const [heading,items] of groups)labels.push(heading,...items.map(item=>item.slice(1)));
 const translations=Object.fromEntries(labels.map(([en,zh,ja,es])=>[en,{zh,ja,es}]));
 const text=([en])=>'<span>'+en.replaceAll('&','&amp;')+'</span>';
@@ -53,20 +57,28 @@ function frame(path,controls,shortcuts=""){
  const link=([url,...labels])=>{
   const href=path==='/christmas-cards/'&&url==='/christmas-cards/#card-ideas'?'#card-ideas':url;
   const current=url===path?' aria-current="page"':url===section(path)?' data-section':'';
-  return `<a href="${href}"${current}>${url==='/'?home:''}${text(labels)}</a>`;
+  return `<a href="${href}"${current}>${text(labels)}</a>`;
  };
  const links=groups.map(([heading,items])=>`<div class="frame-group"><b>${text(heading)}</b>${items.map(link).join('')}</div>`).join('');
  const active=primary.some(([url])=>url===section(path))?'':' data-section';
  return `<div id="site-frame">
  <a class="frame-brand" href="/" translate="no">${brand}<span>Animated Xmas Cards</span></a>
- <nav class="site-nav" aria-label="Card collections" translate="no">
-  ${primary.map(link).join('')}
+ <button class="frame-menu" type="button" aria-expanded="false" aria-controls="frame-nav" translate="no" hidden>${more}${text(menuLabel)}</button>
+ <nav class="site-nav" aria-label="Card collections" translate="no" id="frame-nav">
+  ${link(primary[0])}
+  <div class="frame-holidays">
+   <button type="button" aria-expanded="false" aria-controls="holiday-nav" hidden>${text(holidays)}${caret}</button>
+   <div class="frame-directory" id="holiday-nav">${primary.slice(1).map(link).join('')}</div>
+  </div>
   <details class="frame-more"${active}>
-   <summary>${more}${text(moreLabel)}${caret}</summary>
+   <summary>${text(moreLabel)}${caret}</summary>
    <div class="frame-directory">${shortcuts}${links}</div>
   </details>
+  <a href="/christmas-cards/?hero=box">${text(boxes)}</a>
+  <div class="frame-options"></div>
  </nav>
- ${controls}
+ <a class="frame-saved" href="/#saved" translate="no">${heart}${text(favorites)}</a>
+ <div class="frame-prefs">${controls}</div>
 </div>`;
 }
 function paperHeader(path){

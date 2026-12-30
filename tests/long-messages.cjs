@@ -25,7 +25,12 @@ for(const htmlFile of ['dist/c/index.html','dist/card-source.txt']){
  const bigRaw=api.encodePayload(big);a(bigRaw.length>60000);
  a.equal(api.decodePayload(bigRaw),null);
  a.equal(api.decodePayload(bigRaw,true).m,massive);
- a.equal(api.decodePayload(api.encodePayload({...card,m:''})),null);
+ // The live editor also supports emoji-only cards. Reject an empty message
+ // if it has no valid emoji, including when the legacy link is opened offline.
+ a.equal(api.decodePayload(api.encodePayload({...card,m:''})).m,'');
+ for(const e of [[],['not emoji'],['💌','not emoji']]){
+  a.equal(api.decodePayload(api.encodePayload({...card,m:'',e})),null);
+ }
  for(const id of ['sendPNG','savePictureCard','makeCardVideo','pictureCopyLink'])a(html.includes('id="'+id+'"'));
  const opener=src.slice(src.indexOf("button.className='photoAction'"),src.indexOf('const exportRow='));
  a(opener.includes('popup.showModal()')&&opener.includes('await makePicture(data)'));

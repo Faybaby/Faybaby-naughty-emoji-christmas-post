@@ -105,11 +105,12 @@ for(const id of [127,134,131])a(web.includes('src="/art/'+id+'.webp" width="537"
 const snowPath='/snowfall-christmas-cards/',snowCover='/snowfall-share.jpg';
 const ideas=web.match(/<section id="card-ideas"[^>]*>[\s\S]*?<\/section>/)?.[0];
 const rackPosition=ideas.indexOf('data-recipient-rack');
+a(ideas.includes('aria-controls="rack-prints"')&&web.indexOf(ideas)<web.indexOf('id="features"'),'Browse by recipient before the guides');
 for(const {path,key} of require('../src/occasion-content.cjs')){
  const link='href="'+path+'"';
  a.equal(ideas.split(link).length-1,1,'Keep exactly one link in Card Ideas: '+path);
  const position=ideas.indexOf(link);
- a(rackPosition>=0 && (['thanks','new-year'].includes(key)?position<rackPosition:position>rackPosition),'Preserve seasonal entry ordering: '+path);
+ a(rackPosition>=0 && position>rackPosition,'Keep card selection ahead of related seasonal links: '+path);
 }
 a.equal(ideas.split('href="'+snowPath+'"').length-1,1,'Keep a single snow link in Card Ideas');
 a.equal(web.split('href="'+snowPath+'"').length-1,2,'Snow cards belong in the directory and Card Ideas');

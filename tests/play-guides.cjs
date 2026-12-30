@@ -226,7 +226,7 @@ a(appFiles.includes('const rackSamples='+JSON.stringify(rackExpected)+';'));
 const order=[...home.matchAll(/data-select-recipient="([^"]+)"/g)].map(m=>m[1]);
 a.deepEqual(order,['santa','self','lover','bestie','crush','coworker','mom','dad','sibling','family']);
 a.deepEqual(order.map(key=>rackCovers[key]),rackImages);
-a(home.includes('>01 / 10</span>')&&home.includes('>No. 10</span>'));
+a(home.includes('>01 / 10</span>')&&home.includes('<select aria-label="Choose a recipient" aria-controls="rack-prints">'));
 const nav=home.match(/<h2>Find a card<\/h2><ul>(.*?)<\/ul>/)[1];
 a.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),order.map(key=>key==='santa'?'/letter-to-santa/':key==='self'?'/christmas-card-for-myself/':'/christmas-card-for-'+key+'/'));
 for(const key of ['santa','self'])a(home.includes('id="card-idea-'+key+'"'));

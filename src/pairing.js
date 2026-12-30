@@ -109,14 +109,21 @@ function newDelivery(key,fromBlindBox=false){
  }
  applyTemplate(role,t,true);
 }
-function applyTemplate(role,t,updateSign){
+// Localize a newly written card, leaving the defaults used to decode old links intact.
+function starterTo(role){
+ const english=role.toLabel.replace('To:', 'To');
+ const localized=uiPhrase(english);
+ return localized===english?'':localized;
+}
+function applyTemplate(role,t,updateSign,keepPrint=false){
  state.rich=null;
  state.role=role.key;
  state.templateIdx=Math.max(0,templatesFor(role).findIndex(item=>item.message===t.message));
  state.emojis=fillCardEmojis(t.emojis,t.message);state.message=t.message;state.ref=t.ref||'';
- if(updateSign)state.sender=role.defaultSign;
+ if(!state.recipient)state.recipient=starterTo(role);
+ if(updateSign)state.sender=uiPhrase(role.defaultSign);
  state.activeSlotIndex=null;
- pairArtwork(t.deck);
+ if(!keepPrint)pairArtwork(t.deck);
  renderBuilder();
 }
 function writeNote(t){

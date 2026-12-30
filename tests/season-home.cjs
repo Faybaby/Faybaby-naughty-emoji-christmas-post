@@ -72,7 +72,15 @@ for(const [,path,stamp] of entries){
 }
 const art=[...body.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(m=>m[1]);
 a.equal(new Set(art).size,art.length,'Do not reuse the featured butterfly or a holiday stamp in the workshop');
-for(const image of art)a(!christmas.includes('src="'+image+'"'),'Duplicate image in both landing pages: '+image);
+// A searchable catalogue contains inventory also available in the Christmas
+// collection. Its featured envelope and the holiday shelf must remain distinct.
+const jacketImages=html=>[...html.matchAll(/<img\b[^>]*src="(\/art\/[^"]+)"/g)].map(m=>m[1]);
+const christmasHero=christmas.slice(christmas.indexOf('id="screen-hero"'),christmas.indexOf('id="screen-builder"'));
+const shopHero=body.slice(0,body.indexOf('id="gallery"'));
+a.equal(jacketImages(shopHero).length,3);
+a(jacketImages(christmasHero).length>=3);
+for(const image of jacketImages(shopHero))a(!jacketImages(christmasHero).includes(image),'Shared lead jacket: '+image);
+for(const image of art.filter(file=>file.startsWith('/postage/')))a(!christmas.includes('src="'+image+'"'));
 const entry=fs.readFileSync('dist/sitemap.xml','utf8').split('<loc>'+base+'</loc>')[1].split('</url>')[0];
 for(const [,image] of entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)){
  const src=new URL(image).pathname;

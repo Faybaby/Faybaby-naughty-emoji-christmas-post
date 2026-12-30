@@ -103,7 +103,7 @@ function installSeriesGesture(stage, canSwitch, change, orbit = null) {
   return stop;
 }
 
-export function openCollection(slot, groups, art, t, edit, motion, measure, placeHeroAction, hasDraft) {
+export function openCollection(slot, groups, art, t, edit, motion, measure, placeHeroAction, hasDraft, planner) {
   let keyArt;
   const frontOn = window.matchMedia('(max-width: 800px)');
   const dialog = document.createElement('dialog');
@@ -114,7 +114,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
  <div class="box-stage" role="group" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight">
   <span class="box-series-access"><button type="button" data-prev></button><button type="button" data-next></button></span>
   <span class="box-series-announcement" role="status"></span>
-  <canvas aria-hidden="true"></canvas><div class="box-grid"></div><img alt="" hidden>
+  <canvas aria-hidden="true"></canvas><div class="box-shelf"><div class="box-grid"></div></div><img alt="" hidden>
  </div>
  <div class="box-nav"><p role="status"></p><button id="take-set" type="button"><span></span></button><div class="box-buttons"><button data-back></button><button data-use></button></div></div>
  </div>`;
@@ -140,13 +140,19 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   gallery.setAttribute('aria-labelledby','whole-set-title');
   gallery.innerHTML = `<h2 id="whole-set-title"></h2>
     <p role="status"></p><div class="set-grid"></div>
-    <footer><button type="button" data-return></button><button type="button" class="open-remaining"></button><button type="button" data-replay></button><button type="button" data-reset></button></footer>`;
+    <button type="button" hidden class="plan-recipients"></button><footer><button type="button" data-return></button><button type="button" class="open-remaining"></button><button type="button" data-replay></button><button type="button" data-reset></button></footer>`;
   document.body.append(gallery);
   const cards = gallery.querySelector('.set-grid');
   const setLabel = gallery.querySelector('p');
   const revealAll = gallery.querySelector('.open-remaining');
   const returnButton = gallery.querySelector('[data-return]');
   const replaySet = gallery.querySelector('[data-replay]');
+  const plan = gallery.querySelector('.plan-recipients');
+  plan.onclick=()=>{
+    const ids=deals[series];
+    const first=ids.findIndex((_,i)=>!hasDraft?.(ids,i));
+    planner.start(ids,()=>{gallery.close();editSlot(Math.max(first,0));});
+  };
   const resetSet = gallery.querySelector('[data-reset]');
   replaySet.onclick=()=>showSet(true,true);
   resetSet.onclick=()=>{
@@ -206,6 +212,8 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     returnButton.hidden=animate;
     replaySet.hidden=animate||!full||motion.matches;
     replaySet.textContent=t('Replay');
+    plan.hidden=!planner||animate||!full;
+    if(planner)plan.textContent=planner.label();
     resetSet.hidden=animate||!full;
     resetSet.textContent=t('Reset set');
     cards.inert=animate;
@@ -299,6 +307,25 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
   };
 
   close.onclick = () => dialog.close();
+  // Keep the six actual buttons in the same DOM order with WebGL off.
+  function drawShelf(){
+    const shelf=grid.parentNode;
+    if(shelf.querySelector('.tray-base'))return;
+    const design=groups[series];
+    const {paintFront,paintBoard,paintLid}=cartonDetails(design,keyArt);
+    function print(label,w,h,paint){
+      const panel=document.createElement('canvas');
+      panel.className=label;
+      panel.width=w;panel.height=h;
+      panel.setAttribute('aria-hidden','true');
+      paint(panel.getContext('2d'),w,h);
+      return panel;
+    }
+    shelf.style.setProperty('--box-color',design.ink);
+    shelf.prepend(print('tray-board',1200,440,paintBoard));
+    shelf.append(print('tray-base',1200,166,paintFront));
+    for(const button of grid.children)button.prepend(print('tray-lid',420,420,paintLid));
+  }
   function mode(value) {
     phase = value;
     dialog.dataset.phase = value;
@@ -328,6 +355,8 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
                 ? t('Opening box')
                 : '';
     grid.hidden = !ready;
+    grid.parentNode.classList.toggle('printed-shelf',ready&&!scene&&!full);
+    if(ready&&!scene&&!full)drawShelf();
     grid.classList.toggle('keyboard-only', !!scene&&!full);
     image.hidden = !!scene || !revealed;
     canvas.hidden = !scene || (ready&&full);
@@ -447,6 +476,7 @@ export function openCollection(slot, groups, art, t, edit, motion, measure, plac
     keyArt.src = art[hero].src;
     seriesName.textContent = seriesTitle();
     stage.setAttribute('aria-label', t('Box sets') + ' · ' + seriesName.textContent);
+    grid.parentNode.replaceChildren(grid);
     grid.replaceChildren();
 
     deals[series] ??= deal(ids, hero);

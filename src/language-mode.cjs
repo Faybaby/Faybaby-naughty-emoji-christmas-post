@@ -222,8 +222,8 @@ Pick a recipient|选择收件人|贈る相手を選ぶ|Elige a quién se la env�
 Make it yours|写成你的祝福|メッセージをアレンジ|Personaliza el mensaje
 Copy the link and send it|复制链接并发送|リンクをコピーして送る|Copia el enlace y envíalo
 Made for group chats|适合发到群聊|グループチャットにぴったり|Ideal para chats de grupo
-Find a Christmas card for your person|选一张适合对方的圣诞贺卡|相手にぴったりのカードを探す|Encuentra una tarjeta para esa persona
-Pick a preset to open the editor with the wish and emojis you see here.|选择预设，即可把显示的祝福及表情带入编辑器。|テンプレートを選ぶと、表示中のメッセージと絵文字がエディターに入ります。|Elige una plantilla para cargar el saludo y los emojis en el editor.
+Who’s it for?|想写给谁？|相手にぴったりのカードを探す|Encuentra una tarjeta para esa persona
+Choose a card, then make the message your own.|挑一张卡，把祝福改成你想说的话。|テンプレートを選ぶと、表示中のメッセージと絵文字がエディターに入ります。|Elige una plantilla para cargar el saludo y los emojis en el editor.
 Customize this card →|编辑这张贺卡 →|このカードを編集 →|Personalizar esta tarjeta →
 What makes it a blind-box eCard?|盲盒式电子贺卡是什么？|福袋風の電子カードとは？|¿Qué es una tarjeta digital sorpresa?
 Frequently asked questions|常见问题|よくある質問|Preguntas frecuentes
