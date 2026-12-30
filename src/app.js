@@ -1579,7 +1579,7 @@ function renderResult(opening=false) {
  };
 }
 function getCurrentCardUrl(data){
- return (typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)?location.origin:'https://animatedxmascards.com')+'/c/#card='+encodePayload(data);
+ return (typeof location!=='undefined'&&['localhost','127.0.0.1','animatedxmascards-backup.leilinfan.workers.dev'].includes(location.hostname)?location.origin:'https://animatedxmascards.com')+'/c/#card='+encodePayload(data);
 }
 /* @embed share-opening.js */
 // Limit the transport, not the message. Over-budget messages are sent as files.
@@ -3195,7 +3195,7 @@ previousActions.remove();exportRow.remove();
 function receivedCardLink(data,path,hash,preview){
  // Forward an existing card intact, including its original framing and share art.
  if(!preview&&['/','/c/','/share/rabbit/'].includes(path)&&/^#card=[A-Za-z0-9_-]+$/.test(hash))
-  return (typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)?location.origin:'https://animatedxmascards.com')+path+hash;
+  return (typeof location!=='undefined'&&['localhost','127.0.0.1','animatedxmascards-backup.leilinfan.workers.dev'].includes(location.hostname)?location.origin:'https://animatedxmascards.com')+path+hash;
  return getCurrentCardUrl(data);
 }
 const friendRow=byId('recipient-actions');

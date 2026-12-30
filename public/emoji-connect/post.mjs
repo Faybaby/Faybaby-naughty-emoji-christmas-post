@@ -7,7 +7,7 @@ import {translateMessage,safeEmojiDraft} from './wish.mjs';
 import {createMailbox} from './mailbox.mjs';
 import {postCardModel,printedCard} from './printed-card.mjs';
 const $=id=>document.getElementById(id);
-const RELAY=['localhost','127.0.0.1'].includes(location.hostname)?'':'https://emoji-post-match-relay.workspace-223531.chatgpt.site';
+const RELAY='';
 let language=localStorage.getItem('emoji-post-language')||'en',animal=humanAvatars[0],token='',partner=null,phase='setup',draft=[],huge=false,pollTimer,practiceTimer,practiceJob,epoch=0,busy=false,practice=null,lastHelper='',practiceTurn=0,practiceRewarded=false,practiceContext={};
 const history=[], letters=new Map(),seenEvents=new Set(),acks=new Set();
 let selectedDraftIndex=null,stickerTarget=null,countryCode=null,countrySource='unknown',flagHidden=false;
