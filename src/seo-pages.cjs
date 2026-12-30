@@ -17,9 +17,9 @@ const rows=[
 ['family','family','Animated Christmas Cards for the Whole Family','Use a message that includes everyone in the chat. A favorite family photo works well as a PNG; keep the link separate if you want the interactive reveal.',"Merry Christmas to the whole crew. I wish I could be there to steal the last roast potato.|Hope the kettle stays on, the chairs fill up, and nobody has to leave too soon.|A little holiday hello from our place to yours. Save us a slice if you can.|Merry Christmas! Hope we get more unhurried afternoons together next year.|We’re thinking of everyone around the table, near or far.|Thank you for making room for us in all the loud, lovely ways you do.|The best part of Christmas is hearing everyone tell the same stories again."]
 ];
 const slash=s=>'/'+s+'/';
-const p=Object.fromEntries(rows.map(([key,slug,title,tip,examples])=>[key,{key,path:slash('christmas-card-for-'+slug),title,art:home.presetCovers[key],tip,examples:[home.payload[key].message,...examples.split('|')]}]));
-const funny={key:'funny',path:'/funny-animated-christmas-cards/',title:'Funny Animated Christmas Cards',art:home.presetCovers.bestie,tip:'Put the punch line inside the envelope. Use two or three emojis to hint at the setup without giving the joke away.',examples:p.bestie.examples};
-const messages={key:'messages',path:'/funny-christmas-card-messages/',title:'Funny Christmas Card Messages',art:home.presetCovers.bestie,tip:'Pick an audience before you pick a joke. The line you send to your game night chat is not always the one to send to your manager.'};
+const p=Object.fromEntries(rows.map(([key,slug,title,tip,examples])=>[key,{key,path:slash('christmas-card-for-'+slug),title,art:home.rackCovers[key],artAlt:home.rackArt[key].alt,tip,examples:[home.payload[key].message,...examples.split('|')]}]));
+const funny={key:'funny',path:'/funny-animated-christmas-cards/',title:'Funny Animated Christmas Cards',art:home.rackCovers.bestie,tip:'Put the punch line inside the envelope. Use two or three emojis to hint at the setup without giving the joke away.',examples:p.bestie.examples};
+const messages={key:'messages',path:'/funny-christmas-card-messages/',title:'Funny Christmas Card Messages',art:home.rackCovers.bestie,tip:'Pick an audience before you pick a joke. The line you send to your game night chat is not always the one to send to your manager.'};
 const pages=[messages,funny,...Object.values(p)];
 const names={'crush':'a crush','bestie':'my best friend','lover':'my partner','coworker':'a coworker','mom':'my mom','dad':'my dad','sibling':'my sibling','family':'my family'};
 const e=x=>String(x).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
@@ -32,7 +32,7 @@ const faqFor=page=>[
  ['Can I send this card by text?','Yes. Use a sample in the maker, edit it if you like, then copy the full link into your chat. Your recipient opens it in a browser.'],
  [page.key==='family'?'Can I include a family photo?':'Can I hide the message until they open it?',page.key==='family'?'Export a PNG to include a local photo. The interactive link does not contain the photo.':'When editing a card, enable the scratch-off option to cover the wish. Anyone with the complete link can open the card.']
 ];
-const exampleLink=(key,n,pearl=false)=>'/?preset='+key+'&amp;note='+n+(pearl?'&amp;edition=pearl':'')+'#card-maker';
+const exampleLink=(key,n)=>'/?preset='+key+'&amp;note='+n+(Number.isInteger(n)?'&amp;edition=rack':'')+'#card-maker';
 function render(page,seasonal,css){
  const isMessages=page.key==='messages',key=page.key==='funny'?'bestie':page.key;
  const special=page.key==='crush';

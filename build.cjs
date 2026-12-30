@@ -200,7 +200,9 @@ const samplePairs=(entries)=>Object.fromEntries(Object.entries(entries).map(([ke
  assert(index>=0,'Missing homepage sample cover: '+key);
  return [key,[pairs[index].id,index]];
 }));
-const rackSamples=samplePairs(homeGuide.rackAlternateCovers);
+const rackSamples=samplePairs(homeGuide.rackCovers);
+assert.equal(new Set(Object.values(rackSamples).map(([scene])=>scene)).size,Object.keys(rackSamples).length,
+ 'Each recipient needs a different card illustration');
 const showcaseSamples=samplePairs(homeGuide.sampleCovers);
 assert(pearlSample>=0);
 const initCTA="byId('btn-hero-create')?.addEventListener('click', () => beginCard());";
@@ -628,7 +630,7 @@ const paperPages=spring.build(output,themedPage);
 const easter=require('./src/easter.cjs');
 const easterPage=easter.build(output,themedPage);
 const indexed=[
- {path:'/',lastmod:'2026-12-28',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53,127,131,134]},
+ {path:'/',lastmod:'2026-12-30',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53]},
  {path:'/emoji-connect/',images:[131,127]},
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},

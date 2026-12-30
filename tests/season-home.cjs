@@ -58,6 +58,21 @@ for(const id of ['collection','open','wishes','steps']){
  a(paper.includes('id="'+id+'"')&&!body.includes('id="'+id+'"'));
 }
 a(body.includes('data-play="0" data-first')&&body.includes('data-sample="0"'));
+a.equal(route('','#celebrations'),null);
+a(home.includes('id="celebrations"'));
+const holidays=body.match(/<div class="season-shelf">([\s\S]*?)<\/section>/)[1];
+const entries=[...holidays.matchAll(/<a href="([^"]+)">\s*<img src="([^"]+)" width="168" height="126"/g)];
+a.deepEqual(entries.map(([,path,stamp])=>[path,stamp]),[
+ ['/lunar-new-year-cards/','/postage/lunar.svg'],['/easter-cards/','/postage/easter.svg'],
+ ['/christmas-cards/','/postage/christmas.svg'],['/animated-new-year-cards/','/postage/midnight.svg']
+]);
+for(const [,path,stamp] of entries){
+ a(fs.existsSync('dist'+path+'index.html'),path);
+ a(fs.readFileSync('dist'+stamp,'utf8').includes('viewBox="0 0 168 126"'),stamp);
+}
+const art=[...body.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+a.equal(new Set(art).size,art.length,'Do not reuse the featured butterfly or a holiday stamp in the workshop');
+for(const image of art)a(!christmas.includes('src="'+image+'"'),'Duplicate image in both landing pages: '+image);
 const entry=fs.readFileSync('dist/sitemap.xml','utf8').split('<loc>'+base+'</loc>')[1].split('</url>')[0];
 for(const [,image] of entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)){
  const src=new URL(image).pathname;

@@ -6,7 +6,7 @@ a(web.includes('https://animatedxmascards.com/animated-xmas-share.jpg'));
 a(!web.includes('/og-cover.jpg'));
 a(fs.statSync('dist/animated-xmas-share.jpg').size<300000);
 const sample=web.match(/<figure class="ax-card ax-sample"><img src="(.*?)"[^>]+class="ax-sample-cover"/);
-a.equal(sample?.[1],'/art/131.webp');
+a.equal(sample?.[1],'/art/48.webp');
 a(web.includes('content="Animated Xmas Cards"'));
 a.match(web,/<a class="frame-brand" href="\/"[^>]*><svg[^]*?<span>Animated Xmas Cards<\/span><\/a>/);
 a(!/Naughty Emoji/.test(web));
@@ -93,6 +93,7 @@ for(const path of publishedPaths){
 a(!missing.includes('max-image-preview:large'));
 const homepageImages=[...sitemap.split('</url>').find(s=>s.includes('<loc>'+origin+'/christmas-cards/</loc>')).matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([,link])=>link);
 a.equal(new Set(homepageImages).size,6);
+a.equal(homepageImages.length,new Set(homepageImages).size,'Do not repeat the envelope images in the same sitemap entry');
 for(const link of homepageImages){
  const asset=new URL(link);
  a.equal(asset.origin,origin);
@@ -179,7 +180,7 @@ for(const page of pages){
  a.equal((html.match(/<details>/g)||[]).length,3);
  if(page.key==='crush'){
   a.equal((html.match(/>Use this line</g)||[]).length,7);
-  a.equal((html.match(/edition=pearl#card-maker/g)||[]).length,8);
+  a.equal((html.match(/edition=rack#card-maker/g)||[]).length,8);
  }else {
   a(html.includes('class="inner-postcard"'));
   a(html.indexOf('class="inner-primary"')<html.indexOf('id="examples"'));

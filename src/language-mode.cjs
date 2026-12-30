@@ -13,6 +13,13 @@ Choose cover|选择封面|表紙を選ぶ|Elegir portada
 Choose stamp|选择邮票|切手を選ぶ|Elegir sello
 Choose a cover|选择封面|表紙を選ぶ|Elegir portada
 Choose a stamp|选择邮票|切手を選ぶ|Elegir sello
+Two cards you can try|两张可以试玩的卡|お試しカード2枚|Dos tarjetas para probar
+A snow day for your bestie|和好友一起滑雪|親友と雪遊び|Un día de nieve entre amigos
+Send them sledding on a candy cane.|送好友一架拐杖糖雪橇。|キャンディのそりで雪の坂をひと滑り。|Regálale un paseo en un bastón de caramelo.
+Try this card|试试这张卡|このカードを試す|Probar esta tarjeta
+A sweet hello for Mom|给妈妈的甜蜜问候|お母さんへ甘いごあいさつ|Un saludo dulce para mamá
+A little wave from your kitchen to hers.|让姜饼人替你向妈妈招招手。|キッチンからお母さんに手を振るジンジャークッキー。|Una galleta de jengibre la saluda desde tu cocina.
+Previous card|上一张|前のカード|Anterior
 Another wish|换句祝福|別のメッセージ|Otro deseo
 Shuffle prank|换个恶搞祝福|別のジョーク|Otra broma
 Matching sets|配套贺卡|おそろいのセット|Conjuntos
@@ -307,12 +314,6 @@ Christmas card ideas for Mom|给妈妈的圣诞贺卡灵感
 Christmas card ideas for Dad|给爸爸的圣诞贺卡灵感
 Christmas card ideas for your sibling|给兄弟姐妹的圣诞贺卡灵感
 Christmas card ideas for the whole family|给全家的圣诞贺卡灵感
-Two cards you can try|两张可以试玩的卡
-A Christmas note for your crush|写给心动对象的圣诞小卡
-A playful opener you can send as a surprise.|借着圣诞问候，给对方一个小惊喜。
-Try this card|试试这张卡
-A card for your work bestie|写给办公室好友的贺卡
-A stocking puppy for someone who’s ready to log off.|把圣诞袜里的小狗送给早就想下班的那位。
 Snowy Christmas Cards with Music|带音乐和飘雪的圣诞贺卡
 Delivery|分享方式
 Send your card|发送你的贺卡

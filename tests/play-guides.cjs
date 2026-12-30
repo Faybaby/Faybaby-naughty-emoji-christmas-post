@@ -190,10 +190,21 @@ v.hide(true);a(!v.films[1].playing);
 const rm=previewFixture({reduced:true});
 rm.show(0,true);a.equal(rm.films[0].src,'');rm.click.click();a(rm.films[0].playing);
 const covers=require('../src/covers.json');
+const {rackCovers}=require('../src/home-guide.cjs');
+const rackImages=[...home.matchAll(/class="ax-rack-img" src="\/art\/(\d+)\.webp"/g)].map(m=>Number(m[1]));
+a.equal(rackImages.length,10);
+a.equal(new Set(rackImages).size,10,'Give each recipient a different cover');
+a.deepEqual([rackImages[2],rackImages[4]],[129,57],'Shared scarf for a partner, mailbox for a crush');
+// Check the rendered selection, not the rotating draw pool or embedded card data.
+const printedCovers=[...home.matchAll(/<img\b[^>]*\bsrc="(\/art\/\d+\.webp)"/g)].map(m=>m[1]);
+a.equal(new Set(printedCovers).size,printedCovers.length,'Keep the rack, examples and adjacent collections distinct from the default envelope');
+const scenes=printedCovers.map(path=>covers.find(c=>path==='/art/'+c.image+'.webp')?.id);
+a(!scenes.includes(undefined));
+a.equal(new Set(scenes).size,scenes.length,'Different jacket editions of a single illustration still repeat the scene');
 const paired=vm.runInNewContext('('+fs.readFileSync('src/pairing.js','utf8').match(/const presetArt=(\{[^}]+\})/)[1]+')');
-for(const [role,scene] of Object.entries(paired)){
+for(const role of Object.keys(paired)){
  const card=home.match(new RegExp('class="ax-recipient ax-rack-card ax-rack-'+role+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
- const img=require('../src/home-guide.cjs').rackAlternateCovers[role]??covers.find(x=>x.id===scene).image;
+ const img=rackCovers[role];
  a(card.includes('class="ax-rack-img" src="/art/'+img+'.webp"'));
  a(card.includes('data-select-recipient="'+role+'"'));
  a(card.includes('class="ax-idea-link"'));
@@ -210,11 +221,11 @@ const extraRack=Object.fromEntries([['santa',138],['self',61]].map(([key,img])=>
 }));
 const greenRabbit=covers.findIndex(x=>x.image===131);
 a(greenRabbit>=0);
-const rackExpected=Object.fromEntries(Object.entries(require('../src/home-guide.cjs').rackAlternateCovers).map(([key,img])=>{const index=covers.findIndex(p=>p.image===img);return [key,[covers[index].id,index]]}));
+const rackExpected=Object.fromEntries(Object.entries(rackCovers).map(([key,img])=>{const index=covers.findIndex(p=>p.image===img);return [key,[covers[index].id,index]]}));
 a(appFiles.includes('const rackSamples='+JSON.stringify(rackExpected)+';'));
-a(/ax-rack-lover[^>]*>[\s\S]*?src="\/art\/131.webp"/.test(home));
 const order=[...home.matchAll(/data-select-recipient="([^"]+)"/g)].map(m=>m[1]);
 a.deepEqual(order,['santa','self','lover','bestie','crush','coworker','mom','dad','sibling','family']);
+a.deepEqual(order.map(key=>rackCovers[key]),rackImages);
 a(home.includes('>01 / 10</span>')&&home.includes('>No. 10</span>'));
 const nav=home.match(/<h2>Find a card<\/h2><ul>(.*?)<\/ul>/)[1];
 a.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(([,href])=>href),order.map(key=>key==='santa'?'/letter-to-santa/':key==='self'?'/christmas-card-for-myself/':'/christmas-card-for-'+key+'/'));
@@ -228,14 +239,15 @@ for(const key of ['santa','self']){
 a(appFiles.includes('table[key]?.[Number(note)]'));
 a(appFiles.includes("(edition==='rack'||edition==='rack-alternate')&&Object.hasOwn(rackSamples,key)){state.classic=false;pairArtwork(...rackSamples[key]);}"));
 a(appFiles.includes("preset.closest('[data-rack-card]')?'rack':null"));
-const petCases={crush:[8,131],coworker:[4,127]};
+const petCases={bestie:[45,48],mom:[25,140]};
 const showcase=home.slice(home.indexOf('class="ax-showcase"'),home.indexOf('id="guide"'));
 for(const [role,[deck,image]] of Object.entries(petCases)){
  a(showcase.includes('src="/art/'+image+'.webp"'));
  a(showcase.includes('/?preset='+role+'&amp;note=0&amp;edition=sample#card-maker'));
  a(covers.some(p=>p.id===deck&&p.image===image));
 }
-const showcaseSamples=Object.fromEntries(Object.entries(petCases).map(([role,[deck,image]])=>[role,[deck,covers.findIndex(p=>p.image===image)]]));
+const legacySamples={crush:[8,131],coworker:[4,127]};
+const showcaseSamples=Object.fromEntries(Object.entries({...legacySamples,...petCases}).map(([role,[deck,image]])=>[role,[deck,covers.findIndex(p=>p.image===image)]]));
 a(appFiles.includes('const showcaseSamples='+JSON.stringify(showcaseSamples)+';'));
 const showcaseStart=appFiles.indexOf('const showcaseSamples='), showcaseEnd=appFiles.indexOf("byId('ax-home-guide').addEventListener",showcaseStart);
 for(const [key,[deck,index]] of Object.entries(showcaseSamples)){
@@ -253,8 +265,14 @@ for(const key of ['santa','self']){
 a(covers.some(x=>x.image===108&&x.id===28));
 
 const crushPage=htmlFor('/christmas-card-for-crush/');
-a(crushPage.includes('class="crush-letter"')&&crushPage.includes('/art/131.webp'));
-a(crushPage.includes('edition=pearl#card-maker'));
+a(crushPage.includes('class="crush-letter"')&&crushPage.includes('/art/57.webp'));
+a(crushPage.includes('edition=rack#card-maker'));
+for(const {key,path} of Object.values(require('../src/seo-pages.cjs').p)){
+ const result=htmlFor(path);
+ a(result.includes('src="/art/'+rackCovers[key]+'.webp"'),key);
+ for(const [,href] of result.matchAll(/href="(\/\?preset=[^"]+)"/g))
+  a(href.includes('preset='+key+'&amp;')&&href.includes('edition=rack#card-maker'),href);
+}
 a(home.includes('id="delivery-live" type="radio" name="delivery-format" checked'));
 a(home.includes('id="delivery-png" type="radio" name="delivery-format"'));
 a(home.includes('See the PNG steps'));
