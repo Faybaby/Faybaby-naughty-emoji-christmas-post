@@ -172,8 +172,6 @@
 #screen-result .desk-foil-option input{width:17px;height:17px;accent-color:#f6dfaa}
 
 /* Creator preview and editor linen stage. This does not change the public recipient. */
-body.card-result-stage{background:radial-gradient(ellipse at 50% 28%,#123428,#0a2018 78%)}
-html[data-xmas-theme=day] body.card-result-stage{background:#f7efdc}
 #screen-result .result-toolbar,
 #screen-result.writing .result-toolbar{
  display:grid;grid-template-columns:minmax(0,1fr) auto;
@@ -223,8 +221,7 @@ html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{backg
 }
 html[data-xmas-theme=day] #screen-unwrap.recipient-redesign .friend-preview-header{background:#f7efdc;color:#183629}
 
-/* The creator and simulated recipient sit on the pine stage in either homepage theme. */
-html[data-xmas-theme=day] body.card-result-stage{background:radial-gradient(ellipse at 50% 28%,#123428,#0a2018 78%)}
+
 #screen-result .result-toolbar,
 #screen-result.writing .result-toolbar,
 html[data-xmas-theme=day] #screen-result .result-toolbar{
@@ -245,7 +242,7 @@ html[data-xmas-theme=day] #screen-result:not(.writing) #layoutSwitch{
  background:rgba(244,229,190,.08);border:1px solid rgba(244,229,190,.14)
 }
 #screen-result #layoutSwitch button,
-html[data-xmas-theme=day] #screen-result #layoutSwitch button{color:rgba(244,229,190,.72)}
+html[data-xmas-theme=day] #screen-result #layoutSwitch button{color:var(--desk-copy)}
 #screen-result #layoutSwitch [aria-pressed=true],
 html[data-xmas-theme=day] #screen-result #layoutSwitch [aria-pressed=true]{
  color:#faf0d4;background:rgba(244,229,190,.22);font-weight:600

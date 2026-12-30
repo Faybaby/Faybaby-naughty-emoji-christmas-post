@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 168 126" fill="none">
+ <defs>
+  <mask id="teeth">
+   <rect width="168" height="126" fill="white"/>
+   <rect width="168" height="126" stroke="black" stroke-width="6" stroke-dasharray="0 7" stroke-linecap="round"/>
+  </mask>
+  <clipPath id="print"><path d="M12 12H156V114H12Z"/></clipPath>
+  <path id="spark" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z" fill="#ffe5a1"/>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#56878d"/><stop offset=".56" stop-color="#9bcabb"/><stop offset="1" stop-color="#ffdf9c"/>
+  </linearGradient>
+  <!-- Mirror the paper studio's Easter bunny and patterned egg in the postcard palette. -->
+  <g id="bunny" fill="#fff6d9">
+   <path d="M300 212Q322 191 338 195C307 100 337 22 391 28C438 34 432 115 390 211C472 238 501 328 443 381Q525 408 528 493Q522 565 439 560Q356 588 300 562Q244 588 161 560Q78 565 72 493Q75 408 157 381C99 328 128 238 210 211C168 115 162 34 209 28C263 22 293 100 262 195Q278 191 300 212Z"/>
+   <path fill="#e98876" d="M356 181C333 110 358 52 383 60C408 72 388 132 356 181ZM244 181C267 110 242 52 217 60C192 72 212 132 244 181Z"/>
+   <g fill="#493647"><circle cx="224" cy="275" r="17"/><circle cx="376" cy="275" r="17"/>
+    <path d="M300 316Q321 296 338 318Q329 327 316 333Q344 344 355 327Q350 361 300 342Q250 361 245 327Q256 344 284 333Q271 327 262 318Q279 296 300 316Z"/>
+   </g>
+   <circle cx="184" cy="314" r="18" fill="#ffb191"/><circle cx="416" cy="314" r="18" fill="#ffb191"/>
+   <path fill="#d54e4a" d="M300 418C343 369 389 427 300 492C211 427 257 369 300 418Z"/>
+  </g>
+  <g id="egg">
+   <path d="M300 30C411 30 526 255 526 390C526 496 433 570 300 570C167 570 74 496 74 390C74 255 189 30 300 30Z" fill="currentColor"/>
+   <g fill="#ffeeba">
+    <path d="M155 188Q224 123 300 171Q376 123 445 188L457 229Q378 174 300 220Q222 174 143 229Z"/>
+    <path d="M92 369Q214 306 300 359Q386 306 508 369L509 407Q387 355 300 405Q213 355 91 407Z"/>
+    <path d="M300 268C346 222 394 264 300 319C206 264 254 222 300 268Z"/>
+    <circle cx="300" cy="477" r="31"/><circle cx="176" cy="285" r="22"/><circle cx="424" cy="285" r="22"/>
+   </g>
+  </g>
+  <g id="daisy">
+   <path fill="#fff8e3" d="M0-2C-6-13 6-13 0-2C10-11 13 0 2 0C13 6 3 12 0 2C-3 12-13 6-2 0C-13 0-10-11 0-2"/>
+   <circle r="3" fill="#ffad36"/>
+  </g>
+  <path id="leaf" fill="#255c4d" d="M0 0Q-21-3-22-25Q-5-22 0 0Q-3-23 13-37Q21-17 0 0"/>
+ </defs>
+ <rect width="168" height="126" fill="#fff1ce" mask="url(#teeth)"/>
+ <path d="M8 8H160V118H8Z" stroke="#b18646" stroke-width="1.3"/>
+ <g clip-path="url(#print)">
+  <path fill="url(#sky)" d="M12 12H156V114H12Z"/>
+  <circle cx="117" cy="39" r="18" fill="#ffe398"/>
+  <path fill="#ffedd1" d="M11 48Q11 42 21 43C21 29 39 25 43 42Q57 40 58 48ZM107 52Q107 45 121 45C121 36 138 34 140 44Q153 41 158 52Z"/>
+  <path d="M12 62Q40 51 80 71T156 58V115H12Z" fill="#88af71"/>
+  <path d="M12 85Q65 73 84 78T156 69V115H12Z" fill="#387861"/>
+  <use xlink:href="#spark" x="50" y="25"/><use xlink:href="#spark" x="136" y="62"/>
+  <use xlink:href="#leaf" x="37" y="91"/><use xlink:href="#leaf" transform="translate(139 92) scale(-.9 .9)"/>
+  <use xlink:href="#bunny" transform="translate(35.5 17) scale(.158)"/>
+  <use xlink:href="#egg" transform="translate(21 58) rotate(-15 24 24) scale(.08)" color="#d65345"/>
+  <use xlink:href="#egg" transform="translate(94 55) rotate(12 27 27) scale(.09)" color="#805090"/>
+  <path d="M12 88Q34 107 74 100T156 91V115H12Z" fill="#225349"/>
+  <use xlink:href="#daisy" x="22" y="92"/><use xlink:href="#daisy" x="54" y="105"/>
+  <use xlink:href="#daisy" transform="translate(104 101) scale(.8)"/><use xlink:href="#daisy" x="145" y="90"/>
+  <path stroke="#ffc775" stroke-width="3.2" stroke-linecap="round" d="M17 66h0m42-10h0m-18 52h0m31-2h0m23 1h0m30-4h0m26-38h0"/>
+ </g>
+</svg>

@@ -1,7 +1,8 @@
 'use strict';
 (()=>{
  const h=location.hash.slice(1),p=new URLSearchParams(h);
- const inFrame=parent!==window;
+ const host=window.frameElement;
+ const inFrame=!!host;
  if(inFrame)document.body.classList.add('framed');
  if(!p.has('gift')){
   if(p.has('lang'))en=p.get('lang')!=='zh';
@@ -25,5 +26,53 @@
  window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data)incoming(e.data)});
  $('#saveArt').onclick=()=>{if(phase==='shown')download(paper(canvas(1200),current(),true))};
  receive.addEventListener('close',()=>{if(!isTest&&inFrame)parent.postMessage({kind:'paperReply'},location.origin)});
- if(inFrame)parent.postMessage({kind:'paperReady'},location.origin)
+ if(inFrame){
+  const strip=$('#models'),more=$('#nextPattern');
+  const showEnd=()=>{
+   const end=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
+   more.toggleAttribute('data-end',end);
+   title(more,end?t('回到第一个图案','First patterns'):t('更多图案','More patterns'));
+  };
+  const layoutPatterns=()=>{
+   if(strip.hidden||getComputedStyle(strip).display!=='flex'){more.hidden=true;return}
+   const small=matchMedia('(max-width:369px)').matches;
+   more.hidden=strip.querySelectorAll('button:not([hidden])').length<=(small?3:4);
+   const item=strip.querySelector('.tile.active');
+   if(item&&strip.clientWidth){
+    const start=item.getBoundingClientRect().left-strip.getBoundingClientRect().left;
+    if(start<0||start+item.offsetWidth>strip.clientWidth+1)strip.scrollLeft+=start;
+   }
+   showEnd();
+  };
+  more.onclick=()=>{
+   const first=strip.querySelector('button:not([hidden])');
+   const step=first.getBoundingClientRect().width+4;
+   const count=Math.max(1,Math.round(strip.clientWidth/step)-1);
+   strip.scrollTo({left:more.hasAttribute('data-end')?0:strip.scrollLeft+step*count,
+    behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  };
+  strip.addEventListener('scroll',showEnd,{passive:true});
+  const patternsObserver=new MutationObserver(layoutPatterns);
+  patternsObserver.observe(strip,{childList:true,subtree:true,attributeFilter:['class']});
+  patternsObserver.observe($('#free'),{attributeFilter:['class']});
+  window.addEventListener('resize',layoutPatterns);
+  layoutPatterns();
+
+  // While an envelope is open, its modal covers our controls. The host
+  // keeps its own exit visible then, and while the desk is still loading.
+  const back=$('#leaveStudio');
+  back.hidden=false;
+  // Keep the toolbar bound to this same-origin iframe. A forwarded
+  // WebKit tap can otherwise be attributed to the parent window.
+  back.onclick=()=>host.dispatchEvent(new Event('paperExit'));
+  window.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&!event.defaultPrevented&&!$('dialog[open]')){
+    event.preventDefault();back.click();
+   }
+  });
+  const syncToolbar=()=>host.toggleAttribute('data-tools',!receive.open);
+  new MutationObserver(syncToolbar).observe(receive,{attributes:true,attributeFilter:['open']});
+  syncToolbar();
+  parent.postMessage({kind:'paperReady'},location.origin)
+ }
 })();

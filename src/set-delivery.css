@@ -1,0 +1,122 @@
+/* Delivery stays in the same paper studio, including the native dialog layer. */
+html body.card-result-stage #screen-result.writing #editorDock #desk-Text .desk-wishes #useNote{color:var(--desk-ink);background:var(--desk-glow)}
+html body:is(.card-result-stage,.card-recipient-stage) :is(#screen-result,#screen-unwrap) #globalLanguage{background:none!important;box-shadow:none!important;border:0}
+html body:is(.card-result-stage,.card-recipient-stage) :is(#screen-result,#screen-unwrap) #globalLanguage .xmas-language{border-radius:32px!important}
+html body #picture.creator-share .share-methods .share-email[hidden],#picture #card-email-draft[hidden],dialog.review-set [hidden]{display:none}
+#picture.creator-share .share-methods button[aria-expanded=true]{background:#173c32;color:white}
+#picture.creator-share #card-email-draft{box-sizing:border-box;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:5px 0 12px;text-align:left}
+#picture.creator-share #card-email-draft input,.review-set input{
+ box-sizing:border-box;border:1px solid #657c71;border-radius:9px;background:#fffefa;color:#142f27;min-width:0;min-height:42px;
+ padding:8px 10px;font:400 16px/1.3 var(--desk-sans);letter-spacing:normal;width:100%;box-shadow:none
+}
+#picture.creator-share #card-email-draft input{flex:1 1 145px}
+#picture.creator-share #card-email-draft input::placeholder,.review-set input::placeholder{color:#5c695e;opacity:1}
+#picture.creator-share #card-email-draft button,.review-set .archive-set{
+ background:var(--desk-button);color:white;border-radius:10px;font:600 14px/1.25 var(--desk-sans);padding:9px 12px;min-height:44px;
+ width:auto;border:0;float:none;cursor:pointer;flex:1 1 auto;
+}
+#picture.creator-share #card-email-draft p{width:100%;margin:0;color:#40584c;text-align:start;font:400 13px/1.35 var(--desk-sans)}
+#picture.creator-share #card-email-draft input:focus,.review-set input:focus{outline:3px solid #327562;outline-offset:1px}
+html:has(.review-set[open]){overflow:hidden}
+body .review-set{width:min(94%,620px);max-width:96vw;max-height:92dvh;background:var(--desk-paper);border:1px solid var(--desk-rule);color:var(--desk-ink);padding:22px}
+/* Keep the action row in its own area. In landscape or with a short keyboard
+   viewport, let the entire dialog scroll so fields always remain reachable. */
+@media(min-height:510px){
+ body .review-set[open]{display:flex;flex-direction:column;overflow:auto}
+ body .review-set>:not(ol){flex:none}
+ body .review-set ol{flex:1 1 auto;overflow-y:auto;min-height:138px;scroll-padding-block:10px;overscroll-behavior:contain;margin-inline:-6px;padding-inline:6px}
+ body .review-set.plan-set ol{border-bottom:1px solid var(--desk-rule)}
+}
+body .review-set form{align-items:center;margin:0}
+body .review-set form button{color:var(--desk-ink)}
+body .review-set h2{font:500 30px/1.2 var(--desk-display);letter-spacing:-.03em}
+body .review-set :is(p,small,output){color:var(--desk-copy)}
+body .review-set li{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:8px 14px;border-color:var(--desk-rule);padding:13px 0}
+body .review-set strong{font-size:16px}
+body .review-set img{width:60px;height:80px;box-shadow:0 3px 6px #2718001c;align-self:start}
+body .review-set li>button{border-color:var(--desk-rule);background:var(--desk-raised)}
+body .review-set .set-row-actions{grid-column:2/-1;display:flex;gap:14px;flex-wrap:wrap}
+body .review-set .set-row-actions button{padding:2px 0;min-height:36px;color:var(--desk-accent);text-decoration:underline;text-underline-offset:4px;border:0;border-radius:0}
+body .review-set [hidden]{display:none}
+body .review-set li:not(:last-child){border-color:var(--desk-rule)}
+body .review-set output{grid-column:2/-1;font-size:13px;overflow-wrap:anywhere}
+body .review-set output:empty{display:none}
+body .review-set input{margin-top:5px}
+body .review-set input[readonly]{background:var(--desk-inset);color:var(--desk-ink);border-color:var(--desk-rule)}
+body .review-set .review-actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--desk-rule)}
+body .review-set .review-actions small{flex:1 0 100%;white-space:normal;font-size:13px}
+body .review-set .review-actions button{flex:1 1 210px;max-width:100%;margin:0;height:auto;min-height:46px;border-radius:24px;font-size:14px}
+body .review-set .review-actions .download-set{background:var(--desk-raised);border-color:var(--desk-rule);color:var(--desk-ink)}
+body .review-set button:disabled{background:var(--desk-glow);color:var(--desk-copy);cursor:not-allowed}
+body .plan-set li div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:8px;grid-column:2/-1}
+body .plan-set li img{height:68px;width:51px}
+body .plan-set input{margin:0}
+body .plan-set .download-set{color:#fff;background:var(--desk-button);min-height:48px;border:0}
+body #screen-result .box-drafts{background:var(--desk-raised);border:1px solid var(--desk-rule);color:var(--desk-ink);margin-block:8px auto;padding:10px 11px}
+body #screen-result .box-drafts .tray-title{flex-wrap:nowrap}
+body #screen-result .box-drafts .tray-title span{white-space:nowrap;color:var(--desk-copy)}
+body #screen-result .box-drafts div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-block:8px}
+body #screen-result .box-drafts div button{background:var(--desk-glow);color:var(--desk-ink)}
+body #screen-result .box-drafts div button[aria-pressed=true]{outline-color:var(--desk-accent)}
+body #screen-result .box-drafts div button img{aspect-ratio:auto;height:42px}
+body #screen-result .box-drafts .tray-actions{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:5px}
+body #screen-result .box-drafts .tray-actions button{width:auto;max-width:54%;background:var(--desk-ink);color:var(--desk-paper);border:0;min-height:42px}
+body #screen-result .box-drafts .tray-actions small{max-width:49%;text-align:left;font-size:11px;color:var(--desk-copy)}
+body #screen-result .card-inspector .box-drafts{align-self:stretch;margin:0 0 6px;width:100%;padding:0 0 10px;border:0;border-bottom:1px solid var(--desk-rule);border-radius:0}
+body #screen-result .card-inspector:has(.box-drafts) :is(#work-title,.work-help){display:none}
+body #screen-result .card-inspector:has(.box-drafts) .result-format-row{padding-top:0;border:0}
+body #whole-set{background:var(--desk-paper);border-color:var(--desk-rule);color:var(--desk-ink);box-shadow:var(--desk-shadow);font:15px/1.35 var(--desk-sans)}
+body #whole-set :is(h2,p){color:inherit}
+body #whole-set h2{font:500 clamp(26px,6vw,36px)/1.16 var(--desk-display);letter-spacing:-.035em}
+body #whole-set p{font:400 14px/1.4 var(--desk-sans);color:var(--desk-copy);margin-bottom:16px}
+body #whole-set .set-grid{gap:14px;width:min(100%,max(310px,54dvh));margin:auto}
+body #whole-set .set-grid img{border:0;box-shadow:0 4px 8px #28150119}
+body #whole-set button:is(:focus-visible,:hover) img{outline-color:var(--desk-accent)}
+body #whole-set button.plan-recipients,body #whole-set footer .open-remaining{
+ display:block;width:min(100%,360px);margin:14px auto 0;min-height:46px;border-radius:32px;
+ font:650 15px/1.3 var(--desk-sans);color:white;background:var(--desk-button);border:0;
+}
+body #whole-set footer{margin-top:10px;gap:5px}
+body #whole-set footer button{border:0;font-size:14px;padding:7px 10px;color:var(--desk-copy)}
+body #whole-set footer button:is(:focus-visible,:hover){color:var(--desk-ink);background:var(--desk-glow)}
+@media(max-width:560px){
+ body .review-set{padding:14px}
+ body .review-set h2{font-size:25px}
+ body .review-set li{grid-template-columns:48px minmax(0,1fr) auto;gap:6px 9px}
+ body .review-set img{width:48px;height:64px}
+ body .review-set li>button{font-size:13px;padding:5px 9px}
+ body .review-set .set-row-actions{grid-column:1/-1;gap:0 16px;justify-content:flex-start}
+ body .review-set .set-row-actions button{min-height:41px;font-size:14px}
+ body .review-set:not(.plan-set) li>div:has(input){display:contents}
+ body .review-set:not(.plan-set) li>div>strong{grid-area:1/2;align-self:end}
+ body .review-set:not(.plan-set) li>div>small{grid-area:2/2;align-self:start;font-size:13px}
+ body .review-set:not(.plan-set) li>div>input{grid-column:1/-1}
+ body .review-set li>button{grid-area:1/3/3/4}
+ body .review-set li img{grid-row:1/3}
+ body .review-set.plan-set li div{display:grid;grid-template-columns:1fr;gap:5px}
+ body .review-set.plan-set li img{align-self:center;grid-row:auto;height:64px;width:48px}
+ body .review-set.plan-set li>div>input{grid-column:auto}
+ body .review-set output{grid-column:1/-1}
+ body .review-set .review-actions{padding-top:12px;gap:8px;align-items:stretch}
+ body .review-set .review-actions button{flex:1 1 40%;padding:8px 6px;font-size:13px}
+ body .review-set .review-actions .archive-set{flex-grow:1.6;flex-basis:52%}
+ body .review-set .review-actions small{font-size:12px;text-align:center}
+ body #whole-set{padding:19px 14px}
+ body #whole-set .set-grid{gap:10px}
+ body #whole-set .set-grid button{font-size:12px}
+ body #whole-set footer button{font-size:13px;padding:5px 7px}
+}
+@media(hover:hover){
+ :is(.review-set,#whole-set,#picture.creator-share) button:not(:disabled):hover{filter:brightness(.95)}
+}
+
+body #screen-result:has(.box-drafts).writing #desk-Recipient #btn-draw-blindbox{display:none}
+body #screen-result .card-inspector:has(.box-drafts) .result-format-row:has(#layoutSwitch){padding:5px 0 0;border:0}
+#picture.creator-share #card-email-draft[hidden]{display:none}
+@media(max-width:480px){
+ #picture.creator-share #card-email-draft input,#picture.creator-share #card-email-draft button{flex-basis:100%}
+ body #screen-result .box-drafts{padding:8px 10px;margin:4px auto 0}
+ body #screen-result .box-drafts div{margin-block:7px}
+ body #screen-result .box-drafts div button img{height:35px}
+ body #screen-result .box-drafts .tray-actions button{min-height:38px}
+}

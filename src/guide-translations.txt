@@ -13,7 +13,7 @@ Open Talking Letter to try Tiny Voice, Secret Whisper, or Elf Courier playback. 
 Can my friend send a card back?|朋友可以回赠一张吗？|友だちからカードを送り返せますか？|¿Puede mi amigo enviarme una tarjeta de vuelta?
 Yes. Open a Blind Box Back starts a new card. Your friend can customize it and send its link back in your chat.|可以。点回赠盲盒就能制作一张新卡，再把链接发回聊天里。|はい。お返しのカードを作って、リンクをチャットで送り返せます。|Sí. Puede crear una tarjeta de vuelta, personalizarla y enviarte el enlace en el chat.
 More card ideas|更多贺卡点子|ほかのカード案|Más ideas para tarjetas
-Pick a preset to open the editor with the wish and emojis you see here.|选一款模板，把这句祝福直接带进编辑器。|テンプレートを選ぶと、表示されたメッセージと絵文字が編集画面に入ります。|Elige una plantilla para abrir el editor con este mensaje y sus emojis.
+Choose a card, then make the message your own.|挑一张卡，把祝福改成你想说的话。|テンプレートを選ぶと、表示されたメッセージと絵文字が編集画面に入ります。|Elige una plantilla para abrir el editor con este mensaje y sus emojis.
 Pick|选人|相手|Elegir
 Write|写卡|書く|Escribir
 Send|发送|送る|Enviar
@@ -174,3 +174,64 @@ Back to my card|返回我的贺卡|自分のカードに戻る|Volver a mi tarje
 
 Send to a Friend|送给朋友|友達に送る|Enviar a un amigo
 Send to a Stranger|送给陌生人|知らない人に送る|Enviar a un desconocido
+To My Crush|致心上人|気になるあなたへ|Para quien me gusta
+Your secret admirer (maybe)|悄悄喜欢你的人|ひそかなファンより|Tu admirador secreto
+To My Bestie|致挚友|親友へ|Para mi mejor amistad
+Your favorite menace|最爱捣蛋的我|いたずら仲間より|Tu cómplice de travesuras
+To My Love|亲爱的你|大切なあなたへ|Para mi amor
+Yours forever (no refunds)|永远爱你的我|いつまでもあなたと|Siempre a tu lado
+To Mom|给妈妈|お母さんへ|Para mamá
+Your favorite child|你最疼的孩子|自慢の子より|Tu mayor fan
+To Dad|给爸爸|お父さんへ|Para papá
+Your favorite kid (obviously)|你最偏爱的孩子|お気に入りの子より|Tu fan número uno
+To My Sibling|给手足|一緒に育った君へ|Para quien creció conmigo
+Mom & Dad's actual favorite|爸妈最偏爱的那个|両親のお気に入りより|El orgullo de la familia
+To My Work Bestie|致好搭档|職場の相棒へ|Para mi colega favorito
+Your work survival buddy|陪你一起下班的人|仕事仲間より|Tu cómplice de oficina
+To The Family|致家人|家族のみんなへ|Para mi familia
+Your favorite relative|想念大家的我|みんなが恋しい私より|Con todo mi cariño
+To Santa Claus|圣诞老人|サンタさんへ|Querido Papá Noel
+A believer in Christmas magic|相信圣诞奇迹的我|クリスマスの魔法を信じる私より|Creo en tu magia
+To Myself|给自己|私へ|Para mí
+From me, with love|爱你的自己|愛を込めて、私より|Con cariño, de mí para mí
+To My Gal Pal|致闺蜜|大好きな親友へ|Para mi amiga del alma
+Your forever gal pal|你永远的闺蜜|ずっと親友より|Tu amiga de siempre
+To My Little Star|小星星|小さな星へ|Para mi estrellita
+With all my love|最爱你的我|愛をいっぱい込めて|Con todo mi amor
+To you|亲爱的你|あなたへ|Para ti
+To my friend|致好友|友だちへ|Para mi gran amistad
+To my best friend|致挚友|親友へ|Para mi mejor amistad
+To my teammate|致好搭档|チームの仲間へ|Para mi colega
+To the family|致家人|家族のみんなへ|Para mi familia
+To my love|致爱人|愛するあなたへ|Para mi amor
+With love|爱你的我|愛を込めて|Con cariño
+With gratitude|满怀感激的我|感謝を込めて|Con gratitud
+With warm thanks|衷心感谢你|心からの感謝を込めて|Con mucho cariño
+Here’s to us|敬我们|二人に乾杯|Por nosotros
+Cheers|新年快乐|乾杯|¡Salud!
+All my love|最爱你的我|ありったけの愛を込めて|Con todo mi amor
+You remembered something I mentioned in passing months ago. That was the best part of opening your gift. Thank you.|拆开礼物时最开心的，是你还记得几个月前我随口说过的话。谢谢你把我放在心上。|何カ月も前に何げなく話したことを覚えていてくれたね。プレゼントを開けて、一番うれしかったのはそのこと。ありがとう。|Lo más bonito de abrir tu regalo fue saber que recordabas algo que te conté de pasada hace meses. Gracias.
+Thank you for taking my last shift before Christmas. I made it home in time to put the star on the tree with the kids.|谢谢你替我值了圣诞前最后一个班。我赶回了家，和孩子们一起把星星挂上了树顶。|クリスマス前の最後のシフトを代わってくれてありがとう。おかげで子どもたちとツリーに星を飾れたよ。|Gracias por cubrir mi último turno antes de Navidad. Llegué a tiempo de poner la estrella en el árbol con los niños.
+Mom, I saw the extra chair you found, the pie you saved and the way you made everyone feel expected. Thank you for all of it.|妈妈，你添的那把椅子、留给我的那块派，还有你让每个人都感到被惦记的小事，我都记得。谢谢你。|お母さん、用意してくれた椅子も、取っておいてくれたパイも、みんなを迎えてくれた優しさも、全部ありがとう。|Mamá, vi la silla extra, el pastel que guardaste y cómo hiciste sentir a todos que los esperabas. Gracias por todo.
+This note took the scenic route. I’ve worn your scarf nearly every day since Christmas, and I’m grateful every time the wind picks up.|这张卡来晚了。圣诞节后我几乎天天都戴着你送的围巾。风一吹，就想再对你说声谢谢。|お礼が遅くなったね。クリスマスからほぼ毎日、あのマフラーを巻いているよ。風が吹くたびに、ありがとうって思う。|Esta nota dio un pequeño rodeo. Uso tu bufanda casi todos los días desde Navidad y te lo agradezco cada vez que sopla el viento.
+Happy New Year! More walks that turn into dinner, more last-minute plans and one group photo where nobody is blinking.|新年快乐！愿我们多散几次步，走着走着就吃上晚饭。再来几场说走就走的旅行，拍一张谁都没闭眼的合照。|あけましておめでとう！散歩のついでに夕飯を食べたり、急に出かけたりしようね。今年こそ全員が目を開けた集合写真も撮ろう。|¡Feliz Año Nuevo! Por más paseos que acaban en cena, más planes improvisados y una foto de grupo donde nadie salga con los ojos cerrados.
+Happy New Year. If the next twelve months bring more ordinary mornings with you, I’ll count that as a very good year.|新年快乐。接下来的十二个月，只要能和你多过几个平凡的清晨，就已经是很好的一年。|あけましておめでとう。これからの一年も、あなたといつもの朝をたくさん迎えられたら、それだけでいい年だよ。|Feliz Año Nuevo. Si estos doce meses me regalan más mañanas de las de siempre contigo, será un año maravilloso.
+Happy New Year to the whole family. Here’s to long lunches, second helpings and the stories we’ve all heard before.|祝全家新年快乐！愿我们还有很多顿吃到下午的午饭，多添一碗饭，再听一遍那些熟悉的故事。|家族のみんな、あけましておめでとう。今年もゆっくりお昼を食べて、おかわりして、何度も聞いた話で一緒に笑おう。|Feliz año a toda la familia. Brindo por las comidas largas, por repetir plato y por las historias que ya nos sabemos.
+Happy New Year! I hope the coffee stays hot, the calendars stay roomy and the good projects find us early.|新年快乐！愿咖啡来得及趁热喝，日程表常有空白，好项目也早点找上我们。|あけましておめでとう！コーヒーは熱いうちに飲めて、予定には余裕があって、いい仕事に早く出会えますように。|¡Feliz Año Nuevo! Que el café siga caliente, que haya huecos en la agenda y que los buenos proyectos lleguen pronto.
+Dear next-year me, I hope you notice the good days while they’re happening. You don’t have to wait for a big win.|亲爱的明年的我，愿你在好日子发生的当下就能发现它。不用等到大获全胜，才允许自己开心。|来年の私へ。大きな成功を待たずに、いい日をその日のうちに味わえますように。|Para mi yo del año que viene, que sepas disfrutar los días buenos mientras ocurren. No hace falta esperar a un gran triunfo.
+Dear me, I hope you rest before you have to. A quiet evening counts as a good use of time.|亲爱的自己，希望你在累坏之前就舍得休息。安静地过一个晚上，也算好好利用了时间。|私へ。疲れ切る前に休んでね。静かに過ごす夜にも、ちゃんと価値があるよ。|Ojalá descanse antes de llegar al límite. Una tarde tranquila también es tiempo bien aprovechado.
+Dear Santa, the cookies are by the tree. My wish is simple: a little more time with the people I love.|亲爱的圣诞老人，饼干放在树旁啦。今年的愿望很简单，想和爱的人多待一会儿。|サンタさん、クッキーはツリーのそばです。お願いは一つだけ。大切な人と、もう少し長く一緒にいられますように。|Querido Papá Noel, las galletas están junto al árbol. Solo deseo un poco más de tiempo con la gente que quiero.
+Thank you for making an ordinary day feel special. I’m still smiling.|谢谢你把平凡的一天变得特别。想起来，我还是会忍不住笑。|いつもの一日を特別な日にしてくれてありがとう。思い出すたびに笑顔になるよ。|Gracias por hacer especial un día cualquiera. Todavía sonrío al recordarlo.
+I keep thinking about how kind you were. Thank you for being there.|总想起你那天的善意。谢谢你陪着我。|あの日の優しさを何度も思い出します。そばにいてくれてありがとう。|Sigo pensando en tu amabilidad. Gracias por estar a mi lado.
+You made my week a little lighter. I’m so grateful.|因为有你，这一周轻松了很多。真的很感谢你。|あなたのおかげで今週は少し気持ちが軽くなったよ。本当にありがとう。|Me hiciste la semana más llevadera. Te lo agradezco de corazón.
+Happy New Year! I hope you find a little more time for what you love.|新年快乐！愿新的一年里，你有更多时间做喜欢的事。|あけましておめでとう！好きなことを楽しむ時間が少し増えますように。|¡Feliz Año Nuevo! Ojalá encuentres más tiempo para lo que te gusta.
+Here’s to new beginnings and old friends. Happy New Year!|敬新的开始，也敬老朋友。新年快乐！|新しい始まりと昔からの仲間に乾杯。あけましておめでとう！|¡Por los nuevos comienzos y las viejas amistades! ¡Feliz Año Nuevo!
+Wishing you a year full of good news and unhurried mornings.|愿新的一年，好消息常来，清晨也能过得从容。|うれしい知らせと、ゆっくり過ごせる朝の多い一年になりますように。|Que este año te traiga muchas buenas noticias y mañanas sin prisas.
+Undo redraw|撤销重抽|引き直しを取り消す|Deshacer cambio
+Holiday Classics|经典圣诞|定番のクリスマス|Clásicos de Navidad
+Cozy Friends|暖冬伙伴|冬の仲間たち|Amigos de invierno
+Forest Club|森林俱乐部|森のクラブ|Club del bosque
+Winter Tales|冬日童话|冬のおとぎ話|Cuentos de invierno
+Silent Night|静谧平安夜|きよしこの夜|Noche de paz
+Santa & Co.|圣诞老人的伙伴们|サンタの仲間たち|Santa y compañía
+Zombie Club|僵尸俱乐部|ゾンビクラブ|Club zombi

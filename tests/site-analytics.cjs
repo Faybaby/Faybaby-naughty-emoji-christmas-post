@@ -5,7 +5,23 @@ function start(saved='',options={}){
  const element=tag=>({tag,children:[],events:{},setAttribute(k,v){this[k]=v},append(...c){this.children.push(...c)},addEventListener(k,v){this.events[k]=v}});
  const head=element('head'),body=element('body');
  const context={window:{},navigator:options.navigator||{},location:new URL(options.url||'https://animatedxmascards.com/?name=PrivateQuery#card=PrivateHash'),URL,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},document:{createElement(t){const node=element(t);nodes.push(node);return node},querySelector:()=>null,referrer:'https://site.example/private/name?name=PrivateReferrer',head,body,cookie:''}};
+ if(options.loading){
+  context.document.readyState='loading';
+  context.document.addEventListener=(name,listener)=>context.document[name]=listener;
+ }
  vm.runInNewContext(js,context);return {...context,nodes,store};
+}
+// Cached script executing in the head must not put either control above the hero.
+for(const choice of ['','no']){
+ const ctx=start(choice,{loading:true});
+ assert.equal(ctx.document.body.children.length,0);
+ const notice=[],footer=[];
+ ctx.document.querySelector=s=>s==='#ax-home-guide'?{prepend:n=>notice.push(n)}:
+  s.includes('[data-site-info]')?{append:n=>footer.push(n)}:null;
+ ctx.document.DOMContentLoaded();
+ assert.deepEqual(footer.map(n=>n.className),['ax-analytics-settings']);
+ assert.equal(notice.length,choice?0:1);
+ assert.equal(ctx.window.dataLayer,undefined);
 }
 const a=start();
 assert.equal(a.window.dataLayer,undefined);assert.equal(a.nodes.filter(x=>x.tag==='script').length,0);

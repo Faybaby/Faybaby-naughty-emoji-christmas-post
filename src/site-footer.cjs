@@ -11,7 +11,7 @@ const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"
 const recipients=[['Santa Claus','santa'],['Myself','self'],['Partner','lover'],['Bestie','bestie'],['Crush','crush'],['Coworker','coworker'],['Mom','mom'],['Dad','dad'],['Sibling','sibling'],['Family','family']];
 const rackOrder=recipients.map(([,slug])=>slug);
 function renderFooter(home=false){
- const anchor=id=>(home?'':'/')+'#'+id;
+ const anchor=id=>(home?'':'/christmas-cards/')+'#'+id;
  const groups=[
   ['Play',[['How to play',anchor('how-it-works')],['Game guides','/guides/'],['Card ideas',anchor('card-ideas')],['FAQ',anchor('faq')],['Funny messages','/funny-christmas-card-messages/'],['Funny cards','/funny-animated-christmas-cards/'],['WhatsApp cards','/animated-christmas-cards-for-whatsapp/'],['Thank-you cards','/christmas-thank-you-cards/'],['New Year cards','/animated-new-year-cards/']]],
   ['Find a card',recipients.map(([name,slug])=>[name,slug==='santa'?'/letter-to-santa/':slug==='self'?'/christmas-card-for-myself/':'/christmas-card-for-'+slug+'/'])],

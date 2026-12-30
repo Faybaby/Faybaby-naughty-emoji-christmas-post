@@ -9,8 +9,6 @@ html[data-xmas-theme=day] body[data-page=easter]{
  background:radial-gradient(ellipse at 65% 25%,#fffaf0 0%,transparent 68%),#e7ecdc!important;
 }
 body[data-page=easter]:before{opacity:.12}
-body[data-page=easter] .season-home-header .season-nav a{color:var(--ink)}
-body[data-page=easter] .season-home-header .season-nav a[aria-current]{color:var(--red)}
 .easter-hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(35px,5vw,94px);padding:clamp(45px,7vw,100px) 0 90px}
 .easter-kicker{font:700 .82rem/1.4 system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
 .easter-copy h1{font:500 clamp(48px,6vw,86px)/1.02 Georgia,serif;letter-spacing:-.05em;color:var(--ink);max-width:14ch;margin:0 0 22px}
@@ -40,6 +38,7 @@ body[data-page=easter] .season-home-header .season-nav a[aria-current]{color:var
 .easter-wish-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:25px}
 .easter-wish-grid .wish{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 20px;border:1px solid #d6d4b5;border-radius:12px;background:#fff8e8;color:#38584a;text-align:left}
 .easter-wish-grid .wish p{font:500 clamp(18px,2vw,24px)/1.35 Georgia,serif;margin:0;min-height:3.5em}
+html body[data-page=easter] .easter-wish-grid .wish p[lang]{color:#38584a}
 .easter-wish-grid .wish-link{font:650 .88rem/1.35 system-ui;color:#a04f40;text-decoration:underline;text-underline-offset:4px;padding:5px 0}
 .easter-wish-grid .wish-ornament{font-size:30px;line-height:1;color:#c16a52}
 body[data-page=easter]:lang(zh-CN) .wish p[lang=en]{display:none}body[data-page=easter]:lang(zh-CN) .wish p[lang=zh-CN]{display:block!important}

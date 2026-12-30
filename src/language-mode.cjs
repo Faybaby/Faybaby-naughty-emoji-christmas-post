@@ -13,6 +13,13 @@ Choose cover|选择封面|表紙を選ぶ|Elegir portada
 Choose stamp|选择邮票|切手を選ぶ|Elegir sello
 Choose a cover|选择封面|表紙を選ぶ|Elegir portada
 Choose a stamp|选择邮票|切手を選ぶ|Elegir sello
+Two cards you can try|两张可以试玩的卡|お試しカード2枚|Dos tarjetas para probar
+A snow day for your bestie|和好友一起滑雪|親友と雪遊び|Un día de nieve entre amigos
+Send them sledding on a candy cane.|送好友一架拐杖糖雪橇。|キャンディのそりで雪の坂をひと滑り。|Regálale un paseo en un bastón de caramelo.
+Try this card|试试这张卡|このカードを試す|Probar esta tarjeta
+A sweet hello for Mom|给妈妈的甜蜜问候|お母さんへ甘いごあいさつ|Un saludo dulce para mamá
+A little wave from your kitchen to hers.|让姜饼人替你向妈妈招招手。|キッチンからお母さんに手を振るジンジャークッキー。|Una galleta de jengibre la saluda desde tu cocina.
+Previous card|上一张|前のカード|Anterior
 Another wish|换句祝福|別のメッセージ|Otro deseo
 Shuffle prank|换个恶搞祝福|別のジョーク|Otra broma
 Matching sets|配套贺卡|おそろいのセット|Conjuntos
@@ -215,8 +222,8 @@ Pick a recipient|选择收件人|贈る相手を選ぶ|Elige a quién se la env�
 Make it yours|写成你的祝福|メッセージをアレンジ|Personaliza el mensaje
 Copy the link and send it|复制链接并发送|リンクをコピーして送る|Copia el enlace y envíalo
 Made for group chats|适合发到群聊|グループチャットにぴったり|Ideal para chats de grupo
-Find a Christmas card for your person|选一张适合对方的圣诞贺卡|相手にぴったりのカードを探す|Encuentra una tarjeta para esa persona
-Pick a preset to open the editor with the wish and emojis you see here.|选择预设，即可把显示的祝福及表情带入编辑器。|テンプレートを選ぶと、表示中のメッセージと絵文字がエディターに入ります。|Elige una plantilla para cargar el saludo y los emojis en el editor.
+Who’s it for?|想写给谁？|相手にぴったりのカードを探す|Encuentra una tarjeta para esa persona
+Choose a card, then make the message your own.|挑一张卡，把祝福改成你想说的话。|テンプレートを選ぶと、表示中のメッセージと絵文字がエディターに入ります。|Elige una plantilla para cargar el saludo y los emojis en el editor.
 Customize this card →|编辑这张贺卡 →|このカードを編集 →|Personalizar esta tarjeta →
 What makes it a blind-box eCard?|盲盒式电子贺卡是什么？|福袋風の電子カードとは？|¿Qué es una tarjeta digital sorpresa?
 Frequently asked questions|常见问题|よくある質問|Preguntas frecuentes
@@ -307,12 +314,6 @@ Christmas card ideas for Mom|给妈妈的圣诞贺卡灵感
 Christmas card ideas for Dad|给爸爸的圣诞贺卡灵感
 Christmas card ideas for your sibling|给兄弟姐妹的圣诞贺卡灵感
 Christmas card ideas for the whole family|给全家的圣诞贺卡灵感
-Two cards you can try|两张可以试玩的卡
-A Christmas note for your crush|写给心动对象的圣诞小卡
-A playful opener you can send as a surprise.|借着圣诞问候，给对方一个小惊喜。
-Try this card|试试这张卡
-A card for your work bestie|写给办公室好友的贺卡
-A stocking puppy for someone who’s ready to log off.|把圣诞袜里的小狗送给早就想下班的那位。
 Snowy Christmas Cards with Music|带音乐和飘雪的圣诞贺卡
 Delivery|分享方式
 Send your card|发送你的贺卡

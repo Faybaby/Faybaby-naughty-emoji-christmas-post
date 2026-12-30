@@ -3,6 +3,7 @@ let activeLanguage='en';
 try {
  const remembered=localStorage.getItem('xmas-ui-language');
  if(Object.hasOwn(uiLocaleIndex,remembered)) activeLanguage=remembered;
+ else if(remembered===null&&localStorage.getItem('spring-lang')==='zh') activeLanguage='zh-CN';
 } catch {}
 const localePairs={mom:[26,42],dad:[29,40],bestie:[28,39],crush:[40,31],lover:[26,36],coworker:[32,40],sibling:[37,26],family:[54,53]};
 // Exclude retired suggestions without rewriting existing shared cards.

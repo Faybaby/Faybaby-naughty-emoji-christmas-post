@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 168 126" fill="none">
+ <defs>
+  <mask id="teeth">
+   <rect width="168" height="126" fill="white"/>
+   <rect width="168" height="126" stroke="black" stroke-width="6" stroke-dasharray="0 7" stroke-linecap="round"/>
+  </mask>
+  <clipPath id="print"><path d="M12 12H156V114H12Z"/></clipPath>
+  <path id="spark" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z" fill="#ffe5a1"/>
+  <!-- The ram, plum blossoms and lanterns follow the artwork on the lunar card. -->
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#701329"/><stop offset=".55" stop-color="#cf3623"/><stop offset="1" stop-color="#fb9752"/>
+  </linearGradient>
+  <radialGradient id="light">
+   <stop stop-color="#ffe794"/><stop offset=".6" stop-color="#ff8536"/><stop offset="1" stop-color="#d6381d"/>
+  </radialGradient>
+  <g id="lantern" stroke="#ffdc88">
+   <path d="M0-35V20" stroke-width="1.3"/>
+   <path d="M-2 17L-3 27L0 26L3 27L2 17Z" fill="#ffa03a"/>
+   <ellipse rx="14" ry="12.8" fill="url(#light)" stroke-width="1.5"/>
+   <ellipse rx="8.6" ry="12.8"/><ellipse rx="3.6" ry="12.8"/>
+   <path d="M-5-12H5M-5 12H5" stroke-width="3"/><circle cy="16" r="1.7" fill="#ffdc88"/>
+  </g>
+  <g id="flower" fill="#ffae87">
+   <circle cy="-4" r="3.3"/><circle cx="-4" cy="-1" r="3.3"/><circle cx="4" cy="-1" r="3.3"/>
+   <circle cx="-2.4" cy="3.5" r="3.3"/><circle cx="2.4" cy="3.5" r="3.3"/><circle r="2.4" fill="#ffe3a2"/>
+  </g>
+  <g id="ram" fill="#ffdf94">
+   <path d="M-145-45L-177-73Q-153-85-122-65Q-102-79-38-71Q23-58 63-96L84-128L122-145L149-125L181-100L174-86L143-86L127-75L116-42L102-63Q100-5 68 9L102 57L163 62L175 75L99 76L36 24L20 18L-51 20L-83 58L-124 89L-152 125L-176 126L-151 82L-104 43L-131 10Q-154-14-145-45Z"/>
+   <path d="M42 7L56 52L97 99L90 113L38 66L8 12M-116 0L-138 43L-194 70L-222 69L-203 56L-160 24L-146-28"/>
+   <path d="M99-130Q77-158 52-144Q72-122 98-121M125-85L150-90L136-60L134-70L127-54Z"/>
+   <circle cx="139" cy="-113" r="6" fill="#83231b"/>
+   <path d="M111-125C137-198 21-194 34-127C42-86 105-104 82-137C74-148 50-140 63-125" fill="none" stroke="#ffdf94" stroke-width="20"/>
+   <path d="M-130-29Q-101-61-64-35T-1-17Q50-24 75-77M-108 15Q-84-5-55-5" fill="none" stroke="#ac2a17" stroke-width="6"/>
+   <path fill="#ae321b" d="M-36-51Q-35-30-16-26Q-33-24-36-5Q-38-24-56-26Q-39-28-36-51"/>
+  </g>
+ </defs>
+ <rect width="168" height="126" fill="#fff1ce" mask="url(#teeth)"/>
+ <path d="M8 8H160V118H8Z" stroke="#b18646" stroke-width="1.3"/>
+ <g clip-path="url(#print)">
+  <path fill="url(#sky)" d="M12 12H156V114H12Z"/>
+  <circle cx="78" cy="29" r="11" fill="#ffdd92"/><path d="M59 33H75M68 37H91" stroke="#fff3c7" stroke-width="1.6"/>
+  <use xlink:href="#spark" x="54" y="42"/><use xlink:href="#spark" x="111" y="24"/>
+  <path d="M22 58h0m26-27h0m11-8h0m8 28h0m35-15h0m18 9h0m-77 9h0m89 10h0m14-32h0" stroke="#ffe8ac" stroke-width="2.3" stroke-linecap="round"/>
+  <use xlink:href="#lantern" x="31" y="31"/><use xlink:href="#lantern" transform="translate(135 28) scale(.9)"/>
+  <path fill="#ee7736" d="M12 64Q25 56 52 78T111 78T156 55V115H12Z"/>
+  <path fill="#ae261f" d="M12 85Q42 71 81 89T156 75V114H12Z"/>
+  <path fill="#761026" stroke="#f2a84a" stroke-width="1.2" d="M10 96Q38 88 74 103T161 89V117H10Z"/>
+  <use xlink:href="#ram" transform="translate(88 76) scale(.215)"/>
+  <path d="M8 109Q23 79 46 72M23 90L20 69M30 82L46 84M162 73L148 90L128 100M149 90L142 70M139 95L118 92" stroke="#581427" stroke-width="3"/>
+  <use xlink:href="#flower" x="21" y="72"/><use xlink:href="#flower" x="39" y="76"/>
+  <use xlink:href="#flower" transform="translate(27 92) scale(.72)"/>
+  <use xlink:href="#flower" x="145" y="69"/><use xlink:href="#flower" x="137" y="93"/>
+  <use xlink:href="#flower" transform="translate(153 84) scale(.68)"/>
+ </g>
+</svg>

@@ -6,9 +6,9 @@ a(web.includes('https://animatedxmascards.com/animated-xmas-share.jpg'));
 a(!web.includes('/og-cover.jpg'));
 a(fs.statSync('dist/animated-xmas-share.jpg').size<300000);
 const sample=web.match(/<figure class="ax-card ax-sample"><img src="(.*?)"[^>]+class="ax-sample-cover"/);
-a.equal(sample?.[1],'/art/131.webp');
+a.equal(sample?.[1],'/art/48.webp');
 a(web.includes('content="Animated Xmas Cards"'));
-a(web.includes('Animated Xmas Cards</span></a></strong>'));
+a.match(web,/<a class="frame-brand" href="\/"[^>]*><svg[^]*?<span>Animated Xmas Cards<\/span><\/a>/);
 a(!/Naughty Emoji/.test(web));
 for(const url of ['privacy','contact','terms','about']){
  const ss=fs.readFileSync('dist/'+url+'/index.html','utf8');
@@ -93,6 +93,7 @@ for(const path of publishedPaths){
 a(!missing.includes('max-image-preview:large'));
 const homepageImages=[...sitemap.split('</url>').find(s=>s.includes('<loc>'+origin+'/christmas-cards/</loc>')).matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([,link])=>link);
 a.equal(new Set(homepageImages).size,6);
+a.equal(homepageImages.length,new Set(homepageImages).size,'Do not repeat the envelope images in the same sitemap entry');
 for(const link of homepageImages){
  const asset=new URL(link);
  a.equal(asset.origin,origin);
@@ -104,13 +105,15 @@ for(const id of [127,134,131])a(web.includes('src="/art/'+id+'.webp" width="537"
 const snowPath='/snowfall-christmas-cards/',snowCover='/snowfall-share.jpg';
 const ideas=web.match(/<section id="card-ideas"[^>]*>[\s\S]*?<\/section>/)?.[0];
 const rackPosition=ideas.indexOf('data-recipient-rack');
+a(ideas.includes('aria-controls="rack-prints"')&&web.indexOf(ideas)<web.indexOf('id="features"'),'Browse by recipient before the guides');
 for(const {path,key} of require('../src/occasion-content.cjs')){
  const link='href="'+path+'"';
  a.equal(ideas.split(link).length-1,1,'Keep exactly one link in Card Ideas: '+path);
  const position=ideas.indexOf(link);
- a(rackPosition>=0 && (['thanks','new-year'].includes(key)?position<rackPosition:position>rackPosition),'Preserve seasonal entry ordering: '+path);
+ a(rackPosition>=0 && position>rackPosition,'Keep card selection ahead of related seasonal links: '+path);
 }
-a.equal(web.split('href="'+snowPath+'"').length-1,1,'Keep a single homepage link to the snow card');
+a.equal(ideas.split('href="'+snowPath+'"').length-1,1,'Keep a single snow link in Card Ideas');
+a.equal(web.split('href="'+snowPath+'"').length-1,2,'Snow cards belong in the directory and Card Ideas');
 a.match(ideas,/<a\b[^>]*href="\/snowfall-christmas-cards\/"[^>]*>Snowy Christmas Cards with Music<\/a>/);
 a(web.includes('<title>Free Animated Christmas Cards (No Sign-Up) — Send by Text</title>'));
 a(web.includes('<h1>Free Animated<br><span>Christmas Cards</span></h1>'));
@@ -178,7 +181,7 @@ for(const page of pages){
  a.equal((html.match(/<details>/g)||[]).length,3);
  if(page.key==='crush'){
   a.equal((html.match(/>Use this line</g)||[]).length,7);
-  a.equal((html.match(/edition=pearl#card-maker/g)||[]).length,8);
+  a.equal((html.match(/edition=rack#card-maker/g)||[]).length,8);
  }else {
   a(html.includes('class="inner-postcard"'));
   a(html.indexOf('class="inner-primary"')<html.indexOf('id="examples"'));

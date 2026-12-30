@@ -10,7 +10,7 @@ for(const file of ['dist/christmas-cards/index.html','dist/card-source.txt']){
  assert.deepEqual(inks,pairs.map(p=>p.backColor),'both builds keep the colour at the original cover index');
  const api=vm.createContext({document:{body:{dataset:{}}},TextDecoder,TextEncoder,btoa,atob,
   state:{},design:7,renderBuilder(){},setDesign(id){api.design=id}});
- const code=part('const ROLES = {','const uiOriginals=')+
+ const code=part('const ROLES = {','const uiOriginals=')+part('function uiPhrase(text){','function quizLabel(')+
   part('const postmarkCount=18','function textToEmojis(')+part('const deckNames=','let applied=null')+
   part('const specials=','function showClue(');
  vm.runInContext(code+';this.catalog={sceneNotes,matchedMessages,ROLES,prankRoles,translations,uiDictionary,templatesFor,secretWishFor};',api);
@@ -51,7 +51,10 @@ for(const file of ['dist/christmas-cards/index.html','dist/card-source.txt']){
   const localizedSanta=api.localNote(santaNote).message;
   assert(templatesFor(ROLES.santa).some(t=>t.message===localizedSanta));
   for(const target of ['santa','self','galpal','child']){
+   api.state.recipient='';
    api.newDelivery(target,true);
+   assert.equal(api.state.sender,api.uiPhrase(ROLES[target].defaultSign));
+   if(lang!=='en')assert(api.state.recipient&&api.state.sender!==ROLES[target].defaultSign);
    assert.equal(api.state.role,target);
    assert(templatesFor(ROLES[target]).some(t=>t.message===api.state.message));
    assert.equal(api.decodePayload(api.encodePayload({k:target,e:api.state.emojis,m:api.state.message})).k,target);

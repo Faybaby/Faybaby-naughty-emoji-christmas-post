@@ -168,6 +168,9 @@ const cardEditingPanels=[
 ];
 for(const [field,label] of cardEditingPanels){
  const showLinkedTools=()=>{if(snapshot)openDeskPanel(label)};
+ if(field===resultRoleHeading)field.addEventListener('input',()=>{
+  if(snapshot&&!isStrangerMode())recipient.value=field.textContent;
+ });
  field.addEventListener('focus',showLinkedTools);
  field.addEventListener('click',showLinkedTools);
 }

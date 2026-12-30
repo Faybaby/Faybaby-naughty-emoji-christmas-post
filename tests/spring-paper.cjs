@@ -75,14 +75,23 @@ console.log('PASS guided Half default and explicit quarter/DIY fold overrides.')
 // Test the landing controller rather than merely asserting the URL in HTML.
 const landing=fs.readFileSync('public/spring-paper/paper.js','utf8');
 function landingPage(hash,pathname,buttons=[],confirm=()=>true){
- const noop=()=>{},dialog={open:false,showModal(){this.open=true},addEventListener:noop};
+ const noop=()=>{},dialog={open:false,showModal(){this.open=true},close(){this.open=false},addEventListener:noop};
  const lang={},space={replaceChildren(el){this.frame=el}},elements={'#studio':dialog,'#workspace':space,'#lang':lang,'#return':{},'#close':{}};
  const listeners={},messages=[],origin='https://animatedxmascards.com';
  const doc={querySelector:q=>elements[q]||null,querySelectorAll:q=>q==='[data-msg]'?buttons:[],
   documentElement:{classList:{remove:noop}},body:{classList:{add:noop,remove:noop}},
-  createElement:()=>({contentWindow:{postMessage(data,target){assert.equal(target,origin);messages.push(data.value)}}})};
+  createElement:()=>({addEventListener(name,on){this[name]=on},contentWindow:{postMessage(data,target){assert.equal(target,origin);messages.push(data.value)}}})};
  vm.runInNewContext(landing,{document:doc,window:{addEventListener:(key,fn)=>listeners[key]=fn},location:{hash,pathname,origin},localStorage:{getItem:()=>null},confirm});
- return {space,messages,ready:()=>listeners.message({origin,source:space.frame.contentWindow,data:{kind:'paperReady'}})};
+ const send=(data,overrides={})=>listeners.message({origin,source:space.frame.contentWindow,data,...overrides});
+ return {space,dialog,messages,send,ready:()=>send({kind:'paperReady'})};
+}
+{
+ const {space,dialog,send}=landingPage('#start','/chinese-new-year-cards/');
+ send({kind:'paperExit'});
+ space.frame.paperExit({currentTarget:{}});
+ assert.equal(dialog.open,true,'other windows cannot close the active studio');
+ space.frame.paperExit({currentTarget:space.frame});
+ assert.equal(dialog.open,false);
 }
 function launch(hash,pathname='/chinese-new-year-cards/'){
  return landingPage(hash,pathname).space.frame?.src;
@@ -145,7 +154,8 @@ for(const m of seasonalPatterns) {
  const html=read(m.theme==='easter'?'easter-cards/index.html':'animated-new-year-cards/index.html');
  if(m.theme==='easter')assert(html.includes('/spring-paper/seasonal/'+m.slug+'.webp'));else assert(html.includes('id="studio"'));
  assert(fs.existsSync('dist/spring-paper/seasonal/'+m.slug+'.webp'));
- assert(!read('index.html').includes('/spring-paper/seasonal/'+m.slug+'.webp'));
+ const gallery=read('index.html').match(/<section id="gallery"([\s\S]*?)<\/section>/)[1];
+ assert(gallery.includes('data-fold="'+m.id+'"')&&gallery.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'A seasonal print must open the matching existing pattern');
 }
 for(const route of ['index.html','animated-new-year-cards/index.html','christmas-cards/index.html'])assert(read(route).includes('href="/easter-cards/"'));
 assert.equal((read('index.html').match(/<link rel="icon"[^>]*>/g)||[]).length,1);

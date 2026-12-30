@@ -80,11 +80,11 @@ html[data-xmas-theme=day] .ax-below-fold{
 html[data-xmas-theme=day] :is(.post-desk .post-desk-head h2,.ax-showcase .ax-sample h4){color:var(--day-ink)}
 html[data-xmas-theme=day] :is(.ax-below-fold .post-desk-head p,.ax-rack-controls p,.ax-rack-controls [data-rack-count]){color:var(--day-pine)}
 html[data-xmas-theme=day] :is(.ax-rack-controls button,.post-demo-toggle,.post-desk a.post-desk-all,.post-guide-links a,
- .ax-tour-track button,.ax-showcase .ax-sample a,.ax-rack-actions .ax-idea-link){
+ .ax-tour-track button,.ax-showcase .ax-sample a){
  background:var(--day-paper);color:var(--day-pine);border-color:var(--day-rule);box-shadow:none
 }
 html[data-xmas-theme=day] :is(.ax-rack-controls button:not(:disabled),.post-demo-toggle,.post-desk a.post-desk-all,.post-guide-links a,
- .ax-tour-track button:not([aria-selected=true]),.ax-showcase .ax-sample a,.ax-rack-actions .ax-idea-link):hover{
+ .ax-tour-track button:not([aria-selected=true]),.ax-showcase .ax-sample a):hover{
  background:var(--day-pine-soft);color:var(--day-ink);border-color:var(--day-pine)
 }
 html[data-xmas-theme=day] .ax-tour-track button[aria-selected=true]{
@@ -95,7 +95,6 @@ html[data-xmas-theme=day] .ax-below-fold .ax-showcase .ax-sample{
 }
 html[data-xmas-theme=day] .ax-showcase .ax-sample p{color:var(--day-muted)}
 html[data-xmas-theme=day] :is(.ax-rack-card,.ax-tour-panel,.post-folio){box-shadow:var(--day-shadow)}
-html[data-xmas-theme=day] :is(.ax-rack-dad,.ax-rack-sibling){--rack-tone:var(--day-pine)}
 html[data-xmas-theme=day] .ax-rack-track{scrollbar-color:#b2996f var(--day-wash)}
 html[data-xmas-theme=day] .ax-faq details[open]{border-color:var(--day-rule);background:var(--day-lines),var(--day-paper)}
 html[data-xmas-theme=day] .ax-faq summary::after{color:var(--day-wax)}
@@ -107,7 +106,7 @@ html[data-xmas-theme=day] .post-footer{
  --foot-foil:var(--day-gold);--foot-hover:var(--day-wax);--foot-paper:var(--day-paper)
 }
 html[data-xmas-theme=day] :is(.seo-top,.inner-section,.crush-page,.crush-examples,.crush-help,.crush-related){border-color:var(--day-rule)}
-html[data-xmas-theme=day] :is(.seo-top .inner-brand,.crumb a,.inner-document a){color:var(--day-pine)}
+html[data-xmas-theme=day] :is(.crumb a,.inner-document a){color:var(--day-pine)}
 html[data-xmas-theme=day] :is(.crumb,.crumb-current,.inner-heading>p:last-child:not(.inner-kicker),.inner-section-note,
  .crush-header .crush-tip,.crush-examples>p:not(.crush-kicker)){color:var(--day-muted)}
 html[data-xmas-theme=day] :is(.inner-kicker,.field-guide .field-kicker,.crush-page .crush-kicker,.inner-note-group>h3,.crush-note-group>h3){color:var(--day-gold)}

@@ -1,5 +1,4 @@
 const {origin,e,layout}=require('./seo-pages.cjs');
-const {pages}=require('./occasion-pages.cjs');
 const path='/lunar-new-year-cards/', title='Free Animated Lunar New Year Cards 2027';
 const desc='Make a free animated Chinese New Year card for February 6, 2027. Choose a design, write in English or Chinese, then share a link or save a PNG.';
 const groups=['Family','Friends','Colleagues'], themes=['Togetherness','Good fortune','Health & peace'];
@@ -23,7 +22,7 @@ const questions=[
 const opts=a=>a.map((s,i)=>'<option value="'+i+'">'+e(s)+'</option>').join('');
 function render(css,assets){
  const url=origin+path;
- const nav='<nav class="season-nav" aria-label="Card collections">'+pages.map(p=>'<a href="'+p.path+'">'+e(p.nav)+'</a>').join('')+'</nav>';
+
  const body=`<article class="season-page lunar" data-topic="lunar">
  <div class="ln-desk" id="composer">
   <header class="season-heading">
@@ -68,7 +67,7 @@ function render(css,assets){
  <section><h2>Frequently asked questions</h2>${questions.map(([q,a])=>`<details><summary>${e(q)} <span aria-hidden="true">+</span></summary><p>${e(a)}</p></details>`).join('')}</section></div>
  </article>`;
  const graph=[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:origin+'/'},{'@type':'ListItem',position:2,name:title,item:url}]},{'@type':'WebPage',name:title,url,description:desc},{'@type':'FAQPage',mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}];
- const html=layout(path,title,desc,body,graph,css,{crumb:'Lunar New Year',titleTag:title+' & Chinese New Year Wishes',singleAction:true,brand:assets.brand,nav,image:origin+'/lunar-post.jpg'});
+ const html=layout(path,title,desc,body,graph,css,{crumb:'Lunar New Year',titleTag:title+' & Chinese New Year Wishes',singleAction:true,image:origin+'/lunar-post.jpg'});
  return html.replace('</head>',`<meta property="og:description" content="${e(desc)}"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="${assets.css}"><link rel="stylesheet" href="${assets.paper}"><script defer src="${assets.ink}"></script></head>`).replace('</article>',`<script type="application/json" id="ln-wishes">${JSON.stringify(wishes).replaceAll('<','\\u003c')}</script></article>`);
 }
 module.exports={render,path,title};

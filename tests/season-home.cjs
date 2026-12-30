@@ -1,7 +1,10 @@
 'use strict';
 const fs=require('node:fs'),a=require('node:assert/strict'),vm=require('node:vm');
 const home=fs.readFileSync('dist/index.html','utf8'),christmas=fs.readFileSync('dist/christmas-cards/index.html','utf8');
-a(home.includes('Free Chinese New Year Cards')&&home.includes('class="season-home-header"')&&home.includes('aria-current="page"><span data-cn="春节">Spring Festival'));
+a(home.includes('Free Chinese New Year Cards')&&home.includes('class="season-home-header"'));
+const masthead=home.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+a.match(masthead,/<a href="\/" aria-current="page">[\s\S]*?>Home<\/span><\/a>/);
+a.match(masthead,/<a href="\/chinese-new-year-cards\/"><span>Spring Festival/);
 a(home.includes('data-xmas-theme="day"')&&home.includes('site-theme.')&&home.includes('data-theme-switch'));
 a(home.includes('id="studio"')&&home.includes('/spring-paper/paper.js')&&home.includes('href="/animated-new-year-cards/"'));
 const january=fs.readFileSync('dist/animated-new-year-cards/index.html','utf8');a(january.includes('data-foil-preview')&&january.includes('href="/?collection=new-year#card-maker"'));
@@ -55,6 +58,29 @@ for(const id of ['collection','open','wishes','steps']){
  a(paper.includes('id="'+id+'"')&&!body.includes('id="'+id+'"'));
 }
 a(body.includes('data-play="0" data-first')&&body.includes('data-sample="0"'));
+a.equal(route('','#celebrations'),null);
+a(home.includes('id="celebrations"'));
+const holidays=body.match(/<div class="season-shelf">([\s\S]*?)<\/section>/)[1];
+const entries=[...holidays.matchAll(/<a href="([^"]+)">\s*<img src="([^"]+)" width="168" height="126"/g)];
+a.deepEqual(entries.map(([,path,stamp])=>[path,stamp]),[
+ ['/lunar-new-year-cards/','/postage/lunar.svg'],['/easter-cards/','/postage/easter.svg'],
+ ['/christmas-cards/','/postage/christmas.svg'],['/animated-new-year-cards/','/postage/midnight.svg']
+]);
+for(const [,path,stamp] of entries){
+ a(fs.existsSync('dist'+path+'index.html'),path);
+ a(fs.readFileSync('dist'+stamp,'utf8').includes('viewBox="0 0 168 126"'),stamp);
+}
+const art=[...body.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+a.equal(new Set(art).size,art.length,'Do not reuse the featured butterfly or a holiday stamp in the workshop');
+// A searchable catalogue contains inventory also available in the Christmas
+// collection. Its featured envelope and the holiday shelf must remain distinct.
+const jacketImages=html=>[...html.matchAll(/<img\b[^>]*src="(\/art\/[^"]+)"/g)].map(m=>m[1]);
+const christmasHero=christmas.slice(christmas.indexOf('id="screen-hero"'),christmas.indexOf('id="screen-builder"'));
+const shopHero=body.slice(0,body.indexOf('id="gallery"'));
+a.equal(jacketImages(shopHero).length,3);
+a(jacketImages(christmasHero).length>=3);
+for(const image of jacketImages(shopHero))a(!jacketImages(christmasHero).includes(image),'Shared lead jacket: '+image);
+for(const image of art.filter(file=>file.startsWith('/postage/')))a(!christmas.includes('src="'+image+'"'));
 const entry=fs.readFileSync('dist/sitemap.xml','utf8').split('<loc>'+base+'</loc>')[1].split('</url>')[0];
 for(const [,image] of entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)){
  const src=new URL(image).pathname;

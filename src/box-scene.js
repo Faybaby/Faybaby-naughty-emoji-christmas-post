@@ -61,109 +61,39 @@ function printCarton(c,{name,ink,paper},keyArt){
   c.fillText('CHRISTMAS EDITION',210,523);
 }
 
-// Positions use carton units. The camera crops the portrait shot to the stage,
-// leaving navigation and editor actions in the DOM.
-export function boxScene(r, imgs, design, keyArt) {
-  const {name, edition, ink, paper: stock} = design;
-  const T = window.THREE;
-  const scene = new T.Scene(),
-    cam = new T.PerspectiveCamera(30, 390 / 800, 0.1, 90);
-  cam.position.z = 18.9;
-  const PI = Math.PI,
-    sin = Math.sin,
-    cos = Math.cos,
-    clamp = (t) => Math.max(0, Math.min(t, 1)),
-    ease = (t) => t * t * (3 - 2 * t),
-    at = (t, a, b) => ease(clamp((t - a) / (b - a)));
-  function group(parent, x = 0, y = 0, z = 0) {
-    let o = new T.Group();
-    parent.add(o);
-    o.position.set(x, y, z);
-    return o;
-  }
-  function letters(c, s, font, x, y, color = '#ffe2a3') {
-    c.fillStyle = color;
-    c.textAlign = 'center';
-    c.font = font;
-    c.fillText(s, x, y);
-  }
-  function tex(w, h, paint) {
-    let a = document.createElement('canvas');
-    a.width = w;
-    a.height = h;
-    let c = a.getContext('2d');
-    paint(c, w, h);
-    let t = new T.CanvasTexture(a);
-    t.colorSpace = T.SRGBColorSpace;
-    t.anisotropy = 4;
-    return t;
-  }
-  function paper(c, w, h, col) {
-    c.fillStyle = col;
-    c.fillRect(0, 0, w, h);
-    let grad = c.createLinearGradient(0, 0, w, 0.2 * h);
-    ['#fff4', '#fff0', '#0001', '#0000', '#0004'].forEach((v, i) =>
-      grad.addColorStop([0, 0.03, 0.66, 0.965, 1][i], v),
-    );
-    c.fillStyle = grad;
-    c.fillRect(0, 0, w, h);
-    c.strokeStyle = '#edc279';
-    c.lineWidth = 4;
-    c.strokeRect(9, 9, w - 18, h - 18);
-    c.lineWidth = 1.5;
-    c.strokeRect(17, 17, w - 34, h - 34);
-  }
-  const cube = new T.BoxGeometry(),
-    mat = new Map();
-  function material(m) {
-    if (!mat.has(m)) mat.set(m, new T.MeshLambertMaterial(m.isTexture ? { map: m } : { color: m }));
-    return mat.get(m);
-  }
-  function block(parent, w, h, d, x, y, z, m) {
-    let b = new T.Mesh(cube, Array.isArray(m) ? m.map(material) : material(m));
-    b.scale.set(w, h, d);
-    b.position.set(x, y, z);
-    parent.add(b);
-    return b;
-  }
-  scene.add(new T.AmbientLight(0xfff4ea, 1.7));
-  const sun = new T.DirectionalLight(0xfff8ec, 2.1);
-  sun.position.set(-3, 6, 5);
-  scene.add(sun);
-  let rim = new T.DirectionalLight(0xffdeab, 1.15);
-  rim.position.set(4, 3, -4);
-  scene.add(rim);
-  const red = ink,
-    gold = '#ecc078',
-    pine = '#10463c',
-    inside = '#45251d',
-    cream = '#fff2cb';
-  const tray = group(scene),
-    base = group(tray, 0, -1.71, 0);
-  const front = tex(1200, 166, (c, w, h) => {
+function letters(c, s, font, x, y, color = '#ffe2a3') {
+  c.fillStyle = color;
+  c.textAlign = 'center';
+  c.font = font;
+  c.fillText(s, x, y);
+}
+function paper(c, w, h, col) {
+  c.fillStyle = col;
+  c.fillRect(0, 0, w, h);
+  let grad = c.createLinearGradient(0, 0, w, 0.2 * h);
+  ['#fff4', '#fff0', '#0001', '#0000', '#0004'].forEach((v, i) =>
+    grad.addColorStop([0, 0.03, 0.66, 0.965, 1][i], v),
+  );
+  c.fillStyle = grad;
+  c.fillRect(0, 0, w, h);
+  c.strokeStyle = '#edc279';
+  c.lineWidth = 4;
+  c.strokeRect(9, 9, w - 18, h - 18);
+  c.lineWidth = 1.5;
+  c.strokeRect(17, 17, w - 34, h - 34);
+}
+
+// Both renderers draw the same edition and hide the same six individual prints.
+function cartonDetails({name,edition,ink,paper:stock},keyArt){
+  const red=ink,PI=Math.PI;
+  const paintFront=(c, w, h) => {
     paper(c, w, h, red);
     peppermint(c,w,0);
     peppermint(c,w,h-15);
     letters(c, 'N O R T H   P O L E    P O S T', 'bold 55px Georgia', 600, 103, stock);
     for(const x of [110,1090])holly(c,x,109,1);
-  });
-  const stripes = tex(600, 110, (c, w, h) => {
-    c.fillStyle = cream;
-    c.fillRect(0, 0, w, h);
-    c.transform(1, 0, -0.6, 1, 0, 0);
-    for (let i = 0; i < 800; i += 45) {
-      c.fillStyle = i % 90 ? pine : red;
-      c.fillRect(i, 0, 23, h);
-    }
-  });
-  block(base, 3.76, 0.12, 2.59, 0, 0, 0, red);
-  block(base, 3.64, 0.57, 1.21, 0, 0.33, -0.61, inside);
-  block(base, 3.79, 0.48, 0.1, 0, 0.29, 1.27, [red, red, gold, red, front, red]);
-  for (let j of [-1, 1]) {
-    block(base, 0.09, 0.48, 2.52, j * 1.85, 0.29, -0.02, [stripes, stripes, gold, red, red, red]);
-    block(base, 0.09, 0.59, 1.26, j * 1.85, 0.81, -0.65, [red, red, gold, red, red, red]);
-  }
-  const board = tex(1200, 440, (c, w, h) => {
+  };
+  const paintBoard=(c, w, h) => {
     paper(c, w, h, ink);
     c.save();
     c.beginPath();
@@ -183,12 +113,8 @@ export function boxScene(r, imgs, design, keyArt) {
     c.font = 'bold 165px Georgia';
     c.fillText(name,810,268,699);
     letters(c, edition, '92px Pen', 799, 373, stock);
-  });
-  block(base, 3.78, 3.62, 0.12, 0, 1.82, -1.29, red);
-  block(base, 3.77, 1.44, 0.05, 0, 2.94, -1.218, [gold, gold, gold, gold, board, red]);
-  // One common wrapper for every slot. Only the inner print varies.
-  const col = ink;
-  const top = tex(420,420,(c,w,h)=>{
+  };
+  const paintLid=(c,w,h)=>{
     paper(c,w,h,ink);
     for(const x of [63,357])for(const y of [84,379])letters(c,'✦','51px Georgia',x,y,stock);
     c.translate(210,210);
@@ -219,7 +145,92 @@ export function boxScene(r, imgs, design, keyArt) {
     }
     c.fillStyle=satin(-30,0,30,0);
     c.beginPath();c.roundRect(-31,-33,62,70,17);c.fill();
+  };
+  return {paintFront,paintBoard,paintLid};
+}
+
+// Positions use carton units. The camera crops the portrait shot to the stage,
+// leaving navigation and editor actions in the DOM.
+export function boxScene(r, imgs, design, keyArt) {
+  const {ink, paper: stock} = design;
+  const {paintFront,paintBoard,paintLid}=cartonDetails(design,keyArt);
+  const T = window.THREE;
+  const scene = new T.Scene(),
+    cam = new T.PerspectiveCamera(30, 390 / 800, 0.1, 90);
+  cam.position.z = 18.9;
+  const PI = Math.PI,
+    sin = Math.sin,
+    cos = Math.cos,
+    clamp = (t) => Math.max(0, Math.min(t, 1)),
+    ease = (t) => t * t * (3 - 2 * t),
+    at = (t, a, b) => ease(clamp((t - a) / (b - a)));
+  function group(parent, x = 0, y = 0, z = 0) {
+    let o = new T.Group();
+    parent.add(o);
+    o.position.set(x, y, z);
+    return o;
+  }
+  function tex(w, h, paint) {
+    let a = document.createElement('canvas');
+    a.width = w;
+    a.height = h;
+    let c = a.getContext('2d');
+    paint(c, w, h);
+    let t = new T.CanvasTexture(a);
+    t.colorSpace = T.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  }
+  const cube = new T.BoxGeometry(),
+    mat = new Map();
+  function material(m) {
+    if (!mat.has(m)) mat.set(m, new T.MeshLambertMaterial(m.isTexture ? { map: m } : { color: m }));
+    return mat.get(m);
+  }
+  function block(parent, w, h, d, x, y, z, m) {
+    let b = new T.Mesh(cube, Array.isArray(m) ? m.map(material) : material(m));
+    b.scale.set(w, h, d);
+    b.position.set(x, y, z);
+    parent.add(b);
+    return b;
+  }
+  scene.add(new T.AmbientLight(0xfff4ea, 1.7));
+  const sun = new T.DirectionalLight(0xfff8ec, 2.1);
+  sun.position.set(-3, 6, 5);
+  scene.add(sun);
+  let rim = new T.DirectionalLight(0xffdeab, 1.15);
+  rim.position.set(4, 3, -4);
+  scene.add(rim);
+  const red = ink,
+    gold = '#ecc078',
+    pine = '#10463c',
+    inside = '#45251d',
+    cream = '#fff2cb';
+  const tray = group(scene),
+    base = group(tray, 0, -1.71, 0);
+  const front = tex(1200, 166, paintFront);
+  const stripes = tex(600, 110, (c, w, h) => {
+    c.fillStyle = cream;
+    c.fillRect(0, 0, w, h);
+    c.transform(1, 0, -0.6, 1, 0, 0);
+    for (let i = 0; i < 800; i += 45) {
+      c.fillStyle = i % 90 ? pine : red;
+      c.fillRect(i, 0, 23, h);
+    }
   });
+  block(base, 3.76, 0.12, 2.59, 0, 0, 0, red);
+  block(base, 3.64, 0.57, 1.21, 0, 0.33, -0.61, inside);
+  block(base, 3.79, 0.48, 0.1, 0, 0.29, 1.27, [red, red, gold, red, front, red]);
+  for (let j of [-1, 1]) {
+    block(base, 0.09, 0.48, 2.52, j * 1.85, 0.29, -0.02, [stripes, stripes, gold, red, red, red]);
+    block(base, 0.09, 0.59, 1.26, j * 1.85, 0.81, -0.65, [red, red, gold, red, red, red]);
+  }
+  const board = tex(1200, 440, paintBoard);
+  block(base, 3.78, 3.62, 0.12, 0, 1.82, -1.29, red);
+  block(base, 3.77, 1.44, 0.05, 0, 2.94, -1.218, [gold, gold, gold, gold, board, red]);
+  // One common wrapper for every slot. Only the inner print varies.
+  const col = ink;
+  const top = tex(420,420,paintLid);
   const side = tex(420,560,(c,w,h)=>{
     paper(c,w,h,ink);
     holly(c,210,158,1.27);

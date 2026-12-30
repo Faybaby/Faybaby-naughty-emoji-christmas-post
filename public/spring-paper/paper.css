@@ -13,16 +13,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #b5
 button,summary,a{-webkit-tap-highlight-color:#ebaa4730}
 p,h1,h2,h3,figure,ol{margin:0}
 .shell{max-width:1260px;width:90%;margin:auto}
-header .shell,.actions,.brand,nav,.related>div,header,footer,.pair,.filters,.files,.framebar{display:flex;align-items:center}
-header .shell{min-height:84px;border-bottom:1px solid var(--rule);justify-content:space-between;gap:28px}
-nav{gap:clamp(18px,3vw,56px)}
-header a,.related a{text-decoration:none}
-.brand{font:700 26px/1 var(--font);letter-spacing:-1px;gap:10px;white-space:nowrap}
-.brand small{font:600 10px/1.15 var(--font);color:var(--red);border:1px solid;border-radius:3px;transform:rotate(5deg);padding:2px}
-nav a{font:600 16px/1.25 var(--font);padding:10px 2px;position:relative}
-nav a[aria-current]{color:var(--red)}
-nav a[aria-current]:after{content:'';position:absolute;bottom:0;left:50%;width:7px;height:7px;transform:translate(-50%,50%) rotate(45deg);background:currentColor}
-#lang{padding:7px 16px;border:1px solid #a6835370;border-radius:2em;font-size:14px;background:#fff7e2ba}
+.actions,.related>div,footer,.pair,.filters,.files{display:flex;align-items:center}
+.related a{text-decoration:none}
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;position:relative;isolation:isolate;padding:clamp(36px,5.1vw,85px) 0 clamp(45px,6vw,88px);min-height:560px}
 main{overflow:clip}
 .intro{position:relative;z-index:2;padding-left:2%}
@@ -39,7 +31,7 @@ h1{font-size:clamp(53px,6.18vw,90px);line-height:1.03;font-weight:500;letter-spa
 .actions a,.red,.cream,.play{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-align:center;text-decoration:none;font:600 17px/1.15 var(--font);padding:0 23px;border-radius:50px;min-height:54px;transition:transform .22s,box-shadow .22s,background .2s}
 .red,.play,.actions a{background:linear-gradient(160deg,#cf3722,#a11611);color:#fffaf0;border:1px solid #b71f14;box-shadow:0 3px #7f130f,0 10px 20px #81180627,inset 0 1px #ffd3a659}
 .red:after,.play:after,.actions a:after{content:'→';font:20px system-ui}
-.cream,#lang:hover{border:1px solid #b68c58a6;background:#fffaf0cc;color:#7a2c1d;box-shadow:0 4px 9px #8c4e1310}
+.cream{border:1px solid #b68c58a6;background:#fffaf0cc;color:#7a2c1d;box-shadow:0 4px 9px #8c4e1310}
 .red:hover,.play:hover,.actions a:hover{color:white;transform:translateY(-3px);box-shadow:0 3px #7f130f,0 14px 23px #8b25103b}
 .cream:hover{background:#fffcf5;transform:translateY(-2px)}
 .stage{position:relative;display:grid;place-items:center;isolation:isolate}
@@ -126,11 +118,8 @@ footer.shell{justify-content:space-between;gap:20px;flex-wrap:wrap;padding:34px 
 .diagram{display:block;margin:8px auto;width:68%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#ffeedb 0deg 1deg,#c52e1e 1deg var(--n),#ffeedb var(--n) calc(var(--n) + 1deg),#a41813 calc(var(--n) + 1deg) calc(2 * var(--n)));box-shadow:3px 6px 9px #95471f37;transition:rotate .55s}
 .d2{--n:180deg}.d4{--n:90deg}.d6{--n:60deg}.d8{--n:45deg}
 .modes button:hover .diagram{rotate:22deg}
-#studio{position:fixed;inset:0;margin:0;border:none;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;background:#f6e7cb;color:var(--ink);padding:0}
+#studio{position:fixed;inset:0;margin:0;border:none;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;background:#f6e7cb;color:#3c281e;color-scheme:light;padding:0}
 #studio[open]{display:flex;flex-direction:column}
-.framebar{flex:none;padding:max(4px,env(safe-area-inset-top)) 16px 4px;justify-content:space-between;min-height:44px;font:600 16px var(--font);background:#fff8e9;border-bottom:1px solid var(--rule)}
-.framebar button{height:38px;min-width:45px;font:600 15px system-ui}
-#close{font:27px Georgia}
 #workspace{flex:1;min-height:0}
 iframe{display:block;border:0;width:100%;height:100%}
 body.modal,html:has(body.modal){overflow:hidden}
@@ -146,19 +135,9 @@ body.modal,html:has(body.modal){overflow:hidden}
  .steps,.kits{grid-template-columns:repeat(2,1fr)}
  .wish{grid-template-columns:1fr 2.2fr}
  .pair{grid-column:2}
- header .shell{gap:12px}
- .brand{font-size:22px}
- nav{gap:17px}
 }
 @media(max-width:720px){
  .shell{width:89%}
- header .shell{min-height:0;padding:13px 0 10px;flex-wrap:wrap;gap:7px}
- header nav{width:100%;order:3;justify-content:space-between;gap:0}
- nav a{font-size:15px;padding:8px 0}
- .brand{font-size:22px}
- .brand img{width:30px;height:30px}
- .brand small{font-size:9px}
- #lang{padding:5px 11px;font-size:13px}
  .hero{grid-template-columns:1fr;padding:35px 0 42px;gap:29px}
  .intro{display:flex;flex-direction:column;align-items:center;text-align:center}
  .eyebrow{font-size:11px;letter-spacing:.15em}
@@ -203,19 +182,13 @@ body.modal,html:has(body.modal){overflow:hidden}
  .intro .red:after{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.prefs{display:flex;gap:8px;align-items:center}
-.xmas-theme-toggle{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--rule)}
-.xmas-theme-toggle .xmas-theme-sun,.xmas-theme-toggle[aria-pressed=true] .xmas-theme-moon{display:none}
-.xmas-theme-toggle[aria-pressed=true] .xmas-theme-sun{display:block}
 html:not([data-xmas-theme=day]){--ink:#fff5d8;--red:#ffb39a;--secondary:#ead7b8;--rule:#d8af735c;--gold:#f4ca84}
 html:not([data-xmas-theme=day]) body{background:radial-gradient(ellipse at 52% 1%,#254d40,transparent 66rem),#122b26}
 html:not([data-xmas-theme=day]) .below{background:#112720b0}
 html:not([data-xmas-theme=day]) :is(.eyebrow,h1,.motif b,.wish p[lang],.intro small,.crafts .spec,.files a,.cite){color:#f6cf97}
-html:not([data-xmas-theme=day]) :is(.filters select,#lang){color:#643b1c}
+html:not([data-xmas-theme=day]) .filters select{color:#643b1c}
 html:not([data-xmas-theme=day]) details[open] summary{color:#ffd0ab}
 
 @media(max-width:440px){
- header .shell{gap:6px}.brand{font-size:19px;gap:6px}.brand img{width:27px;height:27px}.prefs{gap:5px}.xmas-theme-toggle{width:32px;height:32px}#lang{padding:5px 9px}
  .intro .actions{gap:7px}.intro .actions button{padding-inline:12px;font-size:14px}.intro .actions .red:after{display:none}
 }
-@media(max-width:350px){.brand small{display:none}}

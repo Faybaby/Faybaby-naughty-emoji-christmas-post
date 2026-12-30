@@ -136,13 +136,16 @@ for(const page of [html,offline]){
  a.equal((page.match(/id="btn-hero-create"/g)||[]).length,1);
  a(/<div class="actions"><button id="btn-start"[^]*?<button id="btn-hero-create"[^>]*><svg/.test(page));
  if(page===html){
-  const navigation=header.match(/<nav class="ax-topnav"[^>]*>([\s\S]*?)<\/nav>/);
+  const navigation=header.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/);
   a(navigation);
-  a.deepEqual([...navigation[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
-   '/animated-new-year-cards/','/christmas-thank-you-cards/','/animated-christmas-cards-for-whatsapp/','#card-ideas','/easter-cards/'
+  const [tabs,directory]=navigation[1].split('<details');
+  a.deepEqual([...tabs.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
+   '/','/christmas-cards/','/animated-new-year-cards/','/chinese-new-year-cards/','/easter-cards/'
   ]);
+  for(const link of ['/christmas-thank-you-cards/','/animated-christmas-cards-for-whatsapp/','#card-ideas'])a(directory.includes('href="'+link+'"'));
+  a(tabs.includes('href="/christmas-cards/" aria-current="page"'));
   a(navigation[1].includes('New Year')&&navigation[1].includes('Thank You'));
- }else a(!header.includes('ax-topnav'));
+ }else a(!header.includes('site-nav'));
  if(page===html){
   for(const id of ['how-it-works','card-ideas','faq'])a(page.includes('id="'+id+'"'));
   const footer=page.match(/<footer class="post-footer ax-footer-home" id="site-footer">[\s\S]*?<\/footer>/)[0];
@@ -170,7 +173,8 @@ for(const page of [html,offline]){
  a(page.includes("friendPreferences.append(previewSfx.cloneNode(true))"));
  a(page.includes("endCard(false)&&fromHero)showScreen('hero')"));
  a(page.includes("pictureActions.after(btnCopyResult)"));
- a(page.includes("friendRow.replaceChildren(friendVoice,dockSave,btnRoastBack,dockReplay,friendImage)"));
+ a(page.includes("friendRow.replaceChildren(friendVoice,dockSave,btnRoastBack,preview?dockReplay:dockCopy,friendImage)"));
+ a(page.includes("quizLabel(dockCopy.lastElementChild,'Copy message')"));
  a(!page.includes("friendImage.setAttribute('aria-haspopup','dialog')"));
  const copyActions=[],previewState={unwrapData:{},cameFromBuilder:false};
  const shareScope={friendImage:{},state:previewState,location:{pathname:'/share/rabbit/',hash:'#card=Test_01'},receivedCardLink:(data,path,hash,preview)=>preview?'https://animatedxmascards.com/c/#card=Fresh':'https://animatedxmascards.com'+path+hash,needsCardFile:()=>false,applied:null,showNearbyFeedback(){throw Error('unexpected feedback')},copyText:(url,msg)=>copyActions.push([url,msg])};

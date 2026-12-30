@@ -1,0 +1,18 @@
+@font-face{font-family:Stationer;src:url(STUDIO_ROMAN) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Stationer;src:url(STUDIO_ITALIC) format('woff2');font-style:italic;font-weight:500;font-display:swap}
+/* The same paper, ink and spacing scale is used on the public pages and the maker. */
+:root{
+ --desk-paper:#102e28;--desk-raised:#183d34;--desk-inset:#09231f;--desk-ink:#fff5e1;
+ --desk-copy:#c6d6cd;--desk-rule:#bdd5c532;--desk-accent:#ffba91;--desk-glow:#fff1d710;
+ --desk-gold:#e9bf76;--desk-shadow:0 12px 38px #00151140;--desk-button:#b23228;
+ --desk-display:Georgia,'Times New Roman','Songti SC','Noto Serif CJK SC',serif;
+ --desk-sans:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+ --select-chevron:linear-gradient(45deg,transparent 49%,currentColor 50% 70%,transparent 71%) right 19px center/6px 6px no-repeat,
+  linear-gradient(135deg,transparent 29%,currentColor 30% 50%,transparent 51%) right 14px center/6px 6px no-repeat;
+ --desk-width:min(89vw,1240px);--desk-head:80px;
+}
+:root[data-xmas-theme=day]{
+ --desk-paper:#faf8f1;--desk-raised:#fffef9;--desk-inset:#f2efe5;--desk-ink:#153b31;
+ --desk-copy:#53645a;--desk-rule:#153b3126;--desk-accent:#a32e24;--desk-glow:#24442f0e;
+ --desk-gold:#8b6023;--desk-shadow:0 14px 36px -12px #442b1533;
+}

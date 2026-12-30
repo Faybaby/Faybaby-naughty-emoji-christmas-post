@@ -262,7 +262,12 @@ window.addEventListener('message',event=>{
  else returnCard();
 });$('reply').onclick=()=>{if(phase==='mailbox'){if(!$('reply').hidden){$('viewer').close();mail.replyFromViewer()}return;}$('viewer').close();picker('cards');$('cards').focus()};function closeLanguage(){ $('language-options').hidden=true;$('language').setAttribute('aria-expanded','false') }
 $('language').onclick=()=>{const open=$('language-options').hidden;$('language-options').hidden=!open;$('language').setAttribute('aria-expanded',String(open))};
-$('language-options').onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;language=b.dataset.lang;localStorage.setItem('emoji-post-language',language);localize();closeLanguage();$('language').focus({preventScroll:true})};
+$('language-options').onclick=e=>{
+ const b=e.target.closest('[data-lang]');if(!b)return;
+ language=b.dataset.lang;localStorage.setItem('emoji-post-language',language);
+ localize();document.dispatchEvent(new Event('xmas-language-change'));
+ closeLanguage();$('language').focus({preventScroll:true});
+};
 document.addEventListener('click',e=>{if(!e.target.closest('.post-language'))closeLanguage()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('language-options').hidden){closeLanguage();$('language').focus({preventScroll:true})}});
 
@@ -286,10 +291,10 @@ function paintTheme(){
 $('theme').onclick=()=>{
  const t=document.documentElement.dataset.xmasTheme==='day'?'night':'day';
  document.documentElement.dataset.xmasTheme=t;localStorage.setItem('emoji-post-theme',t);
- if(embedded)localStorage.setItem('animated-xmas-theme',t);
+ localStorage.setItem('animated-xmas-theme',t);
  paintTheme()
 };
-document.documentElement.dataset.xmasTheme=embedded?(handoffParams.get('theme')==='day'?'day':'night'):(localStorage.getItem('emoji-post-theme')||'night');
+document.documentElement.dataset.xmasTheme=embedded?(handoffParams.get('theme')==='day'?'day':'night'):(localStorage.getItem('animated-xmas-theme')||localStorage.getItem('emoji-post-theme')||document.documentElement.dataset.xmasTheme||'night');
 paintTheme();
 $('save').onclick=async()=>{if(!history.length)return;const pages=Math.ceil(history.length/10);for(let i=0;i<pages;i++){const rows=history.slice(i*10,i*10+10),canvas=document.createElement('canvas');canvas.width=900;canvas.height=160+rows.length*160;const c=canvas.getContext('2d');c.fillStyle='#fbefd6';c.fillRect(0,0,900,canvas.height);c.fillStyle='#184639';c.font='42px Georgia';c.fillText('Emoji Post · '+(i+1)+'/'+pages,40,70);if(practice){c.font='24px system-ui';c.fillText(T('autoLabel')+' · '+(helperNames[language]?.[practice.key]||helperNames.en[practice.key]),40,102)}for(const [j,m] of rows.entries()){const y=100+j*160;c.fillStyle=m.mine?'#cfe6cd':'#fff9ec';c.fillRect(m.mine?130:35,y,735,145);c.fillStyle='#184639';c.font='35px system-ui';if(!m.opened)c.fillText('💌  '+T('sealed'),m.mine?150:55,y+60);else if(m.kind==='emoji'){c.font='27px system-ui';for(let k=0;k<m.value.length;k+=12)c.fillText(m.value.slice(k,k+12).join(' '),m.mine?150:55,y+30+Math.floor(k/12)*30);}else{const img=new Image;img.src=artUrl(m.value);try{await img.decode();c.drawImage(img,m.mine?150:55,y+8,62,83)}catch{}c.fillText('✉',m.mine?235:135,y+62)}}const a=document.createElement('a');a.download='emoji-post-'+(i+1)+'.png';a.href=canvas.toDataURL('image/png');a.click();}};
 window.addEventListener('pagehide',()=>{if(token)fetch(RELAY+'/api/emoji/leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),keepalive:true}).catch(()=>{})});

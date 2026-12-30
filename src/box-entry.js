@@ -1,9 +1,11 @@
-function writeFromBox(index) {
+function writeFromBox(index,recipient='') {
   // Keep the exact print, even when several covers share one interior.
   scratchMode = false;
   applied = null;
   refreshPhoto();
   Object.assign(state, {
+    editionNote: null,
+    occasion: '',
     classic: false,
     classicColor: null,
     recipient: '',
@@ -17,6 +19,7 @@ function writeFromBox(index) {
   setCoverIndex(index);
   const role = ROLES.bestie;
   applyTemplate(role, noteForScene(pairedIllustration(index), role.key, state.message), true);
+  if(recipient)state.recipient=recipient;
   showScreen('result');
   beginCard();
   snapshot.fromHero = true;
@@ -50,6 +53,7 @@ async function showCollection() {
         measureHero,
         placeHeroAction,
         (ids,i)=>!!boxDrafts.get(ids)?.[i],
+        {start:planSet,label:recipientListTitle},
       );
     }
   } catch (error) {
@@ -75,7 +79,9 @@ function installHeroRotation() {
   placeHeroAction(byId('btn-start'));
   const controls = document.createElement('div');
   controls.className = 'hero-pager';
-  controls.innerHTML = '<button type="button"></button><button type="button"></button><button type="button"></button>';
+  controls.innerHTML = `<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg></button>
+    <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8c-8 0-8-6-4-6 2 0 4 4 4 6s2-6 4-6c4 0 4 6-4 6"/></svg></button>
+    <button type="button"></button>`;
   slot.before(controls);
   const [envelope, boxes, toggle] = controls.children;
   const forced = ['single','box'].includes(new URLSearchParams(location.search).get('hero'));
@@ -84,12 +90,15 @@ function installHeroRotation() {
   function sync() {
     envelope.setAttribute('aria-label', uiPhrase('Single draw'));
     boxes.setAttribute('aria-label', uiPhrase('Box sets'));
+    envelope.title = uiPhrase('Single draw');
+    boxes.title = uiPhrase('Box sets');
+    toggle.title = uiPhrase(paused ? 'Play carousel' : 'Pause carousel');
     envelope.setAttribute('aria-pressed', String(!showingBox()));
     boxes.setAttribute('aria-pressed', String(showingBox()));
     toggle.setAttribute('aria-label', uiPhrase(paused ? 'Play carousel' : 'Pause carousel'));
     toggle.dataset.paused = String(paused);
   }
-  function schedule(delay = 6000) {
+  function schedule(delay = 10000) {
     clearTimeout(timer);
     clearTimeout(warm);
     sync();
@@ -151,6 +160,7 @@ function openBoxResult(index, tray) {
   if(index!==tray.ids[tray.index])return;
   const drafts = boxDrafts.get(tray.ids) || new Array(tray.ids.length);
   boxDrafts.set(tray.ids, drafts);
+  const contacts=contactsFor(tray.ids);
   let pos = tray.index;
   const panel = document.createElement('section');
   panel.className = 'box-drafts';
@@ -181,7 +191,7 @@ function openBoxResult(index, tray) {
       } else b.append('✦');
       const label = document.createElement('span');
       label.translate = false;
-      label.textContent = drafts[i]?.state.recipient || uiPhrase(drafts[i]?'Saved':tray.opened.has(i)?'Write':'Reveal');
+      label.textContent = drafts[i]?.state.recipient || contacts[i].name || uiPhrase(drafts[i]?'Saved':tray.opened.has(i)?'Write':'Reveal');
       b.append(label);
       if (drafts[i]) b.dataset.saved = 'true';
       b.onclick = ()=>{
@@ -221,7 +231,7 @@ function openBoxResult(index, tray) {
       if(edit)beginCard();
     }else{
       state.rich=null;
-      writeFromBox(tray.ids[pos]);
+      writeFromBox(tray.ids[pos],contacts[pos].name);
     }
     if(snapshot)snapshot.fromHero=false;
     paint();
@@ -231,41 +241,14 @@ function openBoxResult(index, tray) {
     if(drafts.some(d=>needsCardFile(d.url)))return showToast(uiPhrase('Save long cards individually as files.'));
     if(!confirm(uiPhrase('This file contains all six wishes. Keep it private. Photos are excluded.')))return;
     const lines=drafts.map(d=>nameOf(d)+'\n'+d.url);
-    const link=document.createElement('a');
-    link.href=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/plain;charset=utf-8'}));
-    link.download='christmas-card-links.txt';
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    offerPrivateFile(new Blob([lines.join('\n\n')],{type:'text/plain;charset=utf-8'}),'christmas-card-links.txt');
   }
   function review(){
-    const dialog=document.createElement('dialog');
-    dialog.className='review-set';
-    dialog.setAttribute('aria-labelledby','review-set-title');
-    dialog.innerHTML='<form method="dialog"><button type="submit" autofocus>×</button><h2 id="review-set-title"></h2></form><p></p><ol></ol><button type="button" class="download-set"></button>';
-    dialog.querySelector('h2').textContent=uiPhrase('Review set');
-    dialog.querySelector('form button').setAttribute('aria-label',uiPhrase('Close'));
-    dialog.querySelector('p').textContent=uiPhrase('Choose one card to share. Keep the full list private.');
-    const download=dialog.querySelector('.download-set');
-    download.textContent=uiPhrase('Download six private links');
-    download.onclick=downloadLinks;
-    for(const [i,d] of drafts.entries()){
-      const item=document.createElement('li');
-      item.innerHTML='<img alt=""><div><strong dir="auto"></strong><small dir="auto"></small></div><button type="button"></button>';
-      item.querySelector('img').src=covers[d.state.coverIndex];
-      item.querySelector('strong').textContent=nameOf(d);
-      item.querySelector('small').textContent=d.state.message;
-      const share=item.querySelector('button');
-      share.textContent=uiPhrase('Share');
-      share.setAttribute('aria-label',uiPhrase('Share')+' · '+nameOf(d));
-      share.onclick=()=>{
-        dialog.close();
-        loadCard(i,false);
-        imageButton.click();
-      };
-      dialog.querySelector('ol').append(item);
-    }
-    document.body.append(dialog);
-    dialog.onclose=()=>dialog.remove();
+    const dialog=setDialog(uiPhrase('Review set'));
+    attachSetDelivery(dialog,drafts,contacts,downloadLinks,nameOf,i=>{
+      loadCard(i,false);
+      imageButton.click();
+    },i=>loadCard(i));
     dialog.showModal();
   }
   function next(){
@@ -278,7 +261,7 @@ function openBoxResult(index, tray) {
   }
   proceed.onclick=next;
   document.addEventListener('xmas-language-change',paint);
-  boxSession={store,next,nextLabel,leave(){
+  boxSession={store,next,nextLabel,contact:()=>contacts[pos],leave(){
     document.removeEventListener('xmas-language-change',paint);
     quizLabel(btnResultRedraw.lastElementChild,'Redraw');
     quizLabel(blindLabel,'Draw Blind Box');

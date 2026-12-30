@@ -45,11 +45,6 @@ const cancellation=`<svg viewBox="0 0 115 70" class="season-postmark" aria-hidde
 const {seasonalPatterns}=require('../public/spring-paper/studio/seasonal-patterns.js');
 const paperPrints=seasonalPatterns.filter(p=>p.theme==='new-year').map(({id,slug,en,meaning,mark})=>({id,slug,name:en,meaning,mark}));
 const paperLink=id=>'/animated-new-year-cards/#start='+id;
-function navigation(page){
- if(page.key==='new-year')return '<nav class="season-nav" aria-label="Card collections"><a href="/animated-new-year-cards/" aria-current="page">New Year</a><a href="/christmas-cards/">Christmas</a><a href="/">Spring Festival</a><a href="/easter-cards/">Easter</a><a href="/emoji-connect/">Emoji Post</a></nav>';
- return `<nav class="season-nav" aria-label="Card collections">${pages.map(other=>
-  `<a href="${other.path}"${other===page?' aria-current="page"':''}>${e(other.nav)}</a>`).join('')}</nav>`;
-}
 function hero(page){
  if(page.key==='new-year')return nyChoice.hero(page);
  const prefix=page.title.slice(0,-page.accent.length),paper=page.key==='new-year';
@@ -163,7 +158,7 @@ function render(page,css,assets){
  const fullTitle=page.title+page.titleTail;
  const head=`<meta property="og:description" content="${e(page.desc)}"><meta property="og:image:alt" content="${e(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${e(fullTitle)}"><meta name="twitter:description" content="${e(page.desc)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${e(imageAlt)}"><link rel="stylesheet" href="${assets.css}"><script defer src="${assets.js}"></script>${assets.extraCss?`<link rel="stylesheet" href="${assets.extraCss}">`:''}${assets.extraJs?`<script defer src="${assets.extraJs}"></script>`:''}${page.key==='new-year'?'<link rel="stylesheet" href="'+assets.gameCss+'"><script defer src="'+assets.gameJs+'"></script><link rel="stylesheet" href="/spring-paper/occasion-bridge.css"><script defer src="/spring-paper/paper.js"></script><script>if(/^#(?:gift=|start)/.test(location.hash))document.documentElement.classList.add("opening")</script>':''}`;
  return layout(page.path,page.title,page.desc,body,graph,css,{
-  crumb:page.crumb,titleTag:fullTitle,singleAction:true,brand:assets.brand,nav:navigation(page),image
+  crumb:page.crumb,titleTag:fullTitle,singleAction:true,image
  }).replace('</head>',head+'</head>');
 }
 module.exports={pages,openingPresets,printChoices,lastmod,render};

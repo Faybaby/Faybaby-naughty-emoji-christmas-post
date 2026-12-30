@@ -75,9 +75,14 @@
  });
  settings.className='ax-analytics-settings';
  panel.hidden=Boolean(choice);
- // Keep the first visit notice in the page flow, clear of both hero actions.
- const guide=document.querySelector('#ax-home-guide');
- if(guide&&!choice)guide.prepend(panel);
- else document.body.append(panel);
- (document.querySelector('footer nav')||document.body).append(settings);
+ // The seasonal homepage loads this script dynamically. Wait for its footer
+ // even when the script is cached and arrives before the page has parsed.
+ function mount(){
+  const guide=document.querySelector('#ax-home-guide');
+  if(guide&&!choice)guide.prepend(panel);
+  else document.body.append(panel);
+  (document.querySelector('footer nav,footer [data-site-info]')||document.body).append(settings);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
+ else mount();
 })();

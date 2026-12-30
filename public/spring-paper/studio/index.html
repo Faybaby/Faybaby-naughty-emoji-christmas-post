@@ -40,7 +40,13 @@
  <div id="scraps"></div>
 </div>
 <header>
- <div class="brand"><img src="./mark.svg" alt=""><h1 data-en="Paper Bloom" data-zh="一纸生花">Paper Bloom</h1><b>剪纸</b></div>
+ <div class="brand">
+  <button id="leaveStudio" type="button" hidden>
+   <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M4 12h17"/></svg>
+   <span data-en="Back" data-zh="返回">Back</span>
+  </button>
+  <img src="./mark.svg" alt=""><h1 data-en="Paper Bloom" data-zh="一纸生花">Paper Bloom</h1><b>剪纸</b>
+ </div>
  <div class="modes">
   <button id="guide" data-icon="cut" data-en="Guided" data-zh="跟着剪"></button>
   <button id="free" data-icon="pen" data-en="DIY" data-zh="自由剪"></button>
@@ -61,6 +67,9 @@
    <button id="four" class="stack-choice" data-zh="四折" data-en="Quarter"></button>
   </div>
   <div id="models"></div>
+  <button id="nextPattern" type="button" hidden aria-controls="models">
+   <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
   <div id="folds" hidden>
    <div id="shapes"></div>
    <h2 class="smallhead" data-zh="折法" data-en="Symmetry"></h2>

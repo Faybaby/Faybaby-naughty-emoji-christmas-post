@@ -141,22 +141,6 @@ html[data-xmas-theme=day] #editorDock #album .samples button[aria-pressed=true]{
 #screen-result[data-stranger-mode].writing #editorDock .desk-tray:has(>#desk-Artwork:not([hidden])),#screen-result[data-stranger-mode].writing #editorDock .desk-tray:has(>#desk-Stamp:not([hidden])){margin-top:6px}
 #screen-result[data-stranger-mode].writing #result-card :is(.village,.postage-stamp){cursor:pointer;pointer-events:auto}
 
-/* Fit each switch to its labels. The full desktop header has room between
-   Home and preferences. On narrower screens keep the switches with the card. */
-html body.card-result-stage #screen-result>.result-toolbar:has(>.result-format-row){
- grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:none
-}
-#screen-result .result-toolbar>.result-format-row{grid-area:1 / 2}
-#screen-result:not(.writing) .result-format-row:has(.maker-recipient-mode){
- display:flex;justify-content:center;align-items:center;gap:8px;width:fit-content;max-width:100%;
- padding:0;margin:0 auto;border:0;background:none;box-shadow:none
-}
-#screen-result .card-result-stage-content>.result-format-row:has(.maker-recipient-mode){margin-bottom:7px}
-#screen-result:not(.writing) .result-format-row:has(.maker-recipient-mode) #layoutSwitch,
-#screen-result .result-format-row .maker-recipient-mode{
- display:flex;flex:0 0 auto;box-sizing:border-box;align-items:center;width:auto;height:auto;
- margin:0;padding:2px;gap:2px;border:1px solid #e9ce963b;border-radius:999px;background:#e9ce9610
-}
 #screen-result .result-format-row:has(.maker-recipient-mode) #layoutSwitch button{width:34px;min-width:34px;height:32px;min-height:32px}
 #screen-result .result-format-row:has(.maker-recipient-mode) #layoutSwitch button svg{width:18px;height:18px}
 #screen-result .result-format-row .maker-recipient-mode{flex:0 1 auto;min-width:0}
@@ -168,9 +152,6 @@ html body.card-result-stage #screen-result>.result-toolbar:has(>.result-format-r
 @media(pointer:coarse){
  #screen-result .result-format-row:has(.maker-recipient-mode) #layoutSwitch button{width:38px;min-width:38px;height:38px}
  #screen-result .result-format-row .maker-recipient-mode button{min-height:38px}
-}
-@media(max-width:819px){
- html body.card-result-stage #screen-result:not(.writing):has(.maker-recipient-mode)>.result-toolbar{padding-block:calc(6px + env(safe-area-inset-top)) 2px}
 }
 @media(max-width:400px){
  #screen-result:not(.writing) .result-format-row:has(.maker-recipient-mode){gap:5px}
