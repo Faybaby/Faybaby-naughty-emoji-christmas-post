@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const covers=require('../src/covers.json');
 const {hero,selection,archived,recipients,occasions,printChoices}=require('../src/print-catalog.cjs');
+const {painted}=require('../src/holidays/print.cjs');
 const topics=require('../src/occasion-pages.cjs');
 const home=fs.readFileSync('dist/index.html','utf8');
 const maker=require('./hosted.cjs')('dist/christmas-cards/index.html');
@@ -33,7 +34,8 @@ for(const card of cards){
   const i=Number(query.get('design'));
   assert(e&&i>=1&&i<=3);
   assert.deepEqual(card.event,[e.en,e.zh],'Show the actual holiday for '+id);
-  assert.equal(src,'/holiday-art/'+e.id+'-'+i+'.svg');
+  const format=painted.has(e.motifs[i-1])?'.webp':'.svg';
+  assert.equal(src,'/holiday-art/'+e.id+'-'+i+format);
   assert.equal(link.hash,'#write');
   continue;
  }

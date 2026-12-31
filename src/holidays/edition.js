@@ -3,7 +3,7 @@
 // Fragment text never goes in a query, a storage key, analytics or HTML.
 const HolidayLink=(()=>{
  function valid(value,event){
-  return Array.isArray(value)&&value.length===7&&value[0]===1&&value[1]===event&&
+  return Array.isArray(value)&&value.length===7&&[1,2].includes(value[0])&&value[1]===event&&
    Number.isInteger(value[2])&&value[2]>=0&&value[2]<3&&['en','zh'].includes(value[3])&&
    [42,450,42].every((n,i)=>typeof value[i+4]==='string'&&value[i+4].length<=n)&&!!value[5].trim();
  }
@@ -20,7 +20,11 @@ const HolidayLink=(()=>{
    return valid(data,id)?data:null;
   }catch{return null}
  }
- return {encode,decode};
+ // Version 1 is the original vector print. Keep that artwork on a sent
+ // letter even when its slot in the picker gets a new illustration.
+ const version=src=>src.endsWith('.webp')?2:1;
+ const artwork=(src,v)=>v===1?src.replace(/\.webp$/,'.svg'):src;
+ return {encode,decode,version,artwork};
 })();
 (()=>{
  const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
@@ -72,41 +76,42 @@ const HolidayLink=(()=>{
  let current=0,active=null,received=false,suggestion=0,manual=false;
  const textAt=(i,zh=cn())=>zh?notes[i].dataset.cn:notes[i].dataset.en||notes[i].textContent;
  const caption=i=>options[i].querySelector('span').textContent;
- const art=new Map(),scenes=new WeakMap();
+ const scenes=new WeakMap();
  function stop(stage){
   const scene=scenes.get(stage);
   if(scene){scene.stop?.();scenes.delete(stage)}
-  stage.classList.remove('ep-animating');
+  stage.classList.remove('ep-animating','ep-painted');
+  stage.querySelector('.ep-film').shadowRoot?.replaceChildren();
  }
  // SVG groups live in their own shadow tree so pigment IDs never collide
  // across a preview and a second copy of the same artwork underneath.
- async function play(stage,i){
+ async function play(stage,i,version){
   stop(stage);
   const still=stage.querySelector('.ep-still'),layer=stage.querySelector('.ep-film');
-  const url=images[i];
-  still.src=url;still.alt=caption(i);
+  const src=HolidayLink.artwork(images[i],version),painted=src.endsWith('.webp');
+  if(still.src!==src)still.src=src;
+  still.alt=src===images[i]?caption(i):$('#reader-title').textContent;
   if(prefersStill()||!layer.attachShadow||!Element.prototype.animate)return;
   const pending={};
   scenes.set(stage,pending);
   try{
-   if(!art.has(url))art.set(url,fetch(url,{mode:'same-origin',redirect:'error'}).then(r=>{
-    if(!r.ok||!r.headers.get('Content-Type')?.includes('image/svg+xml'))throw Error('Expected a print');
-    return r.text();
-   }));
-   const xml=await art.get(url);
+   const svg=await loadHolidayLayer(still);
    if(scenes.get(stage)!==pending||prefersStill())return;
    const tree=layer.shadowRoot||layer.attachShadow({mode:'open'});
-   const svg=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
-   if(svg.localName!=='svg')throw Error('Unavailable cover');
-   svg.setAttribute('width','100%');svg.setAttribute('height','100%');
-   tree.replaceChildren(document.importNode(svg,true));
+   tree.replaceChildren(svg);
+   stage.classList.toggle('ep-painted',painted);
    stage.classList.add('ep-animating');
    scenes.set(stage,performHolidayScene(tree.firstElementChild));
   }catch{
-   art.delete(url);
    if(scenes.get(stage)===pending)stop(stage);
   }
  }
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{
+  if(prefersStill()){stop(cover);stop(letter)}
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stop(cover);stop(letter)}
+ });
  const saved=()=>{
   try{
    const value=JSON.parse(localStorage.getItem(savedKey));
@@ -200,7 +205,7 @@ const HolidayLink=(()=>{
   if(manual&&note.value.trim()&&!confirm(t('Replace your current message with a suggestion?','用推荐祝福替换现在的内容吗？')))return;
   suggestion=(suggestion+1)%3;note.value=textAt(suggestion);manual=true;count();
  };
- const draft=()=>[1,id,current,t('en','zh'),to.value.trim(),note.value.trim(),from.value.trim()];
+ const draft=()=>[HolidayLink.version(images[current]),id,current,t('en','zh'),to.value.trim(),note.value.trim(),from.value.trim()];
  const status=message=>{$('.ep-status').textContent=message};
  let openTimer;
  function unwrap(){
@@ -210,7 +215,7 @@ const HolidayLink=(()=>{
   function reveal(){
    reader.classList.remove('ep-sealed','ep-opening');
    if(!reader.open||!active)return;
-   play(letter,active[2]);
+   play(letter,active[2],active[0]);
    reader.scrollTop=0;
    $('#reader-title').focus({preventScroll:true});
    if(received)window.xmasMeasure?.('card_reveal_complete');
@@ -223,7 +228,7 @@ const HolidayLink=(()=>{
   reader.classList.remove('ep-opening');
   stop(cover);stop(letter);
   active=data;received=recipient;
-  const [, ,i,lang,a,body,z]=data;
+  const [version, ,i,lang,a,body,z]=data;
   $('#dear').textContent=a;$('#written').textContent=body;$('#signed').textContent=z;
   $('.ep-sheet').lang=lang;
   $('#ep-review').hidden=received;
@@ -234,17 +239,19 @@ const HolidayLink=(()=>{
   const sealed=received||(opening&&!prefersStill());
   reader.classList.toggle('ep-sealed',sealed);
   if(sealed){
-   $('.ep-stamp').src=images[i].replace(/\.svg$/,'-cut.svg');
-   $('.ep-lining').style.backgroundImage='url("'+images[i]+'")';
+   const src=HolidayLink.artwork(images[i],version);
+   $('.ep-stamp').src=src.replace(/\.svg$/,'-cut.svg');
+   $('.ep-stamp').classList.toggle('ep-portrait',src.endsWith('.webp'));
+   $('.ep-lining').style.backgroundImage='url("'+src+'")';
   }
   if(!reader.open)reader.showModal();
   reader.scrollTop=0;
   $('#reader-title').focus({preventScroll:true});
-  if(!sealed)play(letter,i);
+  if(!sealed)play(letter,i,version);
   else if(!received)openTimer=setTimeout(unwrap,460);
  }
  $('.ep-open').onclick=unwrap;
- $('.ep-letter .ep-replay').onclick=()=>{play(letter,active[2]);reader.scrollTo({top:0,behavior:prefersStill()?'instant':'smooth'})};
+ $('.ep-letter .ep-replay').onclick=()=>{play(letter,active[2],active[0]);reader.scrollTo({top:0,behavior:prefersStill()?'instant':'smooth'})};
  $('#wish-form').onsubmit=event=>{
   event.preventDefault();
   if(!note.value.trim()){
@@ -291,7 +298,7 @@ const HolidayLink=(()=>{
  $('#png').onclick=async()=>{
   const data=active;
   try{
-   const file=await makePostcard(images[data[2]],data);
+   const file=await makePostcard(HolidayLink.artwork(images[data[2]],data[0]),data);
    const url=URL.createObjectURL(file),a=document.createElement('a');
    a.download=id+'-card.png';a.href=url;
    document.body.append(a);a.click();a.remove();

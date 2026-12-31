@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- A bee loops around the brim and follows the shamrock. -->
+  <defs>
+    <g id="bumble" stroke="#54371c" stroke-width="2.4">
+      <g fill="#fffae0" stroke="#b58d5d" stroke-width="1.6">
+        <path d="M0-4C-21-65 33-64 5-4Q41-39 34-19Q33-11 0-4Z"/>
+        <path d="M-1-7L5-40M9-8L27-22"/>
+        <animateTransform attributeName="transform" type="rotate" values="-37;40;-37" dur=".14s" repeatCount="35"/>
+      </g>
+      <path d="M-19 9Q-38-4-12-15C2-20 24-16 26-3Q32 9 8 16L-9 15Z" fill="#302a19"/>
+      <path d="M-14-12Q-7-1-11 14M0-14Q9-3 1 16M15-10Q22 2 13 13" stroke="#e9a221" stroke-width="8"/>
+      <circle cx="-23" cy="-4" r="10" fill="#3c2513"/><path d="M-30-12Q-41-23-45-14M-22-12L-24-26M-16 11L-23 23M4 13L7 25" fill="none"/>
+    </g>
+  </defs>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.14s" dur="4.7s"/>
+    <animateMotion path="M1103 715 C803 509 1090 276 892 203Q849 191 782 227C690 174 793 86 864 149Q1073 321 1087 97" begin="0.14s" dur="4.7s"/>
+    <use href="#bumble" transform="rotate(-8) scale(1.04)"/>
+  </g>
+  <path d="M324 807Q237 772 248 718M322 852Q183 828 202 753M775 872Q812 899 852 865M784 905Q881 948 891 868" stroke="#507337" stroke-width="5" stroke-linecap="round" opacity="0">
+    <animate attributeName="opacity" begin=".32s;1.76s;3.2s" dur="1.16s" values="0;.9;0"/>
+    <animate attributeName="stroke-dasharray" begin=".32s;1.76s;3.2s" dur="1.16s" values="0 284;201 284"/>
+  </path>
+</svg>

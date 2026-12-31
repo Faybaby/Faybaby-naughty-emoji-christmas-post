@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- Gulls follow the little helmsman over moving whitecaps. -->
+  <defs>
+    <g id="gull" fill="#fff3df" stroke="#766052" stroke-width="1.5">
+      <path d="M-13 3Q-6-11 15-9L35-1L13 2L-13 3Z"/>
+      <path d="M0 1Q-35-27-75-14Q-40-42 2-10Q30-60 74-41Q31-37 9-1Z">
+        <animate attributeName="d" values="M0 1Q-35-27-75-14Q-40-42 2-10Q30-60 74-41Q31-37 9-1Z;M0 1Q-42 9-74 15Q-33-4 2-10Q33-8 75 8Q33 3 9-1Z;M0 1Q-26 11-47 27Q-41 3 2-10Q33-15 73 14Q21-3 9-1Z;M0 1Q-35-27-75-14Q-40-42 2-10Q30-60 74-41Q31-37 9-1Z" dur="1.9s" repeatCount="3"/>
+      </path>
+      <path d="M-11-1l-12 5 14-2" fill="#d49635"/>
+    </g>
+  </defs>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.12s" dur="4.59s"/>
+    <animateMotion path="M1121 143C1033 210 924 140 822 148Q759 143 672 54L618-40" begin="0.12s" dur="4.59s"/>
+    <use href="#gull" transform="rotate(0) scale(0.67)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.72s" dur="3.85s"/>
+    <animateMotion path="M1108 224C999 202 869 178 750 83Q683 54 665-31" begin="0.72s" dur="3.85s"/>
+    <use href="#gull" transform="rotate(-7) scale(0.29)"/>
+  </g>
+  <path opacity="0" stroke="#fff4d1" stroke-width="5.5" stroke-linecap="round" d="M1072 373l-53-2-21 5-58-9-23 3M1061 401l-78-2-57 8-28-6M1121 435l-51-9-38 6-73-2-48 4" stroke-dasharray="41 1800">
+    <animate attributeName="stroke-dashoffset" begin="0.02s" values="41;-666" dur="2.54s"/>
+    <animate attributeName="opacity" begin="0.02s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="2.54s"/>
+  </path>
+  <path opacity="0" stroke="#fff4d1" stroke-width="5.5" stroke-linecap="round" d="M1032 484l-67-10-24 3-43-5-27 4M1141 513l-59-8-42-1M1105 546l-26 7-26-8-28 1" stroke-dasharray="41 1800">
+    <animate attributeName="stroke-dashoffset" begin="1.16s" values="41;-438" dur="2.44s"/>
+    <animate attributeName="opacity" begin="1.16s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="2.44s"/>
+  </path>
+  <path opacity="0" stroke="#fff4d1" stroke-width="5.5" stroke-linecap="round" d="M601 348l-57-1-12 4-14-2M605 367l-40 3-28-2M129 688l-37 6-27-2-9 5M167 720l-52-12-14 2-31-3M181 730l-32 4-28-3-14 7-21-3-20 2" stroke-dasharray="41 1800">
+    <animate attributeName="stroke-dashoffset" begin="0.4s" values="41;-529" dur="3.57s"/>
+    <animate attributeName="opacity" begin="0.4s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="3.57s"/>
+  </path>
+  <path opacity="0" stroke="#fff4d1" stroke-width="5.5" stroke-linecap="round" d="M1081 460l-71 1-51-7-50 7M1105 489l-24-3-62 4-48-4M1081 593l-32-8-16 5" stroke-dasharray="41 1800">
+    <animate attributeName="stroke-dashoffset" begin="2.36s" values="41;-432" dur="2.43s"/>
+    <animate attributeName="opacity" begin="2.36s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="2.43s"/>
+  </path>
+  <path opacity="0" stroke="#fff2d9" stroke-width="3.5" stroke-linecap="round" d="M1095 214Q1008 253 954 217T949 198T1045 163Q1086 131 1068 83" stroke-dasharray="90 1800">
+    <animate attributeName="stroke-dashoffset" begin="0.34s" values="90;-413" dur="2.32s"/>
+    <animate attributeName="opacity" begin="0.34s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="2.32s"/>
+  </path>
+  <path opacity="0" stroke="#fff2d9" stroke-width="3.5" stroke-linecap="round" d="M679 36Q607 207 594 218Q538 351 391 383" stroke-dasharray="90 1800">
+    <animate attributeName="stroke-dashoffset" begin="1.8s" values="90;-473" dur="2.51s"/>
+    <animate attributeName="opacity" begin="1.8s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="2.51s"/>
+  </path>
+</svg>

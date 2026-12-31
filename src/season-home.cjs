@@ -9,11 +9,12 @@ const description='Browse free animated greeting cards for U.S. holidays, cultur
 const paper='/spring-paper/';
 const {glyph,postmark,sparkles,pocket}=require('./studio-art.cjs');
 const {hero,selection,archived,occasions,recipients}=require('./print-catalog.cjs');
+const {proof}=require('./holidays/print.cjs');
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
 const celebrations=[
  {path:cards,image:'/postage/lunar.svg',title:['Spring Festival','春节'],copy:['Unfold a paper wish','剪一张生肖窗花']},
- {path:'/easter-cards/',image:'/postage/easter.svg',title:['Easter','复活节'],copy:['Go on an egg hunt','和兔子一起找彩蛋']},
+ {path:'/easter-cards/',image:'/postage/easter.svg',title:['Easter','复活节'],copy:['See the Easter parade','看复活节游行']},
  {path:'/christmas-cards/',image:'/postage/christmas.svg',title:['Christmas','圣诞节'],copy:['Scratch to reveal','刮开金箔读祝福']},
  {path:'/animated-new-year-cards/',image:'/postage/midnight.svg',title:['New Year’s Day','元旦'],copy:['Send a January 1 wish','给 1 月 1 日的祝福']}
 ];
@@ -39,12 +40,12 @@ function metadata(url){
  <meta name="description" content="${description}"><link rel="canonical" href="${url}">
  <meta property="og:type" content="website"><meta property="og:url" content="${url}">
  <meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
- <meta property="og:image" content="${pic}"><meta property="og:image:alt" content="A midnight clock, a Valentine and an Easter bunny">
+ <meta property="og:image" content="${pic}"><meta property="og:image:alt" content="A midnight dance, a Valentine train and an Easter rabbit in a top hat">
  <meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`;
 }
 function artwork({src,pattern,occasion},eager){
- if(pattern==null)return img(src,'',540,720,eager);
+ if(pattern==null)return img(src,'',540,720,eager).replace('>',proof(src)+'>');
  const face=occasion==='lunar'?['Happy Lunar New Year','新春快乐']:occasion==='easter'?['Happy Easter','复活节快乐']:['Happy New Year','新年快乐'];
  return `<span class="cut-print cut-${pattern}" aria-hidden="true">
   <i></i>${img(src,'',600,600,eager)}<em>${t(...face)}</em><i></i>

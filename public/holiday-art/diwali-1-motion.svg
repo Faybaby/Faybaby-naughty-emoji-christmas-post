@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- The lights travel down the lane. The kitten has company at the door. -->
+  <defs>
+    <radialGradient id="lantern">
+      <stop stop-color="#fffce0" stop-opacity=".97"/>
+      <stop offset=".26" stop-color="#ffda71" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ff8e28" stop-opacity="0"/>
+    </radialGradient>
+    <g id="flame">
+      <circle cy="-42" r="87" fill="url(#lantern)"/>
+      <path fill="#ffb733" d="M0 0C-37-17 2-63-1-91C8-72 33-18 0 0Z">
+        <animate attributeName="d" values="M0 0C-37-17 2-63-1-91C8-72 33-18 0 0Z;M0 0C-30-21 0-32 15-77C9-54 35-23 0 0Z;M0 0C-31-16 9-36-7-94C6-61 32-19 0 0Z;M0 0C-37-17 2-63-1-91C8-72 33-18 0 0Z" dur=".78s" repeatCount="6"/>
+      </path>
+      <path fill="#fff9c9" d="M0-1 Q-19-16 3-61 Q18-20 0-1Z"/>
+      <path fill="#f88b28" d="M0 0Q-12-6 0-18Q12-9 0 0Z"/>
+    </g>
+    <g id="glower">
+      <circle r="43" fill="url(#lantern)"/>
+      <ellipse cx="5" cy="-6" rx="9" ry="5" fill="#5c3411" transform="rotate(-5)"/>
+      <circle r="5.4" fill="#fffa9c"/>
+      <g stroke="#ffc967" stroke-width="1.8" fill="#ffe8a4" fill-opacity=".42">
+        <path d="M8-8 Q35-11 29-5 Q23 0 8-8"/>
+        <path d="M8-8 Q14-26 19-22 Q24-18 8-8"/>
+        <animateTransform attributeName="transform" type="rotate" values="0 8 -8;30 8 -8;-16 8 -8;0 8 -8" dur=".2s" repeatCount="23"/>
+      </g>
+    </g>
+  </defs>
+  <circle fill="url(#lantern)" cx="499" cy="1014" r="157" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.03s" dur="4.9s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="610" cy="745" r="58" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.1s" dur="4.71s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="383" cy="624" r="29" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.83s" dur="2.3s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="430" cy="627" r="29" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.92s" dur="2.3s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="465" cy="746" r="36" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.5s" dur="2.35s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="594" cy="641" r="21" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.19s" dur="2.36s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="616" cy="643" r="21" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.23s" dur="2.45s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="793" cy="440" r="94" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="3.02s" dur="1.24s"/>
+  </circle>
+  <g transform="translate(498 1052) scale(1.11)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="0.08s" dur="4.78s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="0.08s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(269 974) scale(0.36)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="0.43s" dur="4.43s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="0.43s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(304 952) scale(0.345)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="0.62s" dur="4.24s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="0.62s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(358 927) scale(0.298)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="0.76s" dur="4.10s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="0.76s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(377 911) scale(0.238)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="0.9s" dur="3.96s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="0.9s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(405 902) scale(0.235)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.03s" dur="3.83s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.03s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(424 888) scale(0.194)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.15s" dur="3.71s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.15s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(443 882) scale(0.164)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.24s" dur="3.62s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.24s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(459 875) scale(0.158)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.32s" dur="3.54s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.32s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(470 870) scale(0.14)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.39s" dur="3.47s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.39s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(484 865) scale(0.14)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.46s" dur="3.40s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.46s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(499 862) scale(0.13)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.52s" dur="3.34s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.52s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(510 855) scale(0.11)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.57s" dur="3.29s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.57s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(519 852) scale(0.09)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.64s" dur="3.22s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.64s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(641 916) scale(0.3)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="0.86s" dur="4.00s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="0.86s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(621 899) scale(0.2)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.01s" dur="3.85s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.01s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(605 888) scale(0.153)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.17s" dur="3.69s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.17s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(592 882) scale(0.12)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.28s" dur="3.58s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.28s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(579 872) scale(0.116)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.39s" dur="3.47s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.39s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(896 916) scale(0.268)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="0.76s" dur="4.10s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="0.76s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(866 905) scale(0.205)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="0.99s" dur="3.87s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="0.99s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(845 892) scale(0.19)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.11s" dur="3.75s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.11s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(829 886) scale(0.15)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.23s" dur="3.63s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.23s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(812 877) scale(0.14)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.31s" dur="3.55s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.31s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(799 873) scale(0.1)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.41s" dur="3.45s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.41s" dur=".32s"/>
+    </use>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.36s" dur="4.41s"/>
+    <animateMotion path="M504 1000 C442 824 692 717 717 704 S794 748 769 688 S661 669 684 614 Q711 582 764 618" begin="0.36s" dur="4.41s"/>
+    <use href="#glower" transform="rotate(0) scale(0.97)"/>
+  </g>
+  <path opacity="0" stroke="#fff8c6" stroke-width="4" stroke-linecap="round" d="M781 547Q779 456 798 442" stroke-dasharray="33 1800">
+    <animate attributeName="stroke-dashoffset" begin="2.46s" values="33;-108" dur="0.63s"/>
+    <animate attributeName="opacity" begin="2.46s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.63s"/>
+  </path>
+  <path opacity="0" stroke="#fff0a5" stroke-width="4.3" stroke-linecap="round" stroke-dasharray="10 148" d="M799 440Q772 405 716 447M799 440Q757 408 729 462M799 440Q755 436 740 502M799 440Q761 446 766 504M799 440Q784 473 783 515M799 440Q803 466 805 517M799 440Q831 456 839 494M799 440Q825 424 861 470M799 440Q839 399 879 430M799 440Q850 386 871 401M799 440Q811 381 831 378M799 440Q781 359 782 379M799 440Q779 387 740 386M799 440Q746 400 711 438">
+    <animate attributeName="opacity" values="0;1;1;.75;.86;0" begin="3s" dur="1.54s"/>
+    <animate attributeName="stroke-dasharray" values="2 142;36 142;10 142;1 142" begin="3s" dur="1.54s"/>
+    <animate attributeName="stroke-dashoffset" values="0;-27;-61;-99" begin="3s" dur="1.54s"/>
+  </path>
+</svg>

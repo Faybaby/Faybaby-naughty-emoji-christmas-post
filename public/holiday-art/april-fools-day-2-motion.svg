@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- A tiny audience schools to the beat, then follows the bow off the page. -->
+  <defs>
+    <g id="sardine" stroke="#162e4f" stroke-width="3" stroke-linejoin="round">
+      <path d="M-79 0Q-19-42 43-9Q55-3 72-20L68 0L74 21Q54 4 46 8Q-21 36-79 0Z" fill="#fcdfac"/>
+      <path d="M-76 0Q-12-47 44-8L72-20L68 0L74 21L44 7L41 0Q-12-19-76 0Z" fill="#23456d" stroke="none"/>
+      <path d="M-14-19L8-32L6-18M-26 9L-9 16L-8 5M30 13L49 22L44 9" fill="#c84925" stroke-width="2"/>
+      <path d="M-66 5Q-60 8-55 3M-37-13Q-27-3-37 14M-29-2L-18-5M-1 0L11 2M17 0L28 3" stroke-width="2"/>
+      <circle cx="-50" cy="-3" r="7" fill="#ffedc6"/>
+      <circle cx="-52" cy="-3" r="2.7" fill="#182e48"/>
+      <path d="M-41-11L-38-5M-22-11L-19-5M-8-13L-5-7M5-10L8-4M21-6L24-2M47-2L62-9M49 0L65 9" stroke="#f8dfb6" stroke-width="1.2"/>
+    </g>
+    <g id="bubble">
+      <circle r="10" fill="#bb3c21"/><path d="M-6 0Q-6-7 1-6" stroke="#ffe4b9" stroke-width="4"/>
+    </g>
+    <g id="pop" stroke="#b83622" stroke-linecap="round" stroke-width="4">
+      <path d="M-28 0H-18 M19 0H33 M0-29V-21 M0 21V27 M13 13L19 19 M-13 13L-23 23 M-13-13L-19-19 M13-13L19-19"/>
+    </g>
+  </defs>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.14;.93;1" begin=".1s;1.7s;3.3s" dur=".93s"/>
+    <use href="#bubble">
+      <animateMotion path="M628 277Q695 323 760 226" begin=".1s;1.7s;3.3s" dur=".93s"/>
+    </use>
+  </g>
+  <g transform="translate(760 226)" opacity="0">
+    <animate attributeName="opacity" values="0;1;0" begin="1s;2.6s;4.2s" dur=".32s"/>
+    <use href="#pop">
+      <animateTransform attributeName="transform" type="scale" values=".3;1.3" begin="1s;2.6s;4.2s" dur=".32s"/>
+    </use>
+  </g>
+  <path d="M506 682L841 305" stroke="#ffe7ae" stroke-linecap="round" stroke-width="5" stroke-dasharray="46 550" stroke-dashoffset="55">
+    <animate attributeName="stroke-dashoffset" values="55;-400;55" begin="0s" dur="1.16s" repeatCount="4"/>
+  </path>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.93;1" begin=".28s" dur="3.92s"/>
+    <g>
+      <animateMotion path="M1188 1244 Q907 976 751 1271 T872 1100 Q969 985 937 750 Q947 607 1194 596" begin=".28s" dur="3.92s" rotate="auto-reverse"/>
+      <use href="#sardine">
+        <animateTransform attributeName="transform" type="scale" values="1 1;1 .61;1 1" dur=".32s" begin=".28s" repeatCount="12"/>
+      </use>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.07;.92;1" begin=".82s" dur="4.06s"/>
+    <g>
+      <animateMotion path="M1191 1335 C901 1060 734 1260 773 1326 S1030 1230 936 1003 Q881 816 1190 745" begin=".82s" dur="4.06s" rotate="auto-reverse"/>
+      <use href="#sardine" transform="scale(.74)"/>
+    </g>
+  </g>
+</svg>

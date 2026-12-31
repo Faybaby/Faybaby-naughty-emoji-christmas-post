@@ -156,6 +156,8 @@ html:has(#quick-print[open]){overflow:hidden}
 .quick-close,.quick-picture button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--desk-paper);color:var(--desk-ink)}
 .quick-picture{display:flex;grid-area:1/1;align-items:center;justify-content:center;gap:12px;background:var(--desk-inset);padding:60px 16px;align-self:stretch;touch-action:pan-y pinch-zoom}
 #quick-art{width:min(69%,310px,46vh);flex-shrink:1}
+#quick-art .quick-motion{position:absolute;inset:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#quick-art .quick-motion{display:none}}
 #quick-art .print-face{box-shadow:0 13px 26px -7px #27140257,0 1px 3px #0003}
 .quick-picture button{flex:none;box-shadow:0 1px 6px #0c140c17}
 .quick-info{grid-area:1/2;display:flex;min-width:0;align-items:flex-start;flex-direction:column;padding:64px 35px 36px}

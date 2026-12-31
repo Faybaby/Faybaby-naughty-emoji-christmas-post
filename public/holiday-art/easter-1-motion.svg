@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- A small twitch of the rabbit's whiskers starts a shower of tulip petals. -->
+  <defs>
+    <linearGradient id="blush" x2=".34" y2=".94">
+      <stop stop-color="#b9444e"/>
+      <stop offset=".53" stop-color="#e88378"/>
+      <stop offset="1" stop-color="#f7c5ae"/>
+    </linearGradient>
+    <g id="tulip">
+      <path d="M-30-11Q-13-9-4-14Q30-19 33 12Q23 25 6 18Q-1 0-30-11Z" fill="url(#blush)" stroke="#ffdcca" stroke-width="1.5"/>
+      <path d="M-26-11Q18-10 24 19Q10-2-26-11" fill="#ffe5c9" opacity=".77"/>
+      <path d="M-12-11Q12-17 27 5M-15-7Q7 1 11 13" stroke="#fcc49b" stroke-width="1.3"/>
+    </g>
+  </defs>
+  <g opacity="0" stroke="#f4dfc1" stroke-linecap="round">
+    <animate attributeName="opacity" begin=".3s;2.85s" dur=".94s" values="0;.92;.88;0"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0 558 546;12 558 546;-5 558 546;6 558 546;0 558 546" begin=".3s;2.85s" dur=".94s"/>
+      <path stroke-width="2" d="M555 544Q537 512 482 523 M555 548Q525 526 479 546 M554 548Q523 543 501 571"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" begin=".36s" dur="3.8s" values="0;1;1;0" keyTimes="0;.1;.88;1"/>
+    <animateMotion path="M200 374C362 429 239 536 391 658S608 741 493 908S360 1069 452 1163S488 1332 423 1366" begin=".36s" dur="3.8s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="20;96;17;-87;40" begin=".36s" dur="3.8s"/>
+      <use href="#tulip">
+        <animateTransform attributeName="transform" type="scale" values=".7 .7;.8 .14;1 -1;1 .08;1 1" begin=".36s" dur="1.9s" repeatCount="2"/>
+      </use>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" begin="1.07s" dur="3.73s" values="0;1;1;0" keyTimes="0;.06;.89;1"/>
+    <animateMotion path="M175 408C148 561 396 477 350 619S460 726 482 895Q526 1069 452 1114T526 1378" begin="1.07s" dur="3.73s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-14;122;54;170;48;4" begin="1.07s" dur="3.73s"/>
+      <use href="#tulip" transform="scale(.7)"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" begin="1.43s" dur="3.44s" values="0;.9;1;0" keyTimes="0;.06;.88;1"/>
+    <animateMotion path="M56 392Q-50 595 94 630C186 660 194 833 50 900Q-19 947-52 1156" begin="1.43s" dur="3.44s"/>
+    <use href="#tulip">
+      <animateTransform attributeName="transform" type="rotate" values="90;-25;103;17;-90" begin="1.43s" dur="3.44s"/>
+    </use>
+  </g>
+</svg>

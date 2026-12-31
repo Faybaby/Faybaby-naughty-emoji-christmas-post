@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- Two wobbles of the teacup. Someone can smell the buttered toast. -->
+  <defs>
+    <g id="drop">
+      <path fill="#ab4c0a" stroke="#ffbe54" stroke-width="2" d="M-9 5Q-9-4-1-17L8 1A9 9 0 1 1-9 5Z"/>
+      <circle cx="-3" cy="3" r="2.6" fill="#ffedb8"/>
+      <animateTransform attributeName="transform" type="rotate" values="180;92;19;0" dur=".79s" repeatCount="6"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#fff3ca" stroke-width="9" stroke-linecap="round">
+    <path opacity="0" d="M443 819C390 747 551 737 466 658C416 611 443 603 435 568" stroke-dasharray="111 420">
+      <animate attributeName="opacity" begin="0s;1.33s;2.55s" dur="2.14s" values="0;.64;.51;0"/>
+      <animate attributeName="stroke-dashoffset" begin="0s;1.33s;2.55s" dur="2.14s" values="111;-322"/>
+    </path>
+    <path opacity="0" d="M477 799Q418 746 492 717T490 616Q434 595 460 580" stroke-dasharray="83 437" stroke-width="5">
+      <animate attributeName="opacity" begin=".41s;1.77s;3.18s" dur="1.66s" values="0;.72;.45;0"/>
+      <animate attributeName="stroke-dashoffset" begin=".41s;1.77s;3.18s" dur="1.66s" values="83;-283"/>
+    </path>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.38s" dur="0.76s"/>
+    <animateMotion path="M536 809Q589 678 623 819" begin="0.38s" dur="0.76s"/>
+    <use href="#drop" transform="rotate(0) scale(1.19)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.45s" dur="0.57s"/>
+    <animateMotion path="M529 810Q566 706 594 763" begin="0.45s" dur="0.57s"/>
+    <use href="#drop" transform="rotate(0) scale(0.68)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="2.63s" dur="0.73s"/>
+    <animateMotion path="M550 801Q598 716 615 801" begin="2.63s" dur="0.73s"/>
+    <use href="#drop" transform="rotate(0) scale(0.91)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="2.78s" dur="0.8s"/>
+    <animateMotion path="M546 804Q598 650 645 821" begin="2.78s" dur="0.8s"/>
+    <use href="#drop" transform="rotate(0) scale(1.1)"/>
+  </g>
+  <path opacity="0" stroke="#fffcd5" stroke-width="6" stroke-linecap="round" d="M84 982Q167 1036 449 1030Q782 1026 855 984" stroke-dasharray="131 1800">
+    <animate attributeName="stroke-dashoffset" begin="0.25s" values="131;-818" dur="1.72s"/>
+    <animate attributeName="opacity" begin="0.25s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="1.72s"/>
+  </path>
+  <path opacity="0" stroke="#fffcd5" stroke-width="6" stroke-linecap="round" d="M361 834Q408 886 553 820Q568 807 556 804" stroke-dasharray="131 1800">
+    <animate attributeName="stroke-dashoffset" begin="1.09s" values="131;-228" dur="1.16s"/>
+    <animate attributeName="opacity" begin="1.09s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="1.16s"/>
+  </path>
+  <path opacity="0" stroke="#fffcd5" stroke-width="6" stroke-linecap="round" d="M824 990Q606 1040 292 1026Q198 1022 112 995" stroke-dasharray="131 1800">
+    <animate attributeName="stroke-dashoffset" begin="2.58s" values="131;-810" dur="2.15s"/>
+    <animate attributeName="opacity" begin="2.58s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="2.15s"/>
+  </path>
+  <path opacity="0" stroke="#603019" stroke-width="4.2" stroke-linecap="round" d="M836 1060Q782 1051 766 1090M838 1039Q807 1026 784 1041" stroke-dasharray="46 1800">
+    <animate attributeName="stroke-dashoffset" begin="1.76s" values="46;-148" dur="0.61s"/>
+    <animate attributeName="opacity" begin="1.76s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.61s"/>
+  </path>
+  <path opacity="0" stroke="#603019" stroke-width="4.2" stroke-linecap="round" d="M906 1067Q911 1043 968 1028M897 1051Q920 1003 943 1015" stroke-dasharray="46 1800">
+    <animate attributeName="stroke-dashoffset" begin="2.16s" values="46;-149" dur="0.68s"/>
+    <animate attributeName="opacity" begin="2.16s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.68s"/>
+  </path>
+  <path opacity="0" stroke="#603019" stroke-width="4.2" stroke-linecap="round" d="M834 1074Q814 1059 797 1068M905 1063Q912 1033 938 1033" stroke-dasharray="46 1800">
+    <animate attributeName="stroke-dashoffset" begin="3.22s" values="46;-100" dur="0.87s"/>
+    <animate attributeName="opacity" begin="3.22s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.87s"/>
+  </path>
+</svg>

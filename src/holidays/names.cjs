@@ -2,8 +2,8 @@
 // Used by the cover picker, saved cards and accessible descriptions. Keep keys
 // independent of album order. A motif name is also its drawing function.
 const labels=`
-clock At midnight|午夜钟声
-calendar Turn the page|翻开新日历
+clock The midnight waltz|午夜华尔兹
+calendar Leaping into 2027|小羊跃入新年
 cork A sparkling start|开瓶庆祝
 starRoad Follow the star|跟着星光
 giftsKings Three gifts|三份礼物
@@ -23,15 +23,15 @@ crocus Signs of spring|春日番红花
 fanous Lantern at dusk|暮色提灯
 moonArch Moonlit arch|月下拱门
 datesBowl Breaking the fast|开斋椰枣
-mask Masquerade|假面舞会
+mask The balcony ball|阳台舞会
 beads Parade beads|游行彩珠
 kingCake King cake|国王蛋糕
 ashCross From dust|圣灰十字
 ashBowl Ash and palm|灰与棕枝
 violetBud A quiet beginning|含苞待放
-loveMail Sealed with love|情书一封
-lovebirds Two lovebirds|成双的鸟儿
-heartBox A sweet surprise|心形巧克力
+loveMail The love express|情书专列
+lovebirds Love on the wing|燕子传情
+heartBox One for you, one for me|巧克力分你一半
 parchment A letter from history|历史卷轴
 portico The White House|白宫廊柱
 bicorne A historic hat|双角帽
@@ -41,7 +41,7 @@ violetRibbon Violet ribbon|紫色丝带
 eidMoon Eid moon|开斋新月
 sweetTin A tin of sweets|甜点礼盒
 eidi Eidi envelope|开斋红包
-shamrock Irish shamrock|爱尔兰三叶草
+shamrock The Irish jig|三叶草与吉格舞
 rainbow A pot of gold|彩虹金罐
 harp Celtic harp|凯尔特竖琴
 palms Palm branches|棕榈枝
@@ -53,19 +53,19 @@ marigoldRing A ring of marigolds|万寿菊花环
 hillCross The hill at dusk|黄昏山丘
 thornRing Crown of thorns|荆棘冠
 quietLamp In quiet prayer|静默祈祷
-bunny Garden egg hunt|花园寻蛋
+bunny The Easter parade|复活节游行
 lily Easter sunrise|晨光百合
-chick A little hatchling|破壳小鸡
-jackBox A spring surprise|弹簧惊喜
-fish April fish|四月小鱼
-moustache In disguise|假胡子
+chick The chick band|小鸡乐队
+jackBox A spring-loaded sardine|弹簧沙丁鱼
+fish A fish in concert|小鱼演奏会
+moustache The missing lunch|消失的午餐
 planner A full calendar|满满日程
 pencilCup A tidy desk|笔筒花束
 paperPlane A note in flight|纸飞机
 seder Seder plate|逾越节餐盘
 matzah Unleavened bread|无酵饼
 cup Cup of blessing|祝福之杯
-globe Our blue planet|蓝色星球
+globe A planet on a string|牵住蓝色星球
 sprout New growth|一株新芽
 whale Ocean song|海洋之歌
 oak A growing oak|橡树生长
@@ -84,8 +84,8 @@ stethoscope Listen with care|倾听心跳
 nurseLamp Lamp of care|守护之灯
 watch On the hour|值班表
 carnations A bouquet for Mom|康乃馨花束
-teacup Tea for Mom|一杯热茶
-nest Safe in the nest|温暖的小窝
+teacup Breakfast for Mom|给妈妈的早餐
+nest Three hungry beaks|三只小馋鸟
 jet Flyover|编队飞行
 compass True north|指向北方
 chevron In uniform|军装肩章
@@ -104,7 +104,7 @@ pinwheel A summer breeze|夏日风车
 freedomStar Star of freedom|自由之星
 sunriseJuneteenth A new horizon|崭新地平线
 redSoda Raise a red soda|红汽水
-sailboat A day on the water|扬帆出海
+sailboat My first turn at the helm|第一次掌舵
 tools Made together|一起动手
 kettle Coffee with Dad|和爸爸喝咖啡
 fireworks Fireworks at dusk|暮色烟花
@@ -140,11 +140,11 @@ cedar Evergreen cedar|长青雪松
 atlas Across the Atlantic|大西洋航线
 astrolabe By the stars|航海星盘
 seaMap A map at sea|航海图
-diya Light a diya|点亮油灯
-rangoli Rangoli in bloom|绽放的彩绘
-toran A festive doorway|节日门饰
+diya A firefly at the door|门口的萤火虫
+rangoli Rangoli peacock|彩粉孔雀
+toran The last marigold|最后一朵万寿菊
 jackLantern A glowing grin|南瓜灯
-blackCat Midnight cat|午夜黑猫
+blackCat The pumpkin suit|小猫的南瓜装
 hauntedHouse The house on the hill|山顶鬼屋
 marigoldPath Path of marigolds|万寿菊小径
 ofrenda An ofrenda|纪念祭台

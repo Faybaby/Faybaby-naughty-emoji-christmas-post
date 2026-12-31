@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- The last slice. Warm curls of steam drift first to the terrier, then to the sleeping guest. -->
+  <defs>
+    <linearGradient id="steam" x2="0" y2="1">
+      <stop stop-color="#fff4de" stop-opacity=".46"/>
+      <stop offset=".6" stop-color="#fff0d5"/>
+      <stop offset="1" stop-color="#ffe3bb" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <path d="M690 1094Q767 1071 727 1024C658 939 869 962 804 904Q767 875 782 810" pathLength="1" stroke="url(#steam)" opacity="0" stroke-width="10" stroke-linecap="round" stroke-dasharray=".53 1.5">
+    <animate attributeName="stroke-dashoffset" values=".54;-.36;-1.05" begin="0s" dur="2.3s"/>
+    <animate attributeName="opacity" values="0;.84;.64;0" keyTimes="0;.26;.77;1" begin="0s" dur="2.3s"/>
+    <animate attributeName="stroke-width" values="6;15;3" begin="0s" dur="2.3s"/>
+  </path>
+  <path d="M637 1080Q730 1048 686 988C642 933 813 923 759 874Q709 824 761 789" pathLength="1" stroke="url(#steam)" opacity="0" stroke-width="10" stroke-linecap="round" stroke-dasharray=".53 1.5">
+    <animate attributeName="stroke-dashoffset" values=".54;-.36;-1.05" begin="0.62s" dur="2.62s"/>
+    <animate attributeName="opacity" values="0;.84;.64;0" keyTimes="0;.26;.77;1" begin="0.62s" dur="2.62s"/>
+    <animate attributeName="stroke-width" values="6;15;3" begin="0.62s" dur="2.62s"/>
+  </path>
+  <path d="M472 1100Q380 1069 434 1013C490 945 311 1000 340 908Q366 864 308 855" pathLength="1" stroke="url(#steam)" opacity="0" stroke-width="10" stroke-linecap="round" stroke-dasharray=".53 1.5">
+    <animate attributeName="stroke-dashoffset" values=".54;-.36;-1.05" begin="1.56s" dur="2.55s"/>
+    <animate attributeName="opacity" values="0;.84;.64;0" keyTimes="0;.26;.77;1" begin="1.56s" dur="2.55s"/>
+    <animate attributeName="stroke-width" values="6;15;3" begin="1.56s" dur="2.55s"/>
+  </path>
+  <path d="M665 1097Q781 1075 736 1036C669 953 862 984 816 935Q752 908 809 817" pathLength="1" stroke="url(#steam)" opacity="0" stroke-width="10" stroke-linecap="round" stroke-dasharray=".53 1.5">
+    <animate attributeName="stroke-dashoffset" values=".54;-.36;-1.05" begin="2.58s" dur="2.3s"/>
+    <animate attributeName="opacity" values="0;.84;.64;0" keyTimes="0;.26;.77;1" begin="2.58s" dur="2.3s"/>
+    <animate attributeName="stroke-width" values="6;15;3" begin="2.58s" dur="2.3s"/>
+  </path>
+  <g stroke="#623426" stroke-linecap="round" stroke-width="5" opacity="0">
+    <path d="M761 1009Q750 1017 754 1030 M871 999Q886 1007 881 1027"/>
+    <animate attributeName="opacity" values="0;.8;0;.86;0" begin="1.17s;3.67s" dur=".78s"/>
+  </g>
+</svg>

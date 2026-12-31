@@ -3,7 +3,7 @@ const {groups,events,pages,indexPath,when,months,year}=require('./calendar.cjs')
 const {paperHeader,paperFooter}=require('../site-frame.cjs');
 const {ui:{t,boot,studio}}=require('../spring.cjs');
 const theme=require('../site-theme.cjs');
-const {asset,palettes}=require('./print.cjs');
+const {asset,painted,proof,palettes}=require('./print.cjs');
 const names=require('./names.cjs');
 const origin='https://animatedxmascards.com';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -22,7 +22,7 @@ const holidayLink=()=>`<a class="ep-back" href="${indexPath}">${left}${t('All ho
 function tile(e,i){
  const terms=[e.en,e.zh,e.aliases,...(e.special?[]:e.motifs.flatMap(k=>names[k])),...when(e)].join(' ');
  return `<a class="ep-tile ep-${e.id}" href="${e.path}" data-month="${e.month}" data-group="${e.group}" data-keywords="${esc(terms)}">
-   <div><img src="${source(e)}" alt="" width="300" height="400" ${i<4?'':'loading="lazy" '}decoding="async"></div>
+   <div><img src="${source(e)}"${proof(source(e))} alt="" width="300" height="400" ${i<4?'':'loading="lazy" '}decoding="async"></div>
    <span class="ep-date">${t(...when(e,true))}</span><h3>${t(e.en,e.zh)}</h3></a>`;
 }
 function directory(){
@@ -56,16 +56,17 @@ function stage(e){
 }
 function picker(e){
  return `<div class="ep-swatches" role="group" aria-label="Card covers" data-label="选择封面">${e.motifs.map((k,i)=>`<button type="button" data-design="${i}" aria-pressed="${i===0}">
- <img src="${asset(e,i)}" width="45" height="60" alt=""><span class="ep-sr">${t(...names[k])}</span></button>`).join('')}</div>`;
+ <img src="${asset(e,i)}"${proof(asset(e,i))} width="45" height="60" alt=""><span class="ep-sr">${t(...names[k])}</span></button>`).join('')}</div>`;
 }
 function notes(e){
  return `<section class="ep-stories" id="occasion-wishes">
  <h2>${t('Wishes for '+e.en,e.zh+'寄语')}</h2>
  <div>${e.motifs.map((k,i)=>`<article>
-  <img src="${asset(e,i,true)}" loading="lazy" alt="" width="156" height="156">
+  ${painted.has(k)?`<img class="ep-story-cover" src="${asset(e,i)}"${proof(asset(e,i))} loading="lazy" alt="" width="126" height="168">`:
+    `<img class="ep-story-clip" src="${asset(e,i,true)}" loading="lazy" alt="" width="156" height="156">`}
   <h3>${t(...names[k])}</h3><p>${t(...e.notes[i])}</p>
   <button class="ep-note" type="button" data-use="${i}">${pen}${t('Use this wish','用这句祝福')}</button>
-  <a href="${asset(e,i,true)}" class="ep-download" download>${down}${t('Clip art · SVG','下载插画 · SVG')}</a></article>`).join('')}</div>
+  <a href="${asset(e,i,true)}" class="ep-download" download>${painted.has(k)?`<img width="32" height="32" loading="lazy" src="${asset(e,i,true)}" alt="">`:down}${t('Clip art · SVG','下载剪贴画 · SVG')}</a></article>`).join('')}</div>
  </section>`;
 }
 function nearby(e){

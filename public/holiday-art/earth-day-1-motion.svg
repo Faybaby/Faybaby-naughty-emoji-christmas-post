@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- A small migration from the milkweed to the North Atlantic. -->
+  <defs>
+    <g id="wing" stroke="#241e18" stroke-width="4" stroke-linejoin="round">
+      <path fill="#f08415" d="M0-7C-19-24-69-59-82-48Q-89-44-71-16Q-57 8-38 4C-54 19-44 40-12 36Q-3 34-1 6Z"/>
+      <path fill="#2e1f12" d="M-31-30Q-79-66-84-45Q-82-23-67-11Q-63-20-54-32L-49-37Z"/>
+      <path stroke-width="2.4" d="M-1 0L-36-4L-66-16M-36-4L-54-32M-1 0L-34-23L-69-31M-38 4L-1 0L-40 19M-5 7L-29 31M-12 36L-2 4"/>
+      <path stroke="#ffd65c" stroke-width="5" stroke-linecap="round" d="M-71-36L-73-36M-56-41L-59-41M-66-24L-66-25M-43-36L-44-36"/>
+    </g>
+    <g id="monarch">
+      <g>
+        <use href="#wing"/>
+        <use href="#wing" transform="scale(-1 1)"/>
+        <animateTransform attributeName="transform" type="scale" values="1 1;.53 1;.19 .94;.64 .96;1 1" dur=".43s" repeatCount="12"/>
+      </g>
+      <ellipse rx="4.4" ry="23" fill="#262119"/>
+      <path stroke="#281e16" stroke-width="1.5" d="M-11-31Q-3-30 0-17Q0-27 8-32"/>
+    </g>
+  </defs>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.01s" dur="4.83s"/>
+    <animateMotion path="M557 1058C472 961 258 867 385 795C642 698 515 644 437 649C218 642 251 466 503 500C627 489 605 382 549 342Q370 274 423 186Q498 63 659-42" begin="0.01s" dur="4.83s"/>
+    <use href="#monarch" transform="rotate(-19) scale(0.81)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.25s" dur="4.36s"/>
+    <animateMotion path="M795 934Q745 854 816 788Q1037 691 941 582C849 495 709 739 616 589S848 503 762 313Q686 252 640 207" begin="0.25s" dur="4.36s"/>
+    <use href="#monarch" transform="rotate(13) scale(0.51)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.71s" dur="3.88s"/>
+    <animateMotion path="M-69 941Q45 569 276 709C470 784 433 553 275 529C65 523 61 373 167 281C273 170 80 173 65-64" begin="0.71s" dur="3.88s"/>
+    <use href="#monarch" transform="rotate(10) scale(0.39)"/>
+  </g>
+</svg>

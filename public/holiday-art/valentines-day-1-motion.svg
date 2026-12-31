@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- Rose steam from the chimney, brass headlamps, then the heart seal. -->
+  <defs>
+    <radialGradient id="beam">
+      <stop stop-color="#fffef2"/><stop offset=".29" stop-color="#ffde76" stop-opacity=".83"/>
+      <stop offset="1" stop-color="#ffc553" stop-opacity="0"/>
+    </radialGradient>
+    <g id="puff" fill="#ffdcce" stroke="#cb5756" stroke-linecap="round">
+      <path stroke-width="2.2" d="M-16 52C-16 28-59 23-50-13Q-45-36-21-29Q-12-42 5-27Q31-54 46-23C69 14 27 22 1 30Q-8 34-16 52Z"/>
+      <path stroke-width="1.6" d="M-15 44C-9 21-55 12-45-14Q-41-24-28-23M-14 42C-4 22-42 5-39-8Q-33-33-8-15M-11 33Q5 12-26 1Q-29-21-12-18M-10 29C-4 9-20 1-12-6Q-1-18 5-11M-12 36Q7 19 34 12Q55-5 37-23Q22-31 6-18M-10 33Q-2 23 28 13Q47-2 33-18Q20-24 13-12M-9 32C4 11 33 18 31-5Q26-15 13-7M-7 28Q13 18 16 3Q13-5 8 0M-7 22Q6 15 3 3"/>
+    </g>
+  </defs>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.83;.43;1;0" begin="0s;2.5s" dur="2.34s"/>
+    <circle cx="86" cy="882" r="97" fill="url(#beam)"/>
+    <circle cx="268" cy="882" r="97" fill="url(#beam)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.96;.92;0" keyTimes="0;.24;.69;1" begin=".06s;2.49s" dur="2.37s"/>
+    <animateMotion path="M211 530Q220 458 297 459T451 380Q510 348 522 247" begin=".06s;2.49s" dur="2.37s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-20;10;-14;30" begin=".06s;2.49s" dur="2.37s"/>
+      <use href="#puff">
+        <animateTransform attributeName="transform" type="scale" values=".14;.8;1;1.34" begin=".06s;2.49s" dur="2.37s"/>
+      </use>
+    </g>
+  </g>
+  <path d="M844 766C836 754 803 746 815 716Q820 689 849 712Q871 684 881 706C887 727 862 755 844 766Z" fill="#f3644f" stroke="#ffe89e" stroke-width="4" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.2;.86;0" begin="2.93s" dur="1.95s"/>
+    <animate attributeName="stroke-dasharray" values="0 320;300 320" begin="2.93s" dur="1.3s" fill="freeze"/>
+  </path>
+</svg>

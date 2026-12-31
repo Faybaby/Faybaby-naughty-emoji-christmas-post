@@ -1,15 +1,17 @@
 'use strict';
-// Optional build-time-independent social previews. Re-run when art changes.
+// Generate small shelf proofs and social previews after exporting new holiday art.
 // node scripts/holiday-share.cjs [easter ...] (Playwright with Chromium)
 const fs=require('node:fs');
 const {chromium}=require('playwright');
 const {pages}=require('../src/holidays/calendar.cjs');
-const {render,palettes}=require('../src/holidays/print.cjs');
+const {asset,render,painted,palettes}=require('../src/holidays/print.cjs');
 const {drawings}=require('../src/holidays/index.cjs');
 const folder='public/holiday-share';
 const events=new Map(pages.map(e=>[e.id,e]));
 const wanted=process.argv.slice(2);
-const image=(e,i)=>'data:image/svg+xml;base64,'+Buffer.from(render(e,i,k=>drawings[k]()).card).toString('base64');
+const image=(e,i)=>painted.has(e.motifs[i])
+ ?'data:image/webp;base64,'+fs.readFileSync('public'+asset(e,i)).toString('base64')
+ :'data:image/svg+xml;base64,'+Buffer.from(render(e,i,k=>drawings[k]()).card).toString('base64');
 const paper='data:image/webp;base64,'+fs.readFileSync('public/spring-paper/fiber.webp').toString('base64');
 const roman='data:font/woff2;base64,'+fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2').toString('base64');
 function html(key){
@@ -44,6 +46,23 @@ function html(key){
   const page=await browser.newPage({viewport:{width:1200,height:630}});
   for(const key of [...events.keys(),'calendar','home']){
    if(wanted.length&&!wanted.includes(key))continue;
+   const event=events.get(key);
+   for(const [i,k] of event?.motifs.entries()||[]){
+    if(!painted.has(k))continue;
+    const data=await page.evaluate(async source=>{
+     const art=new Image();
+     art.src=source;await art.decode();
+     const canvas=document.createElement('canvas');
+     canvas.width=450;canvas.height=600;
+     const ctx=canvas.getContext('2d');
+     ctx.imageSmoothingQuality='high';
+     ctx.drawImage(art,0,0,450,600);
+     return canvas.toDataURL('image/webp',.83);
+    },image(event,i));
+    if(!data.startsWith('data:image/webp;base64,'))throw Error('WebP export unavailable');
+    fs.mkdirSync('public/holiday-thumbs',{recursive:true});
+    fs.writeFileSync('public'+asset(event,i).replace('/holiday-art/','/holiday-thumbs/'),Buffer.from(data.split(',')[1],'base64'));
+   }
    await page.setContent(html(key));
    await page.evaluate(async()=>{
     await Promise.all([...document.images].map(img=>img.decode()));

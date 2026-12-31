@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- Marigold petals dance down from the last flower. Brass bells catch the lamplight. -->
+  <defs>
+    <radialGradient id="lantern">
+      <stop stop-color="#fffce0" stop-opacity=".97"/>
+      <stop offset=".26" stop-color="#ffda71" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ff8e28" stop-opacity="0"/>
+    </radialGradient>
+    <g id="flame">
+      <circle cy="-42" r="87" fill="url(#lantern)"/>
+      <path fill="#ffb733" d="M0 0C-37-17 2-63-1-91C8-72 33-18 0 0Z">
+        <animate attributeName="d" values="M0 0C-37-17 2-63-1-91C8-72 33-18 0 0Z;M0 0C-30-21 0-32 15-77C9-54 35-23 0 0Z;M0 0C-31-16 9-36-7-94C6-61 32-19 0 0Z;M0 0C-37-17 2-63-1-91C8-72 33-18 0 0Z" dur=".78s" repeatCount="6"/>
+      </path>
+      <path fill="#fff9c9" d="M0-1 Q-19-16 3-61 Q18-20 0-1Z"/>
+      <path fill="#f88b28" d="M0 0Q-12-6 0-18Q12-9 0 0Z"/>
+    </g>
+    <g id="petal">
+      <path d="M-17 7 Q-25 2 -19-5Q-16-9 -9-6Q-8-11 -2-7L21 8Q-11 3-17 7Z" fill="#ff9910" stroke="#cb3c08" stroke-width="1.2"/>
+      <path d="M-19 0L14 6L-9-2" stroke="#ffe949" stroke-width="2"/>
+      <animateTransform attributeName="transform" type="rotate" values="0;88;220;278;360" dur="1.85s" repeatCount="3"/>
+    </g>
+  </defs>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.06s" dur="2.28s"/>
+    <animateMotion path="M675 355C720 411 822 420 763 478S763 561 829 572Q895 594 886 638" begin="0.06s" dur="2.28s"/>
+    <use href="#petal" transform="rotate(0) scale(1)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.31s" dur="2.15s"/>
+    <animateMotion path="M696 356C721 427 657 463 661 525S759 535 741 612" begin="0.31s" dur="2.15s"/>
+    <use href="#petal" transform="rotate(-41) scale(0.64)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.23s" dur="3.41s"/>
+    <animateMotion path="M226 220Q300 279 196 389T147 564Q214 643 70 740" begin="0.23s" dur="3.41s"/>
+    <use href="#petal" transform="rotate(37) scale(0.88)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.82s" dur="2.88s"/>
+    <animateMotion path="M969 207Q1040 333 953 373T926 514Q1006 518 1023 632" begin="0.82s" dur="2.88s"/>
+    <use href="#petal" transform="rotate(34) scale(1.13)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="1.82s" dur="2.86s"/>
+    <animateMotion path="M647 376C673 415 816 435 722 516Q671 591 574 599Q483 644 540 723" begin="1.82s" dur="2.86s"/>
+    <use href="#petal" transform="rotate(130) scale(1)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="2.27s" dur="2.51s"/>
+    <animateMotion path="M162 186 Q48 252 119 304T64 518Q34 594 125 649" begin="2.27s" dur="2.51s"/>
+    <use href="#petal" transform="rotate(89) scale(0.89)"/>
+  </g>
+  <circle fill="url(#lantern)" cx="675" cy="351" r="69" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.13s" dur="0.94s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="385" cy="850" r="37" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.85s" dur="0.79s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="430" cy="876" r="35" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.05s" dur="0.8s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="471" cy="897" r="33" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.24s" dur="0.83s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="500" cy="876" r="29" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.43s" dur="0.75s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="90" cy="1319" r="107" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.1s" dur="3.78s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="991" cy="1315" r="98" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.47s" dur="3.39s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="677" cy="347" r="57" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.15s" dur="1.68s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="255" cy="1281" r="41" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.29s" dur="0.91s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="224" cy="1294" r="43" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.44s" dur="0.79s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="198" cy="1288" r="33" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.58s" dur="0.64s"/>
+  </circle>
+  <g transform="translate(90 1341) scale(0.87)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.1s" dur="3.79s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.1s" dur=".32s"/>
+    </use>
+  </g>
+  <g transform="translate(988 1347) scale(0.86)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.86;1" begin="1.46s" dur="3.43s"/>
+    <use href="#flame">
+      <animateTransform attributeName="transform" type="scale" values="0;1.12;1" begin="1.46s" dur=".32s"/>
+    </use>
+  </g>
+</svg>

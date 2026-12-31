@@ -152,8 +152,20 @@
   const {fold}=card.dataset;
   const cover=card.querySelector('.print-face').cloneNode(true);
   const image=cover.querySelector('img');
+  image.removeAttribute('srcset');
   image.loading='eager';
   node('quick-art').replaceChildren(cover);
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  if(!motion.matches&&cover.attachShadow&&image.getAttribute('src').startsWith('/holiday-art/')&&image.src.endsWith('.webp')){
+   loadHolidayLayer(image).then(svg=>{
+    if(!cover.isConnected||!modal.open||motion.matches)return;
+    const layer=document.createElement('span');
+    layer.className='quick-motion';
+    layer.setAttribute('aria-hidden','true');
+    cover.append(layer);
+    layer.attachShadow({mode:'open'}).append(svg);
+   }).catch(()=>{}); // The static cover remains usable if motion can't load.
+  }
   node('quick-name').textContent=title(card);
   modal.querySelector('.quick-kicker').textContent=card.querySelector('.print-occasion').textContent;
   node('quick-status').textContent='';
@@ -225,6 +237,8 @@
   if(stepper)step(Number(stepper.dataset.step));
  });
  modal.addEventListener('close',()=>{
+  if(modal.open)return;
+  node('quick-art').replaceChildren();
   current=null;
   if(node('studio').open)return;
   const restore=focusItem?.closest('[hidden]')?selected():focusItem;

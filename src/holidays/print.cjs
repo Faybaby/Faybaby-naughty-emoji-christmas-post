@@ -112,15 +112,29 @@ function render(event,number,drawing){
  const label=event.en+' — '+names[key][0];
  return {card:svg(backdrop+illustration+heading(event,colors,number),label,colors),cut:svg(art,label,colors,true)};
 }
-const asset=(e,i,cut=false)=>'/holiday-art/'+e.id+'-'+(i+1)+(cut?'-cut':'')+'.svg';
+const vectorAsset=(e,i,cut=false)=>'/holiday-art/'+e.id+'-'+(i+1)+(cut?'-cut':'')+'.svg';
+// A new cover keeps the old motif index in favourites and shared messages.
+// Retain both the original public vector URL and the transparent download.
+const painted=new Set(['clock','calendar','cork','loveMail','shamrock','fish','bunny','lily','chick',
+ 'carnations','fireworks','jackLantern','blackCat','hauntedHouse','pumpkinPie',
+ 'mask','lovebirds','heartBox','globe','sailboat','diya','rangoli','toran','hanukkiah','teacup','nest','jackBox','moustache']);
+function asset(e,i,cut=false){
+ return !cut&&painted.has(e.motifs[i])?'/holiday-art/'+e.id+'-'+(i+1)+'.webp':vectorAsset(e,i,cut);
+}
+// Use a small proof on shelves. The src remains the canonical, print-size
+// asset for editing, downloads, image search and older clients.
+function proof(src){
+ return src.startsWith('/holiday-art/')&&src.endsWith('.webp')
+  ?' srcset="'+src.replace('/holiday-art/','/holiday-thumbs/')+'"':'';
+}
 function write(output,pages,paint){
  fs.mkdirSync(output+'holiday-art',{recursive:true});
  for(const e of pages){
   e.motifs.forEach((motif,i)=>{
    const {card,cut}=render(e,i,paint);
-   fs.writeFileSync(output+asset(e,i).slice(1),card);
+   fs.writeFileSync(output+vectorAsset(e,i).slice(1),card);
    fs.writeFileSync(output+asset(e,i,true).slice(1),cut);
   });
  }
 }
-module.exports={write,render,asset,palettes};
+module.exports={write,render,asset,vectorAsset,painted,proof,palettes};

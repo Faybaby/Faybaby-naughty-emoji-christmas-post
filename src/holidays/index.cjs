@@ -11,7 +11,7 @@ function build(output,{themedPage,read,writeHash,gameJs,gameCss}){
  const keys=pages.flatMap(e=>e.motifs);
  assert.deepEqual(Object.keys(drawings).sort(),keys.sort(),'Each edition needs a unique illustration');
  write(output,pages,k=>drawings[k]());
- const script='(()=>{\n'+read('holidays/motion.js')+'\n'+read('holidays/edition.js')+'\n})();';
+ const script='(()=>{\n'+read('holidays/layer.js')+'\n'+read('holidays/motion.js')+'\n'+read('holidays/edition.js')+'\n})();';
  new vm.Script(script);
  const assets={gameJs,gameCss,css:writeHash('holiday','css',read('holidays/edition.css')),
   js:writeHash('holiday','js',script),language:writeHash('paper-language','js',fs.readFileSync('public/spring-paper/paper.js'))};

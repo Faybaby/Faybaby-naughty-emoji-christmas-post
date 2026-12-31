@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const {createHash}=require('node:crypto');
 const {year,pages,events,indexPath,when}=require('../src/holidays/calendar.cjs');
-const {asset}=require('../src/holidays/print.cjs');
+const {asset,vectorAsset,painted}=require('../src/holidays/print.cjs');
 const {drawings}=require('../src/holidays/index.cjs');
 const names=require('../src/holidays/names.cjs');
 const read=file=>fs.readFileSync(file,'utf8');
@@ -63,7 +63,18 @@ a(!sitemap.includes('lunar-new-year-cards'));
 const legacy=page('/lunar-new-year-cards/');
 a(legacy.includes('noindex,follow')&&legacy.includes('location.search+location.hash'));
 a(page('/chinese-new-year-cards/').includes("startsWith('#card=')"));
-const art=[],choreography=[];
+const art=[],choreography=[],paintings=[],proofs=[],layers=[];
+function webp(file){
+ const data=fs.readFileSync('dist'+file);
+ a.equal(data.toString('ascii',0,4),'RIFF',file);
+ const type=data.toString('ascii',8,16);
+ a(['WEBPVP8 ','WEBPVP8X'].includes(type),file);
+ const extended=type.endsWith('X');
+ const w=extended?data.readUIntLE(24,3)+1:data.readUInt16LE(26)&0x3fff;
+ const h=extended?data.readUIntLE(27,3)+1:data.readUInt16LE(28)&0x3fff;
+ a.equal(w*4,h*3,file+' must have a 3:4 aspect ratio');
+ return {w,h,hash:fingerprint(data),bytes:data.length};
+}
 for(const e of pages){
  const doc=page(e.path);
  a.equal(count(doc,/<h1>/g),1,e.id);
@@ -83,7 +94,20 @@ for(const e of pages){
   a(doc.includes('src="'+card+'"')&&home.includes('src="'+card+'"'));
   a(sitemap.includes('<image:loc>'+origin+card+'</image:loc>'));
   a.equal(names[k].length,2);
-  const body=drawings[k](),svg=read('dist'+card),clip=read('dist'+cut);
+  const body=drawings[k](),svg=read('dist'+vectorAsset(e,i)),clip=read('dist'+cut);
+  if(painted.has(k)){
+   const proof=card.replace('/holiday-art/','/holiday-thumbs/');
+   const master=webp(card),small=webp(proof);
+   a(master.w>=960&&small.w===450&&small.bytes<master.bytes*.55,k+' needs an optimized shelf proof');
+   a(home.includes('srcset="'+proof+'"')&&doc.includes('srcset="'+proof+'"'),k);
+   a(!doc.includes('src="'+vectorAsset(e,i)+'"')&&!home.includes('src="'+vectorAsset(e,i)+'"'));
+   a(doc.includes('"image":"'+origin+card+'"'));
+   const overlay=read('dist'+card.replace(/\.webp$/,'-motion.svg'));
+   a(overlay.includes('viewBox="0 0 '+master.w+' '+master.h+'"'),k+' mismatched artwork and motion');
+   a(!/<script|<foreignObject|<image\b|<text\b|href="(?!#)|indefinite|NaN|Infinity/i.test(overlay),k+' external or endless animation');
+   a(overlay.includes('<animate'),k+' has no animated layer');
+   paintings.push(master.hash);proofs.push(small.hash);layers.push(fingerprint(overlay));
+  }else a.equal(card,vectorAsset(e,i));
   a(svg.includes(body)&&clip.includes(body)&&svg.includes('viewBox="0 0 480 640"'),k);
   a(!clip.includes('id="grain"')&&!clip.includes('<text x="240'),k+' has a paper backdrop');
   a(!/NaN|Infinity|undefined|<script|<foreignObject|"(?:stroke|fill)="~|href="https?:/i.test(svg+clip),k);
@@ -101,18 +125,35 @@ for(const e of pages){
 a.equal(art.length,174);
 distinct(art,'illustration geometry');
 distinct(choreography,'motion sequence');
+a.equal(paintings.length,painted.size);
+distinct(paintings,'painted jacket');
+distinct(proofs,'shelf proof');
+distinct(layers,'animation layer');
+for(const event of ['diwali','easter','halloween','new-year','mothers-day','valentines-day','april-fools-day']){
+ for(const key of map.get(event).motifs)a(painted.has(key),key);
+}
+for(const item of require('../src/holidays/gallery.cjs').hero)a(item.src.endsWith('.webp'),item.id);
+a(painted.has('fireworks'));
+console.log('PASS',painted.size,'unique painted jackets with matching web thumbnails and animation layers.');
 // A sender and receiver use the same fragment codec without a server or storage.
 const js=read('src/holidays/edition.js');
 const codec=vm.runInNewContext(js.slice(0,js.indexOf('\n(()=>{'))+'\nHolidayLink',{TextEncoder,TextDecoder,atob,btoa});
 const examples=['Hello','写给你的贺卡 ✨', 'שנה טובה','🌷'.repeat(225),'<b>Text</b> & 家人\n💌'];
-for(const e of pages)for(let i=0;i<3;i++)for(const note of examples){
- const original=[1,e.id,i,i%2?'zh':'en','Reese',note,'Casey'];
- const token=codec.encode(original);
- a.match(token,/^[a-zA-Z0-9_-]+$/);
- a.deepEqual(Array.from(codec.decode(token,e.id)),original);
- a.equal(codec.decode(token,'wrong-event'),null);
+for(const e of pages)for(let i=0;i<3;i++){
+ const front=asset(e,i);
+ const v=codec.version(front);
+ a.equal(v,painted.has(e.motifs[i])?2:1);
+ a.equal(codec.artwork(front,1),vectorAsset(e,i));
+ a.equal(codec.artwork(front,v),front);
+ for(const version of new Set([1,v]))for(const note of examples){
+  const original=[version,e.id,i,i%2?'zh':'en','Reese',note,'Casey'];
+  const token=codec.encode(original);
+  a.match(token,/^[a-zA-Z0-9_-]+$/);
+  a.deepEqual(Array.from(codec.decode(token,e.id)),original);
+  a.equal(codec.decode(token,'wrong-event'),null);
+ }
 }
-for(const input of [null,{},[],[2,'easter',0,'en','to','wish','from'],[1,'easter',4,'zh','to','wish','from'],[1,'easter',0,'en','to','  ','from'],[1,'easter',2,'en','to','x'.repeat(451),'']]){
+for(const input of [null,{},[],[3,'easter',0,'en','to','wish','from'],[1,'easter',4,'zh','to','wish','from'],[1,'easter',0,'en','to','  ','from'],[1,'easter',2,'en','to','x'.repeat(451),'']]){
  a.equal(codec.decode(Buffer.from(JSON.stringify(input)).toString('base64url'),'easter'),null);
 }
 for(const input of ['','a','@@@','A'.repeat(4801)])a.equal(codec.decode(input,'easter'),null);
