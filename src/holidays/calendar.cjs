@@ -416,5 +416,8 @@ for(const event of events){
  event.aliases=aliases[event.id]||'';
  event.month=Number(event.date.replace(/^\d{4}-/,'').split('-')[0]);
 }
+// Month-long observances start before dated entries. Show future cycles last.
+const calendarKey=e=>/^\d{4}-/.test(e.date)?e.date:year+'-'+e.date;
+events.sort((a,b)=>calendarKey(a).localeCompare(calendarKey(b)));
 const pages=events.filter(e=>!e.special);
 module.exports={year,groups,events,pages,indexPath,when,months,tentative,sunsets};

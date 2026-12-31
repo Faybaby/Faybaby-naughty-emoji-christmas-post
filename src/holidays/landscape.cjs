@@ -136,8 +136,7 @@ function skyline(lit){
  });
 }
 function twinLights(){
- return both(k=>act('grow',path('M-12 68L-25 -147H24L12 68Z','~silver')
-   .replace('<path','<path transform="translate('+k*24+' 0)" opacity=".81"'),450+k*100,2270,0,'50% 100%'))+
+ return both(k=>act('grow',shift(fade(.81,path('M-12 68L-25 -147H24L12 68Z','~silver')),k*24,0),450+k*100,2270,0,'50% 100%'))+
    skyline('#e6be7e')+quiet(line('M-149 119H146M-109 127H93',brass,2.3),960);
 }
 function quietSky(){

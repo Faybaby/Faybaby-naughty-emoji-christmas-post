@@ -91,13 +91,20 @@ function prayerLight(){
   stripe(-121,51,242,12,'~gold',ink)+stripe(-90,64,180,24,'~silver',ink)+
   both(k=>light(glint(k*88,-97,8),1220));
 }
-function oilLamp(nurse=false){
+function vigilLamp(){
+ return shadow(112,138)+
+  act('quiet',path('M-71 -42Q-107 -8 -74 76Q-71 106 -21 114H18Q74 114 78 77Q104 -19 66 -44Z','~red',patina,2.5),0,1440)+
+  box(-82,-52,164,16,5,'~gold',ink)+box(-67,108,134,18,5,'~gold',ink)+
+  act('quiet',dot(0,26,85,'~shine')+shift(cross('~gold',true),0,35,.46),670,1940)+
+  act('steam',flame(0,-46,1.87),430,1850);
+}
+function oilLamp(){
  return shadow(133,100)+
   line('M53 -10C186 -137 193 88 69 36',brass,16)+
   path('M-154 -32L-58 -11Q6 -71 63 -15Q125 71 12 84Q-65 81 -62 37Z','~gold',patina,3)+
   stripe(-47,78,98,16,'~gold',patina)+stripe(-51,-33,95,12,'~gold',patina)+
-  line('M-155 -32L-161 -45',ink,3)+light(flame(-152,-41,1.07),nurse?130:740,1340)+
-  (nurse?shift(cross('~red'),0,28,.27):tile(0,27,29,'~red'));
+  line('M-155 -32L-161 -45',ink,3)+light(flame(-152,-41,1.07),130,1340)+
+  act('beat',heart(6,23,.46,'~red'),820,1540);
 }
 function seven(){
  return shadow(126,128)+box(-138,57,276,35,6,'~bark',ink)+stripe(-115,91,230,30,'~caramel',ink)+
@@ -154,4 +161,4 @@ function thornRing(){
  return twist+act('quiet',wheel(11,()=>path('M-22 -118L0 -112L-13 -76L17 -100L43 -143L6 -113Z','~bark',ink,1.6)),490,1510)+light(shift(cross('~gold'),0,12,.39),630,1500);
 }
 module.exports={fanous,moonArch,eidMoon,crescentHills:moonHills,ashCross,ashBowl,palmCross,gate:()=>gate(),hillCross,
- thornRing:()=>thornRing(),quietLamp:()=>oilLamp(),vigil,nurseLamp:()=>oilLamp(true),horizonGate:()=>gate(true),prayerLight,hanukkiah,dreidel,kinara:seven,unityCup,shofar,diya,rangoli,toran};
+ thornRing:()=>thornRing(),quietLamp:vigilLamp,vigil,nurseLamp:oilLamp,horizonGate:()=>gate(true),prayerLight,hanukkiah,dreidel,kinara:seven,unityCup,shofar,diya,rangoli,toran};

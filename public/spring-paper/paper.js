@@ -19,6 +19,8 @@ try{
 }catch{}
 if(location.hash.startsWith('#demo-')&&location.hash.endsWith('-zh'))zh=true;
 if(zh&&lang)translate();
+// The holiday calendar uses the same language switch, without a paper studio.
+if(!dialog)return;
 function show(fragment){
  if(!dialog.open)dialog.showModal();
  document.body.classList.add('modal');

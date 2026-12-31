@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {indexPath,pages}=require('./calendar.cjs');
+const {write,asset}=require('./print.cjs');
+const {render}=require('./pages.cjs');
+const drawings=Object.assign({},require('./animals.cjs'),require('./botanicals.cjs'),
+ require('./celebrate.cjs'),require('./lamplight.cjs'),require('./table.cjs'),
+ require('./emblems.cjs'),require('./writing.cjs'),require('./landscape.cjs'));
+
+function build(output,{themedPage,read,writeHash,gameJs,gameCss}){
+ const keys=pages.flatMap(e=>e.motifs);
+ assert.deepEqual(Object.keys(drawings).sort(),keys.sort(),'Each edition needs a unique illustration');
+ write(output,pages,k=>drawings[k]());
+ const script='(()=>{\n'+read('holidays/motion.js')+'\n'+read('holidays/edition.js')+'\n})();';
+ new vm.Script(script);
+ const assets={gameJs,gameCss,css:writeHash('holiday','css',read('holidays/edition.css')),
+  js:writeHash('holiday','js',script),language:writeHash('paper-language','js',fs.readFileSync('public/spring-paper/paper.js'))};
+ return [null,...pages].map(e=>{
+  const path=e?e.path:indexPath,dir=output+path.slice(1);
+  fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(dir+'index.html',themedPage(render(e,assets)));
+  return {path,images:e?e.motifs.map((_,i)=>asset(e,i)):[],lastmod:'2026-12-31',
+   title:e?e.en+' Cards':'U.S. Holiday Cards'};
+ });
+}
+module.exports={build,drawings};

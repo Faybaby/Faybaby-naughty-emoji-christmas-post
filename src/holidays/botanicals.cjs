@@ -49,14 +49,21 @@ function bud(violet=false){
    line('M-38 -66Q-19 -37 -10 8',cream,1.8),0,0,k,0,1),k*18,310+i*130,1290)),i*210,1420),x,y,scale,i===2?0:i===1?16:-14);
  });
 }
+function violets(){
+ const petal=path('M0 0Q-46 -14 -42 -50C-35 -88 35 -80 38 -49Q40 -16 0 0Z','~lilac','#604255',1.75)+
+  line('M1 -5L-16 -38M4 -6L18 -28M0 -9V-46','#67397a',1.5);
+ return shadow()+grow(line('M0 126Q-29 39 0 -52',leaf,6)+branches(124,93,.82),0,1120)+
+  shift(wheel(5,i=>act('petal',petal,480+i*165,1160,41,'50% 100%'),-36)+light(dot(0,0,13,'~gold',ink),1260),0,-47,1.28)+
+  grow(twig(-7,138,.71,62),670);
+}
 function tallTree(family=false){
  const bark=path('M-30 116L-14 -21L-77 -66L-15 -40L-6 -99L9 -45L62 -78L17 -19L33 116Z','~bark','#59351d',2)+
    line('M-15 102Q-8 11 0 -7M20 102L6 -26','#bd7a34',3);
  return shadow(140,132)+grow(oval(0,113,123,19,'~green'),0)+
-  loop(7,i=>grow(shift(oval(0,0,46,53,i%2?'~green':'#648849','#205449',1.8)+
+  loop(7,i=>grow(shift(oval(0,0,46,53,family?'~teal':i%2?'~green':'#648849','#205449',1.8)+
    hatch(-26,-29,9,6,18,20,cream),Math.cos(i*.9)*91,-59+Math.sin(i*.9)*55),260+i*75,1110,'50% 50%'))+
   grow(bark,0,1330)+
-  loop(7,i=>shift(grow(family?heart(0,0,.36):petal(0,18,.96,28,'#aac962')+petal(4,17,.62,-28,'#ccd790'),700+i*93),Math.cos(i*.9)*93,-59+Math.sin(i*.9)*59))+
+  loop(7,i=>shift((family?act('beat',heart(0,0,.43),710+96*i,1530):grow(petal(0,18,.96,28,'#aac962')+petal(4,17,.62,-28,'#ccd790'),700+i*93)),Math.cos(i*.9)*93,-59+Math.sin(i*.9)*59))+
   both(k=>shift(bloom(68,110,.79,milk,brass)+bloom(90,114,.45,'#dc7930'),0,0,k,0,1));
 }
 function globe(){
@@ -112,12 +119,14 @@ function osmanthus(){
     loop(5,j=>grow(bloom(Math.cos(j*1.3)*19,Math.sin(j*1.3)*17,.98-j*.075,'#f4ba39','#ca5b23',4),210+i*94+j*76)),x,y,(i%2?.71:.9),i%2?28:-31);
  });
 }
+const marigold='<defs><g id="marigold">'+blossom('orange',1)+'</g></defs>';
+const printFlower='<use href="#marigold"/>';
 function marigoldRing(){
- return spin(wheel(12,()=>shift(blossom('orange',.62),0,-111)),53,0,2190)+light(sun(0,0,.77),750);
+ return marigold+spin(wheel(12,()=>shift(printFlower,0,-111,.62)),53,0,2190)+light(sun(0,0,.77),750);
 }
 function pathOfFlowers(){
- return light(crescent(-6,-84,1.04,-12),320,1510)+
-  loop(15,i=>rise(shift(blossom('orange',.32+i*.022),Math.cos(i*.52)*(.7*i**1.6+16),5+i*8.6),1240-76*i,21,1090))+
+ return marigold+light(crescent(-6,-84,1.04,-12),320,1510)+
+  loop(15,i=>rise(shift(printFlower,Math.cos(i*.52)*(.7*i**1.6+16),5+i*8.6,.32+i*.022),1240-76*i,21,1090))+
   light(dot(-18,-94,6,cream)+spark(24,-95,15,cream)+spark(43,-47,9,cream),960);
 }
 function cedar(){
@@ -139,4 +148,4 @@ function pomegranate(){
     loop(6,i=>turn(shift(loop(7,j=>oval(Math.sin(j)*19,-4+Math.cos(j)*19,7.5,10.3,'~red',berry,.8))+oval(1,-4,10,11,'~red',berry),12,-29),60*i,12,21))+
   bloom(12,21,1.14,berry),520,1140,'50% 50%');
 }
-module.exports={crocus:()=>bud(),violetBud:()=>bud(true),mimosa,shamrock,palms,marigoldRing,globe,sprout,oak:()=>tallTree(),familyTree:()=>tallTree(true),acorn,treeRings:rings,carnations:()=>spray(),poppies:()=>spray('poppy'),ballotRose:()=>singleFlower(false),whiteRose:()=>singleFlower(true),osmanthus,marigoldPath:pathOfFlowers,cedar,languageSeed:seed,pomegranate};
+module.exports={crocus:()=>bud(),violetBud:violets,mimosa,shamrock,palms,marigoldRing,globe,sprout,oak:()=>tallTree(),familyTree:()=>tallTree(true),acorn,treeRings:rings,carnations:()=>spray(),poppies:()=>spray('poppy'),ballotRose:()=>singleFlower(false),whiteRose:()=>singleFlower(true),osmanthus,marigoldPath:pathOfFlowers,cedar,languageSeed:seed,pomegranate};

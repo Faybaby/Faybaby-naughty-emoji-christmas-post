@@ -140,7 +140,7 @@ function related(page){
   ${page.key==='new-year'?'<p class="classic-ny">Prefer a classic illustrated greeting? <a href="'+draftLink(page)+'">Make a gold-foil New Year card</a>.</p>':''}
   <nav aria-label="Related cards">${pages.filter(other=>other!==page).map(other=>
    `<a href="${other.path}"><img src="/art/${other.art}.webp" loading="lazy" width="54" height="72" alt=""><span>${e(other.crumb)}</span>${icon('next')}</a>`).join('')}</nav>
-  ${page.key==='new-year'?'<p class="legacy-paper">Previously saved paper cards still work. <a href="/animated-new-year-cards/#start=14">Open the paper studio</a>.</p><p>For February 6, 2027, try <a href="/lunar-new-year-cards/">Lunar New Year cards and wishes</a> or <a href="/chinese-new-year-cards/">cut a paper greeting card</a>. For a family activity, try <a href="/chinese-new-year-crafts/">Spring Festival crafts for kids</a>.</p>':''}
+  ${page.key==='new-year'?'<p class="legacy-paper">Previously saved paper cards still work. <a href="/animated-new-year-cards/#start=14">Open the paper studio</a>.</p><p>For February 6, 2027, try <a href="/chinese-new-year-cards/">cut a paper greeting card</a>. For a family activity, try <a href="/chinese-new-year-crafts/">Spring Festival crafts for kids</a>.</p>':''}
   <p>${e(page.related)} <a href="${page.extra[1]}">${e(page.extra[0])}</a></p>
  </section>`;
 }

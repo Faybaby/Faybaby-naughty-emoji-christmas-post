@@ -70,4 +70,3 @@ function performHolidayScene(svg){
  if(end)reduced.addEventListener('change',stop,{once:true});
  return {end,stop,runs};
 }
-

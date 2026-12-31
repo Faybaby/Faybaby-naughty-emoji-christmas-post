@@ -7,7 +7,7 @@ a.match(masthead,/<a href="\/" aria-current="page">[\s\S]*?>Home<\/span><\/a>/);
 a.match(masthead,/<a href="\/chinese-new-year-cards\/"><span>Spring Festival/);
 a(home.includes('data-xmas-theme="day"')&&home.includes('site-theme.')&&home.includes('data-theme-switch'));
 a(home.includes('id="studio"')&&home.includes('/spring-paper/paper.js')&&home.includes('href="/animated-new-year-cards/"'));
-const january=fs.readFileSync('dist/animated-new-year-cards/index.html','utf8');a(january.includes('data-foil-preview')&&january.includes('href="/?collection=new-year#card-maker"'));
+const january=fs.readFileSync('dist/animated-new-year-cards/index.html','utf8');a(january.includes('data-ny-game="create"')&&january.includes('id="write"'));
 a(home.includes('href="/christmas-cards/"')&&home.includes('href="/chinese-new-year-cards/"'));
 a(christmas.includes('id="btn-start"')&&christmas.includes('id="btn-hero-create"'));
 a(christmas.includes('href="https://animatedxmascards.com/christmas-cards/"'));
@@ -63,7 +63,7 @@ a(home.includes('id="celebrations"'));
 const holidays=body.match(/<div class="season-shelf">([\s\S]*?)<\/section>/)[1];
 const entries=[...holidays.matchAll(/<a href="([^"]+)">\s*<img src="([^"]+)" width="168" height="126"/g)];
 a.deepEqual(entries.map(([,path,stamp])=>[path,stamp]),[
- ['/lunar-new-year-cards/','/postage/lunar.svg'],['/easter-cards/','/postage/easter.svg'],
+ ['/chinese-new-year-cards/','/postage/lunar.svg'],['/easter-cards/','/postage/easter.svg'],
  ['/christmas-cards/','/postage/christmas.svg'],['/animated-new-year-cards/','/postage/midnight.svg']
 ]);
 for(const [,path,stamp] of entries){
@@ -74,7 +74,7 @@ const art=[...body.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(m=>m[1]);
 a.equal(new Set(art).size,art.length,'Do not reuse the featured butterfly or a holiday stamp in the workshop');
 // A searchable catalogue contains inventory also available in the Christmas
 // collection. Its featured envelope and the holiday shelf must remain distinct.
-const jacketImages=html=>[...html.matchAll(/<img\b[^>]*src="(\/art\/[^"]+)"/g)].map(m=>m[1]);
+const jacketImages=html=>[...html.matchAll(/<img\b[^>]*src="(\/(?:art|holiday-art)\/[^"]+)"/g)].map(m=>m[1]);
 const christmasHero=christmas.slice(christmas.indexOf('id="screen-hero"'),christmas.indexOf('id="screen-builder"'));
 const shopHero=body.slice(0,body.indexOf('id="gallery"'));
 a.equal(jacketImages(shopHero).length,3);

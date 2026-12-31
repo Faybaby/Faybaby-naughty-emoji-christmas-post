@@ -132,7 +132,12 @@
   if(card){document.documentElement.lang=card.lang==='zh'?'zh-CN':'en';showQuestion(card)}
   else{prompt.hidden=true;result.hidden=true;bad.hidden=false;put('[data-ny-error-text]',labels(lang).bad);stage.dataset.state='invalid'}
  }else{
+  const siteLanguage=()=>document.documentElement.lang.startsWith('zh')?'zh':'en';
+  lang=siteLanguage();draft=makePreset(lang,style);
   updateLanguage();syncForm();showQuestion(draft);
+  document.addEventListener('xmas-language-change',()=>{
+   if(!modified&&lang!==siteLanguage())changePreset(style,siteLanguage());
+  });
   all('[data-ny-style]').forEach((b,i)=>b.addEventListener('click',()=>changePreset(i)));
   all('[data-ny-language]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nyLanguage!==lang)changePreset(style,b.dataset.nyLanguage)}));
   form.addEventListener('submit',e=>{e.preventDefault();share(false)});

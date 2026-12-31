@@ -14,8 +14,8 @@ const printChoices=Object.fromEntries(Object.entries(topicChoices).map(([key,pri
  }))]
 ));
 const occasions={
- all:['All cards','全部'],christmas:['Christmas','圣诞节'],'new-year':['New Year','元旦'],
- lunar:['Lunar New Year','春节'],easter:['Easter','复活节'],thanks:['Thank you','感谢'],
+ all:['All cards','全部'],christmas:['Christmas','圣诞节'],'new-year':['New Year’s Day','元旦'],
+ lunar:['Spring Festival','春节'],easter:['Easter','复活节'],holidays:['Other holidays','其他节日'],thanks:['Thank you','感谢'],
  self:['For myself','写给自己'],santa:['Dear Santa','圣诞老人']
 };
 const recipients={
@@ -48,46 +48,41 @@ function paper(pattern,recipients,keywords=''){
  return {id:'fold-'+pattern,pattern,occasion,roles:recipients.split(' '),keywords,name:[item.en,item.zh],
   src:'/spring-paper/'+source+'/'+item.slug+'.webp',url:'/#start='+pattern};
 }
-const hero=[
+const {hero,album}=require('./holidays/gallery.cjs');
+const winter=[
  print(43,'雪山与鹿','family bestie coworker','winter deer forest tartan 森林 格纹'),
- print(61,'月下心愿','bestie lover family coworker self','fox winter stars moon 冬夜 狐狸 星月','new-year'),
+ print(61,'月下心愿','bestie lover family coworker self','fox winter stars moon 冬夜 狐狸 星月'),
  print(124,'冬夜旋律','lover coworker','christmas tree gold 红色 圣诞树')
 ];
-const selection=[
+const originals=[
  print(47,'惊喜来啦','bestie family coworker','gift box kitten black cat 礼物 猫','thanks'),
  paper(10,'family coworker bestie','2027 chinese zodiac sheep ram lamb 中国生肖 羊年'),
  print(54,'胡桃夹子','family coworker lover bestie','christmas ballet soldier nutcracker 圣诞 士兵 芭蕾'),
  print(139,'小驯鹿','family bestie lover','rudolph reindeer bells 鹿 铃铛'),
- paper(18,'bestie family lover','rabbit purple 兔子'),
  print(56,'金色驯鹿','lover family coworker','deer gold blue winter 雪 鹿'),
  print(155,'寄给圣诞老人','santa','letter mail north pole 信 北极','santa'),
  paper(0,'family bestie lover','red wings butterflies 蝴蝶'),
  print(49,'喵星圣诞','bestie lover','kitten pet cat yellow tree 猫 圣诞树'),
  print(154,'长青','self','quiet ribbon tree 圣诞树','self'),
- paper(15,'bestie family coworker','2027 fireworks 烟花'),
  print(44,'圣诞故事书','family coworker bestie','horse red gold 马 金色'),
- print(55,'一份小小的快乐','coworker family bestie','trumpet music 喇叭 音乐','new-year'),
- paper(19,'family coworker bestie','garden flower bunny 兔子 花'),
+ print(55,'一份小小的快乐','coworker family bestie','trumpet music 喇叭 音乐'),
  print(137,'围巾小狐','lover bestie','fox red scarf winter snow 狐狸 围巾 雪'),
  paper(5,'family coworker bestie','fish prosperity 鱼'),
  print(60,'圣诞乐队','coworker bestie family','trumpet black kitten music cat 猫 喇叭'),
  print(135,'树懒的假期','self','sloth candy cane rest 拐杖糖 树懒 休息','self'),
- paper(17,'family bestie','bunny egg 兔子 彩蛋'),
  print(126,'瞌睡小猫','bestie lover','kitten sleepy cat winter 睡觉 小猫'),
  paper(11,'family coworker','luck fu 福气'),
  print(157,'甜蜜圣诞','santa','gingerbread cookies 姜饼人','santa'),
  print(50,'点亮圣诞','lover bestie family','cat orange black pet kitten ornament 黑猫 宠物'),
- paper(16,'coworker family bestie','2027 countdown 倒计时'),
  print(59,'可可泡澡','bestie family','black cat kitten hot chocolate 猫 可可'),
  paper(3,'family bestie coworker','lantern 灯笼'),
  print(132,'圣诞大鹅','coworker bestie','scarf christmas ornament bird 围巾 鸟'),
  paper(12,'family coworker','peony flower flowers 牡丹花'),
  print(58,'滑冰小猫','bestie lover','skate skating black cat pet 猫 滑冰'),
- paper(14,'family lover self bestie','2027 gold stars 金星'),
  print(52,'开车回家','family bestie coworker','winter snow car 圣诞树 汽车','thanks'),
  print(53,'雪山小屋','bestie family coworker','lodge snow mountains 雪山 小屋','thanks'),
- paper(6,'lover','valentine love heart 心 爱情'),
- print(46,'节日格纹','coworker family bestie lover self','gold red plaid 金色 格纹','new-year'),
+ paper(6,'lover','love heart 心 爱情'),
+ print(46,'节日格纹','coworker family bestie lover self','gold red plaid 金色 格纹'),
  paper(2,'family bestie','rabbit bunny 兔子'),
  print(133,'暖暖相拥','lover family bestie','hamster gift present 仓鼠 礼物'),
  paper(9,'bestie family','butterflies reunion 蝴蝶 团圆'),
@@ -101,4 +96,7 @@ const selection=[
  paper(4,'lover family bestie','love wedding marriage 婚礼 双喜'),
  paper(8,'family bestie coworker','lotus flower 莲花')
 ];
-module.exports={hero,selection,occasions,recipients,printChoices};
+// Previously saved folding designs live in the Saved view only.
+const archived=[14,15,16,17,18,19].map(id=>paper(id,'family bestie lover coworker'));
+const selection=album([...originals,...winter]);
+module.exports={hero,selection,archived,occasions,recipients,printChoices};

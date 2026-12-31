@@ -92,7 +92,17 @@ function groundhog(night=false){
     oval(k*23,-32,33,24,'~cream'))+oval(0,-51,22,14,ink)+oval(-6,-56,7,3,'#946554')+
   line('M0 -45V-29Q-16 -14 -29 -29M0 -29Q19 -10 29 -29',ink,2)+
   bow(0,25,.88,night?'~blue':'~red');
- return (night?act('shadow',oval(40,94,129,36,'#22283c'),180,1420):light(sun(83,-98,.85),280))+
+ if(night){
+  const hill=brush('M-164 88Q17 13 154 92Q134 147 8 135Q-121 144 -164 88Z','~cream');
+  return light(sun(-103,-85,.68),0)+hill+
+   act('shadow',oval(63,108,83,19,'#544353')+oval(121,113,27,19,'#544353'),530,1690)+
+   rock(shift(critter+
+     both(k=>shift(oval(0,0,23,32,'~caramel',ink)+hatch(-11,12,4,6,12,0),k*54,65,1,21*k))+
+     both(k=>shift(oval(0,0,32,19,'~caramel',ink)+hatch(-11,0,4,6,13,0),k*46,130)),
+    -62,-20,.82,7),19,290,1800)+
+   rise(shift(twig(90,90,.96,18),-15,0),330);
+ }
+ return light(sun(83,-98,.85),280)+
   oval(0,100,148,37,'~cream','#875e35')+oval(0,95,134,24,'#472e23')+
   rise(critter,0,107,1260)+brush('M-151 104Q0 124 151 104Q93 158 3 148Q-98 157 -151 104Z','~cream','#a17a50')+
   both(k=>shift(oval(0,0,32,24,'~caramel',ink,2.2)+line('M-9 8v12M4 7v15M17 4v14',ink,2.7),k*68,97));
@@ -129,4 +139,3 @@ function turkey(){
 }
 module.exports={bunny,lily,chick,groundhog:()=>groundhog(),shadow:()=>groundhog(true),nest,lovebirds,blackCat:cat,turkey,
  moonRabbit:()=>light(crescent(-54,-63,1.26,-40),120)+shift(act('hop',rabbit(true),0,1290),11,18,.92)+specks(11,-33,146,96,7)};
-

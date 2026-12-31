@@ -8,11 +8,11 @@ const brand=fs.readFileSync(join(__dirname,'index.html'),'utf8').match(/<header 
 const primary=[
  ['/','Home','首页','ホーム','Inicio'],
  ['/christmas-cards/','Christmas','圣诞','クリスマス','Navidad'],
- ['/animated-new-year-cards/','New Year','元旦','新年','Año Nuevo'],
+ ['/holiday-cards/','All holidays','全部节日','祝日一覧','Festividades'],
  ['/chinese-new-year-cards/','Spring Festival','春节','春節','Año Lunar'],
  ['/easter-cards/','Easter','复活节','イースター','Pascua']
 ];
-const lunar=['/lunar-new-year-cards/','Lunar New Year','农历新年祝福','旧正月','Año Nuevo lunar'];
+const calendarPaths=new Set(require('./holidays/calendar.cjs').pages.map(e=>e.path));
 const emoji=['/emoji-connect/','Emoji Post','全球连线','絵文字ポスト','Correo emoji'];
 const groups=[
  [['Christmas','圣诞','クリスマス','Navidad'],[
@@ -25,7 +25,6 @@ const groups=[
   ['/christmas-snow-forecast/','Snow forecast','圣诞降雪预报','雪予報','Previsión de nieve']
  ]],
  [['Paper Bloom','剪纸工坊','切り紙','Papel recortado'],[
-  lunar,
   ['/chinese-new-year-crafts/','Paper crafts','春节手工','紙工作','Manualidades'],
   ['/chinese-paper-cutting/','Cut online','在线剪纸','切り紙を作る','Recortar'],
   ['/chinese-paper-cutting/templates/','Templates','剪纸模板','型紙','Plantillas']
@@ -49,6 +48,7 @@ for(const [heading,items] of groups)labels.push(heading,...items.map(item=>item.
 const translations=Object.fromEntries(labels.map(([en,zh,ja,es])=>[en,{zh,ja,es}]));
 const text=([en])=>'<span>'+en.replaceAll('&','&amp;')+'</span>';
 function section(path){
+ if(calendarPaths.has(path)&&path!=='/easter-cards/')return '/holiday-cards/';
  if(/^\/(?:chinese-|lunar-new-year-)/.test(path))return '/chinese-new-year-cards/';
  if(/^\/(?:christmas-|animated-christmas-|letter-to-santa|funny-|snowfall-|watch\/christmas-)/.test(path))return '/christmas-cards/';
  return path;
@@ -89,7 +89,7 @@ function paperFooter(){
  const links=items=>items.map(([url,en,zh])=>`<a href="${url}"><span data-cn="${zh}">${en}</span></a>`).join('');
  return `<footer class="shell frame-footer">
   <a class="frame-brand" href="/">${brand}<span>Animated Xmas Cards</span></a>
-  <div>${links([...primary.slice(1),lunar,emoji])}</div>
+  <div>${links([...primary.slice(1),emoji])}</div>
   <div data-site-info>${links([['/about/','About','关于我们'],['/contact/','Contact','联系'],['/privacy/','Privacy','隐私'],['/terms/','Terms','条款']])}</div>
  </footer>`;
 }

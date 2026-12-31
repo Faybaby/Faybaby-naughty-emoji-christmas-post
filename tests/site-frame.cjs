@@ -6,7 +6,8 @@ const theme=require('../src/site-theme.cjs');
 const read=path=>fs.readFileSync('dist'+path,'utf8');
 const routes=[...read('/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>new URL(url).pathname);
 const pages=new Map(routes.map(path=>[path,read(path+'index.html')]));
-const primary=['/','/christmas-cards/','/animated-new-year-cards/','/chinese-new-year-cards/','/easter-cards/'];
+const primary=['/','/christmas-cards/','/holiday-cards/','/chinese-new-year-cards/','/easter-cards/'];
+const collections=new Set(require('../src/holidays/calendar.cjs').pages.map(o=>o.path));
 const assets=new Set();
 for(const [path,page] of pages){
  assert.equal(page.split('id="site-frame"').length,2,path+' has one shared masthead');
@@ -21,8 +22,9 @@ for(const [path,page] of pages){
  assert.deepEqual(all.filter(([link])=>link.includes('aria-current="page"')),current,path+' current page');
  const active=top.filter(([a])=>a.includes('aria-current=')||a.includes('data-section'));
  assert.equal(active.length+Number(nav.includes('<details class="frame-more" data-section')),1,path+' active collection');
- if(path.startsWith('/chinese-')||path==='/lunar-new-year-cards/')assert.equal(active[0]?.[1],primary[3]);
- if(path.startsWith('/christmas-')||path.startsWith('/snowfall-'))assert.equal(active[0]?.[1],primary[1]);
+ if(path.startsWith('/chinese-'))assert.equal(active[0]?.[1],primary[3]);
+ if(collections.has(path))assert.equal(active[0]?.[1],primary[path==='/easter-cards/'?4:2]);
+ else if(path.startsWith('/christmas-')||path.startsWith('/snowfall-'))assert.equal(active[0]?.[1],primary[1]);
  for(const [,url] of all){
   const {pathname,hash}=new URL(url,'https://animatedxmascards.com'+path);
   assert.ok(pages.has(pathname),path+' → '+url);

@@ -115,6 +115,7 @@ body[data-page=home]:before{display:none}
  font:550 15px/1.35 var(--desk-sans);letter-spacing:-.014em;display:block;
  padding:14px 30px 0 0;overflow-wrap:anywhere;min-height:43px;
 }
+.print-occasion{display:block;margin-top:3px;color:var(--desk-copy);font-size:13px;font-weight:450;letter-spacing:0}
 .save-print{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;color:var(--desk-copy);transition:background .18s}
 .stationery .save-print{position:absolute;right:-11px;bottom:0;top:calc((100cqi * 4 / 3) + 2px);height:44px}
 .print-grid .stationery{container-type:inline-size}
@@ -294,3 +295,8 @@ html:has(#quick-print[open]){overflow:hidden}
  .print-grid{column-gap:12px}
  .season-shelf h3{font-size:19px}
 }
+/* One calendar entrance beside the gallery. Reset takes its place when filtering. */
+.gallery-title .all-dates:not([hidden]){display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--desk-accent);font:600 15px var(--desk-sans);min-height:44px;text-decoration:none}
+.gallery-title .all-dates:hover{text-decoration:underline;text-underline-offset:4px}
+.gallery-title :is(.all-dates,#clear-prints)[hidden]{display:none}
+@media(max-width:380px){.gallery-title .all-dates:not([hidden]){font-size:13px}.gallery-title #gallery-name{font-size:31px}}

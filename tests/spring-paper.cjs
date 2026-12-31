@@ -152,10 +152,10 @@ assert(easter.includes('Easter Cards')&&easter.includes('id="studio"'));
 assert.equal(map.split('<loc>https://animatedxmascards.com/easter-cards/</loc>').length,2);
 for(const m of seasonalPatterns) {
  const html=read(m.theme==='easter'?'easter-cards/index.html':'animated-new-year-cards/index.html');
- if(m.theme==='easter')assert(html.includes('/spring-paper/seasonal/'+m.slug+'.webp'));else assert(html.includes('id="studio"'));
+ assert(html.includes('id="studio"')&&!html.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'Only old links use the archived pattern');
  assert(fs.existsSync('dist/spring-paper/seasonal/'+m.slug+'.webp'));
  const gallery=read('index.html').match(/<section id="gallery"([\s\S]*?)<\/section>/)[1];
- assert(gallery.includes('data-fold="'+m.id+'"')&&gallery.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'A seasonal print must open the matching existing pattern');
+ assert(gallery.includes('<template id="saved-paper">')&&gallery.includes('data-fold="'+m.id+'"')&&gallery.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'A seasonal print must open the matching existing pattern');
 }
 for(const route of ['index.html','animated-new-year-cards/index.html','christmas-cards/index.html'])assert(read(route).includes('href="/easter-cards/"'));
 assert.equal((read('index.html').match(/<link rel="icon"[^>]*>/g)||[]).length,1);

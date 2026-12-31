@@ -37,7 +37,7 @@ function script(title,y,width,height,tint,back){
  return fade(.32,shift(group(path(d,back),attrs),0,2))+group(letters,attrs);
 }
 function lead(word,y,fill,rule){
- const text=word.toUpperCase(),size=Math.min(21,300/(.7*text.length)),tracking=Math.min(6,size*.22);
+ const text=word.toUpperCase(),size=Math.min(21,(y===79?268:343)/(.98*text.length)),tracking=Math.min(6,size*.22);
  const w=text.length*(.75*size+tracking);
  const textArt='<text x="'+(240+tracking/2)+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-weight="bold" font-family="'+sans+'" font-size="'+size+'" letter-spacing="'+tracking+'">'+esc(text)+'</text>';
  return textArt+both(k=>spark(240+k*Math.min(185,w/2+19),y-size*.35,6,rule));
@@ -46,7 +46,7 @@ function heading(festival,colors,v){
  const [,tint,foil]=colors;
  const [small,hand]=festival.lettering.split('/');
  const y=v===1?462:v===0?55:79;
- return lead(small,y,tint,foil)+script(hand,y+(v===2?57:66),v===2?349:388,v===1?92:v===2?86:104,tint,foil);
+ return lead(small,y,tint,foil)+script(hand,y+(v===2?57:66),v===2?323:388,v===1?92:v===2?86:104,tint,foil);
 }
 // A single tile keeps the moving artwork independent of paper texture.
 const grain=fs.readFileSync(__dirname+'/grain.png').toString('base64');

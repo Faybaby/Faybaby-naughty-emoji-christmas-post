@@ -151,4 +151,3 @@ module.exports={clock,calendar,cork,fireworks,sparkler,timeBall,toast,countdown,
  mask,beads,jackBox,fish,moustache,rainbow:()=>rainbow(),prideRainbow:()=>rainbow(true),prideKite,prideHearts,pinwheel,
  cup:()=>shadow(78,143)+rise(shift(stemware('~red'),0,-8,1.26),35)+specks(0,-2,95,112,8),
  watch:()=>shadow(108,143)+line('M0 -128Q-21 -180 91 -156Q195 -127 113 11','#90633a',7)+dot(0,-120,24,'none',brass,8)+rock(shift(dial(true),0,14,.98,12),10,0,1600,'50% 0%')};
-

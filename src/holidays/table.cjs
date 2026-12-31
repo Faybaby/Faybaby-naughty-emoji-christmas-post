@@ -37,7 +37,8 @@ function sweetTin(){
  const row=loop(3,i=>loop(3,j=>shift(sweet(),i*64-64,j*64-64,.84,22)));
  return shadow(151,133)+turn(box(-112,-110,224,224,17,'~teal',ink)+box(-100,-100,200,202,10,'~bark',brass)+row,11)+
   act('sweep',shift(box(-104,-105,208,210,14,'~green',ink)+box(-97,-97,194,194,10,'none',brass,3)+
-   wheel(8,()=>shift(sweet(),0,-63,.58))+dot(0,0,33,'~navy',brass)+crescent(2,0,.38),66,-60,.74,-10),67,0,1730);
+   wheel(8,()=>shift(sweet(),0,-63,.58))+dot(0,0,33,'~navy',brass)+crescent(2,0,.38),66,-60,.74,-10),220,1730,67)+
+  light(glint(68,-51,13),1540);
 }
 function cake(type){
  const king=type==='king',dead=type==='dead';
@@ -95,11 +96,11 @@ function cocoa(){
  return shadow(139,121)+both(k=>act('toast',shift(cup(k>0?'~teal':'~red')+heart(0,16,.29,'~cream')+steam(0,-85),k*69,15,k*.74,0,.74),k>0?20:120,1630,k,'50% 91%'));
 }
 function kettle(){
- return shadow(119,140)+turn(line('M-64 0C-95 -179 110 -180 84 15',ink,17)+
+ return shadow(119,140)+rock(turn(line('M-64 0C-95 -179 110 -180 84 15',ink,17)+
   brush('M-72 40L-160 -65L-109 -55L-47 -12Z','~teal',ink)+
   brush('M-106 98Q-110 -21 -53 -55H57Q118 -12 102 98Q4 145 -106 98Z','~teal',ink)+
   stripe(-71,-69,139,18,'~silver',ink)+box(-20,-85,40,18,6,'~bark',ink)+
-  line('M-98 73Q-31 99 95 75M-82 36Q-80 -10 -53 -27','#85d3bb',5),7)+
+  line('M-98 73Q-31 99 95 75M-82 36Q-80 -10 -53 -27','#85d3bb',5),7),-14,290,1550)+
   shift(steam(0,-42),-121,-55,.78,12);
 }
 function soda(){
@@ -138,10 +139,10 @@ function wicker(){
 }
 function basket(mode){
  const food=mode===1?oval(-16,-38,127,49,'~green',ink)+oval(-16,-42,121,43,'~red',cream,6)+shift(crumbs(21,86,25,ink),0,-40):
-  mode===2?loop(4,i=>shift(oval(0,0,27,64,'~gold',ink)+loop(6,j=>line('M-20 '+(-38+15*j)+'q22 7 40 0','#ae6e27',2))+petal(0,61,1.9,31),i*49-73,-55,1,i*21-31)):
-  fruit('~green',-78,-46,.72)+fruit('~red',65,-46,.81)+pumpkin(0,-59,.85);
+  mode===2?loop(4,i=>grow(shift(oval(0,0,27,64,'~gold',ink)+loop(6,j=>line('M-20 '+(-38+15*j)+'q22 7 40 0','#ae6e27',2))+petal(0,61,1.9,31),i*49-73,-55,1,i*21-31),120+i*193,1280)):
+  act('drop',fruit('~green',-78,-46,.72),0,890,74)+act('drop',fruit('~red',65,-46,.81),280,870,74)+act('drop',pumpkin(0,-59,.85),520,1150,88);
  return shadow(148,142)+line('M-126 39C-171 -194 164 -189 123 40','#8b4e29',14)+
-  act('drop',food,110,1320,48)+wicker()+(mode===1?bow(0,20,.82):mode===2?stripe(-111,37,222,11,berry,ink)+stripe(-111,48,222,10,ink)+stripe(-111,58,222,12,leaf):branches(112,140,.88));
+  (mode===1?rise(food,110,48,1320):food)+wicker()+(mode===1?rock(bow(0,20,.82),22,810):mode===2?stripe(-111,37,222,11,berry,ink)+stripe(-111,48,222,10,ink)+stripe(-111,58,222,12,leaf):branches(112,140,.88));
 }
 function potluck(){
  const lid=path('M-140 -15Q-90 -132 117 -47L139 -15Z','~teal',ink)+box(-34,-102,72,33,15,'~bark',ink)+stripe(-140,-29,279,15,'~silver',ink);

@@ -31,4 +31,3 @@ def outline(title):
 
 art = {key: outline(key) for key in sorted(set(titles))}
 (root / "src/holidays/titles.json").write_text(json.dumps(art, ensure_ascii=False, indent=1) + "\n")
-
