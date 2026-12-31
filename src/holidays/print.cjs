@@ -2,6 +2,7 @@
 const fs=require('node:fs');
 const {path,line,oval,dot,box,group,shift,turn,fade,loop,both,wheel,spark,cream,milk,ink,berry,leaf,brass,glint,bloom,petal,twig,cloud,gradients,n}=require('./ink.cjs');
 const titles=require('./titles.json');
+const names=require('./names.cjs');
 const palettes={
  // paper, ink, foil, horizon, neighboring ink
  meadow:['#bde1d0','#1c5545','#b36937','#fff1c6','#205349'],
@@ -108,7 +109,7 @@ function render(event,number,drawing){
  const colors=number===2?[p[0],p[4],dark(scheme)?'#ad7341':p[2],p[3]]:p;
  const backdrop=number===0?scenic(colors,dark(pigment),garden.has(key)):number===1?cameo(colors,dark(pigment)):keepsake(colors);
  const illustration=shift(art,240,[372,236,365][number],[1.14,.94,1.06][number]);
- const label=event.en+' — '+key.replace(/([A-Z])/g,' $1').toLowerCase();
+ const label=event.en+' — '+names[key][0];
  return {card:svg(backdrop+illustration+heading(event,colors,number),label,colors),cut:svg(art,label,colors,true)};
 }
 const asset=(e,i,cut=false)=>'/holiday-art/'+e.id+'-'+(i+1)+(cut?'-cut':'')+'.svg';

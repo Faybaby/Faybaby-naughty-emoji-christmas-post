@@ -410,7 +410,7 @@ function when(item,short=false){
  const suffix=sunsets.has(item.id)?[' at sundown','日落起']:tentative.has(item.id)?[' (est.)','前后']:['',''];
  const m=months[month-1],en=(short?m.slice(0,3):m)+(day?' '+day:'')+(item.id==='day-of-the-dead'?'–2':'');
  const cn=month+'月'+(day?day+(item.id==='day-of-the-dead'?'–2':'')+'日':'');
- return short?[en+(y===year?'':' · '+y),(y===year?'':y+'年')+cn]:[en+', '+y+suffix[0],y+'年'+cn+suffix[1]];
+ return short?[en+(y===year?'':' · '+y),(y===year?'':y+'年')+cn]:[en+(day?', ':' ')+y+suffix[0],y+'年'+cn+suffix[1]];
 }
 for(const event of events){
  event.aliases=aliases[event.id]||'';
