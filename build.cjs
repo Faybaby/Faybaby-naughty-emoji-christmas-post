@@ -580,14 +580,13 @@ const occasionAssets={
   .replace('DISPLAY_FONT',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))),
  js:writeHash('occasion','js',occasionJs)
 };
-const newYearJs=read('new-year-occasion.js');
-new vm.Script(newYearJs);
 const newYearGame=require('./src/new-year-choice.cjs');
 const newYearGameJs=read('new-year-choice.js');new vm.Script(newYearGameJs);
-const newYearAssets={...occasionAssets,gameJs:writeHash('new-year-choice','js',newYearGameJs),gameCss:writeHash('new-year-choice','css',read('new-year-choice.css')),extraCss:writeHash('new-year-occasion','css',read('new-year-occasion.css')),extraJs:writeHash('new-year-occasion','js',newYearJs)};
-for(const page of occasionPages.pages){
+const newYearAssets={...occasionAssets,gameJs:writeHash('new-year-choice','js',newYearGameJs),gameCss:writeHash('new-year-choice','css',read('new-year-choice.css'))};
+const otherOccasions=occasionPages.pages.filter(p=>p.key!=='new-year');
+for(const page of otherOccasions){
  const dir=output+page.path.slice(1);fs.mkdirSync(dir,{recursive:true});
- fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss,page.key==='new-year'?newYearAssets:occasionAssets)));
+ fs.writeFileSync(dir+'index.html',themedPage(occasionPages.render(page,contentCss,occasionAssets)));
 }
 const quizReceive=output+'new-year-card/';fs.mkdirSync(quizReceive,{recursive:true});fs.writeFileSync(quizReceive+'index.html',newYearGame.receivePage(newYearAssets));
 const lunar=require('./src/lunar-post.cjs');
@@ -596,7 +595,7 @@ new vm.Script(lunarJS);
 const lunarAssets={...occasionAssets,paper:writeHash('lunar-post','css',read('lunar-post.css')),ink:writeHash('lunar-post','js',lunarJS)};
 const lunarDir=output+lunar.path.slice(1);
 fs.mkdirSync(lunarDir,{recursive:true});
-fs.writeFileSync(lunarDir+'index.html',themedPage(lunar.render(contentCss,lunarAssets)));
+fs.writeFileSync(lunarDir+'index.html',lunar.redirect());
 const watchPilot=require('./src/watch-pilot.cjs');
 for(const page of watchPilot.videos){
  const watchOutput=output+page.path.slice(1);
@@ -645,24 +644,24 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
 const snowfall=require('./src/snowfall.cjs');
 const spring=require('./src/spring.cjs');
 const paperPages=spring.build(output,themedPage);
-const easter=require('./src/easter.cjs');
-const easterPage=easter.build(output,themedPage);
+const chinesePage=output+lunar.destination.slice(1)+'index.html';
+fs.writeFileSync(chinesePage,lunar.withReceiver(fs.readFileSync(chinesePage,'utf8'),lunarAssets));
+const holidayPages=require('./src/holidays/index.cjs').build(output,{themedPage,read,writeHash,...newYearAssets});
 const indexed=[
  {path:'/',lastmod:'2026-12-30',images:[...heroCoverGroups[0].map(i=>pairs[i].image),62,53]},
  {path:'/emoji-connect/',images:[131,127]},
  {path:snowfall.path,images:snowfall.images},
  {path:snowfall.weatherPath},
  {path:whatsApp.path,images:[whatsApp.art],lastmod:whatsApp.updated},
- {path:lunar.path,images:['/lunar-post.jpg'],lastmod:'2026-12-28'},
  ...paperPages,
- easterPage,
- ...occasionPages.pages.map(p=>({path:p.path,images:p.key==='new-year'?['/new-year-game-share.jpg',...p.prints.map(print=>print.art)]:p.prints.map(print=>print.art),lastmod:p.key==='new-year'?'2026-12-28':occasionPages.lastmod})),
+ ...holidayPages,
+ ...otherOccasions.map(p=>({path:p.path,images:p.prints.map(print=>print.art),lastmod:occasionPages.lastmod})),
  ...watchPilot.videos.map(watch=>({path:watch.path,watch})),
  ...[...seo.pages,...playGuides.pages].map(p=>({path:p.path,images:[shotPath(p.key)||p.art]})),
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
 ];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'+indexed.map(({path,images,watch,lastmod})=>'<url><loc>'+seo.origin+path+'</loc>'+(lastmod?'<lastmod>'+lastmod+'</lastmod>':'')+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+(watch?watchPilot.sitemapXml(watch):'')+'</url>').join('\n')+'\n</urlset>');
-fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards\n\n> Free animated greeting cards for Chinese New Year, Easter, Christmas and New Year. Choose a design, add your own wish and send a link. Christmas card links do not include local photos. Use PNG for photos.\n\n## Pages\n- [Free animated greeting cards for every celebration]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,lunar,...occasionPages.pages,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
+fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards\n\n> Free animated greeting cards for U.S. holidays, cultural celebrations and family occasions. Choose a design, add your own wish and send a link. Christmas card links do not include local photos. Use PNG for photos.\n\n## Pages\n- [Free animated greeting cards for every celebration]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,...holidayPages,...otherOccasions,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 fs.appendFileSync(output+'llms.txt','\n## Paper Bloom\n'+spring.routes.map((route,i)=>'- ['+spring.heads[i]+']('+seo.origin+route+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<style>.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
@@ -712,19 +711,14 @@ for(const file of [...indexed.map(({path:route})=>output+route.slice(1)+'index.h
 }
 
 const analyticsSrc=writeHash('site-analytics','js',read('site-analytics.js'));
-// Limit extra, consent-gated events to the lunar collection.
-const lunarTracker=read('site-analytics.js').replace("const allowed=new Set([","const allowed=new Set(['card_create','copy_link','recipient_open',");
-assert.notEqual(lunarTracker,read('site-analytics.js'));
-new vm.Script(lunarTracker);
-const lunarMeasure=writeHash('site-analytics','js',lunarTracker);
 const analyticsCss=writeHash('site-analytics','css',read('site-analytics.css'));
 new vm.Script(read('site-analytics.js'));
 for(const item of fs.readdirSync(output,{withFileTypes:true})){
  const file=item.isDirectory()?output+item.name+'/index.html':item.name==='index.html'?output+item.name:null;
- if(!file||!fs.existsSync(file)||item.name==='emoji-connect'||item.name==='new-year-card'||paperPages.some(p=>p.path==='/'+item.name+'/'))continue;
+ if(!file||file===lunarDir+'index.html'||!fs.existsSync(file)||item.name==='emoji-connect'||item.name==='new-year-card'||paperPages.some(p=>p.path==='/'+item.name+'/'))continue;
  const html=fs.readFileSync(file,'utf8');
  if(!html.includes('</head>'))continue;
- const tags='<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+analyticsCss+'"><script defer src="'+(file===lunarDir+'index.html'?lunarMeasure:analyticsSrc)+'"></script>';
+ const tags='<meta name="referrer" content="no-referrer"><link rel="stylesheet" href="'+analyticsCss+'"><script defer src="'+analyticsSrc+'"></script>';
  fs.writeFileSync(file,html.replace('</head>',tags+'</head>'));
 }
 
@@ -751,6 +745,7 @@ const forestTags='<link rel="stylesheet" href="'+writeHash('winter-forest','css'
 function addForest(dir){
  for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
   const file=path.join(dir,entry.name);
+  if(entry.isDirectory()&&holidayPages.some(p=>p.path==='/'+entry.name+'/'))continue;
   if(entry.isDirectory()&&['animated-new-year-cards','new-year-card','lunar-new-year-cards','spring-paper','chinese-new-year-cards','chinese-new-year-crafts','chinese-paper-cutting','easter-cards'].includes(entry.name))continue;
   if(entry.isDirectory())addForest(file);
   else if(entry.name.endsWith('.html')){
@@ -808,7 +803,6 @@ assert(rootEntry);
 const christmasEntry=rootEntry.replace('<loc>'+homepage+'</loc>','<loc>'+christmasUrl+'</loc>');
 const seasonEntry='<url><loc>'+homepage+'</loc><lastmod>'+homePage.modified+'</lastmod>'+homePage.images.map(image=>'<image:image><image:loc>'+seo.origin+image+'</image:loc></image:image>').join('')+'</url>';
 fs.writeFileSync(output+'sitemap.xml',seasonalMap.replace(rootEntry,seasonEntry+'\n'+christmasEntry));
-fs.appendFileSync(output+'llms.txt','\n- [Free Easter cards]('+homepage+'easter-cards/)\n');
 fs.appendFileSync(output+'llms.txt','\n## Christmas collection\n- [Free animated Christmas card maker]('+christmasUrl+')\n');
 
 

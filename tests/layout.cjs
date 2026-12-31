@@ -140,11 +140,11 @@ for(const page of [html,offline]){
   a(navigation);
   const [tabs,directory]=navigation[1].split('<details');
   a.deepEqual([...tabs.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
-   '/','/christmas-cards/','/animated-new-year-cards/','/chinese-new-year-cards/','/easter-cards/'
+   '/','/christmas-cards/','/holiday-cards/','/chinese-new-year-cards/','/easter-cards/'
   ]);
   for(const link of ['/christmas-thank-you-cards/','/animated-christmas-cards-for-whatsapp/','#card-ideas'])a(directory.includes('href="'+link+'"'));
   a(tabs.includes('href="/christmas-cards/" aria-current="page"'));
-  a(navigation[1].includes('New Year')&&navigation[1].includes('Thank You'));
+  a(navigation[1].includes('All holidays')&&navigation[1].includes('Thank You'));
  }else a(!header.includes('site-nav'));
  if(page===html){
   for(const id of ['how-it-works','card-ideas','faq'])a(page.includes('id="'+id+'"'));

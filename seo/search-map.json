@@ -144,17 +144,17 @@
     },
     {
       "path": "/animated-new-year-cards/",
-      "topic": "make an interactive New Year greeting",
+      "topic": "New Year’s Day animated greeting cards",
       "mappings": [
         {
           "query": "free animated new year cards",
-          "intent": "make an interactive New Year greeting",
+          "intent": "Personalize a New Year’s Day card",
           "source": "prior_research",
-          "component": "occasion intro",
+          "component": "Holiday context",
           "within": {
-            "start": "id=\"occasion-intro\"",
-            "end": "id=\"occasion-wishes\"",
-            "answer": "One question, three answers, three surprise endings."
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "A clean page on January 1. Send a wish for the year ahead, or invite a friend to choose a surprise ending."
           }
         }
       ]
@@ -679,45 +679,6 @@
       ]
     },
     {
-      "path": "/lunar-new-year-cards/",
-      "topic": "Chinese New Year card maker and wishes for 2027",
-      "mappings": [
-        {
-          "query": "free animated lunar new year cards",
-          "intent": "make a card",
-          "source": "proposed",
-          "component": "Lunar New Year make a card",
-          "within": {
-            "start": "<article class=\"season-page lunar\"",
-            "end": "</article>",
-            "answer": "Copy card link"
-          }
-        },
-        {
-          "query": "chinese new year wishes",
-          "intent": "choose a greeting",
-          "source": "proposed",
-          "component": "Lunar New Year choose a greeting",
-          "within": {
-            "start": "<article class=\"season-page lunar\"",
-            "end": "</article>",
-            "answer": "Nine wishes for the new year"
-          }
-        },
-        {
-          "query": "chinese new year 2027",
-          "intent": "find the date",
-          "source": "proposed",
-          "component": "Lunar New Year find the date",
-          "within": {
-            "start": "<article class=\"season-page lunar\"",
-            "end": "</article>",
-            "answer": "Saturday, February 6, 2027"
-          }
-        }
-      ]
-    },
-    {
       "path": "/chinese-new-year-cards/",
       "topic": "Free Chinese New Year Cards",
       "mappings": [
@@ -763,6 +724,39 @@
             "start": "<main>",
             "end": "</main>",
             "answer": "Start Cutting"
+          }
+        },
+        {
+          "query": "free animated lunar new year cards",
+          "intent": "make a card",
+          "source": "proposed",
+          "component": "Spring Festival maker",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "Start Cutting"
+          }
+        },
+        {
+          "query": "chinese new year wishes",
+          "intent": "choose a greeting",
+          "source": "proposed",
+          "component": "Bilingual greetings",
+          "within": {
+            "start": "<section id=\"wishes\">",
+            "end": "</section>",
+            "answer": "Lunar New Year wishes"
+          }
+        },
+        {
+          "query": "chinese new year 2027",
+          "intent": "find the date",
+          "source": "proposed",
+          "component": "Date and zodiac",
+          "within": {
+            "start": "<main>",
+            "end": "</main>",
+            "answer": "February 6, 2027"
           }
         }
       ]
@@ -952,17 +946,986 @@
     },
     {
       "path": "/easter-cards/",
-      "topic": "Interactive Easter greeting cards",
+      "topic": "Easter animated greeting cards",
       "mappings": [
         {
           "query": "free animated easter cards",
-          "intent": "Make and send an Easter card that unfolds",
+          "intent": "Personalize a Easter card",
           "source": "proposed",
-          "component": "Easter card maker",
+          "component": "Holiday context",
           "within": {
-            "start": "<section class=\"easter-hero shell\">",
-            "end": "</section>",
-            "answer": "Make an Easter card"
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Celebrate the Resurrection with lilies at sunrise, or send a little spring joy to someone on an egg hunt."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/epiphany-cards/",
+      "topic": "Epiphany animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated epiphany cards",
+          "intent": "Personalize a Epiphany card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Follow the star to Bethlehem. In many Christian homes, Three Kings Day is a time for small gifts and a shared sweet bread."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/mlk-day-cards/",
+      "topic": "Martin Luther King Jr. Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated martin luther king jr. day cards",
+          "intent": "Personalize a Martin Luther King Jr. Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Honor Dr. King’s work for racial justice with a note to someone taking action in your community."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/inauguration-day-cards/",
+      "topic": "Inauguration Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated inauguration day cards",
+          "intent": "Personalize a Inauguration Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "A presidential oath marks a new term every four years. The federal holiday applies to eligible workers in the Washington, D.C. area."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/black-history-month-cards/",
+      "topic": "Black History Month animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated black history month cards",
+          "intent": "Personalize a Black History Month card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "February is a time to study Black history and celebrate living voices. Name the author, neighbor or teacher who shaped your thinking."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/groundhog-day-cards/",
+      "topic": "Groundhog Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated groundhog day cards",
+          "intent": "Personalize a Groundhog Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "A burrow, a shadow and a very unofficial weather forecast. Offer a friend a little hope for an early spring."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/ramadan-cards/",
+      "topic": "Ramadan animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated ramadan cards",
+          "intent": "Personalize a Ramadan card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Send a quiet greeting at the start of the month of fasting, prayer and generosity, or invite someone to iftar."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/mardi-gras-cards/",
+      "topic": "Mardi Gras animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated mardi gras cards",
+          "intent": "Personalize a Mardi Gras card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "On Fat Tuesday, the last day of Carnival, send a little of the color and music of a New Orleans parade."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/ash-wednesday-cards/",
+      "topic": "Ash Wednesday animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated ash wednesday cards",
+          "intent": "Personalize a Ash Wednesday card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "At the beginning of Lent, offer a few gentle words about reflection, forgiveness or starting again."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/valentines-day-cards/",
+      "topic": "Valentine’s Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated valentine’s day cards",
+          "intent": "Personalize a Valentine’s Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Send a love letter, a first little hint or a thank-you to the friend who knows you best."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/presidents-day-cards/",
+      "topic": "Presidents’ Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated presidents’ day cards",
+          "intent": "Personalize a Presidents’ Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Washington’s Birthday is the federal name for the third Monday of February. Share a favorite history lesson or a plan for the long weekend."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/international-womens-day-cards/",
+      "topic": "International Women’s Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated international women’s day cards",
+          "intent": "Personalize a International Women’s Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Recognize a woman’s work by naming something she changed, built or taught you."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/eid-al-fitr-cards/",
+      "topic": "Eid al-Fitr animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated eid al-fitr cards",
+          "intent": "Personalize a Eid al-Fitr card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Mark the end of Ramadan with a morning greeting, a sweet treat or a wish for loved ones celebrating far away."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/st-patricks-day-cards/",
+      "topic": "St. Patrick’s Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated st. patrick’s day cards",
+          "intent": "Personalize a St. Patrick’s Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "A sprig of shamrock for Irish heritage, a little music and a message of good fortune for a friend."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/palm-sunday-cards/",
+      "topic": "Palm Sunday animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated palm sunday cards",
+          "intent": "Personalize a Palm Sunday card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Palm branches recall Jesus entering Jerusalem at the beginning of Holy Week. Send a wish for peace."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/holi-cards/",
+      "topic": "Holi animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated holi cards",
+          "intent": "Personalize a Holi card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Welcome spring with the colors of Holi. Write a joyful note about friendship, renewal or making up after a long silence."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/good-friday-cards/",
+      "topic": "Good Friday animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated good friday cards",
+          "intent": "Personalize a Good Friday card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "A day of remembrance for the crucifixion of Jesus. A simple note of prayer or companionship is enough."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/april-fools-day-cards/",
+      "topic": "April Fools’ Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated april fools’ day cards",
+          "intent": "Personalize a April Fools’ Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Keep the joke light. Hide an affectionate punchline under a spring-loaded surprise."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/administrative-professionals-day-cards/",
+      "topic": "Administrative Professionals Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated administrative professionals day cards",
+          "intent": "Personalize a Administrative Professionals Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Thank someone for the scheduling, problem solving and quiet details behind a well-run day."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/passover-cards/",
+      "topic": "Passover animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated passover cards",
+          "intent": "Personalize a Passover card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "As Passover begins at sundown, send a Seder invitation or a wish for freedom and the telling of family stories."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/earth-day-cards/",
+      "topic": "Earth Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated earth day cards",
+          "intent": "Personalize a Earth Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Thank a local steward or make a small plan together for the patch of Earth you share."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/arbor-day-cards/",
+      "topic": "Arbor Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated arbor day cards",
+          "intent": "Personalize a Arbor Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "National Arbor Day falls on the last Friday in April. Local planting days vary with the growing season."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/orthodox-easter-cards/",
+      "topic": "Orthodox Easter animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated orthodox easter cards",
+          "intent": "Personalize a Orthodox Easter card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "For Orthodox Christians celebrating Pascha, a red egg, a candle and a loaf of Easter bread recall the joy of the Resurrection."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/teacher-appreciation-day-cards/",
+      "topic": "Teacher Appreciation Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated teacher appreciation day cards",
+          "intent": "Personalize a Teacher Appreciation Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Tell a teacher about a lesson that followed you out of the classroom."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/cinco-de-mayo-cards/",
+      "topic": "Cinco de Mayo animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated cinco de mayo cards",
+          "intent": "Personalize a Cinco de Mayo card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Remember the Mexican victory at the Battle of Puebla in 1862. In the U.S., many communities also celebrate Mexican heritage with music and food."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/nurses-day-cards/",
+      "topic": "Nurses Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated nurses day cards",
+          "intent": "Personalize a Nurses Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "National Nurses Day opens Nurses Week in the U.S. Mention one moment of care that mattered to you."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/mothers-day-cards/",
+      "topic": "Mother’s Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated mother’s day cards",
+          "intent": "Personalize a Mother’s Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Write to Mom, a grandmother or someone who raised you. A small memory can say more than a whole bouquet."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/armed-forces-day-cards/",
+      "topic": "Armed Forces Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated armed forces day cards",
+          "intent": "Personalize a Armed Forces Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Write to someone currently serving in the U.S. armed forces. A familiar bit of news from home can mean a great deal."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/eid-al-adha-cards/",
+      "topic": "Eid al-Adha animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated eid al-adha cards",
+          "intent": "Personalize a Eid al-Adha card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Eid al-Adha is a time of devotion, sacrifice and sharing. Send blessings to family or an invitation to eat together."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/memorial-day-cards/",
+      "topic": "Memorial Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated memorial day cards",
+          "intent": "Personalize a Memorial Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Memorial Day honors those who died in U.S. military service. A name, a memory or an offer of company can help a family feel less alone."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/pride-cards/",
+      "topic": "Pride Month animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated pride month cards",
+          "intent": "Personalize a Pride Month card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Celebrate LGBTQ+ people and chosen family in June. A private note of support can matter as much as joining the parade."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/flag-day-cards/",
+      "topic": "Flag Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated flag day cards",
+          "intent": "Personalize a Flag Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "On June 14, remember the adoption of the U.S. flag in 1777. Share a memory of a school ceremony or a neighborhood tradition."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/juneteenth-cards/",
+      "topic": "Juneteenth animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated juneteenth cards",
+          "intent": "Personalize a Juneteenth card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "On June 19, 1865, enslaved people in Galveston, Texas, received news of freedom. Honor Black freedom, community and the work still ahead."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/fathers-day-cards/",
+      "topic": "Father’s Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated father’s day cards",
+          "intent": "Personalize a Father’s Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Send a memory to Dad or a father figure. Think of a first lesson, a favorite outing or a joke you’ve started telling yourself."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/fourth-of-july-cards/",
+      "topic": "Fourth of July animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated fourth of july cards",
+          "intent": "Personalize a Fourth of July card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Independence Day marks the adoption of the Declaration of Independence in 1776. Send a picnic invitation or share the first fireworks of the night."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/parents-day-cards/",
+      "topic": "Parents’ Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated parents’ day cards",
+          "intent": "Personalize a Parents’ Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "On the fourth Sunday in July, thank the people who raised you for one ordinary ritual that made you feel safe."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/womens-equality-day-cards/",
+      "topic": "Women’s Equality Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated women’s equality day cards",
+          "intent": "Personalize a Women’s Equality Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "August 26 marks the certification of the 19th Amendment in 1920. Remember the women who fought for the vote and those who still faced barriers."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/labor-day-cards/",
+      "topic": "Labor Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated labor day cards",
+          "intent": "Personalize a Labor Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "The first Monday in September honors American workers and the labor movement. Thank a teammate or wish someone a well-earned break."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/patriot-day-cards/",
+      "topic": "Patriot Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated patriot day cards",
+          "intent": "Personalize a Patriot Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Remember the people who died on September 11, 2001. A gentle check-in can mean a great deal to someone for whom this date is difficult."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/grandparents-day-cards/",
+      "topic": "Grandparents Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated grandparents day cards",
+          "intent": "Personalize a Grandparents Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "The Sunday after Labor Day belongs to grandparents and the generations who learned from them. Ask for one more story."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/mid-autumn-festival-cards/",
+      "topic": "Mid-Autumn Festival animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated mid-autumn festival cards",
+          "intent": "Personalize a Mid-Autumn Festival card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Under a full moon, send a wish for reunion to family nearby or far away. Share a mooncake, even if only in a drawing."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/rosh-hashanah-cards/",
+      "topic": "Rosh Hashanah animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated rosh hashanah cards",
+          "intent": "Personalize a Rosh Hashanah card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Greet the Jewish New Year at sundown with apples dipped in honey and wishes for a good, sweet year."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/yom-kippur-cards/",
+      "topic": "Yom Kippur animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated yom kippur cards",
+          "intent": "Personalize a Yom Kippur card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "The Day of Atonement begins at sundown. Offer a thoughtful wish, a personal apology or support for someone fasting."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/indigenous-peoples-day-cards/",
+      "topic": "Indigenous Peoples’ Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated indigenous peoples’ day cards",
+          "intent": "Personalize a Indigenous Peoples’ Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Honor living Indigenous nations and their sovereignty. Learn the name of the local nation and follow its own guidance on how to take part."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/columbus-day-cards/",
+      "topic": "Columbus Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated columbus day cards",
+          "intent": "Personalize a Columbus Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "This federal holiday recalls the 1492 voyage. Many communities observe Indigenous Peoples’ Day instead and reflect on the impact of colonization."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/diwali-cards/",
+      "topic": "Diwali animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated diwali cards",
+          "intent": "Personalize a Diwali card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Light a diya for the Festival of Lights. Families and traditions follow different calendars, so check the day your recipient celebrates."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/halloween-cards/",
+      "topic": "Halloween animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated halloween cards",
+          "intent": "Personalize a Halloween card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Put a little mischief in the mailbox. Send a glowing pumpkin, a black cat or a very friendly haunted house."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/day-of-the-dead-cards/",
+      "topic": "Día de los Muertos animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated día de los muertos cards",
+          "intent": "Personalize a Día de los Muertos card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "On November 1 and 2, many Mexican families remember loved ones with ofrendas, marigolds and favorite foods. Share a memory by name."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/election-day-cards/",
+      "topic": "Election Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated election day cards",
+          "intent": "Personalize a Election Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "State and local election schedules vary. Thank a poll worker or offer a ride, and check your local election office for voting details."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/veterans-day-cards/",
+      "topic": "Veterans Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated veterans day cards",
+          "intent": "Personalize a Veterans Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "On November 11, thank a veteran for their service. Make the note personal and leave room for whatever the day means to them."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/friendsgiving-cards/",
+      "topic": "Friendsgiving animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated friendsgiving cards",
+          "intent": "Personalize a Friendsgiving card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Choose your own date in November. Tell friends when to come over and which dish you’ll have waiting."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/thanksgiving-cards/",
+      "topic": "Thanksgiving animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated thanksgiving cards",
+          "intent": "Personalize a Thanksgiving card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "On the fourth Thursday in November, tell someone exactly what you’re grateful for. A detail from your last meal together makes a good first line."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/native-american-heritage-day-cards/",
+      "topic": "Native American Heritage Day animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated native american heritage day cards",
+          "intent": "Personalize a Native American Heritage Day card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "The Friday after Thanksgiving is a time to recognize Native histories and contemporary cultures. Consider a reading or exhibit by a Native creator."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/christmas-eve-cards/",
+      "topic": "Christmas Eve animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated christmas eve cards",
+          "intent": "Personalize a Christmas Eve card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "The quiet night before Christmas is a good time for a bedtime wish, a note to travelers or a family invitation."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/hanukkah-cards/",
+      "topic": "Hanukkah animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated hanukkah cards",
+          "intent": "Personalize a Hanukkah card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "The eight nights of Hanukkah begin at sundown. Send a first-night greeting or invite someone over for a game of dreidel."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/kwanzaa-cards/",
+      "topic": "Kwanzaa animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated kwanzaa cards",
+          "intent": "Personalize a Kwanzaa card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "From December 26 to January 1, Kwanzaa celebrates African American culture through seven principles. Begin with Umoja, or unity."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/new-years-eve-cards/",
+      "topic": "New Year’s Eve animated greeting cards",
+      "mappings": [
+        {
+          "query": "animated new year’s eve cards",
+          "intent": "Personalize a New Year’s Eve card",
+          "source": "proposed",
+          "component": "Holiday context",
+          "within": {
+            "start": "<p class=\"ep-lede\">",
+            "end": "</p>",
+            "answer": "Before midnight on December 31, send one favorite memory of the year or an invitation to count down together."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/holiday-cards/",
+      "topic": "United States holiday cards by month and occasion",
+      "mappings": [
+        {
+          "query": "holiday cards by month",
+          "intent": "Find a holiday and its card collection",
+          "source": "proposed",
+          "component": "Calendar search",
+          "within": {
+            "start": "<div class=\"ep-intro\">",
+            "end": "</p>",
+            "answer": "Find a date, choose a cover and write a note."
           }
         }
       ]

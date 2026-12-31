@@ -42,11 +42,9 @@ function editor(){return `<section class="ny-editor" id="ny-editor" aria-labelle
 function hero(page){
  return `<section class="ny-game" data-ny-game="create">
  <header class="ny-game-hero">
-  <div class="ny-intro"><p class="midnight-edition"><span>01 JAN</span><span>NEW YEAR · 2027</span></p>
-   <h1>Free Animated <em>New Year Cards</em></h1>
-   <p id="occasion-intro">One question, three answers, three surprise endings. Make a playful New Year greeting that changes depending on your friend's choice.</p>
-   <div class="ny-primary-row"><a class="ny-gold" href="#ny-editor" data-ny-own data-ny-label="edit">Make your own</a><a href="#occasion-wishes" class="ny-wishes-link">Browse New Year wishes</a></div>
-   <p class="ny-assurance">Free · No sign-up · Send by text</p>
+  <div class="ny-intro">
+   <p id="occasion-intro" data-cn="一个问题，三种回答。朋友选中哪一项，就能打开对应的新年祝福。">One question, three answers, three surprise endings. Your friend picks an answer and unwraps the wish you wrote for it.</p>
+   <div class="ny-primary-row"><a class="ny-gold" href="#ny-editor" data-ny-own data-ny-label="edit">Make your own</a><a href="#occasion-wishes" class="ny-wishes-link" data-cn="浏览元旦祝福">Browse New Year wishes</a></div>
   </div>
   <div class="ny-interaction"><div class="ny-trial-heading"><span data-ny-label="demo">Try the three endings</span><span class="ny-trial-controls"><small data-ny-round>01 / 03</small><div class="ny-language" role="group" aria-label="Template language"><button type="button" data-ny-language="en" aria-pressed="true">EN</button><button type="button" data-ny-language="zh" aria-pressed="false">中文</button></div></span></div>${modes()}${stage()}</div>
  </header>

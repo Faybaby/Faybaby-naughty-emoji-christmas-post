@@ -2,20 +2,20 @@
 const {paperHeader,paperFooter}=require('./site-frame.cjs');
 const {routes,ui:{t,link,img,boot,studio}}=require('./spring.cjs');
 const [cards,crafts,tool,templates]=routes;
-const modified='2026-12-30';
+const modified='2026-12-31';
 const name='Free Animated Greeting Cards for Every Celebration';
 const title='Free Animated Greeting Cards | Animated Xmas Cards';
-const description='Choose a free animated card for Chinese New Year, Easter, Christmas or New Year. Add your own note and send a link your friend can open without signing up.';
+const description='Browse free animated greeting cards for U.S. holidays, cultural festivals and family celebrations. Add your own note and send a link your friend can open without signing up.';
 const paper='/spring-paper/';
 const {glyph,postmark,sparkles,pocket}=require('./studio-art.cjs');
-const {hero,selection,occasions,recipients}=require('./print-catalog.cjs');
+const {hero,selection,archived,occasions,recipients}=require('./print-catalog.cjs');
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
 const celebrations=[
- {path:'/lunar-new-year-cards/',image:'/postage/lunar.svg',title:['Lunar New Year','农历新年'],copy:['Send a zodiac wish','寄一张生肖贺卡']},
- {path:'/easter-cards/',image:'/postage/easter.svg',title:['Easter','复活节'],copy:['Fold a paper bunny','折一只春日纸兔']},
+ {path:cards,image:'/postage/lunar.svg',title:['Spring Festival','春节'],copy:['Unfold a paper wish','剪一张生肖窗花']},
+ {path:'/easter-cards/',image:'/postage/easter.svg',title:['Easter','复活节'],copy:['Go on an egg hunt','和兔子一起找彩蛋']},
  {path:'/christmas-cards/',image:'/postage/christmas.svg',title:['Christmas','圣诞节'],copy:['Scratch to reveal','刮开金箔读祝福']},
- {path:'/animated-new-year-cards/',image:'/postage/midnight.svg',title:['New Year','元旦'],copy:['One quiz, three wishes','一道题，三份新年祝福']}
+ {path:'/animated-new-year-cards/',image:'/postage/midnight.svg',title:['New Year’s Day','元旦'],copy:['Send a January 1 wish','给 1 月 1 日的祝福']}
 ];
 const workshop=[
  [cards,'wings',['Free Chinese New Year Cards','春节剪纸贺卡'],['Pick a design and write a wish.','挑选图案，写一句新春祝福。']],
@@ -25,8 +25,8 @@ const workshop=[
 ];
 const images=[...hero.map(item=>item.src),...celebrations.map(item=>item.image)];
 function metadata(url){
- const pic=new URL(hero[1].src,url).href;
- const list=[[cards,workshop[0][2][0]],...celebrations.map(item=>[item.path,item.title[0]+' Cards'])];
+ const pic=new URL('/holiday-share/home.jpg',url).href;
+ const list=[["/holiday-cards/","Holiday Cards"],...celebrations.map(item=>[item.path,item.title[0]+' Cards'])];
  const graph=[
   {'@type':'WebSite','@id':url+'#website',url,name:'Animated Xmas Cards'},
   {'@type':'CollectionPage','@id':url+'#page',url,name,description,image:pic,dateModified:modified,
@@ -39,8 +39,8 @@ function metadata(url){
  <meta name="description" content="${description}"><link rel="canonical" href="${url}">
  <meta property="og:type" content="website"><meta property="og:url" content="${url}">
  <meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
- <meta property="og:image" content="${pic}"><meta property="og:image:alt" content="Winter Wishes card with a fox on a golden crescent moon">
- <meta name="twitter:card" content="summary">
+ <meta property="og:image" content="${pic}"><meta property="og:image:alt" content="A midnight clock, a Valentine and an Easter bunny">
+ <meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`;
 }
 function artwork({src,pattern,occasion},eager){
@@ -58,7 +58,7 @@ function tile(card,eager=false){
  return `<article class="stationery" data-print="${id}" data-category="${occasion}" data-roles="${roles.join(' ')}" data-tags="${escape(keywords)}"${pattern==null?'':' data-fold="'+pattern+'"'}>
   <a href="${escape(url)}" class="print-link">
    <span class="print-face">${artwork(card,eager)}</span>
-   <span class="print-name">${t(...name)}</span>
+   <span class="print-name">${t(...name)}<small class="print-occasion">${t(...(card.event||occasions[occasion]))}</small></span>
   </a>
   ${saveButton()}
  </article>`;
@@ -88,6 +88,7 @@ function gallery(){
   <div class="gallery-tools">
    <div class="gallery-title">
     <h2 id="gallery-name" tabindex="-1">${t('Card gallery','贺卡馆')}</h2>
+    <a class="all-dates" href="/holiday-cards/">${t('All holidays','全部节日')}${glyph('next',16)}</a>
     <button id="clear-prints" type="button" hidden>${t('Reset','重置筛选')}</button>
    </div>
    <label class="print-search">
@@ -109,6 +110,7 @@ function gallery(){
   </div></div>
   <div id="gallery-status" class="gallery-sr" role="status"></div>
   <div class="print-grid">${selection.map(card=>tile(card)).join('')}</div>
+  <template id="saved-paper">${archived.map(card=>tile(card)).join('')}</template>
   <div id="no-prints" hidden>${glyph('letter',34)}
     <h3></h3><p></p>
     <button type="button" id="reset-gallery">${t('Show all cards','查看所有贺卡')}</button>
@@ -129,6 +131,7 @@ function quickView(){
     <div class="quick-kicker"></div><span id="quick-status" class="gallery-sr" role="status"></span>
     <h2 id="quick-name" aria-live="polite"></h2>
     <p id="about-cut">${t('Fold and cut your own paper design. Your friend unfolds it to read your wish.','折一张纸，剪出花样，写下祝福。对方点开链接，亲手展开剪纸就能读到。')}</p>
+    <p id="about-holiday" hidden>${t('Write a note and share a link. Your friend opens the envelope to see this illustration come to life.','写下祝福并分享链接。朋友拆开信封，就能看见这张插画动起来。')}</p>
     <p id="about-ink">${t('Write a personal note inside. Share the link and let them open the envelope.','在贺卡里写下祝福，分享链接，让对方亲手拆开信封。')}</p>
     <div class="quick-action">
      <a class="studio-primary" id="write-on-print">${t('Use this card','用这张贺卡')}${glyph('next')}</a>

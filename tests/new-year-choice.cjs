@@ -5,7 +5,7 @@ a(page.includes('data-ny-game="create"')&&page.includes('id="ny-editor"')&&page.
 a.equal((page.match(/data-ny-style="/g)||[]).length,3);
 a.equal((page.match(/data-ny-branch class=/g)||[]).length,3);
 a(!page.includes('Fold a New Year card'));
-a(page.includes('href="/animated-new-year-cards/#start=14"')&&page.includes('id="studio"'));
+a(page.includes('id="midnight"')&&!page.includes('href="/animated-new-year-cards/#start=14"')&&page.includes('id="studio"'));
 a(recv.includes('data-ny-game="receive"')&&recv.includes('noindex,nofollow')&&!recv.includes('site-analytics')&&!recv.includes('data-ny-branch')&&!sitemap.includes('/new-year-card/'));
 a(recv.includes('/new-year-game-share.jpg')&&fs.existsSync('dist/new-year-game-share.jpg'));
 for(const html of [page,recv])for(const path of html.matchAll(/(?:src|href)="(\/assets\/new-year-choice\.[^"]+)"/g))a(fs.existsSync('dist'+path[1]),path[1]);

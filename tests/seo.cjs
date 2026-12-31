@@ -68,7 +68,7 @@ a(missing.includes('content="noindex"')&&!missing.includes('rel="canonical"'));
 a(missing.includes('href="/guides/"')&&missing.includes('href="/#card-maker"'));
 const sitemap=fs.readFileSync('dist/sitemap.xml','utf8');
 const {videos}=require('../src/watch-pilot.cjs');
-a.equal((sitemap.match(/<loc>/g)||[]).length,37);
+a.equal((sitemap.match(/<loc>/g)||[]).length,93);
 a.equal((sitemap.match(/<video:video>/g)||[]).length,2);
 for(const watch of videos){
  const watchHtml=fs.readFileSync('dist'+watch.path+'index.html','utf8');
@@ -251,7 +251,7 @@ async function testFinale(){
  next();await new Promise(setImmediate);a.equal(stopped,before+1,'stop after the last particles complete');
 }
 testFinale().catch(error=>{console.error(error);process.exitCode=1});
-console.log('Verified 37 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
+console.log('Verified 93 sitemap pages, snow card discovery, 50 message links, home asset budget, and trusted opening-only default music.');
 
 // The same palette tokens serve the plain paper, printed text, and wax buttons.
 const daylight=fs.readFileSync('src/site-theme.css','utf8');
@@ -351,36 +351,38 @@ a(sitemap.includes('<loc>'+origin+waPath+'</loc><lastmod>2026-12-24</lastmod>'))
 
 for(const topic of require('../src/occasion-pages.cjs').pages){
  const doc=fs.readFileSync('dist'+topic.path+'index.html','utf8');
+ if(topic.key==='new-year'){
+  a(doc.includes('data-ny-game="create"')&&doc.includes('id="studio"')&&doc.includes('id="write"'));
+  a(doc.includes('rel="canonical" href="'+origin+topic.path+'"'));
+  a(doc.includes('New Year’s Day Cards')&&!doc.includes('data-foil-preview')&&!doc.includes('data-paper-print'));
+  a.equal((doc.match(/new-year-choice\.[a-f0-9]+\.(?:css|js)/g)||[]).length,2);
+  const messages=[...topic.notes,...topic.lessons.map(l=>l.draft)].map(n=>n.message);
+  a.deepEqual(require('../src/occasion-pages.cjs').openingPresets[topic.key].map(p=>p.message),messages);
+  continue;
+ }
  a.deepEqual([...doc.matchAll(/<h1>(.*?)<\/h1>/gs)].map(([,title])=>title.replace(/<\/?em>/g,'')),[topic.title],topic.path);
  a(doc.includes('<link rel="canonical" href="'+origin+topic.path+'">'),topic.path);
  a(doc.includes('href="/?collection='+topic.key+'#card-maker"'),topic.path);
- a.equal((doc.match(/class="inner-primary"/g)||[]).length,topic.key==='new-year'?0:1,topic.path);
+ a.equal((doc.match(/class="inner-primary"/g)||[]).length,1,topic.path);
  a(ideas.includes('href="'+topic.path+'"'),topic.path+' should appear in the card ideas section');
- a.equal((doc.match(/data-print="/g)||[]).length,topic.key==='new-year'?0:3);
+ a.equal((doc.match(/data-print="/g)||[]).length,3);
  a.equal((doc.match(/data-copy hidden/g)||[]).length,topic.notes.length);
  a.deepEqual(topic.groups.map((_,i)=>topic.notes.filter(n=>n.group===i).length),[2,2,2,2]);
  const examples=[...topic.notes,...topic.lessons.map(l=>l.draft)];
  a.deepEqual(require('../src/occasion-pages.cjs').openingPresets[topic.key].map(p=>p.message),examples.map(n=>n.message));
  examples.forEach((_,i)=>a(doc.includes('data-start href="/?collection='+topic.key+(i?'&amp;example='+i:'')+'#card-maker"'),topic.path+' example '+i));
- if(topic.key!=='new-year')topic.prints.forEach(({art},i)=>a(doc.includes('data-print="'+i+'"')&&doc.includes('src="/art/'+art+'.webp"')));
- else {a(doc.includes('data-ny-game="create"')&&doc.includes('/animated-new-year-cards/#start=14')&&doc.includes('id="studio"'));a(!doc.includes('data-paper-print'));}
+ topic.prints.forEach(({art},i)=>a(doc.includes('data-print="'+i+'"')&&doc.includes('src="/art/'+art+'.webp"')));
  const graph=JSON.parse(doc.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
  a.equal(graph.find(item=>item['@type']==='FAQPage').mainEntity.length,topic.faq.length);
  if(topic.key==='santa')a(doc.includes('No automatic reply is sent.'));
- if(topic.key==='new-year'){
-  a(doc.includes('data-foil-preview')&&doc.includes('aria-label="Reveal the sample New Year wish" hidden'));
-  a(doc.includes('data-start href="/?collection=new-year&amp;example=9#card-maker"'));
-  a.equal((doc.match(/new-year-occasion\.[a-f0-9]+\.(?:css|js)/g)||[]).length,2,'Load only the separate New Year assets');
- }else a(!doc.includes('new-year-occasion.')&&!doc.includes('data-foil-preview'),'Other collections are unchanged');
+ a(!doc.includes('new-year-occasion.')&&!doc.includes('data-foil-preview'),'Other collections are unchanged');
 }
 
 for(const entries of Object.values(require('../src/occasion-pages.cjs').openingPresets))for(const preset of entries){a.equal(new Set(preset.emojis).size,5);a(preset.message);}
 
 const lunarHtml=fs.readFileSync('dist/lunar-new-year-cards/index.html','utf8');
-a.equal((lunarHtml.match(/<h1>/g)||[]).length,1);
-a.equal((lunarHtml.match(/data-wish=/g)||[]).length,9);
-a.equal((lunarHtml.match(/data-print-id=/g)||[]).length,4);
-a(lunarHtml.includes('data-theme-switch')&&lunarHtml.includes('2027-02-06'));
-a(lunarHtml.includes('href="/animated-new-year-cards/"'));
-a(fs.readFileSync('dist/animated-new-year-cards/index.html','utf8').includes('href="/lunar-new-year-cards/"'));
+a(lunarHtml.includes('noindex,follow')&&lunarHtml.includes('location.replace('));
+a(lunarHtml.includes('rel="canonical" href="'+origin+'/chinese-new-year-cards/"'));
+a(!lunarHtml.includes('ln-desk')&&!sitemap.includes('/lunar-new-year-cards/'));
+a(!fs.readFileSync('dist/animated-new-year-cards/index.html','utf8').includes('href="/lunar-new-year-cards/"'));
 a(!lunarHtml.includes('winter-forest.')&&!lunarHtml.includes('autoplay'));

@@ -10,6 +10,11 @@
   copy.querySelector('img').removeAttribute('fetchpriority');
   grid.append(copy);
  }
+ // Prior paper favorites still open the same workshop. Keep those six
+ // out of discovery, even when someone searches for Easter.
+ const archive=node('saved-paper').content;
+ for(const card of archive.children){card.dataset.archive='';card.hidden=true}
+ grid.append(archive);
  const cards=[...grid.children];
  const lookup=new Map(cards.map(card=>[card.dataset.print,card]));
  const cat=new Map([...node('occasions').children].map(b=>[b.dataset.pick,b]));
@@ -22,8 +27,9 @@
  const translate=(en,zh)=>root.lang.startsWith('zh')?zh:en;
  const occasion=node('card-occasion'),reset=node('clear-prints');
  const selected=()=>occasion.getClientRects().length?occasion:cat.get(filter);
+ const normalize=term=>term.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.-]/g,'');
  const words=node=>[node.textContent,node.dataset.en,node.dataset.cn].filter(Boolean);
- const title=card=>card.querySelector('.print-name').textContent;
+ const title=card=>card.querySelector('.print-name>span').textContent;
  const savedList=()=>{
   try{
    const ids=JSON.parse(localStorage.getItem(savedKey));
@@ -72,7 +78,7 @@
   if(!stored)button.title=live.textContent;
  }
  function display(){
-  const searchTerms=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const searchTerms=normalize(search.value).trim().split(/\s+/).filter(Boolean);
   const original=filter==='all'&&role.value==='all'&&!searchTerms.length;
   matches=[];
   for(const card of cards){
@@ -80,12 +86,12 @@
    const categories=cat.get(category);
    const people=roles.split(' ');
    const paper=fold!==undefined;
-   const relevant=(filter==='all'||(filter==='saved'?favorites.has(print):filter===category))
+   const relevant=(!card.hasAttribute('data-archive')||filter==='saved')&&(filter==='all'||(filter==='saved'?favorites.has(print):filter===category))
     &&(role.value==='all'||people.includes(role.value))
     &&!(original&&featured.some(cover=>cover.dataset.print===print));
-   const terms=[tags,...words(card.querySelector('.print-name span')),...words(categories.firstElementChild),
+   const terms=normalize([tags,...words(card.querySelector('.print-name span')),...words(categories.firstElementChild),
     ...people.flatMap(key=>recipientChoices[key]),paper?'paper cut fold 剪纸 叠纸':'envelope 信封',
-    category==='lunar'?'chinese new year spring festival 新春 农历新年':''].join(' ').toLowerCase();
+    category==='lunar'?'chinese new year spring festival 新春 农历新年':''].join(' '));
    const match=relevant&&searchTerms.every(term=>terms.includes(term));
    if(match)matches.push(card);
    card.hidden=!match||matches.length>limit;
@@ -99,6 +105,7 @@
   }
   occasion.value=filter;
   reset.hidden=original||none;
+  document.querySelector('.all-dates').hidden=!reset.hidden;
   nextPage.hidden=matches.length<=limit;
   const count=Math.min(limit,matches.length);
   status.textContent=translate('Showing '+count+' of '+matches.length+' cards','已显示 '+count+' 张，共 '+matches.length+' 张');
@@ -142,18 +149,21 @@
  }
  function inspect(card){
   current=card;last=card.dataset.print;
-  const {category,fold}=card.dataset;
+  const {fold}=card.dataset;
   const cover=card.querySelector('.print-face').cloneNode(true);
   const image=cover.querySelector('img');
   image.loading='eager';
   node('quick-art').replaceChildren(cover);
   node('quick-name').textContent=title(card);
-  modal.querySelector('.quick-kicker').textContent=cat.get(category).textContent;
+  modal.querySelector('.quick-kicker').textContent=card.querySelector('.print-occasion').textContent;
   node('quick-status').textContent='';
   const paper=fold!==undefined;
   const make=modal.querySelector('[data-play]'),sample=modal.querySelector('[data-sample]');
   node('about-cut').hidden=make.hidden=sample.hidden=!paper;
-  node('about-ink').hidden=node('open-print').hidden=node('write-on-print').hidden=paper;
+  const holiday=card.dataset.print.startsWith('holiday-');
+  node('about-holiday').hidden=!holiday;
+  node('about-ink').hidden=paper||holiday;
+  node('open-print').hidden=node('write-on-print').hidden=paper;
   if(paper){
    make.dataset.play=sample.dataset.sample=fold;
   }else{
@@ -188,8 +198,9 @@
  document.querySelector('.post-bundle').addEventListener('click',activate);
  grid.addEventListener('click',activate);
  node('surprise').onclick=event=>{
-  const items=cards.filter(card=>card.dataset.print!==last);
-  open(items[Math.floor(Math.random()*items.length)],cards,event.currentTarget);
+  const draws=cards.filter(card=>!card.hasAttribute('data-archive')&&!/^holiday-(memorial-day|patriot-day|good-friday|yom-kippur|ash-wednesday|day-of-the-dead)-/.test(card.dataset.print));
+  const items=draws.filter(card=>card.dataset.print!==last);
+  open(items[Math.floor(Math.random()*items.length)],draws,event.currentTarget);
  };
  const chooseCategory=key=>changeFilter(key,key==='saved');
  for(const [key,button] of cat)button.onclick=()=>chooseCategory(key);
