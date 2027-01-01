@@ -1,8 +1,8 @@
-// Replace the unscheduled three-cover fallback only after the catalogue is
-// ready. The gallery keeps its own search, saved items and in-progress dialogs.
+// The card on the desk always has the same destination as the matching
+// gallery proof. A date change must not reset the visitor's gallery or note.
 function mountEdition(schedule,lookup,featured,display,translate){
  const el=selector=>document.querySelector(selector);
- const front=el('.shop-front'),bundle=el('.post-bundle'),pocket=el('.pocket');
+ const front=el('.shop-front'),bundle=el('.post-bundle');
  const title=el('.shop-title h1'),sub=el('.shop-title p'),stamp=el('#edition-date');
  const primary=el('#edition-link'),make=el('#edition-make'),also=el('#edition-also');
  const earlier=el('#earlier'),later=el('#later'),reset=el('#date-reset');
@@ -11,14 +11,15 @@ function mountEdition(schedule,lookup,featured,display,translate){
  };
  const greeting=(event)=>{
   // A printed note for an occasion that has wishes but no published jacket.
-  // It is a link to its own topic and never enters the random card deck.
+  // Opening it previews the same pattern that the main button starts.
   const card=tag('a','');
   card.className='date-letter';
-  card.href=event.path;
-  card.setAttribute('aria-label',translate(...event.name));
+  card.href=event.path+'#paper-preview';
+  card.setAttribute('aria-label',translate('Preview ','预览')+translate(...event.name));
   const [first,last]=event.lettering;
   const cn=translate(false,true);
-  const lines=cn?[event.name[1]]:[first,last];
+  const name=event.name[1],split=name.length>5?Math.ceil(name.length/2):name.length;
+  const lines=cn?[name.slice(0,split),name.slice(split)]:[first,last];
   const ornament=tag('small','✦');
   ornament.setAttribute('aria-hidden','true');
   card.append(ornament);
@@ -30,9 +31,45 @@ function mountEdition(schedule,lookup,featured,display,translate){
   const end=tag('i','❧');end.setAttribute('aria-hidden','true');card.append(end);
   return card
  };
- let dates,position;
+ const counter=el('#cover-position'),caption=el('#edition-name'),preview=el('#edition-preview');
+ const sample=el('#edition-sample'),fold=el('#edition-fold'),subtitle=el('.shop-title h2');
+ let dates,slides,position,today;
+ // A single pair of arrows advances physical cards, then moves to the next
+ // occasion. The date, artwork and one-click editor are updated together.
+ function showCover(item,id){
+  bundle.replaceChildren();
+  featured.length=0;
+  sample.hidden=true;preview.hidden=false;fold.hidden=true;
+  if(!id){
+   bundle.append(greeting(item));
+   make.href=item.path+'#paper';
+   preview.href=item.path+'#paper-preview';
+   caption.textContent=translate('Paper wish','剪纸祝福');
+   return
+  }
+  const art=lookup.get(id).cloneNode(true);
+  art.hidden=false;
+  const photo=art.querySelector('img');
+  photo.loading='eager';photo.fetchPriority='high';
+  featured.push(art);bundle.append(art);
+  const link=art.querySelector('a'),url=new URL(link.href);
+  caption.textContent=art.querySelector('.print-name>span').textContent;
+  link.title=translate('Preview ','预览')+caption.textContent;
+  make.href=link.href;
+  if(art.dataset.fold!==undefined){
+   sample.dataset.sample=art.dataset.fold;
+   sample.hidden=false;preview.hidden=true;
+  }else{
+   url.searchParams.set('view','open');
+   preview.href=url.href;
+   if(url.searchParams.has('design')){
+    url.searchParams.delete('view');url.hash='paper';fold.href=url.href;fold.hidden=false
+   }
+  }
+ }
  function render(){
-  const {list,current,date,next,active,approaching}=dates,item=list[position];
+  const {list,current,date,next,active,approaching}=dates;
+  const {item,id}=slides[position];
   const cn=translate(false,true),now=item.start<=date&&item.end>=date;
   const moment=new Date(item.start*86400000);
   const formatted=new Intl.DateTimeFormat(cn?'zh-CN':'en-US',{timeZone:'UTC',month:'long',
@@ -42,24 +79,29 @@ function mountEdition(schedule,lookup,featured,display,translate){
   const qualifier=item.sunset?translate('at sundown','日落起'):item.tentative?translate('(est.)','前后'):'';
   stamp.dateTime=moment.toISOString().slice(0,item.month?7:10);
   stamp.textContent=(timing?timing+' · ':'')+formatted+(qualifier?' '+qualifier:'');
-  earlier.disabled=!position;later.disabled=position===list.length-1;
-  earlier.setAttribute('aria-label',translate('Previous holiday','上一个节日'));
-  later.setAttribute('aria-label',translate('Next holiday','下一个节日'));
-  reset.hidden=item===current;
+  earlier.setAttribute('aria-label',translate('Previous card','上一张贺卡'));
+  later.setAttribute('aria-label',translate('Next card','下一张贺卡'));
+  reset.hidden=position===today;
+  const num=n=>String(n).padStart(2,'0');
+  counter.replaceChildren(tag('em',num(position+1)),' / '+num(slides.length));
   front.dataset.feature=item.id;
   front.style.setProperty('--edition-ink',item.colors[0]);
   front.style.setProperty('--edition-stock',item.colors[1]);
-  title.classList.toggle('long-title',item.name[+cn].length>(cn?6:17));
-  const label=translate(...item.name),illustrated=!!item.prints.length;
-  const category=illustrated?translate('Greeting Cards','节日贺卡'):translate('Wishes','节日寄语');
-  title.replaceChildren(tag('span',label),' ',tag('em',category));
+  const label=translate(...item.name),illustrated=!!id;
+  const space=cn?-1:label.indexOf(' ');
+  const lead=space>0?label.slice(0,space):label;
+  const rest=space>0?label.slice(space+1):'';
+  title.classList.toggle('long-title',label.length>(cn?6:16));
+  title.replaceChildren(tag('span',lead));
+  if(rest)title.append(' ',tag('em',rest));
+  subtitle.hidden=false;
+  subtitle.textContent=illustrated?translate('Free Animated Greeting Cards','免费动画贺卡'):translate('Paper Cards & Wishes','剪纸贺卡与节日寄语');
   sub.textContent=illustrated?translate(...item.text):'“'+translate(...item.text)+'”';
   sub.classList.toggle('date-quote',!illustrated);
   primary.href=item.path;
-  primary.firstElementChild.textContent=illustrated?translate('Explore cards','进入专题'):translate('Read wishes','挑选寄语');
-  make.hidden=false;
-  make.href=item.id==='lunar'?item.path+'#start':item.path+(illustrated&&item.id!=='christmas'?'?design=1':'')+'#paper';
-  make.querySelector('span').textContent=translate('Fold & cut','折剪贺卡');
+  primary.querySelector('span').textContent=illustrated?translate('View holiday','节日专题'):translate('More wishes','更多寄语');
+  showCover(item,id);
+  el('.edition-line').hidden=false;
   also.replaceChildren();
   const others=list.filter(e=>e!==item&&(e.start===item.start||item===current&&active.includes(e)));
   if(item===current&&next&&next.start<item.start)others.push(next);
@@ -75,32 +117,39 @@ function mountEdition(schedule,lookup,featured,display,translate){
    }
   }
   also.hidden=!others.length;
-  bundle.querySelectorAll('.stationery,.date-letter').forEach(el=>el.remove());
-  featured.length=0;
-  for(const id of item.prints){
-   const art=lookup.get(id).cloneNode(true);
-   art.hidden=false;
-   const photo=art.querySelector('img');
-   photo.loading='eager';photo.fetchPriority='high';
-   featured.push(art);bundle.insertBefore(art,pocket)
-  }
-  if(!illustrated)bundle.insertBefore(greeting(item),pocket);
-  bundle.dataset.count=item.prints.length;
-  display()
+  display();document.dispatchEvent(new Event('card-edition'))
  }
  function select(index){
-  if(index>=0&&index<dates.list.length){position=index;render()}
+  position=(index+slides.length)%slides.length;
+  // A return from preview should still open the chosen cover. Keep this
+  // selection local to the history entry and expire it at local midnight.
+  const {item,id}=slides[position];
+  const cardEdition={date:dates.date,topic:item.id,id};
+  try{history.replaceState({...history.state,cardEdition},'')}catch{}
+  render()
  }
  earlier.onclick=()=>select(position-1);
  later.onclick=()=>select(position+1);
- reset.onclick=()=>{select(dates.list.indexOf(dates.current));stamp.focus({preventScroll:true})};
+ reset.onclick=()=>{select(today);stamp.focus({preventScroll:true})};
+ bundle.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+  event.preventDefault();select(position+(event.key==='ArrowLeft'?-1:1));
+  bundle.querySelector('a')?.focus({preventScroll:true})
+ });
  document.addEventListener('xmas-language-change',render);
  el('.date-ribbon').hidden=false;
  stamp.tabIndex=-1;
  title.setAttribute('aria-live','polite');
- el('.gallery-title').insertBefore(el('#surprise'),el('.all-dates'));
  HolidayClock.watch(now=>{
   dates=HolidayClock.calendar(now,schedule);
-  select(dates.list.indexOf(dates.current))
+  // Adjacent years inform overlap and lead times, but going back one
+  // cover in January should not offer an expired version of a holiday.
+  slides=dates.list.filter(item=>item.cycle===dates.current.cycle)
+   .flatMap(item=>item.prints.length?item.prints.map(id=>({id,item})):[{item}]);
+  today=slides.findIndex(slide=>slide.item===dates.current);
+  const saved=history.state?.cardEdition;
+  const restore=dates.date===saved?.date?slides.findIndex(s=>s.item.id===saved.topic&&s.id===saved.id):-1;
+  position=restore>=0?restore:today;
+  render()
  })
 }

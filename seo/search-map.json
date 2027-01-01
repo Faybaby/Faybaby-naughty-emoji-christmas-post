@@ -31,7 +31,7 @@
           "within": {
             "start": "<section class=\"season-choices\">",
             "end": "</section>",
-            "answer": "Choose a celebration"
+            "answer": "Holiday collections"
           }
         },
         {
@@ -42,7 +42,7 @@
           "within": {
             "start": "<nav class=\"site-nav\"",
             "end": "</nav>",
-            "answer": "Spring Festival"
+            "answer": "Chinese New Year"
           }
         }
       ]

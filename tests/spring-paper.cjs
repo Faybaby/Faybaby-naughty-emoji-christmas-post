@@ -177,7 +177,8 @@ assert.equal(map.split('<loc>https://animatedxmascards.com/easter-cards/</loc>')
 for(const m of seasonalPatterns) {
  const html=read(m.theme==='easter'?'easter-cards/index.html':'animated-new-year-cards/index.html');
  assert(html.includes('id="studio"')&&!html.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'Defer seasonal paper images until the reader is opened');
- assert(html.includes('data-fold="'+m.id+'"')&&html.includes('/assets/paper-opener.')&&html.includes('class="ep-unfold"'));
+ assert(!html.includes('data-fold="'+m.id+'"'),'Archived patterns must not replace a current illustration');
+ assert(html.includes('/assets/paper-opener.')&&html.includes('class="ep-unfold"'));
  assert(fs.existsSync('dist/spring-paper/seasonal/'+m.slug+'.webp'));
  const gallery=read('index.html').match(/<section id="gallery"([\s\S]*?)<\/section>/)[1];
  assert(gallery.includes('<template id="saved-paper">')&&gallery.includes('data-fold="'+m.id+'"')&&gallery.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'A seasonal print must open the matching existing pattern');

@@ -115,7 +115,7 @@ dialog.addEventListener('close',()=>{
  }
  if(suspended)restore();
  else if(gift){space.replaceChildren();ready=false;frame=null;gift=false;selected=null;dirty=false}
- if(edition&&location.hash==='#paper')history.replaceState(history.state,'',location.pathname+location.search);
+ if(edition&&['#paper','#paper-preview'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);
  if(/^#(gift=|demo-|start)/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
 });
 const locale=()=>zh?'&lang=zh':'&lang=en';
@@ -139,7 +139,7 @@ all('[data-fold-card]').forEach(el=>el.onclick=()=>openEdition({sample:el.hasAtt
 function parse(){
  const h=location.hash.slice(1);
  if(h.startsWith('gift=')){if(edition)suspend();gift=true;chosen='';show(h)}
- else if(h==='paper'&&edition&&!$('#writer'))openEdition()
+ else if((h==='paper'||h==='paper-preview')&&edition&&!$('#writer'))openEdition({sample:h==='paper-preview'})
  else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
  else if(h==='start'||/^start=(?:[0-9]|1[0-9]|[23][0-9]|4[0-7])(?:&from=new-year)?$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?basePattern:Number(h.slice(6).split('&')[0]))+locale()+'&fold=1');
  else root.classList.remove('opening')

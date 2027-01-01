@@ -141,6 +141,18 @@ for(const x of [22,300,578])for(const y of [22,300,578]){
 }
 checkShears(375,9.6,0,true);
 assert.equal(seen.size,28);
+// The extra Easter and New Year opening scene must cut the actual
+// selected image, even when the sender starts directly from the homepage.
+for(const route of ['/animated-new-year-cards/','/easter-cards/']){
+ const page=read(route+'index.html');
+ const open=read(page.match(/src="(\/assets\/paper-opener\.\w+\.js)"/)[1]);
+ const sheets=JSON.parse(open.match(/const patterns=(\{[^\n]+\});/)[1]);
+ assert(!open.includes('/spring-paper/seasonal/'));
+ for(const [,key,art] of page.matchAll(/data-sheet="(\d+)" data-cut="([^"]+)"/g)){
+  assert.equal(sheets[key].portrait,art);
+  assert.equal(sheets[key].n,ctx.sheets[key].n)
+ }
+}
 console.log('PASS 28 paired paper interiors, 112 contour routes, guided and DIY gifts, 59 studio themes plus Spring Festival.');
 
 // The shared unfold implementation also runs in the isolated legacy holiday reader.

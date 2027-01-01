@@ -186,7 +186,7 @@ const HolidayLink=(()=>{
   all('[data-turn]').forEach(b=>b.onclick=()=>turn(+b.dataset.turn));
   all('button[data-design]').forEach(b=>b.onclick=()=>choose(+b.dataset.design,!writer.open));
   for(const b of all('[data-format]'))b.onclick=()=>format(b.dataset.format==='paper');
-  $('.ep-showcase .ep-replay').onclick=()=>cutting?workshop(true):options[slots.indexOf(current)].dataset.fold?view(draft()):play(cover,current);
+  $('.ep-showcase .ep-replay').onclick=()=>cutting?workshop(true):window.openHolidayPaper?view(draft()):play(cover,current);
   studio.addEventListener('editionSheet',({detail})=>{
    const opt=options.find(el=>+el.dataset.sheet===detail);
    if(opt){cutting=true;choose(+opt.dataset.design,false)}
@@ -264,7 +264,6 @@ const HolidayLink=(()=>{
  function choose(i,animate=true,wish){
   if(!images.has(i))i=slots[0];
   current=i;
-  if($('#ep-cut'))$('#ep-cut').dataset.play=options[slots.indexOf(i)].dataset.fold;
   for(const button of all('button[data-design]'))button.setAttribute('aria-pressed',String(+button.dataset.design===i));
   for(const name of all('.ep-name'))name.textContent=caption(i);
   if($('#slot'))$('#slot').textContent='0'+(slots.indexOf(i)+1)+' / 0'+slots.length;
@@ -315,8 +314,10 @@ const HolidayLink=(()=>{
    $('#manual').hidden=true;$('#manual').value='';
    if(writer.open)writer.close();
   }
-  const fold=version===2&&options[slots.indexOf(i)]?.dataset.fold;
-  if(fold)paper=window.openHolidayPaper?.(reader,+fold,reveal);
+  // Use the very same sheet as the selected cover's guided workshop.
+  // Legacy gifts carry their own pattern in #gift, independent of the picker.
+  const sheet=version===2&&options[slots.indexOf(i)]?.dataset.sheet;
+  if(sheet&&!prefersStill())paper=window.openHolidayPaper?.(reader,+sheet,reveal);
   const sealed=!!paper||(!replay&&(received||!prefersStill()));
   reader.classList.toggle('ep-sealed',sealed);
   if(sealed){

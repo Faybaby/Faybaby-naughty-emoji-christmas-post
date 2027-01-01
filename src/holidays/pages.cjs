@@ -5,7 +5,6 @@ const {ui:{t,boot,studio}}=require('../spring.cjs');
 const theme=require('../site-theme.cjs');
 const {palettes}=require('./print.cjs');
 const {asset,available,proof,names}=require('./covers.cjs');
-const pattern={bunny:18,lily:19,chick:17,clock:16,calendar:14,cork:15};
 const paper=e=>e&&['easter','new-year'].includes(e.id);
 const {byKey,themes}=require('./paper.cjs');
 const origin='https://animatedxmascards.com';
@@ -74,8 +73,8 @@ function picker(e){
  return `<div class="ep-swatches" role="group" aria-label="Card covers" data-label="选择封面">${slots.map(i=>{
   const m=byKey[e.motifs[i]],attrs=`data-design="${i}" data-sheet="${m.id}" data-cut="${m.portrait}"`;
   const face=`<img src="${asset(e,i)}"${proof(asset(e,i))} width="45" height="60" alt=""><span class="ep-sr">${t(...names[e.motifs[i]])}</span>`;
-  return slots.length===1?`<span ${attrs}${paper(e)?' data-fold="'+pattern[e.motifs[i]]+'"':''}>${face}</span>`:
-   `<button type="button" ${attrs}${paper(e)?' data-fold="'+pattern[e.motifs[i]]+'"':''} aria-pressed="${i===slots[0]}">${face}</button>`;
+  return slots.length===1?`<span ${attrs}>${face}</span>`:
+   `<button type="button" ${attrs} aria-pressed="${i===slots[0]}">${face}</button>`;
  }).join('')}</div>`;
 }
 const download=(e,i)=>`<a href="${asset(e,i)}" class="ep-download" download>${down}${t('Save cover','保存封面')}</a>`;
@@ -204,7 +203,7 @@ function render(e,assets){
  const crumbs=[['Home','/'],['Holiday Cards',indexPath],...(e?[[title(e),path]]:[])];
  const graph=[{'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',position:i+1,name,item:origin+href}))},
  {'@type':'CollectionPage',url,name:heading,description,mainEntity:{'@type':'ItemList',itemListElement:items.map((o,i)=>({'@type':'ListItem',position:i+1,...o}))}}];
- const legacy=paper(e);
+ const hasOpener=paper(e);
  const workshop=e?editionStudio(e.id):'';
  const special=e?.id==='new-year'?`<link rel="stylesheet" href="${assets.gameCss}"><script defer src="${assets.gameJs}"></script>`:'';
  const photo='/holiday-share/'+(e?e.id:'calendar')+'.jpg?v=2';
@@ -219,7 +218,7 @@ function render(e,assets){
  <meta property="og:image:alt" content="${esc(photoAlt)}">
  <meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>
- ${e?boot.replace('/spring-paper/paper.js',assets.language)+'<link rel="stylesheet" href="'+assets.bridge+'">'+(legacy?'<script defer src="'+assets.paper+'"></script>':''):theme.init+'<script defer src="'+assets.language+'"></script>'}
+ ${e?boot.replace('/spring-paper/paper.js',assets.language)+'<link rel="stylesheet" href="'+assets.bridge+'">'+(hasOpener?'<script defer src="'+assets.paper+'"></script>':''):theme.init+'<script defer src="'+assets.language+'"></script>'}
  ${special}
  <link rel="stylesheet" href="${assets.css}">
  <script defer src="${assets.js}"></script>

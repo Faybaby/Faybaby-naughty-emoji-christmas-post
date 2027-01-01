@@ -551,9 +551,11 @@ const themeScript=writeHash('site-theme','js',read('site-theme.js'));
 const themeTag='<script defer src="'+themeScript+'"></script>';
 const deskCSS=read('desk-tokens.css') .replace('STUDIO_ROMAN',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))
  .replace('STUDIO_ITALIC',writeHash('cormorant-garamond-latin-500-italic','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-500-italic.woff2')));
-const frameCss=writeHash('site-frame','css',deskCSS+read('site-frame.css')+read('collection-surfaces.css'));
+const frameCss=writeHash('site-frame','css',deskCSS+read('site-frame.css')+read('collection-surfaces.css')+read('card-finder.css'));
+const finderIndex=require('./src/card-finder.cjs').index(siteFrame.finderLinks);
 const frameSource=read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations))
- .replace('/* FRAME_PRINTS */[]',JSON.stringify([...catalog.hero,...catalog.selection,...catalog.archived].map(c=>c.id)));
+ .replace('/* FRAME_PRINTS */[]',JSON.stringify([...catalog.hero,...catalog.selection,...catalog.archived].map(c=>c.id)))
+ +'\n'+read('card-finder.js').replace('/* CARD_INDEX */{}',()=>json(finderIndex));
 new vm.Script(frameSource);
 const frameJs=writeHash('site-frame','js',frameSource);
 const frameAssets='<link rel="stylesheet" href="'+frameCss+'"><script defer src="'+frameJs+'"></script>';
@@ -812,10 +814,10 @@ const gallerySource='(()=>{\n'+read('holidays/layer.js')+'\n'+read('holiday-cloc
  .replace('/* @examples */{}',json(roleExamples))+'\n})();';
 new vm.Script(gallerySource);
 const galleryScript=writeHash('season-gallery','js',gallerySource);
-const seasonHead='<link rel="stylesheet" href="'+seasonCss+'"><script defer src="'+galleryScript+'"></script><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA">';
-const freshHome=addPageHead(themedPage(homePage.render({
+const seasonHead='<link rel="stylesheet" href="'+seasonCss+'">'+themeTag+frameAssets+'<script defer src="'+galleryScript+'"></script><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA">';
+const freshHome=addPageHead(homePage.render({
  url:homepage,compat:routeCompat,head:seasonHead
-})),homeIconHead);
+}),homeIconHead);
 assert(freshHome.includes('href="/christmas-cards/"')&&freshHome.includes('href="/chinese-new-year-cards/"')&&freshHome.includes('id="studio"')&&freshHome.includes('class="season-home-header"'));
 assert.equal((freshHome.match(/<link rel="icon"[^>]*>/g)||[]).length,1);
 fs.writeFileSync(output+'index.html',freshHome);

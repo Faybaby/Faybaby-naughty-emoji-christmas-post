@@ -392,6 +392,7 @@ const aliases={
  'lunar':'chinese new year lunar new year spring festival paper cut year of the goat 农历新年 过年 剪纸 羊年',
  'day-of-the-dead':'day of the dead dia de muertos 亡灵节','mardi-gras':'fat tuesday shrove tuesday carnival',
  'pride':'pride lgbtq rainbows','diwali':'deepavali lights','hanukkah':'chanukah hanukah jewish lights',
+ 'halloween':'万圣节 南瓜 trick or treat','kwanzaa':'克万扎节',
  'easter':'easter sunday resurrection bunny chick eggs lily 耶稣 彩蛋 小兔 百合 春日',
  'patriot-day':'9/11 september 11 911 remembrance','veterans-day':'veteran armistice',
  'thanksgiving':'gratitude thanks turkey family harvest 感谢','christmas':'christmas xmas santa blind box 盲盒',
