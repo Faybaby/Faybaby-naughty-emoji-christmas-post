@@ -7,3 +7,21 @@ body.modal{overflow:hidden}
 #studio[open]{display:flex;flex-direction:column;color-scheme:light}
 #studio #workspace{flex:1;min-height:0}
 #studio iframe{display:block;width:100%;height:100%;border:0}
+#studio .framebar{display:flex;justify-content:space-between;align-items:center;padding:env(safe-area-inset-top,0px) 10px 0;gap:4px;border-bottom:1px solid #cba777;font:600 18px Georgia,serif}
+#studio .framebar button{color:inherit;min-height:44px;min-width:44px;font:500 15px system-ui;border:0;background:none;cursor:pointer}
+#studio #close{font-size:27px}
+#ep-cut,.ep-skip{font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--desk-accent)}
+.ep-paper,#reader.ep-folding .ep-letter,#reader.ep-folding .ep-stage{display:none}
+#reader.ep-folding{width:min(496px,96%)}
+.ep-folding .ep-inside{display:block}
+.ep-folding .ep-paper{display:grid;width:100%;justify-items:center}
+.ep-paper-mat{display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1;width:min(100%,52svh);border-radius:8px;background:#fff6e2 url(/spring-paper/fiber.webp) center/420px;box-shadow:0 8px 20px #1d0d0526}
+.ep-paper-mat:before{content:"";position:absolute;inset:3%;border:3px double #b68a5069;border-radius:4px;pointer-events:none}
+.ep-paper-art{width:90%;aspect-ratio:1;position:relative;touch-action:none;cursor:pointer}
+.ep-leaves,.ep-leaves canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ep-leaves{filter:drop-shadow(0 4px 3px #662d1730)}
+.ep-paper-art.turning-leaf{cursor:grabbing}
+.ep-paper-art .paper-light{position:absolute;inset:-13%;opacity:0;pointer-events:none;background:radial-gradient(ellipse,#ffe094ad 0%,#ffc33f58 39%,#ffdc9400 69%)}
+.ep-paper-art .gilt-shine{--ribbon:linear-gradient(109deg,transparent 32%,#0002 40%,#000a 47%,#000 50%,#0006 54%,transparent 65%);-webkit-mask:var(--ribbon) no-repeat 100% 0/300% 100%;mask:var(--ribbon) no-repeat 100% 0/300% 100%}
+.ep-paper-art .paper-performance{position:absolute;left:-16.99%;top:-16.99%;width:133.98%;height:133.98%;pointer-events:none}
+.ep-paper .ep-unfold{font:600 clamp(21px,5vw,26px)/1.2 var(--ep-display);padding:12px 0;margin-top:10px}

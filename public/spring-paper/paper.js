@@ -8,9 +8,21 @@ const basePattern=easter?17:newYear?14:0;
 function translate(){
  root.lang=zh?'zh-CN':'en-US';if(lang)lang.textContent=zh?'English':'简体中文';
  all('[data-cn]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=zh?el.dataset.cn:el.dataset.en});
+ for(const img of all('[data-cn-alt]')){
+  img.dataset.enAlt??=img.alt;
+  img.alt=zh?img.dataset.cnAlt:img.dataset.enAlt;
+ }
+ for(const el of all('[data-cn-label]')){
+  el.dataset.enLabel??=el.getAttribute('aria-label');
+  el.setAttribute('aria-label',zh?el.dataset.cnLabel:el.dataset.enLabel);
+ }
 }
 if(lang)lang.onclick=()=>{
  zh=!zh;translate();
+ if(frame&&!gift){
+  frame.title=zh?'一纸生花剪纸工坊':'Paper Bloom interactive paper cutting';
+  if(ready)frame.contentWindow.postMessage({kind:'locale',value:zh?'zh':'en'},location.origin);
+ }
  document.dispatchEvent(new Event('xmas-language-change'));
 };
 try{
@@ -79,7 +91,7 @@ all('[data-sample]').forEach(el=>el.onclick=()=>start('p='+el.dataset.sample+'&s
 all('[data-free]').forEach(el=>el.onclick=()=>start('free='+el.dataset.free+locale()));
 all('[data-msg]').forEach(el=>el.onclick=()=>{
  const row=el.closest('.wish,[data-pattern]');
- const message=row.querySelector(el.dataset.msg.endsWith('zh')?'p[lang=zh-CN]':'p[lang=en]').textContent;
+ const message=row.querySelector('p').textContent;
  const pattern=row.dataset.pattern;
  // A pattern-specific wish always goes with that design. General wishes
  // still follow the sheet already in progress. The text stays out of the URL.
@@ -91,10 +103,9 @@ if(picker){
  function select(i){
   options.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
   notes.forEach((row,j)=>row.hidden=j!==i);
-  for(const locale of ['zh-CN','en']){
-   const selector='[lang="'+locale+'"]';
-   $('#zodiac .zy-motto '+selector).textContent=notes[i].querySelector('h4 '+selector).textContent;
-  }
+  // Retain both translations for the selected audience on a language change.
+  const motto=notes[i].querySelector('h4 span:last-child');
+  $('#zodiac .zy-motto').replaceChildren(motto.cloneNode(true));
  }
  options.forEach((button,i)=>button.onclick=()=>select(i));
  select(0);

@@ -72,7 +72,12 @@ popup.addEventListener('close',()=>{if(!$('#compose').hidden&&composition)draftN
 function freshCard(){
  if(phase!=='shown'||busy)return;
  if(!studioStamped){pressPaperSeal();return}
- const note=draftNote?.en===en?draftNote:null;
+ // Translate built-in suggestions, but keep the author's names and custom text.
+ const note=draftNote&&{...draftNote};
+ if(note&&note.en!==en){
+  const suggestion=paperWishes().find(pair=>pair[+note.en]===note.msg);
+  if(suggestion)note.msg=suggestion[+en];
+ }
  editor({v:1,...current(),seal:1,en,to:note?.to||'',from:note?.from||'',msg:note?.msg||paperWishes()[greeting%paperWishes().length][+en]})
 }
 function pressPaperSeal(){

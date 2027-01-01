@@ -77,7 +77,7 @@ h2+p,.essay p,.faq p,.modes~p,.narrow p,.steps p,.crafts p{margin-top:14px;color
 figcaption{font:600 17px var(--font);margin-top:16px}
 .teaser .actions{margin-top:27px;justify-content:center}
 .wish{display:grid;align-items:center;grid-template-columns:.7fr 2fr auto;gap:24px;padding:22px 0;border-bottom:1px solid var(--rule)}
-.wish p[lang=zh-CN]{font-family:var(--font);margin-top:4px;color:#8e3a27}
+.wish p:lang(zh){font-family:var(--font);line-height:1.65}
 .wish:last-child{border:none}
 .pair,.files{gap:9px;flex-wrap:wrap}
 .pair .cream,.play{min-height:43px;font-size:15px;padding:0 16px}
@@ -185,7 +185,7 @@ body.modal,html:has(body.modal){overflow:hidden}
 html:not([data-xmas-theme=day]){--ink:#fff5d8;--red:#ffb39a;--secondary:#ead7b8;--rule:#d8af735c;--gold:#f4ca84}
 html:not([data-xmas-theme=day]) body{background:radial-gradient(ellipse at 52% 1%,#254d40,transparent 66rem),#122b26}
 html:not([data-xmas-theme=day]) .below{background:#112720b0}
-html:not([data-xmas-theme=day]) :is(.eyebrow,h1,.motif b,.wish p[lang],.intro small,.crafts .spec,.files a,.cite){color:#f6cf97}
+html:not([data-xmas-theme=day]) :is(.eyebrow,h1,.motif b,.wish p,.intro small,.crafts .spec,.files a,.cite){color:#f6cf97}
 html:not([data-xmas-theme=day]) .filters select{color:#643b1c}
 html:not([data-xmas-theme=day]) details[open] summary{color:#ffd0ab}
 
