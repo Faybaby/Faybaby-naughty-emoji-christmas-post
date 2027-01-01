@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- Trace the embroidery on the sleeve from the cuff to the shoulder. -->
+  <defs>
+    <g id="pinks" stroke="#702421" stroke-width="2">
+      <path fill="#f29d79" d="M0 18Q-12 7-15-4L-26-24L-13-22L-9-30L0-22L9-33L15-24L21-29L29-17L13-7Z"/>
+      <path fill="#ae3223" d="M0 20Q-24 14-32-18L-23-12L-15-15L-12-6L-2-13L9-3L21-9L21-4L35-11Q22 19 0 20Z"/>
+      <path d="M0 20L-18-7M0 20L10-1M-5 12L-5-6" stroke="#f99464"/>
+      <path d="M0 27L-16 12L-3 17L-6 7L3 16L17 9Z" fill="#a79255"/>
+    </g>
+    <path id="leaf" fill="#dfa257" stroke="#795132" d="M0 0Q-28-52 15-73L9-54L21-59Q15-14 0 0Z"/>
+  </defs>
+  <g opacity="0">
+    <animate attributeName="opacity" dur="5s" values="0;1;1;.9;0" keyTimes="0;.03;.73;.87;1"/>
+    <path stroke="#ffdf9e" stroke-width="5.5" stroke-linecap="round" d="M574 1192C688 1137 591 1011 467 1112S280 1339 265 1189Q251 1082 353 1097Q413 1104 374 1142" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1">
+      <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.89s" fill="freeze"/>
+    </path>
+    <path stroke="#ffdf9e" stroke-width="5" stroke-linecap="round" d="M272 1244C260 1149 209 1070 122 1031S4 836 47 738Q84 668 145 743Q182 816 241 774" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1">
+      <animate attributeName="stroke-dashoffset" from="1" to="0" begin="1.11s" dur="1.75s" fill="freeze"/>
+    </path>
+    <g transform="translate(574 1192) rotate(-114)">
+      <use href="#leaf" transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;.98;.8" begin=".09s" dur=".58s" fill="freeze"/></use>
+    </g>
+    <g transform="translate(484 1099) rotate(-28)">
+      <use href="#leaf" transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1;.9" begin=".79s" dur=".72s" fill="freeze"/></use>
+    </g>
+    <g transform="translate(370 1163) rotate(185)">
+      <use href="#pinks" transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.28;1.1" begin="1.82s" dur=".84s" fill="freeze"/></use>
+    </g>
+    <g transform="translate(104 1020) rotate(-53)">
+      <use href="#leaf" transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;.87;.74" begin="1.7s" dur=".68s" fill="freeze"/></use>
+    </g>
+    <g transform="translate(53 851) rotate(78)">
+      <use href="#pinks" transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.23;1" begin="2s" dur=".71s" fill="freeze"/></use>
+    </g>
+    <g transform="translate(256 754) rotate(38)">
+      <use href="#pinks" transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.31;1.19" begin="2.75s" dur=".88s" fill="freeze"/></use>
+    </g>
+  </g>
+</svg>

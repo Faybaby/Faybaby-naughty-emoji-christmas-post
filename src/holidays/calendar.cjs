@@ -1,9 +1,8 @@
 'use strict';
 
 // Calendar dates, not the weekday on which offices close. See docs/holidays.md.
-// Each row owns the URL, names, alternate title, three illustrated editions,
-// context and the three notes a writer can actually select. Keep edition order
-// stable so a link from a previous year still shows the original artwork.
+// Keep all three original motif slots in order for previously sent links.
+// covers.cjs controls which illustrations are available to new senders.
 const year=2027;
 const split=pair=>pair.split('|');
 const groups={
@@ -132,17 +131,17 @@ add('good-friday','03-26','faith','Good Friday|受难日','Good/Friday','violet'
  'If you’d like someone to sit beside you in the quiet, I’m here.|如果你希望有人安静地坐在身旁，我就在这里。');
 
 add('easter','03-28','faith','Easter|复活节','Happy/Easter','meadow','bunny lily chick',
- 'Celebrate the Resurrection with lilies at sunrise, or send a little spring joy to someone on an egg hunt.|用晨光中的百合庆祝耶稣复活，也可以给找彩蛋的孩子寄去一份春日惊喜。',
- 'Happy Easter! I wish I could be there for one more egg hunt in your garden.|复活节快乐！真想再和你一起去花园找彩蛋。',
+ 'Celebrate the Resurrection with lilies at dawn, or send a spring surprise from a rabbit in a top hat.|用晨光里的百合庆祝耶稣复活，或让礼帽里的兔子捎去春日惊喜。',
+ 'You could pull a hundred rabbits out of a hat and I’d still pick you. Happy Easter!|就算从礼帽里变出一百只兔子，我也只想和你一起过复活节。',
  'He is risen. May the hope of Easter morning stay with you all year.|基督已复活。愿复活节清晨的盼望伴你一整年。',
  'A tiny chick told me you found the last egg. Did you check behind the daisies?|一只小鸡说你找到了最后一颗彩蛋。雏菊后面也看过了吗？');
 
 
 add('april-fools-day','04-01','family','April Fools’ Day|愚人节','April/Fools!','saffron','jackBox fish moustache',
  'Keep the joke light. Hide an affectionate punchline under a spring-loaded surprise.|把玩笑开得轻一点，让意外的结尾藏着真心。',
- 'I have a very serious announcement. I ate the last cookie. April Fools! It’s in your bag.|严肃宣布，最后一块饼干被我吃了。骗你的，在你包里！',
- 'Breaking news! Your favorite person has finally learned to keep a straight face. Almost.|最新消息！你最喜欢的人终于学会不笑场了。就差一点。',
- 'I was going to play a trick on you, but I couldn’t stop laughing long enough to set it up.|本来想捉弄你，可我笑得停不下来，根本来不及布置。');
+ 'I packed you a perfectly ordinary lunch. You might want to open it outside. April Fools!|给你带了份再普通不过的午餐。建议拿到户外再打开。愚人节快乐！',
+ 'I hired a violinist for you. There’s just one small catch. Happy April Fools’ Day!|我给你请了位小提琴家。它只有一个要求，得把舞台灌满水。愚人节快乐！',
+ 'The detective has ruled out the mouse. He says the real culprit is right under his nose.|大侦探已经排除了老鼠的嫌疑。他坚信，真凶就在自己眼皮底下。');
 
 add('administrative-professionals-day','04-21','community','Administrative Professionals Day|行政人员日','With/Appreciation','peach','planner pencilCup paperPlane',
  'Thank someone for the scheduling, problem solving and quiet details behind a well-run day.|向总能安排好日程、解决难题、顾及细节的人道谢。',
@@ -194,8 +193,8 @@ add('nurses-day','05-06','community','Nurses Day|护士节（美国）','Thank y
 
 add('mothers-day','05-09','family','Mother’s Day|母亲节','Happy/Mother’s Day','rose','carnations teacup nest',
  'Write to Mom, a grandmother or someone who raised you. A small memory can say more than a whole bouquet.|写给妈妈、外婆、奶奶，或把你养大的人。一个小小的回忆，有时胜过一整束花。',
- 'Mom, I still hear your voice reminding me to take a sweater. I brought one.|妈妈，我还会想起你提醒我带件外套的声音。这次带了。',
- 'I miss sitting at your kitchen table, waiting for the tea to cool and the stories to start.|想念坐在你家餐桌前，等茶慢慢凉下来，等故事慢慢开始。',
+ 'Mom, I wish I could still run straight from the garden into your arms, flowers and all.|妈妈，好想再像小时候那样，抱着刚摘的花，从花园一路跑进你怀里。',
+ 'Mom, thanks for loving every breakfast I ever made you. Even the ones the dog got to first.|妈妈，谢谢你每次都夸我做的早餐好吃，连被小狗抢先尝过的那份也不例外。',
  'Thank you for being the person I could always come home to.|谢谢你，让我无论走多远，都有可以回去的家。');
 
 add('armed-forces-day','05-15','community','Armed Forces Day|美军日','With/Gratitude','slate','jet compass chevron',
@@ -308,9 +307,9 @@ add('columbus-day','10-11','federal','Columbus Day|哥伦布日','Columbus/Day',
  'I hope this long weekend gives us time to learn more about the place we call home.|愿这个长周末，让我们有时间更深入地认识自己的家园。');
 
 add('diwali','10-28','faith','Diwali|排灯节','Happy/Diwali','plum','diya rangoli toran',
- 'Light a diya for the Festival of Lights. Families and traditions follow different calendars, so check the day your recipient celebrates.|点亮一盏小油灯，迎接光明的节日。不同地区和家庭的历法有差异，请以收卡人的庆祝日为准。',
+ 'Follow a firefly past rows of diyas, trace a peacock in rangoli or hang the last marigold. Send your wish on the day your family celebrates.|跟着萤火虫走过一排排小油灯，用彩粉画一只孔雀，或挂上最后一朵万寿菊。各地过节的日子略有不同，记得按家人的习俗送上祝福。',
  'May each little lamp bring another warm moment into your home. Happy Diwali!|愿每一盏灯为你家添一份温暖。排灯节快乐！',
- 'Wishing you a bright threshold, a full table and a sweet beginning.|愿你门前明亮，桌上丰盛，迎来甜蜜的开始。',
+ 'I wish I were there, coloring in the peacock with you and trying to keep my toes out of the rangoli. Happy Diwali!|真想和你一起蹲在门口，给孔雀添上最后一抹颜色，再踮着脚尖绕开彩粉。排灯节快乐！',
  'I miss hanging the garlands with you. Sending light from my home to yours.|想念与你一起挂花环的时光。从我家向你家遥寄一盏光。');
 
 add('halloween','10-31','family','Halloween|万圣夜','Happy/Halloween','plum','jackLantern blackCat hauntedHouse',

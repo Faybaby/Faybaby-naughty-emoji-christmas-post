@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- The jet of champagne follows the flying cork. -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.87;.77;0" keyTimes="0;.2;.7;1" begin="0.02s" dur="2.1s"/>
+    <animateMotion path="M198 907Q208 561 542 356" begin="0.02s" dur="2.1s"/>
+    <g transform="scale(1)">
+      <circle r="22" fill="#ffda71" fill-opacity=".45" stroke="#fff6c9" stroke-width="3"/>
+      <circle r="4" cx="-6" cy="-9" fill="#fff6c9"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.87;.77;0" keyTimes="0;.2;.7;1" begin="0.32s" dur="1.77s"/>
+    <animateMotion path="M217 912Q336 811 598 705" begin="0.32s" dur="1.77s"/>
+    <g transform="scale(1)">
+      <circle r="29" fill="#ffda71" fill-opacity=".45" stroke="#fff6c9" stroke-width="3"/>
+      <circle r="6" cx="-8" cy="-12" fill="#fff6c9"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.87;.77;0" keyTimes="0;.2;.7;1" begin="0.75s" dur="1.98s"/>
+    <animateMotion path="M225 923Q508 567 744 741" begin="0.75s" dur="1.98s"/>
+    <g transform="scale(1)">
+      <circle r="14" fill="#ffda71" fill-opacity=".45" stroke="#fff6c9" stroke-width="3"/>
+      <circle r="3" cx="-4" cy="-6" fill="#fff6c9"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.87;.77;0" keyTimes="0;.2;.7;1" begin="1.18s" dur="2.54s"/>
+    <animateMotion path="M192 905Q92 598 312 474" begin="1.18s" dur="2.54s"/>
+    <g transform="scale(1)">
+      <circle r="19" fill="#ffda71" fill-opacity=".45" stroke="#fff6c9" stroke-width="3"/>
+      <circle r="4" cx="-5" cy="-8" fill="#fff6c9"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.87;.77;0" keyTimes="0;.2;.7;1" begin="1.49s" dur="2.22s"/>
+    <animateMotion path="M227 897Q311 528 561 416" begin="1.49s" dur="2.22s"/>
+    <g transform="scale(1)">
+      <circle r="37" fill="#ffda71" fill-opacity=".45" stroke="#fff6c9" stroke-width="3"/>
+      <circle r="7" cx="-10" cy="-16" fill="#fff6c9"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.87;.77;0" keyTimes="0;.2;.7;1" begin="2.15s" dur="1.64s"/>
+    <animateMotion path="M224 915Q255 657 391 576" begin="2.15s" dur="1.64s"/>
+    <g transform="scale(1)">
+      <circle r="11" fill="#ffda71" fill-opacity=".45" stroke="#fff6c9" stroke-width="3"/>
+      <circle r="2" cx="-3" cy="-5" fill="#fff6c9"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.87;.77;0" keyTimes="0;.2;.7;1" begin="2.47s" dur="1.99s"/>
+    <animateMotion path="M182 907Q275 454 483 405" begin="2.47s" dur="1.99s"/>
+    <g transform="scale(1)">
+      <circle r="14" fill="#ffda71" fill-opacity=".45" stroke="#fff6c9" stroke-width="3"/>
+      <circle r="3" cx="-4" cy="-6" fill="#fff6c9"/>
+    </g>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;.87;.77;0" keyTimes="0;.2;.7;1" begin="2.92s" dur="2s"/>
+    <animateMotion path="M194 914Q321 556 601 574" begin="2.92s" dur="2s"/>
+    <g transform="scale(1)">
+      <circle r="24" fill="#ffda71" fill-opacity=".45" stroke="#fff6c9" stroke-width="3"/>
+      <circle r="5" cx="-7" cy="-10" fill="#fff6c9"/>
+    </g>
+  </g>
+  <path d="M108 806C-57 603 336 262 519 334M776 725C733 876 380 720 443 921" stroke="#ffb183" stroke-linecap="round" stroke-dasharray="66 1100" stroke-width="5" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.9;0" begin=".1s;2.55s" dur="2.22s"/>
+    <animate attributeName="stroke-dashoffset" values="70;-885" begin=".1s;2.55s" dur="2.22s"/>
+  </path>
+</svg>

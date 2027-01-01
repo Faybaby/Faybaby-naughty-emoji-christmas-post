@@ -3,12 +3,12 @@
 // Fragment text never goes in a query, a storage key, analytics or HTML.
 const HolidayLink=(()=>{
  function valid(value,event){
-  return Array.isArray(value)&&value.length===7&&value[0]===1&&value[1]===event&&
+  return Array.isArray(value)&&value.length===7&&[1,2].includes(value[0])&&value[1]===event&&
    Number.isInteger(value[2])&&value[2]>=0&&value[2]<3&&['en','zh'].includes(value[3])&&
    [42,450,42].every((n,i)=>typeof value[i+4]==='string'&&value[i+4].length<=n)&&!!value[5].trim();
  }
  function encode(data){
-  if(!valid(data,data[1]))throw new TypeError('Invalid wish');
+  if(!valid(data,data[1])||data[0]!==2)throw new TypeError('Invalid wish');
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data))))
    .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
  }
@@ -20,7 +20,13 @@ const HolidayLink=(()=>{
    return valid(data,id)?data:null;
   }catch{return null}
  }
- return {encode,decode};
+ // Legacy links address a stable SVG even if this event has no live designs.
+ // A new edition must exist in the published picker. Never fall back to v1.
+ function artwork(version,id,i,images){
+  if(version===1)return '/holiday-art/'+id+'-'+(i+1)+'.svg';
+  if(version===2)return images.get(i);
+ }
+ return {encode,decode,artwork};
 })();
 (()=>{
  const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
@@ -52,6 +58,7 @@ const HolidayLink=(()=>{
     tile.hidden=!show;
     if(show)shown++;
    }
+   for(const section of all('.ep-results'))section.hidden=!section.querySelector('.ep-tile:not([hidden])');
    $('#matches').textContent=shown+' / '+tiles.length;
    $('#no-match').hidden=shown>0;
    reset.hidden=!month.value&&!kind.value&&!find.value;
@@ -63,50 +70,54 @@ const HolidayLink=(()=>{
   return;
  }
  const id=$('#collection').dataset.occasion;
- const options=all('.ep-choose [data-design]'),notes=all('.ep-stories article p span');
- const images=options.map(button=>button.querySelector('img').src);
+ const options=all('.ep-selected [data-design]'),notes=all('.ep-stories article p span');
+ const images=new Map(options.map(el=>[+el.dataset.design,el.querySelector('img').getAttribute('src')]));
+ const slots=[...images.keys()];
+ const artwork=(i,v=2)=>HolidayLink.artwork(v,id,i,images);
  const writer=$('#writer'),reader=$('#reader'),note=$('#note'),to=$('#to'),from=$('#from');
  const cover=$('.ep-showcase .ep-stage'),letter=$('.ep-package .ep-stage');
  const savedKey='ax-saved-prints-v1',save=$('#save');
  const prefersStill=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- let current=0,active=null,received=false,suggestion=0,manual=false;
+ let current=slots[0],active=null,received=false,suggestion=0,manual=false;
  const textAt=(i,zh=cn())=>zh?notes[i].dataset.cn:notes[i].dataset.en||notes[i].textContent;
- const caption=i=>options[i].querySelector('span').textContent;
- const art=new Map(),scenes=new WeakMap();
+ const caption=i=>options[slots.indexOf(i)].querySelector('span').textContent;
+ const scenes=new WeakMap();
  function stop(stage){
+  if(!stage)return;
   const scene=scenes.get(stage);
   if(scene){scene.stop?.();scenes.delete(stage)}
-  stage.classList.remove('ep-animating');
+  stage.classList.remove('ep-animating','ep-painted');
+  stage.querySelector('.ep-film').shadowRoot?.replaceChildren();
  }
  // SVG groups live in their own shadow tree so pigment IDs never collide
  // across a preview and a second copy of the same artwork underneath.
- async function play(stage,i){
+ async function play(stage,i,version){
   stop(stage);
   const still=stage.querySelector('.ep-still'),layer=stage.querySelector('.ep-film');
-  const url=images[i];
-  still.src=url;still.alt=caption(i);
+  const src=artwork(i,version),painted=src.endsWith('.webp');
+  if(still.getAttribute('src')!==src)still.src=src;
+  still.alt=painted?caption(i):$('#reader-title').textContent;
   if(prefersStill()||!layer.attachShadow||!Element.prototype.animate)return;
   const pending={};
   scenes.set(stage,pending);
   try{
-   if(!art.has(url))art.set(url,fetch(url,{mode:'same-origin',redirect:'error'}).then(r=>{
-    if(!r.ok||!r.headers.get('Content-Type')?.includes('image/svg+xml'))throw Error('Expected a print');
-    return r.text();
-   }));
-   const xml=await art.get(url);
+   const svg=await loadHolidayLayer(still);
    if(scenes.get(stage)!==pending||prefersStill())return;
    const tree=layer.shadowRoot||layer.attachShadow({mode:'open'});
-   const svg=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
-   if(svg.localName!=='svg')throw Error('Unavailable cover');
-   svg.setAttribute('width','100%');svg.setAttribute('height','100%');
-   tree.replaceChildren(document.importNode(svg,true));
+   tree.replaceChildren(svg);
+   stage.classList.toggle('ep-painted',painted);
    stage.classList.add('ep-animating');
    scenes.set(stage,performHolidayScene(tree.firstElementChild));
   }catch{
-   art.delete(url);
    if(scenes.get(stage)===pending)stop(stage);
   }
  }
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',()=>{
+  if(prefersStill()){stop(cover);stop(letter)}
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stop(cover);stop(letter)}
+ });
  const saved=()=>{
   try{
    const value=JSON.parse(localStorage.getItem(savedKey));
@@ -123,84 +134,106 @@ const HolidayLink=(()=>{
  function tell(message){
   const area=$('#ep-flash');area.hidden=false;area.textContent=message;
  }
- save.onclick=()=>{
-  const list=saved(),key=printId();
-  list.has(key)?list.delete(key):list.add(key);
-  try{localStorage.setItem(savedKey,JSON.stringify([...list]))}
-  catch{tell(t('Saving is unavailable in this browser.','当前浏览器无法保存收藏。'));return}
-  syncSaved(list);
-  document.dispatchEvent(new Event('cards-saved'));
- };
- window.addEventListener('storage',()=>syncSaved());
- window.addEventListener('pageshow',()=>syncSaved());
- function count(){note.setCustomValidity('');$('#chars').textContent=note.value.length+' / '+note.maxLength}
- function choose(i,animate=true){
-  current=i;
-  for(const button of all('[data-design]'))button.setAttribute('aria-pressed',String(+button.dataset.design===i));
-  for(const name of all('.ep-name'))name.textContent=caption(i);
-  $('#slot').textContent='0'+(i+1)+' / 03';
-  syncSaved();
-  if(!manual){suggestion=i;note.value=textAt(i);count()}
-  if(animate)play(cover,i);
-  else{stop(cover);cover.querySelector('img').src=images[i];cover.querySelector('img').alt=caption(i)}
- }
- const turn=delta=>choose((current+delta+3)%3);
- all('[data-turn]').forEach(b=>b.onclick=()=>turn(+b.dataset.turn));
- all('[data-design]').forEach(b=>b.onclick=()=>choose(+b.dataset.design,!writer.open));
- $('.ep-showcase .ep-replay').onclick=()=>play(cover,current);
- let start=null;
- cover.onpointerdown=event=>{if(event.isPrimary)start=[event.clientX,event.clientY]};
- cover.onpointercancel=()=>{start=null};
- cover.onpointerup=event=>{
-  if(!start||!event.isPrimary)return;
-  const dx=event.clientX-start[0],dy=event.clientY-start[1];start=null;
-  if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.2)turn(dx<0?1:-1);
-  else if(Math.abs(dx)<8&&Math.abs(dy)<8)play(cover,current);
- };
- let shuffling=false;
- $('#draw').onclick=async()=>{
-  if(shuffling)return;
-  const next=(current+1+Math.floor(Math.random()*2))%3;
-  if(prefersStill()||!cover.animate){choose(next);return}
-  shuffling=true;
-  const hand=options.map((button,j)=>{
-   const face=button.querySelector('img').cloneNode();
-   face.className='ep-deal';face.alt='';cover.append(face);
-   const spread=(j-1)*41;
-   return face.animate([
-    {transform:'translateY(118%) rotate(-6deg)',opacity:0},
-    {transform:'translateX('+spread+'%) rotate('+(spread*.4)+'deg)',opacity:1,offset:.48},
-    {transform:'translateY('+(j===next?'0':'135%')+') rotate(0)',opacity:j===next?1:0}
-   ],{duration:740,delay:40*j,easing:'ease-in-out',fill:'both'});
+ function setUpWriter(){
+  save.onclick=()=>{
+   const list=saved(),key=printId();
+   list.has(key)?list.delete(key):list.add(key);
+   try{localStorage.setItem(savedKey,JSON.stringify([...list]))}
+   catch{tell(t('Saving is unavailable in this browser.','当前浏览器无法保存收藏。'));return}
+   syncSaved(list);
+   document.dispatchEvent(new Event('cards-saved'));
+  };
+  window.addEventListener('storage',()=>syncSaved());
+  window.addEventListener('pageshow',()=>syncSaved());
+  const offset=delta=>slots[(slots.indexOf(current)+delta+slots.length)%slots.length];
+  const turn=delta=>choose(offset(delta));
+  all('[data-turn]').forEach(b=>b.onclick=()=>turn(+b.dataset.turn));
+  all('button[data-design]').forEach(b=>b.onclick=()=>choose(+b.dataset.design,!writer.open));
+  $('.ep-showcase .ep-replay').onclick=()=>play(cover,current);
+  let start=null;
+  cover.onpointerdown=event=>{if(event.isPrimary)start=[event.clientX,event.clientY]};
+  cover.onpointercancel=()=>{start=null};
+  cover.onpointerup=event=>{
+   if(!start||!event.isPrimary)return;
+   const dx=event.clientX-start[0],dy=event.clientY-start[1];start=null;
+   if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.2)turn(dx<0?1:-1);
+   else if(Math.abs(dx)<8&&Math.abs(dy)<8)play(cover,current);
+  };
+  let shuffling=false;
+  if($('#draw'))$('#draw').onclick=async()=>{
+   if(shuffling||slots.length<2)return;
+   const next=offset(1+Math.floor(Math.random()*(slots.length-1)));
+   if(prefersStill()||!cover.animate){choose(next);return}
+   shuffling=true;
+   const hand=options.map((button,j)=>{
+    const face=button.querySelector('img').cloneNode();
+    face.className='ep-deal';face.alt='';cover.append(face);
+    const spread=(j-(options.length-1)/2)*41;
+    return face.animate([
+     {transform:'translateY(118%) rotate(-6deg)',opacity:0},
+     {transform:'translateX('+spread+'%) rotate('+(spread*.4)+'deg)',opacity:1,offset:.48},
+     {transform:'translateY('+(slots[j]===next?'0':'135%')+') rotate(0)',opacity:slots[j]===next?1:0}
+    ],{duration:740,delay:40*j,easing:'ease-in-out',fill:'both'});
+   });
+   await Promise.allSettled(hand.map(a=>a.finished));
+   hand.forEach(a=>a.effect.target.remove());
+   if(!writer.open&&!reader.open)choose(next);
+   shuffling=false;
+  };
+  document.addEventListener('xmas-language-change',()=>{
+   for(const name of all('.ep-name'))name.textContent=caption(current);
+   if(!manual){note.value=textAt(suggestion);count()}
+   cover.querySelector('img').alt=caption(current);
+   syncSaved();
   });
-  await Promise.allSettled(hand.map(a=>a.finished));
-  hand.forEach(a=>a.effect.target.remove());
-  if(!writer.open&&!reader.open)choose(next);
-  shuffling=false;
- };
- document.addEventListener('xmas-language-change',()=>{
-  for(const name of all('.ep-name'))name.textContent=caption(current);
-  if(!manual){note.value=textAt(suggestion);count()}
-  cover.querySelector('img').alt=caption(current);
+  $('#write').onclick=compose;
+  for(const el of all('[data-use]'))el.onclick=()=>{
+   const i=+el.dataset.use;
+   if(manual&&note.value.trim()&&note.value!==textAt(i)&&!confirm(t('Replace your current message with this wish?','用这句祝福替换你写的内容吗？')))return;
+   manual=false;choose(images.has(i)?i:current,false,i);compose();
+  };
+  note.oninput=()=>{manual=true;count()};
+  $('#suggest').onclick=()=>{
+   if(manual&&note.value.trim()&&!confirm(t('Replace your current message with a suggestion?','用推荐祝福替换现在的内容吗？')))return;
+   suggestion=(suggestion+1)%notes.length;note.value=textAt(suggestion);manual=true;count();
+  };
+  $('#revise').onclick=()=>{reader.close();compose()};
+  $('#reply').onclick=()=>{
+   const [, ,i,,sender,,receiver]=active;
+   clearLink();reader.close();
+   to.value=receiver;from.value=sender;manual=false;
+   choose(i,false);compose();
+  };
+  $('#wish-form').onsubmit=event=>{
+   event.preventDefault();
+   if(!note.value.trim()){
+    note.setCustomValidity(t('Write a message first.','请先写一句祝福。'));note.reportValidity();return;
+   }
+   view(draft());
+  };
+  $('#preview').onclick=()=>{
+   if(!note.value.trim()){compose();note.focus();return}
+   view(draft(),false,true);
+  };
+ }
+ function count(){note.setCustomValidity('');$('#chars').textContent=note.value.length+' / '+note.maxLength}
+ function choose(i,animate=true,wish){
+  if(!images.has(i))i=slots[0];
+  current=i;
+  for(const button of all('button[data-design]'))button.setAttribute('aria-pressed',String(+button.dataset.design===i));
+  for(const name of all('.ep-name'))name.textContent=caption(i);
+  if($('#slot'))$('#slot').textContent='0'+(slots.indexOf(i)+1)+' / 0'+slots.length;
   syncSaved();
- });
+  if(!manual){suggestion=wish??i;note.value=textAt(suggestion);count()}
+  if(animate)play(cover,i);
+  else{stop(cover);cover.querySelector('img').src=images.get(i);cover.querySelector('img').alt=caption(i)}
+ }
  function compose(){
   stop(cover);
   if(!writer.open){writer.showModal();window.xmasMeasure?.('card_start')}
   writer.scrollTop=0;
  }
- $('#write').onclick=compose;
- for(const el of all('[data-use]'))el.onclick=()=>{
-  const i=+el.dataset.use;
-  if(manual&&note.value.trim()&&note.value!==textAt(i)&&!confirm(t('Replace your current message with this wish?','用这句祝福替换你写的内容吗？')))return;
-  manual=false;choose(i,false);compose();
- };
- note.oninput=()=>{manual=true;count()};
- $('#suggest').onclick=()=>{
-  if(manual&&note.value.trim()&&!confirm(t('Replace your current message with a suggestion?','用推荐祝福替换现在的内容吗？')))return;
-  suggestion=(suggestion+1)%3;note.value=textAt(suggestion);manual=true;count();
- };
- const draft=()=>[1,id,current,t('en','zh'),to.value.trim(),note.value.trim(),from.value.trim()];
+ const draft=()=>[2,id,current,t('en','zh'),to.value.trim(),note.value.trim(),from.value.trim()];
  const status=message=>{$('.ep-status').textContent=message};
  let openTimer;
  function unwrap(){
@@ -210,7 +243,7 @@ const HolidayLink=(()=>{
   function reveal(){
    reader.classList.remove('ep-sealed','ep-opening');
    if(!reader.open||!active)return;
-   play(letter,active[2]);
+   play(letter,active[2],active[0]);
    reader.scrollTop=0;
    $('#reader-title').focus({preventScroll:true});
    if(received)window.xmasMeasure?.('card_reveal_complete');
@@ -223,75 +256,67 @@ const HolidayLink=(()=>{
   reader.classList.remove('ep-opening');
   stop(cover);stop(letter);
   active=data;received=recipient;
-  const [, ,i,lang,a,body,z]=data;
+  const [version, ,i,lang,a,body,z]=data;
   $('#dear').textContent=a;$('#written').textContent=body;$('#signed').textContent=z;
   $('.ep-sheet').lang=lang;
-  $('#ep-review').hidden=received;
-  $('#reply').hidden=!received;
-  $('#share').hidden=received||!navigator.share;
-  $('#manual').hidden=true;$('#manual').value='';status('');
-  if(writer.open)writer.close();
+  status('');
+  if(writer){
+   $('#ep-review').hidden=received;
+   $('#reply').hidden=!received;
+   $('#share').hidden=received||!navigator.share;
+   $('#manual').hidden=true;$('#manual').value='';
+   if(writer.open)writer.close();
+  }
   const sealed=received||(opening&&!prefersStill());
   reader.classList.toggle('ep-sealed',sealed);
   if(sealed){
-   $('.ep-stamp').src=images[i].replace(/\.svg$/,'-cut.svg');
-   $('.ep-lining').style.backgroundImage='url("'+images[i]+'")';
+   const src=artwork(i,version);
+   $('.ep-stamp').src=src.replace(/\.svg$/,'-cut.svg');
+   $('.ep-stamp').classList.toggle('ep-portrait',src.endsWith('.webp'));
+   $('.ep-lining').style.backgroundImage='url("'+src+'")';
   }
   if(!reader.open)reader.showModal();
   reader.scrollTop=0;
   $('#reader-title').focus({preventScroll:true});
-  if(!sealed)play(letter,i);
+  if(!sealed)play(letter,i,version);
   else if(!received)openTimer=setTimeout(unwrap,460);
  }
  $('.ep-open').onclick=unwrap;
- $('.ep-letter .ep-replay').onclick=()=>{play(letter,active[2]);reader.scrollTo({top:0,behavior:prefersStill()?'instant':'smooth'})};
- $('#wish-form').onsubmit=event=>{
-  event.preventDefault();
-  if(!note.value.trim()){
-   note.setCustomValidity(t('Write a message first.','请先写一句祝福。'));note.reportValidity();return;
-  }
-  view(draft());
- };
- $('#preview').onclick=()=>{
-  if(!note.value.trim()){compose();note.focus();return}
-  view(draft(),false,true);
- };
+ $('.ep-letter .ep-replay').onclick=()=>{play(letter,active[2],active[0]);reader.scrollTo({top:0,behavior:prefersStill()?'instant':'smooth'})};
  function clearLink(){
   if(/^#(?:wish=|write|preview)/.test(location.hash)||new URLSearchParams(location.search).get('view')==='open')
-   history.replaceState(history.state,'',location.pathname+'?design='+(current+1));
+   history.replaceState(history.state,'',location.pathname+(writer?'?design='+(current+1):''));
  }
  all('.ep-x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
- for(const dialog of [reader,writer])dialog.addEventListener('close',()=>{
+ for(const dialog of all('dialog.ep-dialog'))dialog.addEventListener('close',()=>{
   if(dialog===reader&&!reader.open){clearTimeout(openTimer);stop(letter);active=null}
-  if(!reader.open&&!writer.open){clearLink();play(cover,current)}
- });
- $('#revise').onclick=()=>{reader.close();compose()};
- $('#reply').onclick=()=>{
-  const [, ,i,,sender,,receiver]=active;
-  clearLink();reader.close();
-  to.value=receiver;from.value=sender;manual=false;
-  choose(i,false);compose();
- };
- const link=()=>location.origin+location.pathname+'#wish='+HolidayLink.encode(active);
- $('#copy').onclick=async()=>{
-  const url=link(),card=active;
-  try{
-   await navigator.clipboard.writeText(url);
-   if(active===card){window.xmasMeasure?.('card_link_copied');$('#manual').hidden=true;status(t('Link copied. Paste it into a message.','链接已复制，可以发给朋友了。'))}
-  }catch{
-   if(active!==card)return;
-   const field=$('#manual');field.hidden=false;field.value=url;field.focus();field.select();
-   status(t('Copy the selected link.','请手动复制选中的链接。'));
+  if(!reader.open&&!writer?.open){
+   clearLink();
+   if(cover)play(cover,current);
   }
- };
- $('#share').onclick=async()=>{
-  try{await navigator.share({title:$('#reader-title').textContent,url:link()})}
-  catch(e){if(e.name!=='AbortError')$('#copy').click()}
- };
+ });
+ function setUpSharing(){
+  const link=()=>location.origin+location.pathname+'#wish='+HolidayLink.encode(active);
+  $('#copy').onclick=async()=>{
+   const url=link(),card=active;
+   try{
+    await navigator.clipboard.writeText(url);
+    if(active===card){window.xmasMeasure?.('card_link_copied');$('#manual').hidden=true;status(t('Link copied. Paste it into a message.','链接已复制，可以发给朋友了。'))}
+   }catch{
+    if(active!==card)return;
+    const field=$('#manual');field.hidden=false;field.value=url;field.focus();field.select();
+    status(t('Copy the selected link.','请手动复制选中的链接。'));
+   }
+  };
+  $('#share').onclick=async()=>{
+   try{await navigator.share({title:$('#reader-title').textContent,url:link()})}
+   catch(e){if(e.name!=='AbortError')$('#copy').click()}
+  };
+ }
  $('#png').onclick=async()=>{
   const data=active;
   try{
-   const file=await makePostcard(images[data[2]],data);
+   const file=await makePostcard(artwork(data[2],data[0]),data);
    const url=URL.createObjectURL(file),a=document.createElement('a');
    a.download=id+'-card.png';a.href=url;
    document.body.append(a);a.click();a.remove();
@@ -302,12 +327,22 @@ const HolidayLink=(()=>{
   const h=location.hash,q=new URLSearchParams(location.search);
   if(h.startsWith('#wish=')){
    const data=HolidayLink.decode(h.slice(6),id);
-   if(data){choose(data[2],false);view(data,true);return}
+   if(data&&artwork(data[2],data[0])){
+    if(writer)choose(data[2],false);
+    $('#ep-flash').hidden=true;
+    view(data,true);return;
+   }
    tell(t('This link is incomplete. Ask the sender to copy the whole card link again.','链接不完整，请让发件人重新复制整条贺卡链接。'));
    if(reader.open)reader.close();
    clearLink();return;
   }
   if(reader.open&&received)reader.close();
+  if(!writer){
+   if(h==='#write'||h==='#preview'||q.get('view')==='open'){
+    clearLink();$('#occasion-wishes').scrollIntoView();
+   }
+   return;
+  }
   if($('#midnight')&&['#midnight','#ny-editor'].includes(h)){
    $('#midnight').open=true;$(h).scrollIntoView();
   }
@@ -315,8 +350,24 @@ const HolidayLink=(()=>{
   else if(h==='#write')compose();
  }
  $('.ep-game-link')?.addEventListener('click',()=>{$('#midnight').open=true});
- const design=Number(new URLSearchParams(location.search).get('design'));
- choose([1,2,3].includes(design)?design-1:0,!/^#(?:wish=|write|gift=|demo-|start)/.test(location.hash));
+ if(writer){
+  setUpWriter();setUpSharing();
+  const design=Number(new URLSearchParams(location.search).get('design'));
+  choose(design-1,!/^#(?:wish=|write|gift=|demo-|start)/.test(location.hash));
+ }else{
+  // No artwork is published for this date. Keep the messages and inbox usable.
+  for(const button of all('[data-copy-wish]'))button.onclick=async()=>{
+   const message=notes[+button.dataset.copyWish],result=button.nextElementSibling;
+   try{
+    await navigator.clipboard.writeText(message.textContent);
+    result.textContent=t('Copied','已复制');
+   }catch{
+    const range=document.createRange();range.selectNodeContents(message);
+    const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+    result.textContent=t('Copy the selected message.','请手动复制选中的寄语。');
+   }
+  };
+ }
  route();
  window.addEventListener('hashchange',route);
 })();

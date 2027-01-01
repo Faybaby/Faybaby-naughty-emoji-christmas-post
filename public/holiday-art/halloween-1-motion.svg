@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- The lanterns light in procession and bats cross the harvest moon. -->
+  <defs>
+    <radialGradient id="lantern">
+      <stop stop-color="#fffce0" stop-opacity=".97"/>
+      <stop offset=".26" stop-color="#ffda71" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ff8e28" stop-opacity="0"/>
+    </radialGradient>
+    <g id="flight" fill="#301b25">
+      <path d="M0 0 Q-14-32-60-29 Q-46-25-47-11 Q-30-11-26 2 Q-12-7 0 11 Q11-8 26 2 Q30-11 47-11 Q46-25 60-29 Q14-32 0 0Z">
+        <animate attributeName="d" dur=".45s" repeatCount="11" values="M0 0Q-14-32-60-29Q-46-25-47-11Q-30-11-26 2Q-12-7 0 11Q11-8 26 2Q30-11 47-11Q46-25 60-29Q14-32 0 0Z;M0 0Q-32-5-53 26Q-44 18-36 32Q-26 16-22 25Q-14 12 0 11Q11 13 22 25Q28 16 36 32Q44 18 53 26Q32-5 0 0Z;M0 0Q-14-32-60-29Q-46-25-47-11Q-30-11-26 2Q-12-7 0 11Q11-8 26 2Q30-11 47-11Q46-25 60-29Q14-32 0 0Z"/>
+      </path>
+      <path d="M-5-11L-1-6H2L5-12L5 1L0 11L-5 1Z"/>
+    </g>
+  </defs>
+  <circle fill="url(#lantern)" cx="84" cy="429" r="97" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.12s" dur="4.6s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="1005" cy="505" r="97" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.43s" dur="4.53s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="414" cy="752" r="57" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.8s" dur="4.15s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="650" cy="684" r="71" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.16s" dur="3.6s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="793" cy="684" r="74" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.56s" dur="3.18s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="443" cy="1027" r="107" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.94s" dur="2.99s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="629" cy="997" r="103" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.03s" dur="2.83s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="517" cy="1176" r="135" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.45s" dur="2.42s"/>
+  </circle>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.08s" dur="3.39s"/>
+    <animateMotion path="M170 608Q306 427 414 407T788 322" begin="0.08s" dur="3.39s"/>
+    <use href="#flight" transform="rotate(-13) scale(0.78)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="1s" dur="3.6s"/>
+    <animateMotion path="M827 516Q709 435 556 396T296 340" begin="1s" dur="3.6s"/>
+    <use href="#flight" transform="rotate(7) scale(0.47)"/>
+  </g>
+</svg>

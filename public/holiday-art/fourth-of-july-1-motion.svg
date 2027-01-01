@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#fffacb"/><stop offset=".38" stop-color="#fda34f" stop-opacity=".64"/><stop offset="1" stop-color="#ed4728" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Radial trails fall at the ends, with slight variations in the breeze. -->
+    <path id="trails" stroke-linecap="round" stroke-width="5" d="M0 0Q-236-63-334 124M0 0Q-220-7-278 265M0 0Q-202 52-212 284M0 0Q-90 89-76 315M0 0Q-3 105 21 352M0 0Q86 86 123 305M0 0Q193 54 227 272M0 0Q238-62 296 233M0 0Q268-104 357 91M0 0Q154-211 315-160M0 0Q82-270 238-234M0 0Q-25-219 60-262M0 0Q-195-275-262-134M0 0Q-140-244-60-247M0 0Q-194-175-332-73"/>
+    <path id="water" stroke-linecap="round" stroke-width="6" d="M-89 0H27M-32 17H88M-65 25H36M-47 47H-16M3 51H62M-30 67H58"/>
+  </defs>
+  <path stroke="#ffe6b9" stroke-dasharray="44 580" stroke-width="5" opacity="0" d="M332 452Q327 345 314 292">
+    <animate attributeName="stroke-dashoffset" values="44;-160" dur=".52s" begin=".01s;2.94s"/>
+    <animate attributeName="opacity" values="0;1;1;0" dur=".52s" begin=".01s;2.94s"/>
+  </path>
+  <g transform="translate(314 292) scale(.38)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;.45;0" keyTimes="0;.08;.45;.82;1" begin=".43s;3.36s" dur="1.52s"/>
+    <circle r="220" fill="url(#light)"/>
+    <use href="#trails" stroke="#fff8c8" stroke-width="9">
+      <animate attributeName="stroke-dasharray" values="0 520;119 520;32 520" begin=".43s;3.36s" dur="1.52s"/>
+      <animate attributeName="stroke-dashoffset" values="0;-202;-325" begin=".43s;3.36s" dur="1.52s"/>
+    </use>
+  </g>
+  <path d="M780 634Q761 433 747 214" stroke="#ffc684" stroke-width="6" stroke-dasharray="87 540" opacity="0">
+    <animate attributeName="stroke-dashoffset" values="87;-425" begin=".7s" dur=".84s"/>
+    <animate attributeName="opacity" values="0;1;1;0" begin=".7s" dur=".84s"/>
+  </path>
+  <g transform="translate(747 214)" opacity="0">
+    <animate attributeName="opacity" values="0;1;.87;.68;.74;.28;0" keyTimes="0;.07;.36;.58;.65;.8;1" begin="1.45s" dur="2.39s"/>
+    <circle r="285" fill="url(#light)"/>
+    <use href="#trails" stroke="#ffecae">
+      <animate attributeName="stroke-dasharray" values="0 520;126 520;34 520;1 520" begin="1.45s" dur="2.39s"/>
+      <animate attributeName="stroke-dashoffset" values="0;-134;-281;-387" begin="1.45s" dur="2.39s"/>
+    </use>
+    <use href="#trails" transform="rotate(12) scale(.8)" stroke="#ff956a">
+      <animate attributeName="stroke-dasharray" values="0 520;131 520;0 520" begin="1.45s" dur="2.39s"/>
+      <animate attributeName="stroke-dashoffset" values="0;-144;-340" begin="1.45s" dur="2.39s"/>
+    </use>
+  </g>
+  <g opacity="0" stroke="#ffb16e">
+    <animate attributeName="opacity" values="0;.83;.19;.66;.14;0" begin="1.55s" dur="2.75s"/>
+    <animateTransform attributeName="transform" type="translate" values="-18 0;24 -4;-20 5;26 0" begin="1.55s" dur="2.75s"/>
+    <use href="#water" x="685" y="1357"/>
+    <use href="#water" transform="translate(934 822) scale(.6 .8)"/>
+  </g>
+</svg>

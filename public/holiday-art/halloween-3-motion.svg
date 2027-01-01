@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- Up the hill, the windows light one at a time. A wisp of smoke curls above the roof. -->
+  <defs>
+    <radialGradient id="lantern">
+      <stop stop-color="#fffce0" stop-opacity=".97"/>
+      <stop offset=".26" stop-color="#ffda71" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ff8e28" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle fill="url(#lantern)" cx="362" cy="1019" r="65" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.11s" dur="4.41s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="475" cy="754" r="83" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.52s" dur="4.43s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="366" cy="745" r="64" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="0.81s" dur="4.18s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="579" cy="718" r="81" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.17s" dur="3.73s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="547" cy="572" r="109" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.67s" dur="3.24s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="657" cy="654" r="95" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="1.89s" dur="3.05s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="415" cy="442" r="68" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.24s" dur="2.74s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="435" cy="350" r="53" opacity="0">
+    <animate attributeName="opacity" values="0;.92;.6;.89;.65;.94;0" begin="2.46s" dur="2.53s"/>
+  </circle>  <path d="M590 367C759 337 494 292 777 262C894 241 563 197 832 109S678 52 920-18" stroke="#ffe9bd" stroke-width="16" stroke-dasharray="193 959" stroke-linecap="round" opacity="0">
+    <animate attributeName="opacity" values="0;.8;.65;0" begin=".35s;2.65s" dur="2.22s"/>
+    <animate attributeName="stroke-dashoffset" values="202;-923" begin=".35s;2.65s" dur="2.22s"/>
+  </path>
+</svg>

@@ -112,15 +112,16 @@ function render(event,number,drawing){
  const label=event.en+' — '+names[key][0];
  return {card:svg(backdrop+illustration+heading(event,colors,number),label,colors),cut:svg(art,label,colors,true)};
 }
-const asset=(e,i,cut=false)=>'/holiday-art/'+e.id+'-'+(i+1)+(cut?'-cut':'')+'.svg';
+const vectorAsset=(e,i,cut=false)=>'/holiday-art/'+e.id+'-'+(i+1)+(cut?'-cut':'')+'.svg';
+// Keep the original images and envelope stamps for delivered version 1 cards.
 function write(output,pages,paint){
  fs.mkdirSync(output+'holiday-art',{recursive:true});
  for(const e of pages){
   e.motifs.forEach((motif,i)=>{
    const {card,cut}=render(e,i,paint);
-   fs.writeFileSync(output+asset(e,i).slice(1),card);
-   fs.writeFileSync(output+asset(e,i,true).slice(1),cut);
+   fs.writeFileSync(output+vectorAsset(e,i).slice(1),card);
+   fs.writeFileSync(output+vectorAsset(e,i,true).slice(1),cut);
   });
  }
 }
-module.exports={write,render,asset,palettes};
+module.exports={write,render,vectorAsset,palettes};

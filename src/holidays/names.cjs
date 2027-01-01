@@ -1,6 +1,5 @@
 'use strict';
-// Used by the cover picker, saved cards and accessible descriptions. Keep keys
-// independent of album order. A motif name is also its drawing function.
+// Original titles in published SVG files. New editions have their own labels in covers.cjs.
 const labels=`
 clock At midnight|午夜钟声
 calendar Turn the page|翻开新日历

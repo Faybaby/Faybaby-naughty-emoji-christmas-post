@@ -552,7 +552,8 @@ const themeTag='<script defer src="'+themeScript+'"></script>';
 const deskCSS=read('desk-tokens.css') .replace('STUDIO_ROMAN',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))
  .replace('STUDIO_ITALIC',writeHash('cormorant-garamond-latin-500-italic','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-500-italic.woff2')));
 const frameCss=writeHash('site-frame','css',deskCSS+read('site-frame.css')+read('collection-surfaces.css'));
-const frameSource=read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations));
+const frameSource=read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations))
+ .replace('/* FRAME_PRINTS */[]',JSON.stringify([...catalog.hero,...catalog.selection,...catalog.archived].map(c=>c.id)));
 new vm.Script(frameSource);
 const frameJs=writeHash('site-frame','js',frameSource);
 const frameAssets='<link rel="stylesheet" href="'+frameCss+'"><script defer src="'+frameJs+'"></script>';
@@ -785,9 +786,9 @@ const roleExamples=Object.fromEntries(Object.entries(occasionPages.openingPreset
  notes.forEach(({role},i)=>{examples[role]??=i});
  return [key,examples];
 }));
-const gallerySource=read('season-gallery.js')
+const gallerySource='(()=>{\n'+read('holidays/layer.js')+'\n'+read('season-gallery.js')
  .replace('/* @roles */{}',json(catalog.recipients))
- .replace('/* @examples */{}',json(roleExamples));
+ .replace('/* @examples */{}',json(roleExamples))+'\n})();';
 new vm.Script(gallerySource);
 const galleryScript=writeHash('season-gallery','js',gallerySource);
 const seasonHead='<link rel="stylesheet" href="'+seasonCss+'"><script defer src="'+galleryScript+'"></script><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA">';

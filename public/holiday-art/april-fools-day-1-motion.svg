@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- Three kicks of the concertina spring send a shower over the tin. -->
+  <defs>
+    <g id="spray">
+      <path fill="#ffefc9" stroke="#244772" stroke-width="5" d="M0-36 Q13-9 13 0 A13 13 0 1 1-13 0 Q-12-11 0-36Z"/>
+      <path d="M-7-5Q-9 4-6 6" stroke="#5e94a3" stroke-width="2.8"/>
+      <animateTransform attributeName="transform" type="rotate" values="148;99;19;1" dur="1.29s" repeatCount="4"/>
+    </g>
+  </defs>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.04s" dur="1.21s"/>
+    <animateMotion path="M449 570Q205 179 31 719" begin="0.04s" dur="1.21s"/>
+    <use href="#spray" transform="rotate(0) scale(1.24)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.23s" dur="1.16s"/>
+    <animateMotion path="M486 633Q451 253 280 433T111 722" begin="0.23s" dur="1.16s"/>
+    <use href="#spray" transform="rotate(0) scale(1)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.11s" dur="1.22s"/>
+    <animateMotion path="M719 643Q960 335 1069 766" begin="0.11s" dur="1.22s"/>
+    <use href="#spray" transform="rotate(0) scale(0.74)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.31s" dur="1.13s"/>
+    <animateMotion path="M719 593Q987 286 1013 801" begin="0.31s" dur="1.13s"/>
+    <use href="#spray" transform="rotate(0) scale(0.93)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="1.42s" dur="1.08s"/>
+    <animateMotion path="M439 652Q246 242 123 642" begin="1.42s" dur="1.08s"/>
+    <use href="#spray" transform="rotate(0) scale(0.88)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="1.68s" dur="1.24s"/>
+    <animateMotion path="M683 672Q864 399 991 883" begin="1.68s" dur="1.24s"/>
+    <use href="#spray" transform="rotate(0) scale(1.01)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="2.75s" dur="1.2s"/>
+    <animateMotion path="M473 642Q339 96 87 694" begin="2.75s" dur="1.2s"/>
+    <use href="#spray" transform="rotate(0) scale(1.27)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="2.93s" dur="1.08s"/>
+    <animateMotion path="M440 589Q255 256 42 523" begin="2.93s" dur="1.08s"/>
+    <use href="#spray" transform="rotate(0) scale(0.8)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="3.02s" dur="1.24s"/>
+    <animateMotion path="M686 658Q854 430 1043 566" begin="3.02s" dur="1.24s"/>
+    <use href="#spray" transform="rotate(0) scale(1.34)"/>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="3.38s" dur="1.21s"/>
+    <animateMotion path="M477 589Q186 296 62 688" begin="3.38s" dur="1.21s"/>
+    <use href="#spray" transform="rotate(0) scale(0.69)"/>
+  </g>
+  <path opacity="0" stroke="#fff9cc" stroke-width="10" stroke-linecap="round" d="M490 846L410 780L520 770L460 705L594 710L498 633L533 623" stroke-dasharray="125 1800">
+    <animate attributeName="stroke-dashoffset" begin="0.04s" values="125;-607" dur="0.62s"/>
+    <animate attributeName="opacity" begin="0.04s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.62s"/>
+  </path>
+  <path opacity="0" stroke="#fff9cc" stroke-width="10" stroke-linecap="round" d="M485 843L446 783L500 746L483 703L572 691L527 648" stroke-dasharray="125 1800">
+    <animate attributeName="stroke-dashoffset" begin="1.38s" values="125;-383" dur="0.57s"/>
+    <animate attributeName="opacity" begin="1.38s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.57s"/>
+  </path>
+  <path opacity="0" stroke="#fff9cc" stroke-width="10" stroke-linecap="round" d="M460 843L425 770L522 768L456 715L605 703L516 639L544 621" stroke-dasharray="125 1800">
+    <animate attributeName="stroke-dashoffset" begin="2.57s" values="125;-593" dur="0.55s"/>
+    <animate attributeName="opacity" begin="2.57s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.55s"/>
+  </path>
+  <path opacity="0" stroke="#ffeeb1" stroke-width="9" stroke-linecap="round" d="M913 421L1016 418M896 405L1023 339M881 383L969 291" stroke-dasharray="120 1800">
+    <animate attributeName="stroke-dashoffset" begin="0.51s" values="120;-416" dur="0.54s"/>
+    <animate attributeName="opacity" begin="0.51s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.54s"/>
+  </path>
+  <path opacity="0" stroke="#ffeeb1" stroke-width="9" stroke-linecap="round" d="M915 423L1029 428M896 405L1019 344M881 383L966 288" stroke-dasharray="120 1800">
+    <animate attributeName="stroke-dashoffset" begin="1.87s" values="120;-427" dur="0.48s"/>
+    <animate attributeName="opacity" begin="1.87s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.48s"/>
+  </path>
+  <path opacity="0" stroke="#ffeeb1" stroke-width="9" stroke-linecap="round" d="M909 415L1003 418M896 405L1023 339M881 383L969 291" stroke-dasharray="120 1800">
+    <animate attributeName="stroke-dashoffset" begin="3.23s" values="120;-399" dur="0.69s"/>
+    <animate attributeName="opacity" begin="3.23s" values="0;1;1;0" keyTimes="0;.14;.78;1" dur="0.69s"/>
+  </path>
+</svg>

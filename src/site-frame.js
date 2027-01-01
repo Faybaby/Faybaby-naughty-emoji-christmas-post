@@ -33,10 +33,11 @@
  // Only design identifiers are stored here. Messages, recipients and addresses
  // never form part of the public gallery or the list of favorites.
  const key='ax-saved-prints-v1';
+ const prints=new Set(/* FRAME_PRINTS */[]);
  const refresh=()=>{
-  let count=0;
-  try{const ids=JSON.parse(localStorage.getItem(key));if(Array.isArray(ids))count=ids.length}catch{}
-  saved.toggleAttribute('data-filled',count>0);
+  let filled=false;
+  try{const ids=JSON.parse(localStorage.getItem(key));filled=Array.isArray(ids)&&ids.some(id=>prints.has(id))}catch{}
+  saved.toggleAttribute('data-filled',filled);
   saved.toggleAttribute('data-current',location.pathname==='/'&&location.hash==='#saved');
  };
  window.addEventListener('storage',refresh);

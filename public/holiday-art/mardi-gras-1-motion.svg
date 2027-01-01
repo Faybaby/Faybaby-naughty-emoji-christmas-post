@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- A glint races down the strands between the dancers as diamond confetti turns. -->
+  <defs>
+    <radialGradient id="lantern">
+      <stop stop-color="#fffce0" stop-opacity=".97"/>
+      <stop offset=".26" stop-color="#ffda71" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ff8e28" stop-opacity="0"/>
+    </radialGradient>
+    <g id="slip">
+      <path d="M0-18L10-1 0 18-10 2Z">
+        <animateTransform attributeName="transform" type="scale" values="1 1;.18 .92;.93 1;.23 1;1 1" dur="1.26s" repeatCount="4"/>
+      </path>
+      <animateTransform attributeName="transform" type="rotate" values="0;90;166;267;360" dur="2.46s" repeatCount="2"/>
+    </g>
+  </defs>
+  <g opacity="0" fill="#d8aa4d">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0s" dur="3.65s"/>
+    <animateMotion path="M61 303C66 546 285 466 318 615S120 763 276 980" begin="0s" dur="3.65s"/>
+    <use href="#slip" transform="rotate(0) scale(0.93)"/>
+  </g>
+  <g opacity="0" fill="#b86297">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.52s" dur="2.91s"/>
+    <animateMotion path="M354 240Q281 395 379 469T240 694" begin="0.52s" dur="2.91s"/>
+    <use href="#slip" transform="rotate(47) scale(0.83)"/>
+  </g>
+  <g opacity="0" fill="#378257">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.37s" dur="4.32s"/>
+    <animateMotion path="M925 465Q875 610 969 675T973 924T930 1216" begin="0.37s" dur="4.32s"/>
+    <use href="#slip" transform="rotate(0) scale(0.9)"/>
+  </g>
+  <g opacity="0" fill="#d8aa4d">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="0.02s" dur="4.81s"/>
+    <animateMotion path="M412 320C570 490 305 460 548 806S570 964 604 1228Q558 1302 530 1450" begin="0.02s" dur="4.81s"/>
+    <use href="#slip" transform="rotate(0) scale(1.06)"/>
+  </g>
+  <g opacity="0" fill="#b86297">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="1.19s" dur="3.57s"/>
+    <animateMotion path="M822 620Q978 832 785 924T860 1183T807 1494" begin="1.19s" dur="3.57s"/>
+    <use href="#slip" transform="rotate(0) scale(0.83)"/>
+  </g>
+  <g opacity="0" fill="#378257">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="1.21s" dur="3.07s"/>
+    <animateMotion path="M1072 398Q948 491 1018 591T956 798T1030 1152" begin="1.21s" dur="3.07s"/>
+    <use href="#slip" transform="rotate(59) scale(0.75)"/>
+  </g>
+  <g opacity="0" fill="#d8aa4d">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.11;.86;1" begin="1.5s" dur="3.43s"/>
+    <animateMotion path="M-62 489Q139 594 70 864T142 1216" begin="1.5s" dur="3.43s"/>
+    <use href="#slip" transform="rotate(28) scale(1)"/>
+  </g>
+  <circle fill="url(#lantern)" cx="429" cy="565" r="48" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="0.05s" dur="0.56s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="438" cy="622" r="37" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="0.23s" dur="0.57s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="420" cy="687" r="31" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="0.39s" dur="0.54s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="384" cy="773" r="27" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="0.53s" dur="0.63s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="346" cy="839" r="27" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="0.74s" dur="0.62s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="409" cy="847" r="32" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="0.87s" dur="0.59s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="402" cy="925" r="34" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="0.95s" dur="0.64s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="371" cy="996" r="30" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="1.12s" dur="0.55s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="314" cy="999" r="31" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="1.26s" dur="0.55s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="466" cy="849" r="34" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="1.2s" dur="0.64s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="473" cy="921" r="38" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="1.44s" dur="0.57s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="473" cy="1002" r="34" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="1.58s" dur="0.65s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="489" cy="1065" r="39" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="1.79s" dur="0.63s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="539" cy="1105" r="40" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="1.92s" dur="0.64s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="531" cy="1175" r="44" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="2.04s" dur="0.66s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="469" cy="1142" r="38" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="2.27s" dur="0.69s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="438" cy="1110" r="37" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="2.41s" dur="0.69s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="452" cy="1362" r="49" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="2.78s" dur="0.69s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="145" cy="288" r="42" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="2.8s" dur="1.24s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="188" cy="326" r="42" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="3.12s" dur="1.17s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="231" cy="250" r="44" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="3.42s" dur="1.16s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="693" cy="351" r="37" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="3.81s" dur="1s"/>
+  </circle>
+  <circle fill="url(#lantern)" cx="433" cy="564" r="55" opacity="0">
+    <animate attributeName="opacity" values="0;.86;.93;0" begin="4.05s" dur="0.74s"/>
+  </circle>
+</svg>

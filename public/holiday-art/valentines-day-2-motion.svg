@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- The little wax seal between their beaks beats twice, sending ribbons after the swallows. -->
+  <defs>
+    <path id="heart" d="M0 12C-38-17-10-27 0-13C10-27 38-17 0 12Z" fill="#ce2228" stroke="#fff3db" stroke-width="1.5"/>
+  </defs>
+  <g transform="translate(475 652) rotate(22)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.16;.85;1" begin=".12s;2.64s" dur="2s"/>
+    <use href="#heart">
+      <animateTransform attributeName="transform" type="scale" values=".6;1.8;1;1.6;.84" begin=".12s;2.64s" dur="2s"/>
+    </use>
+  </g>
+  <path stroke="#ffefca" stroke-width="6" stroke-linecap="round" opacity="0" stroke-dasharray="91 1250" d="M425 654C331 727 278 587 146 673Q60 781 192 854C302 905 441 892 356 1060 M523 650C611 633 598 516 792 538S1069 584 1066 436">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.89;1" begin=".24s;2.76s" dur="2.14s"/>
+    <animate attributeName="stroke-dashoffset" values="95;-1140" begin=".24s;2.76s" dur="2.14s"/>
+  </path>
+  <path d="M416 616Q164 617 117 505T26 255 M547 662Q845 693 982 570T1022 421" stroke="#f8d29a" stroke-linecap="round" stroke-dasharray="3 20" stroke-width="5" opacity="0">
+    <animate attributeName="opacity" values="0;.8;0" begin=".54s;2.73s" dur="2.04s"/>
+    <animate attributeName="stroke-dashoffset" values="0;-184" begin=".54s;2.73s" dur="2.04s"/>
+  </path>
+</svg>

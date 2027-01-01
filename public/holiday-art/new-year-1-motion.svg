@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <defs>
+    <radialGradient id="candle"><stop stop-color="#fff9d2"/><stop offset=".22" stop-color="#ffe993" stop-opacity=".62"/><stop offset="1" stop-color="#ffc762" stop-opacity="0"/></radialGradient>
+    <linearGradient id="brass">
+      <stop stop-color="#b77939"/><stop offset=".54" stop-color="#f5d794"/><stop offset="1" stop-color="#c99047"/>
+    </linearGradient>
+    <g id="gleam">
+      <circle r="55" fill="url(#candle)"/>
+      <path d="M0-31Q2-2 22 0Q2 1 0 31Q-1 1-22 0Q-1-2 0-31" fill="#fff9d2"/>
+    </g>
+  </defs>
+  <!-- The last ticks fall together. The light travels from the dial to the dancing couple. -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.82;1" dur="5s"/>
+    <path fill="#100d0b" d="M526 234L507 104L496 88L500 13H510L533 83L524 102L541 232Z"/>
+    <g transform="translate(539 243)">
+      <path d="M-3 0L-5-146L-11-156L0-229L11-156L5-146L3 0Z" fill="url(#brass)">
+        <animateTransform attributeName="transform" type="rotate" values="-8.7;-8.7;-6.1;-6.1;-3.1;-3.1;0;0" keyTimes="0;.13;.158;.32;.348;.512;.54;1" dur="4.95s" fill="freeze"/>
+      </path>
+      <circle r="13" fill="url(#brass)"/>
+    </g>
+  </g>
+  <path d="M28 550A514 538 0 0 1 1056 514" stroke="#ffefb1" stroke-width="7" opacity="0" stroke-dasharray="124 1820">
+    <animate attributeName="stroke-dashoffset" values="135;-1694" begin="1.19s" dur="2.73s"/>
+    <animate attributeName="opacity" values="0;.45;1;.4;0" begin="1.19s" dur="2.73s"/>
+  </path>
+  <use href="#gleam" x="542" y="28" opacity="0">
+    <animate attributeName="opacity" values="0;1;0" begin="2.22s" dur=".89s"/>
+  </use>
+  <use href="#gleam" x="307" y="512" opacity="0">
+    <animate attributeName="opacity" values="0;.87;0" begin="2.95s" dur=".79s"/>
+  </use>
+  <use href="#gleam" x="359" y="809" opacity="0">
+    <animate attributeName="opacity" values="0;.72;0" begin="3.45s" dur=".79s"/>
+  </use>
+  <use href="#gleam" x="1005" y="607" opacity="0">
+    <animate attributeName="opacity" values="0;.77;0" begin="3.91s" dur=".82s"/>
+  </use>
+</svg>

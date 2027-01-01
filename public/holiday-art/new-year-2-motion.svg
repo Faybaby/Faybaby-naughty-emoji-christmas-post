@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" fill="none">
+  <!-- A mechanical paper star turns at each intersection of the harlequin. -->
+  <defs>
+    <path id="pin" fill="#386594" stroke="#ffefd4" stroke-width="2.4" d="M0-35L7-13L26-24L13-7L35 0L13 7L25 26L7 13L0 36L-7 13L-25 25L-14 6L-35 0L-12-6L-25-24L-7-13Z"/>
+    <g id="wheel">
+      <circle fill="#f8e6c8" r="35"/>
+      <use href="#pin"/>
+    </g>
+  </defs>
+  <g transform="translate(138 180)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.82;1" begin="0.10s" dur="1.48s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;90" begin="0.10s" dur="1.48s"/>
+      <use href="#wheel"><animateTransform attributeName="transform" type="scale" values=".7;1.58;.91" begin="0.10s" dur="1.48s"/></use>
+    </g>
+  </g>
+  <g transform="translate(929 180)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.82;1" begin="0.48s" dur="1.48s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;-90" begin="0.48s" dur="1.48s"/>
+      <use href="#wheel"><animateTransform attributeName="transform" type="scale" values=".7;1.58;.91" begin="0.48s" dur="1.48s"/></use>
+    </g>
+  </g>
+  <g transform="translate(544 402)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.82;1" begin="0.86s" dur="1.48s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;90" begin="0.86s" dur="1.48s"/>
+      <use href="#wheel"><animateTransform attributeName="transform" type="scale" values=".7;1.58;.91" begin="0.86s" dur="1.48s"/></use>
+    </g>
+  </g>
+  <g transform="translate(60 1089)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.82;1" begin="1.24s" dur="1.48s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;-90" begin="1.24s" dur="1.48s"/>
+      <use href="#wheel"><animateTransform attributeName="transform" type="scale" values=".7;1.58;.91" begin="1.24s" dur="1.48s"/></use>
+    </g>
+  </g>
+  <g transform="translate(543 1088)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.82;1" begin="1.62s" dur="1.48s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;90" begin="1.62s" dur="1.48s"/>
+      <use href="#wheel"><animateTransform attributeName="transform" type="scale" values=".7;1.58;.91" begin="1.62s" dur="1.48s"/></use>
+    </g>
+  </g>
+  <g transform="translate(1029 1088)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.82;1" begin="2.00s" dur="1.48s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;-90" begin="2.00s" dur="1.48s"/>
+      <use href="#wheel"><animateTransform attributeName="transform" type="scale" values=".7;1.58;.91" begin="2.00s" dur="1.48s"/></use>
+    </g>
+  </g>
+  <g transform="translate(299 1317)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.82;1" begin="2.38s" dur="1.48s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;90" begin="2.38s" dur="1.48s"/>
+      <use href="#wheel"><animateTransform attributeName="transform" type="scale" values=".7;1.58;.91" begin="2.38s" dur="1.48s"/></use>
+    </g>
+  </g>
+  <g transform="translate(780 1315)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.18;.82;1" begin="2.76s" dur="1.48s"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0;-90" begin="2.76s" dur="1.48s"/>
+      <use href="#wheel"><animateTransform attributeName="transform" type="scale" values=".7;1.58;.91" begin="2.76s" dur="1.48s"/></use>
+    </g>
+  </g>
+  <path d="M258 135Q365 44 595 15M132 166Q239 60 397 19M475 1341Q574 1173 749 1104M480 1279Q544 1177 662 1113" stroke="#ecbb58" stroke-linecap="round" stroke-width="4" opacity="0" stroke-dasharray="32 500">
+    <animate attributeName="stroke-dashoffset" values="37;-414" begin=".16s;3.14s" dur="1.84s"/>
+    <animate attributeName="opacity" values="0;.86;.89;0" begin=".16s;3.14s" dur="1.84s"/>
+  </path>
+</svg>
