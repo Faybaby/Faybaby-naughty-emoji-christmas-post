@@ -644,6 +644,21 @@ for(const [key,[title,desc]] of Object.entries(utilityPages)){
 }
 const snowfall=require('./src/snowfall.cjs');
 const spring=require('./src/spring.cjs');
+// Keep the shared folds, gift reader and locale handler in the same release.
+// Use the editor's script order for both the source page and the hosted bundle.
+{
+ const dir=output+'spring-paper/studio/';
+ const html=fs.readFileSync(dir+'index.html','utf8');
+ const tag=/<script defer src="\.\/([\w-]+\.js)"><\/script>/g;
+ const files=[...html.matchAll(tag)].map(match=>match[1]);
+ assert(files.includes('fold-geometry.js')&&files.at(-1)==='studio.js');
+ assert.equal(files.length,(html.match(/<script\b[^>]*\bsrc=/g)||[]).length);
+ const bundle=files.map(file=>fs.readFileSync(dir+file,'utf8')).join('\n;\n');
+ new vm.Script(bundle);
+ const url=writeHash('paper-studio','js',bundle);
+ const studio=html.replace(tag,'').replace('</head>','<script defer src="'+url+'"></script>\n</head>');
+ fs.writeFileSync(dir+'index.html',studio);
+}
 const paperPages=spring.build(output,themedPage);
 const chinesePage=output+lunar.destination.slice(1)+'index.html';
 fs.writeFileSync(chinesePage,lunar.withReceiver(fs.readFileSync(chinesePage,'utf8'),lunarAssets));
