@@ -79,11 +79,11 @@ function landingPage(hash,pathname,buttons=[],confirm=()=>true,locale='en'){
  const lang={},space={replaceChildren(el){this.frame=el}},elements={'#studio':dialog,'#workspace':space,'#lang':lang,'#return':{},'#close':{}};
  const listeners={},messages=[],origin='https://animatedxmascards.com';
  const doc={querySelector:q=>elements[q]||null,querySelectorAll:q=>q==='[data-msg]'?buttons:[],
-  documentElement:{classList:{remove:noop}},body:{classList:{add:noop,remove:noop}},
-  createElement:()=>({addEventListener(name,on){this[name]=on},contentWindow:{postMessage(data,target){assert.equal(target,origin);messages.push(data.value)}}})};
- vm.runInNewContext(landing,{document:doc,window:{addEventListener:(key,fn)=>listeners[key]=fn},location:{hash,pathname,origin},localStorage:{getItem:()=>locale},confirm});
+  dispatchEvent:noop,documentElement:{classList:{remove:noop}},body:{classList:{add:noop,remove:noop}},
+  createElement:()=>({dataset:{},addEventListener(name,on){this[name]=on},contentWindow:{postMessage(data,target){assert.equal(target,origin);messages.push(data.value)}}})};
+ vm.runInNewContext(landing,{document:doc,window:{addEventListener:(key,fn)=>listeners[key]=fn},location:{hash,pathname,origin},localStorage:{getItem:()=>locale},Event,confirm});
  const send=(data,overrides={})=>listeners.message({origin,source:space.frame.contentWindow,data,...overrides});
- return {space,dialog,messages,send,ready:()=>send({kind:'paperReady'})};
+ return {space,dialog,messages,send,lang,ready:()=>send({kind:'paperReady'})};
 }
 {
  const {space,dialog,send}=landingPage('#start','/chinese-new-year-cards/');
@@ -92,6 +92,15 @@ function landingPage(hash,pathname,buttons=[],confirm=()=>true,locale='en'){
  assert.equal(dialog.open,true,'other windows cannot close the active studio');
  space.frame.paperExit({currentTarget:space.frame});
  assert.equal(dialog.open,false);
+}
+{
+ const page=landingPage('#start','/chinese-new-year-cards/');
+ page.lang.onclick();
+ assert.deepEqual(page.messages,[]);
+ page.ready();page.ready();
+ assert.deepEqual(page.messages,['zh']);
+ page.lang.onclick();
+ assert.deepEqual(page.messages,['zh','en']);
 }
 function launch(hash,pathname='/chinese-new-year-cards/'){
  return landingPage(hash,pathname).space.frame?.src;

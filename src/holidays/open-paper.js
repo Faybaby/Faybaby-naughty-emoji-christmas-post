@@ -15,6 +15,7 @@ window.openHolidayPaper=(reader,id,complete)=>{
  function show(){
   if(disposed)return;
   const reveal=()=>{if(!disposed)complete()};
+  const open=()=>{try{begin()}catch{reveal()}};
   // Keep the envelope visible on slow connections, but never trap the message behind a failed image.
   wait=setTimeout(reveal,3500);
   function begin(){
@@ -35,7 +36,8 @@ window.openHolidayPaper=(reader,id,complete)=>{
    }
    if(reduce.matches){
     holder.style.transform='none';
-    still.getContext('2d').drawImage(source,0,0);
+    const ctx=still.getContext('2d');
+    ctx.clearRect(0,0,1200,1200);ctx.drawImage(source,0,0);
     arrived();
    }else{
     skip.hidden=false;
@@ -63,8 +65,8 @@ window.openHolidayPaper=(reader,id,complete)=>{
    reader.scrollTop=0;
    reader.querySelector('#reader-title').focus({preventScroll:true});
   }
-  if(image.complete){if(image.naturalWidth)begin();else reveal()}
-  else{image.onload=begin;image.onerror=reveal}
+  if(image.complete){if(image.naturalWidth)open();else reveal()}
+  else{image.onload=open;image.onerror=reveal}
  }
  return {show,stop(){stage.onclick=image.onload=image.onerror=null;stop()}};
 };
