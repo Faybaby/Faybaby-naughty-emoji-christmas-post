@@ -28,7 +28,19 @@ const paperSeasons={
 };
 let paperOccasion='spring';
 const patternTheme=i=>seasonalPatterns.find(m=>m.id===i)?.theme||'spring';
-const paperThemeFor=v=>v?.v===2?patternTheme(v.i):v?.o==='new-year'||v?.o==='easter'?v.o:'spring';
+const knownOccasion=o=>typeof o==='string'&&Object.hasOwn(paperSeasons,o);
+const paperThemeFor=v=>{
+ if(knownOccasion(v?.o)&&(v.v===1||paperSeasons[v.o].ids.includes(v.i)))return v.o;
+ return v?.v===2?patternTheme(v.i):'spring'
+};
 const paperTheme=()=>paperSeasons[paperOccasion]||paperSeasons.spring;
-function setPaperTheme(theme){paperOccasion=Object.hasOwn(paperSeasons,theme)?theme:'spring';document.body.dataset.occasion=paperOccasion;const seal=document.querySelector?.('#imprint');if(seal)seal.textContent=paperOccasion==='easter'?'✿':paperOccasion==='new-year'?'★':'吉祥'}
+function setPaperTheme(theme){
+ paperOccasion=knownOccasion(theme)?theme:'spring';
+ const season=paperTheme(),flags=document.body.dataset;
+ flags.occasion=paperOccasion;
+ if(season.edition)flags.edition='';else delete flags.edition;
+ if(season.paired)flags.paired='';else delete flags.paired;
+ const seal=document.querySelector?.('#imprint');
+ if(seal)seal.textContent=paperOccasion==='easter'?'✿':paperOccasion==='spring'?'吉祥':'★';
+}
 if(typeof module!=='undefined')module.exports={seasonalPatterns,paperSeasons,patternTheme,paperThemeFor};

@@ -762,7 +762,12 @@ addForest(output);
 const oldHome=fs.readFileSync(output+'index.html','utf8');
 const christmasPath='/christmas-cards/';
 const christmasUrl=seo.origin+christmasPath;
+const christmasPaper=require('./src/holidays/pages.cjs').editionStudio('christmas');
+const paperBridge=writeHash('paper-language','js',fs.readFileSync('public/spring-paper/paper.js'));
 let christmasHome=oldHome
+ .replace('</head>', '<link rel="stylesheet" href="/spring-paper/occasion-bridge.css"><script defer src="'+paperBridge+'"></script></head>')
+ .replace('</body>',christmasPaper+'</body>')
+ .replace('<div class="hero-secondary">','<div class="hero-secondary"><button type="button" class="christmas-cut" data-fold-card>'+require('./src/studio-art.cjs').glyph('cut',17)+'<span lang="en">Fold &amp; cut</span><span lang="zh-CN">折剪贺卡</span></button>')
  .replace(/\n[ \t]+(?=<)/g,'\n')
  .replace('<link rel="canonical" href="'+homepage+'">','<link rel="canonical" href="'+christmasUrl+'">')
  .replace('<meta property="og:url" content="'+homepage+'">','<meta property="og:url" content="'+christmasUrl+'">')
@@ -786,7 +791,8 @@ const roleExamples=Object.fromEntries(Object.entries(occasionPages.openingPreset
  notes.forEach(({role},i)=>{examples[role]??=i});
  return [key,examples];
 }));
-const gallerySource='(()=>{\n'+read('holidays/layer.js')+'\n'+read('season-gallery.js')
+const gallerySource='(()=>{\n'+read('holidays/layer.js')+'\n'+read('holiday-clock.js')+'\n'+read('season-feature.js')+'\n'+read('season-gallery.js')
+ .replace('/* @holidays */{}',json(require('./src/holidays/feature.cjs').schedule()))
  .replace('/* @roles */{}',json(catalog.recipients))
  .replace('/* @examples */{}',json(roleExamples))+'\n})();';
 new vm.Script(gallerySource);

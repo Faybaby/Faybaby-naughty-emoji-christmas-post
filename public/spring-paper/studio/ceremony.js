@@ -4,6 +4,7 @@ const patterns=[foldGarden[0],foldBloom[0],foldRabbit[0],foldRabbit[1],foldGarde
 const names=[...cn,'同心','雪花','莲花','蝶舞','瑞羊','福字','牡丹','窗花',...seasonalPatterns.map(x=>x.zh)],titles=[...english,'Hearts','Snow','Lotus','Wings','Goat','Fu','Peony','Lattice',...seasonalPatterns.map(x=>x.en)];
 for(const [i,m] of patterns.entries()){
  m.n=i>=14?m.n:([1,6,7,8,9,12,13].includes(i)?4:2);
+ if(m.portrait){m.paths=Portraits.steps();continue}
  m.paths=[...m.cuts,{name:'外轮廓',en:'Outer edge',d:m.outline}];
  m.edge=new Path2D(m.outline+(m.n===4?' L300 300Z':'Z'));
  m.holes=m.cuts.map(p=>new Path2D(p.d));
@@ -14,7 +15,11 @@ let leafStudio=null,redoStack=[];
 let drag=null,route=[],along=0,hold=0,hID=0,anim=0,wasCut=0;
 const earned=new Set(storage.get('earned',[]));
 const model=()=>patterns[index],sides=()=>free?fold:model().n;
-function current(){return free?{v:1,i:6,c:color,s:shape,n:fold,p:cuts,...(paperOccasion==='spring'?{}:{o:paperOccasion})}:{v:2,i:index,c:color,s:step}}
+const portrait=()=>!free&&!!model().portrait;
+function current(){
+ if(free)return {v:1,i:6,c:color,s:shape,n:fold,p:cuts,...(paperOccasion==='spring'?{}:{o:paperOccasion}),...(paperTheme().paired?{b:index}:{})};
+ return {v:2,i:index,c:color,s:step,...(paperTheme().edition&&!paperTheme().paired?{o:paperOccasion}:{})}
+}
 function mirrors(c,n,drawFace){
  for(const sx of [1,-1])for(const sy of (n===4?[1,-1]:[1])){
   c.save();c.translate(300,300);c.scale(sx,sy);c.translate(-300,-300);drawFace();c.restore()
@@ -48,6 +53,7 @@ function paper(dest,a,crease=false){
  const c=dest.getContext('2d'),unit=dest.width/600;
  c.save();c.clearRect(0,0,dest.width,dest.height);c.scale(unit,unit);c.fillStyle='#fff';
  if(a.v===1){mask(c,a)}
+ else if(patterns[a.i].portrait){Portraits.mask(c,patterns[a.i],a.s)}
  else{
   const m=patterns[a.i];
   if(a.s<=m.holes.length)c.fillRect(0,0,600,600);
@@ -99,6 +105,7 @@ function clipped(dst,source,start,end){
 function render(){
  const deg=slices()[layer];
  paper(master,current(),phase==='shown');clipped(art,master,0,deg);shift(view(deg));flap.hidden=true;
+ if(portrait()&&model().print&&(phase==='fold'||phase==='cut'&&step>0||phase==='detail'))Portraits.stencil(art,model(),step);
  board.classList.toggle('multi',layer>0);
 }
 function play(ms,each,done){
@@ -174,8 +181,8 @@ function setupOpen(){
  disposeStudio();hideLines();paper(master,current(),true);
  leafStudio=Leaf.create({
   stage:area,holder:board,still:art,flipping:flap,source:master,
-  steps:slices(),level:layer,host:document.body,color:colors[color],design:current(),
-  lift(){label(action,'wand',t('纸上生春','Paper in bloom'));$('#meter').hidden=true;$('#hint').textContent=''},
+  steps:slices(),level:layer,host:document.body,color:colors[color],design:portrait()?null:current(),
+  lift(){label(action,'wand',portrait()?t('展开剪细节','Open to cut'):t('纸上生春','Paper in bloom'));$('#meter').hidden=true;$('#hint').textContent=''},
   before(){freeze(true);$('#hint').textContent=t('纸页正在舒展…','Unfolding…')},
   change({left,total,no,arc}){
    layer=left;
@@ -186,7 +193,11 @@ function setupOpen(){
    $('#caption').textContent=t(paperTheme().zh+'剪纸  ·  ',paperTheme().en+'  ·  ')+(free?t('自由剪','DIY'):t(names[index],titles[index]));
   },
   after(){freeze(false)},
-  final(){ceremony()}
+  final(){
+   if(!portrait()){ceremony();return}
+   // Continue on the opened paper so the two halves can differ.
+   layer=0;phase='cut';freeze(false);draw()
+  }
  });
 }
 function unfold(){
@@ -211,7 +222,13 @@ function controls(){
  patterns.forEach((m,i)=>{
   let tile=button('#models','tile',()=>{if(i!==index&&!busy){pickSheet(i,false)}});
   title(tile,t(names[i],titles[i]));
-  let packet=document.createElement('span');packet.className='packet';packet.innerHTML='<i>'+['蝶','梅','兔','灯','囍','鲤','心','雪','莲','舞','羊','福','丹','窗',...seasonalPatterns.map(x=>x.mark)][i]+'</i>';
+  let packet=document.createElement('span');packet.className='packet';
+  if(m.portrait){
+   if(paperTheme().ids.includes(i)){
+    const cover=document.createElement('img');cover.src=m.cover;cover.alt='';packet.append(cover);
+    title(tile,m.title[en?0:1])
+   }
+  }else packet.innerHTML='<i>'+['蝶','梅','兔','灯','囍','鲤','心','雪','莲','舞','羊','福','丹','窗',...seasonalPatterns.map(x=>x.mark)][i]+'</i>';
   tile.append(packet,document.createTextNode(t(names[i],titles[i])));
   let seal=document.createElement('span');seal.className='seal';seal.innerHTML=icon('check');tile.append(seal)
  });
@@ -237,7 +254,7 @@ function pickSheet(i,f){
   if(f&&!free){fold=old;shape=1}
   if(!f&&free&&old<=4&&patterns[i].n!==old)i=paperTheme().ids.find(id=>patterns[id].n===old)??i;
   const preserve=!step&&!cuts.length&&!along&&phase!=='shown'&&layer>0&&(f?fold:patterns[i].n)===old&&(!free||shape===1);
-  index=i;free=f;if(!f&&i>=14)color=patterns[i].color;
+  index=i;free=f;if(!f&&i>=14&&!paperTheme().edition)color=patterns[i].color;
   if(preserve){redoStack=[];endMotion();if(phase==='cut')phase='pick';draw()}else resetStudio();
   noise(.24)
  };
@@ -247,9 +264,10 @@ function pickSheet(i,f){
 $('#two').onclick=()=>{if(!busy&&sides()!==2)pickSheet(paperTheme().ids.find(i=>patterns[i].n===2)??0,false)};
 $('#four').onclick=()=>{if(!busy&&sides()!==4)pickSheet(paperTheme().ids.find(i=>patterns[i].n===4)??1,false)};
 function chapters(){
- const active=phase==='fold'?0:phase==='pick'||phase==='cut'?1:2;
+ const active=phase==='fold'?0:portrait()?(step===0?1:phase==='unfold'?2:3):phase==='pick'||phase==='cut'?1:2;
+ const stages=portrait()?[t('折纸','Fold'),t('修角','Trim'),t('展开','Open'),t('细剪','Cut')]:[t('折纸','Fold'),t('剪纸','Cut'),t('展开','Unfold')];
  $('#chapters').replaceChildren();
- [t('折纸','Fold'),t('剪纸','Cut'),t('展开','Unfold')].forEach((label,j)=>{
+ stages.forEach((label,j)=>{
   let b=document.createElement('span');b.className=j===active?'now':j<active?'passed':'';
   b.innerHTML='<i>'+(j<active?icon('check'):'0'+(j+1))+'</i>'+label;
   $('#chapters').append(b)
@@ -267,22 +285,34 @@ function draw(){
  chapters();selected($('#guide'),!free);selected($('#free'),free);
  $('#folds').hidden=!free;$('#models').hidden=free;
  $('#chooser').textContent=free?t('纸形','Paper'):t('选个花样','Patterns');
- $('#chooseStack').hidden=free;
+ $('#chooseStack').hidden=free||paperTheme().paired;
  selected($('#two'),sides()===2);selected($('#four'),sides()===4);
  all('.swatch').forEach((b,i)=>selected(b,i===color));
  all('.tile').forEach((b,i)=>{b.hidden=!paperTheme().ids.includes(i)||patterns[i].n!==model().n;selected(b,i===index);b.querySelector('.seal').hidden=!earned.has(i)});
  all('#shapes button').forEach((b,i)=>{selected(b,i===shape);b.disabled=layer>0||last});
  all('#counts button').forEach((b,i)=>{selected(b,[2,4,6,8][i]===fold);b.disabled=layer>0||last});
  $('#caption').textContent=last?(free?t('随心剪纸','My paper cut'):t(['春蝶翩翩','梅开报喜','玉兔衔春','华灯初上','双喜临门','双鲤戏水','心心相印','瑞雪迎春','莲开如意','蝶舞成双','瑞羊迎春','福到万家','花开富贵','团圆窗花',...seasonalPatterns.map(x=>x.zh)][index],titles[index])):t(paperTheme().zh+'剪纸  ·  ',paperTheme().en+'  ·  ')+(free?t('自由剪','Freestyle'):t(names[index],titles[index]));
+ if(portrait())$('#caption').textContent=m.title[en?0:1];
  $('#imprint').hidden=!last||!studioStamped;
  if(last)label($('#make'),studioStamped?'mail':'stamp',studioStamped?t('写祝福','Add a wish'):t('盖上印章','Stamp card'));
  $('#undo').disabled=last||(!layer&&!along&&!step&&!cuts.length);
- $('#reset').disabled=!last&&!layer;
+ $('#reset').disabled=!last&&!layer&&!step;
  $('#auto').hidden=!(last||free&&cutting);
  label($('#auto'),last?'next':'wand',last?t('再剪一张','New sheet'):t('灵感一刀','Surprise'));
  action.hidden=last;$('#make').hidden=!last;
  let hint=$('#hint'),meter=$('#meter');meter.replaceChildren();hint.textContent='';
  hideLines();render();
+ if(portrait()&&!m.print){
+  action.disabled=!m.failed;
+  label(action,'fold',m.failed?t('重试','Retry'):t('加载中','Loading…'));
+  hint.textContent=m.failed?t('剪纸图案加载失败，请重试','Pattern unavailable. Tap Retry.'):t('正在铺好剪纸图案…','Preparing your pattern…');
+  meter.hidden=true;
+  if(!m.failed&&!m.loading){
+   const ready=()=>{if(portrait()&&model()===m)draw()};
+   Portraits.prepare(m).then(ready,ready)
+  }
+  return
+ }
  if(phase==='fold'){
   const count=slices().length-1,next=slices()[layer+1];
   label(action,'fold',layer?t('再折一次','Fold again'):t('对折红纸','Fold paper'));
@@ -303,12 +333,17 @@ function draw(){
   }else{
    label(action,'cut',t('按住跟剪','Hold to cut'));
    hint.textContent=t('沿虚线拖动剪刀 · ','Trace the dots · ')+t(m.paths[step].name,m.paths[step].en);
-   meter.textContent=(step+1)+' / '+m.paths.length;
+   if(portrait()&&step>0)meter.textContent=step+' / 5';
+   else if(!portrait())meter.textContent=(step+1)+' / '+m.paths.length;
    buildRoute(m.paths[step].d)
   }
+ }else if(phase==='detail'){
+  label(action,'cut',t('镂刻细纹','Cut details'));
+  hint.textContent=t('轻点一次，刻出剩下的细纹','Tap to cut the fine details');
+  meter.textContent='5 / 5';
  }else if(!last){
   setupOpen()
- }else{hint.textContent=studioStamped?t('剪好啦！把它送给想念的人吧','Your paper cut is ready to send'):t('盖一枚吉祥印，再写祝福','Press your seal before adding a wish')}
+ }else{hint.textContent=studioStamped?t('剪好啦！把它送给想念的人吧','Your paper cut is ready to send'):t('盖上印章，再写祝福','Press your seal before adding a wish')}
  if(!(cutting&&free))action.disabled=false;
  if(phase!=='unfold')meter.hidden=!meter.textContent;
 }
@@ -334,8 +369,8 @@ let lengthNow=0,heading=0;
 function buildRoute(d){
  trace.style.display='block';$('#bead').style.display='';setD('#halo',d);setD('#line',d);
  let path=$('#line');lengthNow=path.getTotalLength();
- let samples=Math.max(40,Math.ceil(lengthNow/2));
- route=Array.from({length:samples+1},(_,n)=>{
+ const samples=Math.max(40,Math.ceil(lengthNow/2));
+ route=portrait()&&step>0?Portraits.route(d):Array.from({length:samples+1},(_,n)=>{
   const p=path.getPointAtLength(n*lengthNow/samples);return [p.x,p.y]
  });
  along=Math.min(along,route.length-1);
@@ -383,18 +418,32 @@ function discard(before,after,done){
   chip.style.transform='translate('+f*14+'%,'+(-Math.sin(PI*f)*7+32*f*f)+'%) rotate('+f*f*26+'deg)';chip.style.opacity=1-f*f;
  },()=>{chip.remove();freeze(false);done()})
 }
+function cutPhase(){
+ if(portrait()){
+  if(step===1&&layer)return 'unfold';
+  if(step===5)return 'detail';
+  return 'cut'
+ }
+ return step===model().paths.length?'unfold':'cut'
+}
 function finishGuide(){
  if(busy||phase!=='cut'||free)return;
  endMotion();const old=canvas(1200);old.getContext('2d').drawImage(art,0,0);
- redoStack=[];step++;along=0;render();
- discard(old,art,()=>{if(step===model().paths.length)phase='unfold';draw()})
+ redoStack=[];step++;along=0;phase=cutPhase();render();
+ discard(old,art,()=>{if(portrait()&&step===1)disposeStudio();draw()})
+}
+function finishDetails(){
+ if(busy||phase!=='detail'||!portrait())return;
+ const old=canvas(1200);old.getContext('2d').drawImage(art,0,0);
+ step=model().paths.length;route=[];redoStack=[];phase='shown';
+ render();discard(old,art,ceremony)
 }
 function holdCut(){
  if(phase!=='cut'||free||hold||busy||drag)return;
  let prev=performance.now();startMotion();hold=1;action.classList.add('pressed');
  function tick(now){
   if(!hold)return;
-  const velocity=Math.min(670,Math.max(172,lengthNow*.78));
+  const velocity=portrait()?lengthNow/(step===4?3.2:1.2):Math.min(670,Math.max(172,lengthNow*.78));
   markProgress(along+Math.max(0,now-prev)*velocity/1000*(route.length-1)/lengthNow);prev=now;
   if(hold)hID=requestAnimationFrame(tick)
  }
@@ -414,7 +463,9 @@ action.onkeydown=e=>{if(e.repeat&&phase!=='cut'){e.preventDefault();return}if(!f
 action.onkeyup=release;window.addEventListener('blur',release);
 action.onclick=e=>{
  if(busy||drag||(e.detail>0&&phase!==pressedIn))return;
- if(phase==='fold')settle(layer,hinge(layer),0,1,folded);
+ if(portrait()&&!model().print){model().failed=false;draw();return}
+ if(phase==='detail')finishDetails();
+ else if(phase==='fold')settle(layer,hinge(layer),0,1,folded);
  else if(phase==='pick')lift();
  else if(phase==='unfold'||(phase==='cut'&&free&&cuts.length))unfold();
  else if(!free&&phase==='cut'&&!hold)$('#hint').textContent=t('按住可跟剪，松开暂停','Hold to cut and release to pause')
@@ -468,7 +519,7 @@ function slideCut(e){
  }
 }
 area.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0||drag||hold||busy||phase==='shown')return;
+ if(!e.isPrimary||e.button!==0||drag||hold||busy||phase==='shown'||phase==='detail'||portrait()&&!model().print)return;
  e.preventDefault();area.setPointerCapture(e.pointerId);
  if(phase==='fold'){startFold(e);return}
  if(phase==='pick'){
@@ -537,7 +588,11 @@ $('#undo').onclick=()=>{
  }
  if(along>0){redoStack.push({route:along});along=0;draw()}
  else if(free&&cuts.length){redoStack.push({path:cuts.pop()});draw()}
- else if(!free&&step>0){redoStack.push({cut:step--});phase='cut';draw()}
+ else if(!free&&step>0){
+  redoStack.push({cut:step--});
+  if(portrait()&&!step){disposeStudio();layer=1}
+  phase='cut';draw()
+ }
  else if(layer){redoStack.push({fold:layer,at:phase});phase='fold';const k=layer-1;settle(k,hinge(k,true),1,0,draw)}
 };
 $('#redo').onclick=()=>{
@@ -546,7 +601,11 @@ $('#redo').onclick=()=>{
  if(last.fold){const k=layer;settle(k,hinge(k),0,1,()=>{phase=last.at;draw()});return}
  if(last.route){draw();markProgress(last.route);return}
  if(last.path)cuts.push(last.path);
- if(last.cut){step=last.cut;along=0;if(step===model().paths.length)phase='unfold'}
+ if(last.cut){
+  step=last.cut;along=0;
+  if(portrait()&&step>1){disposeStudio();layer=0}
+  phase=cutPhase()
+ }
  draw()
 };
 $('#reset').onclick=()=>{

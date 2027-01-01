@@ -66,7 +66,7 @@ body[data-phase=shown] #art{filter:drop-shadow(1px 1px .6px #54181052) drop-shad
 #action:disabled{opacity:.63}
 body.moving footer{opacity:.75}
 [data-phase=unfold] #action{animation:invite 2s ease-in-out infinite}
-@keyframes invite{50%{transform:translateY(-2px);box-shadow:0 4px 0 #8b1c13,0 9px 19px #9c481570,0 0 0 5px #f6c66f55}}
+@keyframes invite{50%{box-shadow:0 4px 0 #8b1c13,0 9px 19px #9c481570,0 0 0 5px #f6c66f55}}
 @media(min-width:821px) and (max-height:750px){
  .packet{width:37px}.packet i{font-size:17px}
  .tile{font-size:13px;padding:5px 2px;gap:3px}

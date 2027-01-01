@@ -8,8 +8,24 @@ The home gallery links to `/holiday-cards/`. That directory lists 60 occasions. 
 - `/christmas-cards/` retains the Christmas gallery, scratch reveal, box sets and existing sender.
 - `/animated-new-year-cards/` is January 1. Its optional choice game and the separate `/new-year-card/` receiver still work.
 - `/easter-cards/` offers a rabbit in a top hat, lilies at sunrise and a marching band of chicks. Orthodox Easter has its own date and messages. The Easter and January 1 pages can still read older paper gifts and folding links.
-- The 58 holiday paths keep all 174 original positions for delivered links. The active collection has 28 painted covers across 14 dates. Seven dates have three choices and a random draw. Seven have one cover with all three editable wishes. The other 44 dates offer three messages to copy and still open delivered cards.
+- The 58 holiday paths keep all 174 original positions for delivered links. The active collection has 28 painted covers across 14 dates. Seven dates have three choices and a random draw. Seven have one cover with all three editable wishes. The other 44 dates offer three messages to copy or send as a folded paper card and still open delivered cards.
 - The directory separates illustrated collections from text messages. Only published covers appear in the home gallery, saved designs, suggestions, filters, card pickers, random draws, social images and image sitemap. Christmas and Spring Festival keep their own collections.
+
+## Today's feature
+
+The home page stays at `/`. The static gallery works without scripting. With scripting, `src/holiday-clock.js` checks the visitor’s local date on load, at the next local midnight and when the tab returns to the foreground. It schedules the next check from the calendar, so changing the clock for daylight saving does not shift the day. The reader can browse adjacent dates or go back to today without resetting a gallery search.
+
+Events that begin today take priority, with a specific date ahead of a month-long event. Otherwise `src/holidays/feature.cjs` gives illustrated holidays up to 14 days on the front page, 21 for Spring Festival, 28 for Christmas and 6 for New Year’s Day. Shared dates, ongoing events and a closer holiday may appear as links. A date without a published illustration gets a letter with its own wording. Letters stay out of the card draw.
+
+The calendar uses published dates for the edition. Beyond that year the clock calculates fixed dates, weekday rules and dates relative to Western Easter. It skips holidays that require a new calendar or an independent date check. Review the published calendar and dated artwork before the next edition.
+
+## Paper interiors
+
+The 28 paintings each have an individual cut in `public/spring-paper/portraits/`. Keep the numeric order of `prints` in `src/holidays/paper.cjs` stable. The IDs 0–19 belong to older sheets. IDs 20–47 identify these 28 cuts, even when several prints share an occasion. New designs go at the end of the list. The other dates use existing Paper Bloom sheets with their own greetings.
+
+A portrait uses one 600 × 600 even-odd path. The first contour is the silhouette. The next three contours are openings a visitor can trace. The remaining cuts supply the fine detail. Use absolute M, L, C and Z commands for the guided contours. The workshop trims the folded corners and opens the paper before these cuts so an asymmetric drawing keeps its pose. The preview, cutting surface, delivered card and PNG use the same drawing.
+
+Open `/april-fools-day-cards/?design=2#paper` to try the violin fish. Pause a cut, leave the desk, open a sample and return. Verify the cut survives. Change the design before writing and check its suggested note changes too. Type a message, change designs again and check the message remains. Senders pass their drafts to the desk by same-origin messaging. A share link encodes the final letter in `#gift=`, so treat the whole link as personal.
 
 ## Dating a new edition
 

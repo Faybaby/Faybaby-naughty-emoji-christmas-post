@@ -9,6 +9,7 @@ const drawings=Object.assign({},require('./animals.cjs'),require('./botanicals.c
  require('./emblems.cjs'),require('./writing.cjs'),require('./landscape.cjs'));
 
 function build(output,{themedPage,read,writeHash,gameJs,gameCss}){
+ require('./paper.cjs').installStudio(output,writeHash);
  const keys=pages.flatMap(e=>e.motifs);
  assert.deepEqual(Object.keys(drawings).sort(),keys.sort(),'Each edition needs a unique illustration');
  write(output,pages,k=>drawings[k]());

@@ -5,7 +5,7 @@ dialog#studio .framebar{
  padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
  background:#fff8e9;color:#39251b;border-bottom:1px solid #cbb393;font:700 16px/1.2 Georgia,serif;
 }
-dialog#studio:has(iframe[data-tools]) .framebar{display:none}
+dialog#studio:has(iframe[data-tools]:not([hidden])) .framebar{display:none}
 dialog#studio .framebar button{
  min-width:44px;min-height:46px;justify-self:start;cursor:pointer;color:#40281c;
  border:0;background:none;padding:0 6px;font:600 14px/1.2 system-ui;

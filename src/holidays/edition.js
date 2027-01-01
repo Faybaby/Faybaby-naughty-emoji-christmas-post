@@ -81,6 +81,40 @@ const HolidayLink=(()=>{
  let current=slots[0],active=null,received=false,suggestion=0,manual=false;
  const textAt=(i,zh=cn())=>zh?notes[i].dataset.cn:notes[i].dataset.en||notes[i].textContent;
  const caption=i=>options[slots.indexOf(i)].querySelector('span').textContent;
+ const studio=$('#studio');
+ let cutting=false;
+ function workshop(sample=false,wish){
+  const opt=options[slots.indexOf(current)];
+  const message=opt?{to:to.value.trim(),msg:note.value.trim(),from:from.value.trim(),auto:!manual&&suggestion===current}:wish?{to:'',msg:wish,from:''}:null;
+  studio.dispatchEvent(new CustomEvent('editionOpen',{detail:{index:opt?+opt.dataset.sheet:undefined,note:message,sample}}));
+  if(studio.open){
+   if(writer?.open)writer.close();
+   stop(cover);
+   if(!sample)window.xmasMeasure?.('card_start')
+  }
+ }
+ function format(paper,animate=true){
+  cutting=paper;
+  for(const b of all('[data-format]'))b.setAttribute('aria-pressed',String((b.dataset.format==='paper')===paper));
+  for(const el of all('.ep-ink-cta'))el.hidden=paper;
+  for(const el of all('.ep-cut-cta'))el.hidden=!paper;
+  const proof=cover.querySelector('.ep-proof'),still=cover.querySelector('.ep-still');
+  proof.hidden=!paper;still.hidden=paper;
+  const src=images.get(current);
+  if(still.getAttribute('src')!==src)still.src=src;
+  still.alt=caption(current);
+  if(!paper){
+   if(animate)play(cover,current);else stop(cover);
+   return
+  }
+  stop(cover);
+  const img=proof.querySelector('img');
+  img.src=options[slots.indexOf(current)].dataset.cut;
+  img.alt=caption(current)+t(' · Paper cut',' · 剪纸');
+  if(animate&&!prefersStill()&&img.animate){
+   img.animate([{transform:'perspective(550px) rotateY(-60deg) scale(.82)',opacity:0},{transform:'none',opacity:1}],{duration:470,easing:'ease-out'})
+  }
+ }
  const scenes=new WeakMap();
  function stop(stage){
   if(!stage)return;
@@ -149,7 +183,15 @@ const HolidayLink=(()=>{
   const turn=delta=>choose(offset(delta));
   all('[data-turn]').forEach(b=>b.onclick=()=>turn(+b.dataset.turn));
   all('button[data-design]').forEach(b=>b.onclick=()=>choose(+b.dataset.design,!writer.open));
-  $('.ep-showcase .ep-replay').onclick=()=>play(cover,current);
+  for(const b of all('[data-format]'))b.onclick=()=>format(b.dataset.format==='paper');
+  $('.ep-showcase .ep-replay').onclick=()=>cutting?workshop(true):play(cover,current);
+  studio.addEventListener('editionSheet',({detail})=>{
+   const opt=options.find(el=>+el.dataset.sheet===detail);
+   if(opt){cutting=true;choose(+opt.dataset.design,false)}
+  });
+  studio.addEventListener('editionNote',({detail})=>{
+   to.value=detail.to;from.value=detail.from;note.value=detail.msg;manual=true;count()
+  });
   let start=null;
   cover.onpointerdown=event=>{if(event.isPrimary)start=[event.clientX,event.clientY]};
   cover.onpointercancel=()=>{start=null};
@@ -157,7 +199,7 @@ const HolidayLink=(()=>{
    if(!start||!event.isPrimary)return;
    const dx=event.clientX-start[0],dy=event.clientY-start[1];start=null;
    if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.2)turn(dx<0?1:-1);
-   else if(Math.abs(dx)<8&&Math.abs(dy)<8)play(cover,current);
+   else if(Math.abs(dx)<8&&Math.abs(dy)<8)(cutting?workshop(true):play(cover,current));
   };
   let shuffling=false;
   if($('#draw'))$('#draw').onclick=async()=>{
@@ -177,7 +219,7 @@ const HolidayLink=(()=>{
    });
    await Promise.allSettled(hand.map(a=>a.finished));
    hand.forEach(a=>a.effect.target.remove());
-   if(!writer.open&&!reader.open)choose(next);
+   if(!writer.open&&!reader.open&&!studio.open)choose(next);
    shuffling=false;
   };
   document.addEventListener('xmas-language-change',()=>{
@@ -186,7 +228,7 @@ const HolidayLink=(()=>{
    cover.querySelector('img').alt=caption(current);
    syncSaved();
   });
-  $('#write').onclick=compose;
+  $('#write').onclick=()=>cutting?workshop():compose();
   for(const el of all('[data-use]'))el.onclick=()=>{
    const i=+el.dataset.use;
    if(manual&&note.value.trim()&&note.value!==textAt(i)&&!confirm(t('Replace your current message with this wish?','用这句祝福替换你写的内容吗？')))return;
@@ -209,11 +251,11 @@ const HolidayLink=(()=>{
    if(!note.value.trim()){
     note.setCustomValidity(t('Write a message first.','请先写一句祝福。'));note.reportValidity();return;
    }
-   view(draft());
+   if(cutting)workshop();else view(draft());
   };
   $('#preview').onclick=()=>{
    if(!note.value.trim()){compose();note.focus();return}
-   view(draft(),false,true);
+   if(cutting)workshop(true);else view(draft(),false,true);
   };
  }
  function count(){note.setCustomValidity('');$('#chars').textContent=note.value.length+' / '+note.maxLength}
@@ -225,8 +267,7 @@ const HolidayLink=(()=>{
   if($('#slot'))$('#slot').textContent='0'+(slots.indexOf(i)+1)+' / 0'+slots.length;
   syncSaved();
   if(!manual){suggestion=wish??i;note.value=textAt(suggestion);count()}
-  if(animate)play(cover,i);
-  else{stop(cover);cover.querySelector('img').src=images.get(i);cover.querySelector('img').alt=caption(i)}
+  format(cutting,animate);
  }
  function compose(){
   stop(cover);
@@ -292,7 +333,7 @@ const HolidayLink=(()=>{
   if(dialog===reader&&!reader.open){clearTimeout(openTimer);stop(letter);active=null}
   if(!reader.open&&!writer?.open){
    clearLink();
-   if(cover)play(cover,current);
+   if(cover&&!studio.open)format(cutting);
   }
  });
  function setUpSharing(){
@@ -346,6 +387,8 @@ const HolidayLink=(()=>{
   if($('#midnight')&&['#midnight','#ny-editor'].includes(h)){
    $('#midnight').open=true;$(h).scrollIntoView();
   }
+  if(h==='#paper'){format(true,false);workshop();return}
+  if(h.startsWith('#gift='))return;
   if(q.get('view')==='open'||h==='#preview')view(draft(),false,true);
   else if(h==='#write')compose();
  }
@@ -355,6 +398,7 @@ const HolidayLink=(()=>{
   const design=Number(new URLSearchParams(location.search).get('design'));
   choose(design-1,!/^#(?:wish=|write|gift=|demo-|start)/.test(location.hash));
  }else{
+  for(const button of all('[data-fold-wish]'))button.onclick=()=>workshop(false,textAt(+button.dataset.foldWish));
   // No artwork is published for this date. Keep the messages and inbox usable.
   for(const button of all('[data-copy-wish]'))button.onclick=async()=>{
    const message=notes[+button.dataset.copyWish],result=button.nextElementSibling;

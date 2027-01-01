@@ -89,7 +89,9 @@ const Leaf=(()=>{
      if(!reduce.matches&&typeof holder.animate==='function')shine=glint(holder,source,0);
      final?.(state())
     };
-    if(design&&!reduce.matches&&window.livePaper){
+    // Mirrored rosettes suit the symmetric folds only. A portrait opens
+    // as two different halves of the exact illustration on the cover.
+    if(design&&!(design.v===2&&patterns[design.i].portrait)&&!reduce.matches&&window.livePaper){
      try{performanceOff=window.livePaper({stage,still,source,design,finish:settle})}
      catch{settle()}
     }else settle();

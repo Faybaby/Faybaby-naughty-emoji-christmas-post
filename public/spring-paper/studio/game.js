@@ -38,6 +38,7 @@ function localize(){
   if(el.dataset.lab)title(el,t(...el.dataset.lab.split('|')));
  });
  $('.greeting b').textContent=t(...paperTheme().greeting);$('.greeting em').textContent=paperTheme().year;$('#compose h2').textContent=t('写一封'+paperTheme().zh+'贺卡','Your '+paperTheme().en+' card');$('#language').textContent=t('EN','中');title($('#language'),t('English','中文'));drawSound();
+ if(paperTheme().paired)$('#guideInstructions').textContent=t('先对折修角，再展开。沿亮点剪掉三处留白，剪出外轮廓，再轻点镂刻细纹。可以手动拖动剪刀，或按住跟剪。','Fold and trim a corner. Open the paper and trace three openings and the silhouette, then tap to cut the fine details. Drag the scissors or hold the cut button.');
  title($('#album'),t('我的作品集','My cards'));
 }
 function drawSound(){label($('#sound'),sound?'sound':'mute');title($('#sound'),sound?t('关闭音效','Mute sounds'):t('开启音效','Enable sounds'))}

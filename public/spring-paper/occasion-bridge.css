@@ -7,3 +7,4 @@ body.modal{overflow:hidden}
 #studio[open]{display:flex;flex-direction:column;color-scheme:light}
 #studio #workspace{flex:1;min-height:0}
 #studio iframe{display:block;width:100%;height:100%;border:0}
+#studio iframe[hidden]{display:none}

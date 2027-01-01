@@ -68,6 +68,12 @@ function featured(){
  return `<section id="start" class="shop-front">
   <div class="shop-wrap">
    <div class="shop-title">
+    <div class="date-ribbon" hidden>
+     <button type="button" id="earlier">${glyph('back',17)}</button>
+     <time id="edition-date"></time>
+     <button type="button" id="later">${glyph('next',17)}</button>
+     <button type="button" id="date-reset" hidden>${t('Today','今天')}</button>
+    </div>
     <h1>${t('Free Animated Greeting Cards','免费动画贺卡')} <em>${t('for Every Celebration','每个节日，寄一份心意')}</em></h1>
     <p>${t('Pick a design, write a note and share a link. No sign-up needed.','选一张喜欢的卡，写下祝福，分享链接就能送出。无需注册。')}</p>
    </div>
@@ -78,9 +84,11 @@ function featured(){
     </div>
    </div>
    <div class="shop-actions">
-    <a class="studio-primary" href="#gallery">${t('Browse cards','挑选贺卡')}${glyph('next')}</a>
+    <a class="studio-primary" id="edition-link" href="#gallery">${t('Browse cards','挑选贺卡')}${glyph('next')}</a>
+    <a id="edition-make" class="studio-outline" hidden>${glyph('cut',18)}${t('Cut paper','动手剪纸')}</a>
     <button id="surprise" type="button">${glyph('shuffle')}${t('Surprise me','帮我选一张')}</button>
    </div>
+   <div id="edition-also" hidden></div>
   </div>
  </section>`;
 }
@@ -139,6 +147,7 @@ function quickView(){
      <button type="button" class="studio-primary" data-play="0" data-first>${t('Make this card','制作这张剪纸')}${glyph('next')}</button>
      ${saveButton()}
     </div>
+    <a id="fold-print" hidden>${glyph('cut',19)}${t('Cut this illustration','剪出这张插画')}</a>
     <a id="open-print">${glyph('eye',19)}${t('Preview opening','预览收卡效果')}</a>
     <button type="button" data-sample="0">${glyph('eye',19)}${t('Open a sample','拆一张样卡')}</button>
    </div>

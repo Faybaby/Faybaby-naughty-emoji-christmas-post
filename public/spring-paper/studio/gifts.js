@@ -17,11 +17,23 @@ function newLanguage(){
 newLanguage();
 function safeData(v){
  const okInt=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
- if(v?.v===2){
-  return okInt(v.i,patterns.length-1)&&okInt(v.c,colors.length-1)&&v.s===patterns[v.i].paths.length&&typeof v.en==='boolean'&&['to','from','msg'].every(k=>typeof v[k]==='string'&&v[k].length<=(k==='msg'?64:16));
+ if(!v||![1,2].includes(v.v)||!okInt(v.c,colors.length-1)||typeof v.en!=='boolean')return false;
+ if(v.o!==undefined&&!knownOccasion(v.o))return false;
+ const occasion=paperSeasons[v.o];
+ if(v.v===2){
+  if(!okInt(v.i,patterns.length-1)||v.s!==patterns[v.i].paths.length||v.b!==undefined)return false;
+  if(occasion&&(!occasion.edition||occasion.paired||!occasion.ids.includes(v.i)))return false;
+ }else{
+  if(!okInt(v.i,6)||!okInt(v.s,v.i===6?1:drawings[v.i].steps.length))return false;
+  if(occasion?.edition&&v.i!==6)return false;
+  if(occasion?.paired?!occasion.ids.includes(v.b):v.b!==undefined)return false;
  }
- if(!v||v.v!==1||(v.o!==undefined&&!['new-year','easter','spring'].includes(v.o))||typeof v.en!=='boolean'||!okInt(v.i,6)||!okInt(v.c,colors.length-1)||!okInt(v.s,v.i===6?1:drawings[v.i].steps.length))return false;
- for(let key of ['to','from','msg'])if(typeof v[key]!=='string'||v[key].length>(key==='msg'?64:16))return false;
+ const edition=paperSeasons[paperThemeFor(v)].edition;
+ for(const key of ['to','from','msg']){
+  const max=key==='msg'?(edition?450:64):(edition?42:16);
+  if(typeof v[key]!=='string'||v[key].length>max)return false;
+ }
+ if(v.v===2)return true;
  if(v.i===6){
   if(![2,4,6,8].includes(v.n)||!Array.isArray(v.p)||v.p.length>32)return false;
   for(let path of v.p){
@@ -41,7 +53,7 @@ function encodeCard(v){
  return btoa(String.fromCharCode(meta.length>>8,meta.length%256,...meta,...points)).replaceAll('/','_').replaceAll('+','-').replace(/=+$/,'');
 }
 function decodeCard(raw){
- if(raw.length>6500||!/^[A-Za-z0-9_-]+$/.test(raw))throw Error('invalid link');
+ if(raw.length>10240||!/^[A-Za-z0-9_-]+$/.test(raw))throw Error('invalid link');
  let bytes=Uint8Array.from(atob(raw.replaceAll('_','/').replaceAll('-','+')),s=>s.charCodeAt(0));
  let j=2+bytes[0]*256+bytes[1],o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.slice(2,j)));
  if(o.v===1&&o.i===6){
@@ -54,9 +66,14 @@ function decodeCard(raw){
  if(j!==bytes.length||!safeData(o))throw Error('invalid card');return o;
 }
 function urlFor(v){return location.origin+paperSeasons[paperThemeFor(v)].route+'#gift='+encodeCard(v)}
+function matchFor(v){
+ return patterns[v.v===2?v.i:v.b]
+}
+const seasonOf=v=>paperSeasons[paperThemeFor(v)];
 function infoNow(){
  let v={...composition,to:$('#to').value.trim(),from:$('#from').value.trim(),msg:$('#msg').value.trim()};
- if(!v.msg)v.msg=paperWishes()[greeting%paperWishes().length][+v.en];
+ const lines=seasonOf(v).wishes||wishes;
+ if(!v.msg)v.msg=lines[greeting%lines.length][+v.en];
  return v;
 }
 function refreshPreview(){
@@ -64,16 +81,32 @@ function refreshPreview(){
  window.paintPostcard($('#preview'),draftArt,infoNow());
 }
 function editor(v){
+ const season=seasonOf(v);
+ $('#compose h2').textContent=t('写一封'+season.zh+'贺卡','Your '+season.en+' card');
+ $('#to').maxLength=$('#from').maxLength=season.edition?42:16;
+ $('#msg').maxLength=season.edition?450:64;
  composition=v;draftArt=paint(canvas(1200),v);$('#to').value=v.to;$('#msg').value=v.msg;$('#from').value=v.from;
  refreshPreview();show('compose')
 }
 let draftNote;
-popup.addEventListener('close',()=>{if(!$('#compose').hidden&&composition)draftNote=infoNow()});
+function rememberNote(){
+ if(!composition||paperThemeFor(composition)!==paperOccasion)return;
+ draftNote=infoNow();
+ if(window.frameElement&&paperTheme().edition){
+  const {to,msg,from}=draftNote;
+  parent.postMessage({kind:'paperNote',value:{to,msg,from}},location.origin)
+ }
+}
+popup.addEventListener('close',()=>{if(!$('#compose').hidden&&composition)rememberNote()});
 function freshCard(){
  if(phase!=='shown'||busy)return;
  if(!studioStamped){pressPaperSeal();return}
- const note=draftNote?.en===en?draftNote:null;
- editor({v:1,...current(),seal:1,en,to:note?.to||'',from:note?.from||'',msg:note?.msg||paperWishes()[greeting%paperWishes().length][+en]})
+ const note=paperTheme().edition||draftNote?.en===en?draftNote:null;
+ // Follow a changed illustration only while the suggested wish is untouched.
+ const paired=paperTheme().paired;
+ if(paired&&(!note||note.auto))greeting=patterns[index].slot;
+ const custom=note&&(!paired||!note.auto)?note.msg:'';
+ editor({v:1,...current(),seal:1,en,to:note?.to||'',from:note?.from||'',msg:custom||paperWishes()[greeting%paperWishes().length][+en]})
 }
 function pressPaperSeal(){
  if(phase!=='shown'||studioStamped||busy)return;
@@ -97,8 +130,13 @@ function pressPaperSeal(){
  setTimeout(press,420);setTimeout(finish,1250)
 }
 $('#make').onclick=freshCard;
-$('#another').onclick=()=>{greeting=(greeting+1)%paperWishes().length;$('#msg').value=paperWishes()[greeting][+composition.en];refreshPreview()};
-['to','from','msg'].forEach(id=>$('#'+id).oninput=refreshPreview);
+$('#another').onclick=()=>{
+ const lines=seasonOf(composition).wishes||wishes;
+ const i=lines.findIndex(pair=>pair[+composition.en]===$('#msg').value);
+ greeting=(i+1)%lines.length;
+ $('#msg').value=lines[greeting][+composition.en];refreshPreview();rememberNote()
+};
+['to','from','msg'].forEach(id=>$('#'+id).oninput=()=>{refreshPreview();rememberNote()});
 function collection(){const items=storage.get('album',[]);return Array.isArray(items)?items.filter(safeData).slice(0,18):[]}
 function keep(v){
  const k=encodeCard(v),s=collection().filter(w=>encodeCard(w)!==k);
@@ -114,10 +152,24 @@ function album(){
  list.forEach((v,i)=>{
   let box=document.createElement('div'),b=document.createElement('button'),cc=canvas(300);
   title(b,t('打开贺卡','Open card')+' '+(i+1));cc.height=375;
-  let art=paint(canvas(600),v),preview=window.paintPostcard(canvas(1200),art,v);cc.getContext('2d').drawImage(preview,0,0,300,375);
+  const sheet=matchFor(v);
+  function previewCard(){
+   if(!shelf.contains(box))return;
+   const art=paint(canvas(600),v),preview=window.paintPostcard(canvas(1200),art,v);cc.getContext('2d').drawImage(preview,0,0,300,375);
+   b.disabled=false
+  }
   b.append(cc);b.onclick=()=>editor(v);box.append(b);let del=document.createElement('button');del.textContent=t('移除','Remove');box.append(del);
   del.onclick=()=>{ask(t('从作品集移除？','Remove this card?'),t('已发出的链接仍然有效。','Shared links will still work.'),()=>{list.splice(i,1);storage.set('album',list);album()});$('#no').onclick=album};
-  shelf.append(box)
+  shelf.append(box);
+  if(sheet?.portrait&&!sheet.print){
+   const load=()=>{
+    b.disabled=true;
+    Portraits.prepare(sheet).then(()=>{previewCard();b.replaceChildren(cc);b.onclick=()=>editor(v)},()=>{
+     b.textContent=t('重试','Retry');b.disabled=false;b.onclick=load
+    })
+   };
+   load()
+  }else previewCard()
  });
  show('collection')
 }
@@ -137,7 +189,7 @@ $('#copy').onclick=()=>copyLink(infoNow());
 $('#share').onclick=async()=>{
  const v=infoNow(),url=urlFor(v);
  if(navigator.share){
-  try{await navigator.share({title:t('给你的'+paperTheme().zh+'剪纸贺卡','Your '+paperTheme().en+' card'),url});keep(v);return}
+  try{await navigator.share({title:t('给你的'+seasonOf(v).zh+'剪纸贺卡','Your '+seasonOf(v).en+' card'),url});keep(v);return}
   catch(e){if(e.name==='AbortError')return}
  }
  copyLink(v);
@@ -148,6 +200,9 @@ function download(cc){
  const url=URL.createObjectURL(blob);
  const touch=navigator.maxTouchPoints>0;
  $('#cardfile').src=url;$('#pngDownload').href=url;
+ const theme=cc===gift?seasonOf(received):cc===$('#preview')?seasonOf(composition):paperTheme();
+ $('#cardfile').alt=theme.greeting[+en];
+ $('#pngDownload').download='PaperBloom-'+theme.year+'.png';
  $('#saving').textContent=touch?t('长按图片保存到相册','Touch and hold to save this image'):t('也可以右键点击图片，选择「图片另存为」','You can also right-click the image to save it.');
  const box=$('#imagebox');if(!box.open)box.showModal();
  box.onclose=()=>{setTimeout(()=>URL.revokeObjectURL(url),30000)};
@@ -156,7 +211,19 @@ function download(cc){
 $('#save').onclick=()=>{keep(infoNow());download($('#preview'))};
 const gift=$('#gift'),giftArea=$('#giftArea'),turn=$('#turnGift'),mat=$('#cardMat'),actions=$('#lastActions');
 let giftSession=null,giftArt=null,stageReady=false,finishTimer=0;
+const readNote=$('#readNote'),noteSheet=$('#noteSheet');
+readNote.onclick=()=>{
+ if(!stageReady||!received)return;
+ const {en,to,msg,from}=received;
+ $('#noteSubject').textContent=seasonOf(received).greeting[+en];
+ $('#noteSheet b').textContent=to?(en?'To ':'致 ')+to:'';
+ $('#noteSheet p').textContent=msg;
+ $('#noteSheet em').textContent=from?(en?'From ':'')+from:'';
+ noteSheet.showModal();noteSheet.scrollTop=0
+};
 function clearGift(){
+ if(noteSheet.open)noteSheet.close();
+ readNote.hidden=true;
  clearTimeout(openTimer);clearTimeout(finishTimer);giftSession?.destroy();giftSession=null;
  giftArea.classList.remove('petal-arrival','turning-leaf');
  mat.classList.remove('unsealed','turning','reveal','complete','watching');
@@ -170,11 +237,23 @@ function clearGift(){
 }
 function openEnvelope(v,test){
  clearGift();received=v;isTest=test;
- if(!test){setPaperTheme(paperThemeFor(v));if(!paperTheme().ids.includes(index))index=paperTheme().ids.includes(v.i)?v.i:paperTheme().ids[0];if(index>=14)color=patterns[index].color;en=v.en;localize();controls();draw();newLanguage()}
+ const sheet=matchFor(v),season=seasonOf(v);
+ if(!test){
+  setPaperTheme(paperThemeFor(v));
+  const chosen=v.v===2?v.i:v.b;
+  index=season.ids.includes(chosen)?chosen:season.ids[0];
+  color=season.edition?v.c:patterns[index].color??0;
+  en=v.en;localize();controls();draw();newLanguage()
+ }
+ const jacket=$('#jacket');
+ jacket.hidden=!sheet?.cover;
+ if(sheet?.cover){jacket.src=sheet.cover;jacket.alt=sheet.title[v.en?0:1]}
+ else jacket.removeAttribute('src');
+ $('#opening h2').textContent=t('轻触花印，拆开这封信','Tap the seal to open your letter');
  opening.hidden=false;opened.hidden=true;opening.classList.remove('tearing');
  $('#back').hidden=!test;
  $('#envname').textContent=v.to?(v.en?'To '+v.to:'致 '+v.to):(v.en?'For you':'给你的一封信');
- title($('#envelope'),t('打开'+paperTheme().zh+'贺卡','Open '+paperTheme().en+' card'));
+ title($('#envelope'),t('打开'+season.zh+'贺卡','Open '+season.en+' card'));
  label($('#reply'),test?'undo':'cut',test?t('返回编辑','Edit card'):t('我也剪一张','Make my own'));
  if(!receive.open)receive.showModal();
  $('#envelope').focus({preventScroll:true})
@@ -225,6 +304,7 @@ function giftFinal(){
   gift.setAttribute('aria-label',[received.to,received.msg,received.from].filter(Boolean).join(' · '));
   mat.classList.add('complete');ink.remove();stageReady=true;
   actions.hidden=false;
+  readNote.hidden=!(seasonOf(received).edition&&(received.msg.length>94||received.to.length>16||received.from.length>16||received.msg.includes('\n')));
   $('#reply').focus({preventScroll:true})
  },reduce.matches?0:2570)
 }
@@ -247,8 +327,16 @@ function unwrap(){
 }
 $('#try').onclick=()=>openEnvelope(infoNow(),true);
 $('#back').onclick=()=>receive.close();
-$('#envelope').onclick=()=>{
+$('#envelope').onclick=async()=>{
  if(opening.classList.contains('tearing'))return;
+ const v=received,sheet=matchFor(v);
+ if(sheet?.portrait&&!sheet.print){
+  $('#opening h2').textContent=t('正在准备剪纸…','Preparing your paper cut…');
+  try{await Portraits.prepare(sheet)}catch{
+   $('#opening h2').textContent=t('图案加载失败，轻触重试','Pattern unavailable. Tap to retry.');return
+  }
+  if(v!==received||!receive.open||opening.classList.contains('tearing'))return
+ }
  opening.classList.add('tearing');snip(.12);noise(.67);
  window.paintStationery($('#stationery'),received);giftArt=paint(canvas(1200),received);
  openTimer=setTimeout(unwrap,reduce.matches?0:690)
@@ -274,7 +362,11 @@ receive.addEventListener('close',()=>{
 $('#reply').onclick=()=>{
  if(!stageReady)return;
  if(!isTest){
-  draftNote={en,to:received.from,from:received.to,msg:paperWishes()[0][+en]};resetStudio();
+  // A sender preview is not an incoming letter. Keep the original direction.
+  if(!new URLSearchParams(location.hash.slice(1)).has('sample')){
+   draftNote={en,to:received.from,from:received.to,msg:paperWishes()[patterns[index].slot||0][+en],auto:true}
+  }
+  resetStudio();
  }
  receive.close()
 };

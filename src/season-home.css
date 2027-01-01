@@ -302,3 +302,89 @@ html:has(#quick-print[open]){overflow:hidden}
 .gallery-title .all-dates:hover{text-decoration:underline;text-underline-offset:4px}
 .gallery-title :is(.all-dates,#clear-prints)[hidden]{display:none}
 @media(max-width:380px){.gallery-title .all-dates:not([hidden]){font-size:13px}.gallery-title #gallery-name{font-size:31px}}
+
+/* Dated front window. Keep the full catalogue underneath, even when
+   today's feature is a collection of notes without a painted cover. */
+.shop-front[data-feature]{
+ background:radial-gradient(ellipse 58% 108% at 72% 43%,color-mix(in srgb,var(--edition-ink) 59%,#304638),transparent),#102b27;
+}
+[data-xmas-theme=day] .shop-front[data-feature]{
+ background:radial-gradient(ellipse 57% 104% at 71% 43%,color-mix(in srgb,var(--edition-stock) 50%,#f8f1e1),transparent),linear-gradient(120deg,#fbf7ed,#f4eee1);
+}
+.shop-front[data-feature] .shop-title{padding-top:0}
+.shop-front[data-feature] .shop-title h1{font-size:clamp(54px,5.7vw,83px);line-height:1.02;text-wrap:balance}
+.shop-front[data-feature] .shop-title h1.long-title{font-size:clamp(37px,4.25vw,65px)}
+.shop-front[data-feature] .shop-title h1>span{max-width:100%;overflow-wrap:break-word}
+.shop-front[data-feature] .shop-title h1 em{margin-top:4px}
+.shop-front[data-feature] .shop-title h1:lang(zh){line-height:1.22}
+.shop-front .date-quote{font:italic 400 clamp(19px,1.48vw,23px)/1.45 var(--headline);max-width:28em}
+.shop-front .date-quote:lang(zh){font-style:normal}
+.date-ribbon:not([hidden]),#edition-also:not([hidden]){
+ display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--desk-accent);margin:0 0 15px;
+}
+.date-ribbon button{color:var(--desk-ink);min-width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--desk-rule);border-radius:100%;padding:0}
+.date-ribbon button:enabled:hover{background:var(--desk-raised);border-color:var(--desk-accent)}
+.date-ribbon button:disabled{opacity:.45}
+#edition-date{padding-inline:8px;letter-spacing:.09em;font:650 13px/1.3 var(--desk-sans);text-transform:uppercase;text-align:center}
+#date-reset:not([hidden]){border:0;border-radius:0;color:inherit;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#edition-make[hidden],#fold-print[hidden],#date-reset[hidden]{display:none}
+#edition-also:not([hidden]){grid-column:1/-1;margin:4px 0 0;gap:14px;font-size:14px}
+#edition-also a{color:var(--desk-ink);min-height:42px;display:flex;align-items:center;text-underline-offset:4px}
+.shop-front[data-feature] .shop-actions{gap:12px}
+.shop-front #edition-make{min-height:54px;color:var(--desk-ink);border-color:color-mix(in srgb,currentColor 52%,transparent)}
+.shop-front #edition-make:hover{background:var(--desk-raised)}
+.gallery-title #surprise,#fold-print{display:inline-flex;align-items:center;gap:7px;min-height:44px;white-space:nowrap;font:600 15px var(--desk-sans);color:var(--desk-ink);text-decoration:none}
+.gallery-title #surprise svg,#fold-print svg{color:var(--desk-accent)}
+.gallery-title #surprise:hover,#fold-print:hover{color:var(--desk-accent)}
+.gallery-title #surprise{margin-left:auto}
+.quick-info #fold-print:not([hidden]){margin-top:16px}
+.quick-info #fold-print:not([hidden])+#open-print{margin-top:0}
+.post-bundle[data-count="1"] .stationery{--shift:0%;--lower:0%;--angle:6deg;left:29%;top:-2%;width:42%}
+.post-bundle[data-count="1"]:before,.post-bundle[data-count="0"]:before{
+ content:"";display:block;position:absolute;top:14%;left:20%;width:55%;height:65%;transform:rotate(-6deg);
+ background:var(--edition-stock);outline:1px solid #976d3c;outline-offset:-7px;box-shadow:1px 5px 10px #41251240;
+}
+.date-letter{
+ pointer-events:auto;position:absolute;top:6%;left:20%;width:61%;height:69%;padding:4% 5% 0;
+ display:flex;align-items:center;flex-direction:column;gap:1%;transform:rotate(6deg);
+ background:linear-gradient(145deg,#fff2d416,transparent 44%,#2915121c),var(--edition-ink);color:var(--edition-stock);text-decoration:none;
+ border-radius:4px;box-shadow:1px 4px 14px #371b1340;container-type:inline-size;
+ transition:transform .3s;
+}
+.date-letter:before,.date-letter:after{content:"";position:absolute;inset:3%;border:1px solid currentColor;opacity:.85;pointer-events:none}
+.date-letter:after{inset:5%;opacity:.64;border-radius:5% / 8%}
+.date-letter i{font:400 9cqw/1 Georgia,serif;opacity:.93}
+.date-letter:before{background:repeating-linear-gradient(116deg,#ffffff04 0 1px,transparent 1px 4px)}
+.date-letter small{display:flex;gap:3cqw;align-items:center;font-size:5.2cqw;line-height:1.12;margin-bottom:2%}
+.date-letter small:before,.date-letter small:after{content:"";height:1px;width:18cqw;background:currentColor}
+.date-letter span{font:600 clamp(12px,9.4cqw,44px)/1.08 var(--headline);text-align:center}
+.date-letter span:last-of-type{font-style:italic;font-weight:500}
+.date-letter span:lang(zh){font-style:normal;margin-block:4%}
+.date-letter:hover{transform:translateY(-4%) rotate(3deg)}
+@media(max-width:1150px){
+ .gallery-title{gap:9px}
+ .shop-front[data-feature] .shop-title h1{font-size:5.65vw}
+ .shop-front[data-feature] .shop-title h1.long-title{font-size:4.35vw}
+ .shop-front #edition-make{padding-inline:16px;min-height:48px}
+ .gallery-title #surprise span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .gallery-title #surprise{justify-content:center;width:44px}
+}
+@media(max-width:720px){
+ .shop-front[data-feature] .shop-wrap{padding-block:16px 24px}
+ .shop-front[data-feature] .shop-title h1{font-size:clamp(38px,10.9vw,57px)}
+ .shop-front[data-feature] .shop-title h1.long-title{font-size:clamp(29px,8.9vw,44px)}
+ .date-ribbon:not([hidden]),#edition-also:not([hidden]){justify-content:center;margin-bottom:8px;gap:5px}
+ #edition-date{font-size:11.5px;letter-spacing:.065em;padding-inline:5px;max-width:53vw}
+ #date-reset:not([hidden]){font-size:12px}
+ #edition-also:not([hidden]){gap:10px;margin:0;font-size:13px}
+ .shop-front[data-feature] .letter-stage{width:min(96%,424px,56svh)}
+ .shop-front[data-feature] .shop-actions{margin-top:1px}
+ .gallery-title #surprise{border:1px solid var(--desk-rule);border-radius:50%}
+ .quick-info #fold-print:not([hidden]){margin:6px auto 0}
+}
+@media(max-width:370px){
+ .shop-front[data-feature] .shop-actions{gap:8px}
+ .shop-front[data-feature] .shop-actions :is(#edition-link,#edition-make){padding-inline:12px;font-size:13px}
+ .gallery-title{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.date-letter{transition:none}}
