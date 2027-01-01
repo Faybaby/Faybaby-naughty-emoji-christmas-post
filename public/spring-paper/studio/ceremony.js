@@ -4,7 +4,7 @@ const patterns=[foldGarden[0],foldBloom[0],foldRabbit[0],foldRabbit[1],foldGarde
 const names=[...cn,'同心','雪花','莲花','蝶舞','瑞羊','福字','牡丹','窗花',...seasonalPatterns.map(x=>x.zh)],titles=[...english,'Hearts','Snow','Lotus','Wings','Goat','Fu','Peony','Lattice',...seasonalPatterns.map(x=>x.en)];
 for(const [i,m] of patterns.entries()){
  m.n=i>=14?m.n:([1,6,7,8,9,12,13].includes(i)?4:2);
- if(m.portrait){m.paths=Portraits.steps();continue}
+ if(m.portrait){m.paths=Portraits.steps(m.key);continue}
  m.paths=[...m.cuts,{name:'外轮廓',en:'Outer edge',d:m.outline}];
  m.edge=new Path2D(m.outline+(m.n===4?' L300 300Z':'Z'));
  m.holes=m.cuts.map(p=>new Path2D(p.d));
@@ -226,6 +226,9 @@ function controls(){
   title(b,t(...colorNames[i].split('|')));b.style.setProperty('--c',s);label(b,'check')
  });
  const diy=button('#models','draw-own',()=>pickSheet(index,true));
+ // The paired shelf already has a DIY tab. Exclude the hidden fourth tile
+ // from the mobile strip count so its next arrow cannot displace the mat.
+ diy.hidden=!!paperTheme().paired;
  title(diy,t('用这个折法自己剪','Use this fold for DIY'));
  diy.innerHTML='<span class="packet">'+icon('pen')+'</span><span>DIY</span>';
  $('#shapes').replaceChildren();$('#counts').replaceChildren();
@@ -282,6 +285,9 @@ function draw(){
  all('#counts button').forEach((b,i)=>{selected(b,[2,4,6,8][i]===fold);b.disabled=layer>0||last});
  $('#caption').textContent=last?(free?t('随心剪纸','My paper cut'):t(['春蝶翩翩','梅开报喜','玉兔衔春','华灯初上','双喜临门','双鲤戏水','心心相印','瑞雪迎春','莲开如意','蝶舞成双','瑞羊迎春','福到万家','花开富贵','团圆窗花',...seasonalPatterns.map(x=>x.zh)][index],titles[index])):t(paperTheme().zh+'剪纸  ·  ',paperTheme().en+'  ·  ')+(free?t('自由剪','Freestyle'):t(names[index],titles[index]));
  if(portrait())$('#caption').textContent=m.title[en?0:1];
+ const tracking=portrait()&&step>0&&(cutting||phase==='detail');
+ $('#caption').classList.toggle('cut-progress',tracking);
+ if(tracking)cutProgress(m.paths[step]);
  $('#imprint').hidden=!last||!studioStamped;
  if(last)label($('#make'),studioStamped?'mail':'stamp',studioStamped?t('写祝福','Add a wish'):t('盖上印章','Stamp card'));
  $('#undo').disabled=last||(!layer&&!along&&!step&&!cuts.length);
@@ -321,7 +327,7 @@ function draw(){
    pointTool(300+168*Math.cos(a),300+168*Math.sin(a),41)
   }else{
    label(action,'cut',t('按住跟剪','Hold to cut'));
-   hint.textContent=t('沿虚线拖动剪刀 · ','Trace the dots · ')+t(m.paths[step].name,m.paths[step].en);
+   hint.textContent=guideHint();
    if(portrait()&&step>0)meter.textContent=step+' / 5';
    else if(!portrait())meter.textContent=(step+1)+' / '+m.paths.length;
    buildRoute(m.paths[step].d)
@@ -335,6 +341,26 @@ function draw(){
  }else{hint.textContent=studioStamped?t('剪好啦！把它送给想念的人吧','Your paper cut is ready to send'):t('盖上印章，再写祝福','Press your seal before adding a wish')}
  if(!(cutting&&free))action.disabled=false;
  if(phase!=='unfold')meter.hidden=!meter.textContent;
+}
+function guideHint(){
+ if(portrait()&&step>0)return t('沿虚线拖动，或按住下方按钮跟剪','Trace the dots or hold to cut');
+ const guide=model().paths[step];
+ return t('沿虚线拖动剪刀 · ','Trace the dots · ')+t(guide.name,guide.en)
+}
+function cutProgress(guide){
+ const name=document.createElement('span'),bar=document.createElement('progress'),number=document.createElement('span');
+ name.textContent=t(guide.name,guide.en);bar.max=100;
+ bar.setAttribute('aria-label',t('剪纸总进度','Cutting progress'));
+ number.setAttribute('aria-hidden','true');
+ $('#caption').replaceChildren(name,bar,number);
+ updateProgress(0)
+}
+function updateProgress(fraction){
+ const amount=Math.floor((step-1+fraction)*100/(model().paths.length-1));
+ const bar=$('#caption progress');
+ if(bar.nextElementSibling.textContent!==amount+'%'){
+  bar.value=amount;bar.nextElementSibling.textContent=amount+'%'
+ }
 }
 function restTool(){
  tools.hidden=false;tools.classList.add('rest');
@@ -350,8 +376,13 @@ function pointTool(x,y,deg){
  tools.hidden=false;tools.classList.remove('rest');
  const px=area.clientWidth/600;
  const edge=Math.min(u,600-u,v,600-v);
- const size=Math.min(1,Math.max(.63,.63+edge/310));
- tools.style.cssText='left:0;top:0;transform:translate3d('+(u*px)+'px,'+(v*px)+'px,0) translate(-1%,-50%) rotate('+deg+'deg) scale('+size+')'
+ let size=Math.min(1,Math.max(.63,.63+edge/310));
+ let width='';
+ if(portrait()){
+  const tool=Portraits.scissors(u,v,deg,step===0);
+  width='width:'+tool.width/6+'%;';deg=tool.angle;size=1
+ }
+ tools.style.cssText=width+'left:0;top:0;transform:translate3d('+(u*px)+'px,'+(v*px)+'px,0) translate(-1%,-50%) rotate('+deg+'deg) scale('+size+')'
 }
 function setD(el,d){$(el).setAttribute('d',d)}
 let lengthNow=0,heading=0;
@@ -367,13 +398,24 @@ function buildRoute(d){
  heading=null;marker();
 }
 function marker(){
- const n=Math.floor(along),[x,y]=route[n],ahead=route[Math.min(route.length-1,n+7)],prev=route[Math.max(n-6,0)];
+ const n=Math.floor(along),[x,y]=route[n];
+ const tracing=portrait()&&step>0;
+ const ahead=route[Math.min(route.length-1,n+(tracing?15:7))],prev=route[Math.max(n-(tracing?15:6),0)];
  const dir=Math.atan2(prev[1]-ahead[1],prev[0]-ahead[0])*180/PI;
  if(heading==null)heading=dir;else heading+=((dir-heading%360+540)%360-180)*.48;
  pointTool(x,y,heading);
  $('#bead').setAttribute('transform','translate('+x+' '+y+')');
  $('#traveled').style.strokeDasharray=(lengthNow*n/(route.length-1))+' '+(lengthNow+20);
- $('#caption').textContent=t(names[index],titles[index])+'  ·  '+Math.floor(100*n/(route.length-1))+'%';
+ const fraction=n/(route.length-1);
+ if(tracing){
+  // On a phone, outlining every strand at once hides the illustration.
+  // Keep the dotted lead immediately ahead of the blades on long paths.
+  if(lengthNow>660){
+   const d='M'+route.slice(n,n+115).map(([x,y])=>x.toFixed(1)+' '+y.toFixed(1)).join('L');
+   setD('#line',d);setD('#halo',d)
+  }
+  updateProgress(fraction)
+ }else $('#caption').textContent=t(names[index],titles[index])+'  ·  '+Math.floor(100*fraction)+'%';
 }
 function lift(){
  if(phase!=='pick'||busy)return;
@@ -424,6 +466,7 @@ function finishGuide(){
 function finishDetails(){
  if(busy||phase!=='detail'||!portrait())return;
  const old=canvas(1200);old.getContext('2d').drawImage(art,0,0);
+ updateProgress(1);
  step=model().paths.length;route=[];redoStack=[];phase='shown';
  render();discard(old,art,ceremony)
 }
@@ -502,7 +545,7 @@ function slideCut(e){
   $('#hint').textContent=t('靠近亮点，接着剪','Come back to the dot to continue');return;
  }
  if(next>from){
-  $('#hint').textContent=t('沿虚线拖动剪刀 · ','Trace the dots · ')+t(model().paths[step].name,model().paths[step].en);
+  $('#hint').textContent=guideHint();
   if(route.length-1-next<=4&&best<tolerance*.8)next=route.length-1;
   markProgress(next)
  }

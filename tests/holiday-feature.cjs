@@ -59,8 +59,8 @@ const ctx=vm.createContext({TextEncoder,TextDecoder,btoa,atob,colors:Array(8),dr
 const gifts=read(dir+'gifts.js');
 const codec=gifts.slice(gifts.indexOf('function safeData('),gifts.indexOf('function infoNow('));
 vm.runInContext([read(dir+'seasonal-patterns.js'),manifest,read(dir+'portraits.js'),codec,
- 'const patterns=Array.from({length:14},()=>({paths:[1]})).concat(seasonalPatterns.map(p=>({...p,paths:p.portrait?Portraits.steps():[...p.cuts,{}]})));',
- 'this.route=Portraits.route; this.sheets=patterns;'].join('\n'),ctx);
+ 'const patterns=Array.from({length:14},()=>({paths:[1]})).concat(seasonalPatterns.map(p=>({...p,paths:p.portrait?Portraits.steps(p.key):[...p.cuts,{}]})));',
+ 'this.route=Portraits.route; this.shears=Portraits.scissors; this.sheets=patterns;'].join('\n'),ctx);
 const fixed='clock calendar cork mask loveMail lovebirds heartBox shamrock bunny lily chick jackBox fish moustache globe carnations teacup nest sailboat fireworks diya rangoli toran jackLantern blackCat hauntedHouse pumpkinPie hanukkiah'.split(' ');
 assert.deepEqual(portraits.map(m=>m.key),fixed);
 assert.equal(Object.keys(themes).length,events.length-1);
@@ -103,15 +103,43 @@ for(const e of events){
   assert(!/<image|<script|<use/i.test(svg));
   const loops=d.match(/M[^M]+Z/g);
   assert(loops.length>24&&loops.join('')===d.replace(/\s*\n\s*/g,''));
-  for(const path of loops.slice(0,4)){
+  const guides=m.paths.slice(1,5);
+  assert.equal(new Set(guides.map(s=>s.part)).size,4);
+  assert.equal(guides[3].part,0);
+  if(m.key==='teacup')assert.deepEqual(Array.from(guides,x=>x.en),['Petal','Teacup','Toast','Outline']);
+  for(const guide of guides){
+   const path=loops[guide.part];
+   assert(path&&guide.name&&guide.en,m.key+' missing a guide');
    assert(/^M[\d. ]+(?:[CL][\d. ]+)+Z$/.test(path),m.key+' unsupported command');
    const pts=ctx.route(path);
    assert(pts.length>=40&&pts.every(([x,y])=>x>=0&&y>=0&&x<=600&&y<=600));
    assert(Math.hypot(pts[0][0]-pts.at(-1)[0],pts[0][1]-pts.at(-1)[1])<.001);
-   for(let j=1;j<pts.length;j++)assert(Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1])<=2.01)
+   // All three openings wind in the opposite direction to the outside.
+   let area=0;
+   for(let j=1;j<pts.length;j++){
+    const [x,y]=pts[j],[u,v]=pts[j-1];
+    assert(Math.hypot(x-u,y-v)<=2.01);
+    area+=(x-u)*(y+v);
+    if(j%9===1)checkShears(300+(x-300)*.957,300+(y-300)*.957,Math.atan2(v-y,u-x)*180/Math.PI,false)
+   }
+   assert(guide.part===0?area<0:area>0,m.key+' contour '+guide.part+' has the wrong winding')
   }
  }
 }
+// The shears pivot 1% in from the tip, halfway down the 300 × 160 SVG.
+function checkShears(x,y,heading,trim){
+ const {angle,width}=ctx.shears(x,y,heading,trim);
+ const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ assert(width>0&&Number.isFinite(angle));
+ for(const dx of [-.01,.99])for(const dy of [-80/300,80/300]){
+  const tx=x+width*(dx*c-dy*s),ty=y+width*(dx*s+dy*c);
+  assert(tx>=-70&&tx<=670&&ty>=0&&ty<=600,'Shears outside the mat at '+[x,y,heading])
+ }
+}
+for(const x of [22,300,578])for(const y of [22,300,578]){
+ for(let a=0;a<360;a+=10)checkShears(x,y,a,false)
+}
+checkShears(375,9.6,0,true);
 assert.equal(seen.size,28);
 console.log('PASS 28 paired paper interiors, 112 contour routes, guided and DIY gifts, 59 studio themes plus Spring Festival.');
 

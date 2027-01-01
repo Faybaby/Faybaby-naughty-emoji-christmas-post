@@ -244,3 +244,22 @@ body[data-edition] #opening h2{font-size:clamp(15px,4.1vw,21px);text-align:cente
 #noteSheet em{text-align:end}
 #noteSheet :empty:is(b,em){display:none}
 @media(orientation:landscape) and (max-height:500px){#readNote{right:5px;top:5px;padding-inline:8px;font-size:12px}}
+
+/* The guide belongs below the cutting area. Keep its width steady
+   while the percentage advances or the language switches. */
+body[data-paired] #caption.cut-progress{
+ display:flex;align-items:center;justify-content:center;gap:2.6cqw;
+ left:9%;right:9%;bottom:5.9%;color:#713923;font:600 3.25cqw/1.12 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:0
+}
+.cut-progress span:last-child{min-width:8cqw;text-align:right}
+.cut-progress progress{
+ width:25cqw;height:1.28cqw;appearance:none;-webkit-appearance:none;
+ overflow:hidden;border:none;background:#dfcdaa;border-radius:99px;color:var(--red)
+}
+.cut-progress progress::-webkit-progress-bar{background:#dfcdaa}
+.cut-progress progress::-webkit-progress-value{background:var(--red);border-radius:99px}
+.cut-progress progress::-moz-progress-bar{background:var(--red);border-radius:99px}
+body[data-paired]:not(.freestyle) #trace #traveled{stroke:#ffde81;stroke-width:3.5}
+body[data-paired]:not(.freestyle) #trace #halo{stroke:#853406;stroke-width:4}
+body[data-paired]:not(.freestyle) #trace #line{stroke:#fffde7;stroke-width:2.1;stroke-dasharray:4 5}
