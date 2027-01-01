@@ -139,7 +139,8 @@ function installLanguageControls(){
      foldSoundHome.insertBefore(foldSound,foldSoundNext?.parentElement===foldSoundHome?foldSoundNext:null);
    }
  }
- const dialogs=[...document.querySelectorAll('dialog')];
+ // The embedded Paper Bloom desk owns its own language and audio controls.
+ const dialogs=[...document.querySelectorAll('dialog')].filter(dialog=>dialog.id!=='studio');
  const stack=dialogs.filter(dialog=>dialog.open&&dialog.id!=='maker-post-view');
  const modalObserver=new MutationObserver(changes=>{
    for(const {target,type} of changes){

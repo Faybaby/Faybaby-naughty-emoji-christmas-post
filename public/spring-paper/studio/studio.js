@@ -8,18 +8,40 @@
   if(p.has('lang'))en=p.get('lang')!=='zh';
   let i=p.has('p')?Number(p.get('p')):0;
   if(!Number.isInteger(i)||!patterns[i])i=0;
-  setPaperTheme(i>=14?patternTheme(i):(p.get('occasion')==='easter'?'easter':p.get('occasion')==='new-year'?'new-year':'spring'));
+  const requested=p.get('occasion');
+  const valid=knownOccasion(requested)&&paperSeasons[requested].ids.includes(i);
+  setPaperTheme(valid?requested:i>=14?patternTheme(i):'spring');
   if(!paperTheme().ids.includes(i))i=paperTheme().ids[0];
-  index=i;if(i>=14)color=patterns[i].color;localize();controls();newLanguage();free=p.has('free');fold=[2,4,6,8].includes(+p.get('free'))?+p.get('free'):2;
+  index=i;color=paperTheme().color??patterns[i].color??0;
+  localize();controls();newLanguage();free=p.has('free');fold=[2,4,6,8].includes(+p.get('free'))?+p.get('free'):2;
   if(fold===6)shape=0;
   draw();
   if(p.has('sample')){
-   openEnvelope({v:2,i,c:color,s:patterns[i].paths.length,seal:1,en,to:t('你','You'),from:t('一纸生花','Paper Bloom'),msg:paperTheme().wishes?.[0]?.[+en]||t('愿每一朵花，都为你打开一件好事。春节快乐！','May a little good news find you every day this spring.')},false)
-  }else if(p.has('fold'))action.click();
+   if(!p.has('draft')||!inFrame)sample()
+  }else if(p.has('fold')){
+   if(patterns[i].portrait){
+    Portraits.prepare(patterns[i]).then(()=>{
+     if(index===i&&phase==='fold'&&!free&&!busy)action.click()
+    },()=>{}) // The sheet shows a retry button if its pattern could not load.
+   }else action.click()
+  }
+ }
+ function sample(note={}){
+  const lines=paperWishes();
+  const msg=note.msg||lines[patterns[index].slot||0][+en];
+  openEnvelope({...current(),s:model().paths.length,seal:1,en,to:note.to??t('你','You'),from:note.from??t('一纸生花','Paper Bloom'),msg},false)
  }
  function incoming(msg){
   if(msg.kind==='locale'&&['zh','en'].includes(msg.value)&&!receive.open&&en!==(msg.value==='en')){
    en=msg.value==='en';localize();controls();newLanguage();if(!busy)draw();
+  }
+  if(msg.kind==='wish'&&paperTheme().edition&&msg.value&&typeof msg.value==='object'){
+   const {to,from,msg:body}=msg.value;
+   if(typeof to!=='string'||to.length>42||typeof from!=='string'||from.length>42||typeof body!=='string'||body.length>450)return;
+   draftNote={en,to,from,msg:body,auto:msg.value.auto===true};
+   if(p.has('sample')&&!received)sample(draftNote);
+   else if(phase==='shown'&&studioStamped&&(!popup.open||!$('#compose').hidden))freshCard();
+   return
   }
   if(msg.kind==='wish'&&typeof msg.value==='string'&&msg.value.length<=64){
    draftNote={...(draftNote||{}),en,msg:msg.value};if(phase==='shown'&&studioStamped)freshCard();
@@ -30,6 +52,19 @@
  $('#saveArt').onclick=()=>{if(phase==='shown')download(paper(canvas(1200),current(),true))};
  receive.addEventListener('close',()=>{if(!isTest&&inFrame)parent.postMessage({kind:'paperReply'},location.origin)});
  if(inFrame){
+  // Only the selected ID and progress leave the game until a note is edited.
+  let lastState='';
+  const report=()=>{
+   if(!paperTheme().edition||receive.open)return;
+   const dirty=!!(step||cuts.length||along||layer||busy);
+   const state=index+'/'+dirty;
+   if(lastState!==state){
+    lastState=state;parent.postMessage({kind:'paperSheet',index,dirty},location.origin)
+   }
+  };
+  new MutationObserver(report).observe(document.body,{attributes:true,attributeFilter:['data-phase','class']});
+  receive.addEventListener('close',report);
+  report();
   const strip=$('#models'),more=$('#nextPattern');
   const showEnd=()=>{
    const end=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;

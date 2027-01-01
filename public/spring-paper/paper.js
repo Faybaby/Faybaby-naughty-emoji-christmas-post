@@ -33,6 +33,19 @@ if(location.hash.startsWith('#demo-')&&location.hash.endsWith('-zh'))zh=true;
 if(zh&&lang)translate();
 // The holiday calendar uses the same language switch, without a paper studio.
 if(!dialog)return;
+const edition=dialog.dataset?.edition,allowed=edition?dialog.dataset.sheets.split(',').map(Number):[];
+let selected=null,dirty=false,suspended=null;
+function suspend(){
+ if(!frame||gift||!ready||suspended)return;
+ suspended={frame,selected,dirty};
+ frame.hidden=true;frame=null
+}
+function restore(){
+ if(!suspended)return;
+ frame?.remove();
+ ({frame,selected,dirty}=suspended);
+ frame.hidden=false;suspended=null;gift=false;ready=true
+}
 function show(fragment){
  if(!dialog.open)dialog.showModal();
  document.body.classList.add('modal');
@@ -40,27 +53,48 @@ function show(fragment){
  if(!fragment&&frame)return;
  ready=false;
  frame=document.createElement('iframe');
- frame.dataset.locale=zh?'zh':'en';
+ frame.dataset.locale=fragment.match(/(?:^|&)lang=(zh|en)(?:&|$)/)?.[1]||(zh?'zh':'en');
  frame.addEventListener('paperExit',e=>{if(e.currentTarget===frame&&dialog.open)close()});
  frame.title=zh?'一纸生花剪纸工坊':'Paper Bloom interactive paper cutting';
  frame.allow='clipboard-write; web-share';frame.src='/spring-paper/studio/#'+fragment;
- space.replaceChildren(frame);
+ if(suspended)space.append(frame);
+ else space.replaceChildren(frame);
 }
 // The host may have been closed and translated while the editor iframe was still starting.
 function syncLanguage(){
  if(!frame||gift||!ready)return;
- const locale=zh?'zh':'en';
+ const locale=root.lang?.startsWith('zh')?'zh':zh?'zh':'en';
  if(frame.dataset.locale===locale)return;
  frame.dataset.locale=locale;
  frame.contentWindow.postMessage({kind:'locale',value:locale},location.origin);
 }
+document.addEventListener?.('xmas-language-change',()=>{zh=root.lang?.startsWith('zh')??zh;syncLanguage()});
 function sendWish(){
  if(chosen&&ready){frame.contentWindow.postMessage({kind:'wish',value:chosen},location.origin);chosen=''}
 }
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frame?.contentWindow)return;
  if(e.data?.kind==='paperReady'){ready=true;syncLanguage();sendWish()}
- if(e.data?.kind==='paperReply'){gift=false;history.replaceState(history.state,'',location.pathname+location.search)}
+ if(e.data?.kind==='paperReply'){
+  gift=false;history.replaceState(history.state,'',location.pathname+location.search);
+  if(suspended){
+   if(suspended.selected===selected||suspended.dirty&&!confirm(zh?'换一张会清空当前剪口。继续吗？':'Changing designs will clear these cuts. Continue?')){
+    const previewNote=suspended.note;
+    restore();
+    dialog.dispatchEvent(new CustomEvent('editionSheet',{detail:selected}));
+    if(previewNote){chosen=previewNote;sendWish()}
+   }else{
+    suspended.frame.remove();suspended=null
+   }
+  }
+ }
+ if(edition&&e.data?.kind==='paperSheet'&&!gift&&allowed.includes(e.data.index)){
+  dirty=e.data.dirty;selected=e.data.index;
+  dialog.dispatchEvent(new CustomEvent('editionSheet',{detail:selected}))
+ }
+ if(edition&&e.data?.kind==='paperNote'&&!gift&&e.data.value){
+  dialog.dispatchEvent(new CustomEvent('editionNote',{detail:e.data.value}))
+ }
 });
 function start(fragment,wish=''){
  if(fragment&&frame&&!gift&&frame.contentWindow&&!confirm(zh?'开始新作品会清空当前剪口。继续吗？':'Starting a new sheet will clear your current cuts. Continue?'))return;
@@ -79,15 +113,35 @@ dialog.addEventListener('close',()=>{
   else location.replace('/animated-new-year-cards/#paper='+Number(location.hash.slice(7).split('&')[0]));
   return;
  }
- if(gift){space.replaceChildren();ready=false;frame=null;gift=false}
+ if(suspended)restore();
+ else if(gift){space.replaceChildren();ready=false;frame=null;gift=false;selected=null;dirty=false}
+ if(edition&&location.hash==='#paper')history.replaceState(history.state,'',location.pathname+location.search);
  if(/^#(gift=|demo-|start)/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
 });
 const locale=()=>zh?'&lang=zh':'&lang=en';
+// A preview gets a separate iframe. Leave the editor mounted so a sample
+// cannot erase a half-finished cut or overwrite the user's message.
+function openEdition({index=allowed[0],note,sample=false}={}){
+ if(!edition||!allowed.includes(index))return;
+ if(!sample&&frame&&!gift&&selected===index){start('',note);return}
+ if(sample){
+  suspend();
+  if(suspended?.selected===index)suspended.note=note
+ }
+ if(!sample&&frame&&!gift&&dirty&&!confirm(zh?'换一张会清空当前剪口。继续吗？':'Changing designs will clear these cuts. Continue?'))return;
+ selected=index;dirty=false;gift=sample;chosen=note||'';
+ const mode=sample?'&sample=1'+(note?'&draft=1':''):'';
+ const language=root.lang?.startsWith('zh')?'zh':'en';
+ show('p='+index+'&occasion='+edition+'&lang='+language+mode)
+}
+dialog.addEventListener('editionOpen',event=>openEdition(event.detail));
+all('[data-fold-card]').forEach(el=>el.onclick=()=>openEdition({sample:el.hasAttribute('data-example')}));
 function parse(){
  const h=location.hash.slice(1);
- if(h.startsWith('gift=')){gift=true;show(h)}
+ if(h.startsWith('gift=')){if(edition)suspend();gift=true;chosen='';show(h)}
+ else if(h==='paper'&&edition&&!$('#writer'))openEdition()
  else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
- else if(h==='start'||/^start=(?:[0-9]|1[0-9])(?:&from=new-year)?$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?basePattern:Number(h.slice(6).split('&')[0]))+locale()+'&fold=1');
+ else if(h==='start'||/^start=(?:[0-9]|1[0-9]|[23][0-9]|4[0-7])(?:&from=new-year)?$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?basePattern:Number(h.slice(6).split('&')[0]))+locale()+'&fold=1');
  else root.classList.remove('opening')
 }
 window.addEventListener('hashchange',parse);parse();

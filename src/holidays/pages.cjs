@@ -7,6 +7,7 @@ const {palettes}=require('./print.cjs');
 const {asset,available,proof,names}=require('./covers.cjs');
 const pattern={bunny:18,lily:19,chick:17,clock:16,calendar:14,cork:15};
 const paper=e=>e&&['easter','new-year'].includes(e.id);
+const {byKey,themes}=require('./paper.cjs');
 const origin='https://animatedxmascards.com';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ribbon=(s)=>'<div class="ep-kicker">'+s+'</div>';
@@ -57,17 +58,24 @@ function directory(){
   <a href="https://www.usa.gov/holidays">${t('U.S. holidays on USA.gov','美国政府假日说明')}</a>
  </aside></main>`;
 }
+const scissors=icon('M8 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm0 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM7 10l14 10M7 15 21 4');
+function formats(){
+ return `<div class="ep-formats" role="group" aria-label="Inside your card" data-label="选择贺卡内页">
+  <button type="button" data-format="paint" aria-pressed="true">${pen}${t('Hand-drawn','手绘')}</button>
+  <button type="button" data-format="paper" aria-pressed="false">${scissors}${t('Paper cut','剪纸')}</button>
+ </div>`
+}
 function stage(e,i){
  const image=e?`src="${asset(e,i)}" fetchpriority="high" alt="${esc(names[e.motifs[i]][0])}"`:'alt=""';
- return `<div class="ep-stage"><img class="ep-still" width="480" height="640" ${image}><div class="ep-film" aria-hidden="true"></div></div>`;
+ return `<div class="ep-stage"><img class="ep-still" width="480" height="640" ${image}><div class="ep-film" aria-hidden="true"></div>${e?`<div class="ep-proof" hidden><i></i><img alt=""><em>${t(e.lettering.replace('/',' '),e.zh)}</em></div>`:''}</div>`;
 }
 function picker(e){
  const slots=available(e);
  return `<div class="ep-swatches" role="group" aria-label="Card covers" data-label="选择封面">${slots.map(i=>{
+  const m=byKey[e.motifs[i]],attrs=`data-design="${i}" data-sheet="${m.id}" data-cut="${m.portrait}"`;
   const face=`<img src="${asset(e,i)}"${proof(asset(e,i))} width="45" height="60" alt=""><span class="ep-sr">${t(...names[e.motifs[i]])}</span>`;
-  const fold=paper(e)?' data-fold="'+pattern[e.motifs[i]]+'"':'';
-  return slots.length===1?`<span data-design="${i}"${fold}>${face}</span>`:
-   `<button type="button" data-design="${i}"${fold} aria-pressed="${i===slots[0]}">${face}</button>`;
+  return slots.length===1?`<span ${attrs}${paper(e)?' data-fold="'+pattern[e.motifs[i]]+'"':''}>${face}</span>`:
+   `<button type="button" ${attrs}${paper(e)?' data-fold="'+pattern[e.motifs[i]]+'"':''} aria-pressed="${i===slots[0]}">${face}</button>`;
  }).join('')}</div>`;
 }
 const download=(e,i)=>`<a href="${asset(e,i)}" class="ep-download" download>${down}${t('Save cover','保存封面')}</a>`;
@@ -80,7 +88,8 @@ function notes(e){
   <h3>${t(...names[e.motifs[i]])}</h3>`:''}
   <p>${t(...note)}</p>
   ${slots.length?`<button class="ep-note" type="button" data-use="${i}">${pen}${t('Use this wish','用这句祝福')}</button>`:
-   `<button class="ep-note" type="button" data-copy-wish="${i}">${copy}${t('Copy message','复制寄语')}</button><small role="status"></small>`}
+   `<button class="ep-note" type="button" data-copy-wish="${i}">${copy}${t('Copy message','复制寄语')}</button><small role="status"></small>
+    <button class="ep-use-paper" type="button" data-fold-wish="${i}">${scissors}${t('Fold with this wish','用这句折剪贺卡')}</button>`}
   ${pair?download(e,i):''}</article>`).join('')}</div>
  </section>`;
 }
@@ -95,13 +104,17 @@ function nearby(e){
 function showcase(e,slots){
  if(!slots.length)return `<div class="ep-intro">
   ${ribbon(t('Messages to share','节日寄语'))}<h1>${t(title(e),e.zh+'寄语')}</h1>
-  <p class="ep-lede">${t(...e.description)}</p></div>`;
+  <p class="ep-lede">${t(...e.description)}</p>
+  <div class="ep-actions">
+   <button class="ep-main" type="button" data-fold-card>${scissors}${t('Fold a card','折剪贺卡')}</button>
+   <button class="ep-alt" type="button" data-fold-card data-example>${play}${t('Preview','预览')}</button>
+  </div></div>`;
  const first=slots[0],multiple=slots.length>1;
  const game=e.id==='new-year';
  const gameAside=game?`<details id="midnight"><summary>${t('Play the midnight game','玩跨年问答')}${right}</summary>
  ${require('../new-year-choice.cjs').hero()}</details>`:'';
  return `<div class="ep-hero${multiple?'':' ep-single'}">
-  <div class="ep-title">${ribbon(t('Animated cards','手绘动画贺卡'))}<h1>${t(title(e),e.zh+'贺卡')}</h1></div>
+  <div class="ep-title">${ribbon(t('Animated cards','动画贺卡'))}<h1>${t(title(e),e.zh+'贺卡')}</h1></div>
   <div class="ep-showcase">
     <div class="ep-display">
      ${multiple?`<button class="ep-arrow" data-turn="-1" aria-label="Previous card" data-label="上一张">${left}</button>`:''}
@@ -114,9 +127,9 @@ function showcase(e,slots){
   <p class="ep-lede">${t(...e.description)}</p>
   ${multiple?`<div class="ep-choose">${picker(e)}<button id="draw">${draw}${t('Surprise me','随机抽一张')}</button></div>`:''}
   <div class="ep-cta">
-   <div class="ep-actions"><button class="ep-main" id="write">${pen}${t('Write a card','写贺卡')}</button><button class="ep-alt" id="preview">${play}${t('Preview','预览')}</button></div>
+   ${formats()}
+   <div class="ep-actions"><button class="ep-main" id="write"><span class="ep-ink-cta">${pen}${t('Write a card','写贺卡')}</span><span class="ep-cut-cta" hidden>${scissors}${t('Fold & cut','动手折剪')}</span></button><button class="ep-alt" id="preview">${play}${t('Preview','预览')}</button></div>
    <p>${t('Free to send · No sign-up','免费分享 · 无需注册')}</p>
-   ${paper(e)?`<button type="button" id="ep-cut" data-play="${pattern[e.motifs[first]]}" data-first>${t('Make a paper cut','亲手剪纸')}</button>`:''}
    ${slots.length<e.notes.length?slots.map(i=>download(e,i)).join(' '):''}
   </div>
   ${game?`<a class="ep-game-link" href="#midnight">${t('Or try a three-ending New Year quiz','也可以玩三种结局的跨年问答')} ${right}</a>`:''}
@@ -138,13 +151,14 @@ function writer(e){
  return `<dialog class="ep-dialog" id="writer" aria-labelledby="form-title">
  <div class="ep-head"><h2 id="form-title">${t('Write your card','写下祝福')}</h2>${close()}</div>
  <form id="wish-form">
+  ${formats()}
   <div class="ep-selected">${picker(e)}<strong class="ep-name"></strong></div>
   <label>${t('To','收件人')}<input id="to" maxlength="42" placeholder="Name (optional)" data-hint="名字（选填）" autocomplete="off"></label>
   <label>${t('Your message','祝福语')}<textarea id="note" rows="4" maxlength="450" required></textarea></label>
   <div class="ep-tools"><button type="button" id="suggest">${t('Try another wish','换一句祝福')}</button><output for="note" id="chars"></output></div>
   <label>${t('From','署名')}<input id="from" maxlength="42" placeholder="Your name (optional)" data-hint="你的名字（选填）" autocomplete="off"></label>
   <p class="ep-hint">${t('Anyone with your link can read your note.','获得链接的人都能看到这段话。')}</p>
-  <button class="ep-main" type="submit">${t('Preview & share','预览并分享')}${right}</button>
+  <button class="ep-main" type="submit"><span class="ep-ink-cta">${t('Preview & share','预览并分享')}${right}</span><span class="ep-cut-cta" hidden>${t('Fold with this wish','带着祝福去折剪')}${right}</span></button>
  </form></dialog>`;
 }
 function viewer(e){
@@ -191,6 +205,7 @@ function render(e,assets){
  const graph=[{'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',position:i+1,name,item:origin+href}))},
  {'@type':'CollectionPage',url,name:heading,description,mainEntity:{'@type':'ItemList',itemListElement:items.map((o,i)=>({'@type':'ListItem',position:i+1,...o}))}}];
  const legacy=paper(e);
+ const workshop=e?editionStudio(e.id):'';
  const special=e?.id==='new-year'?`<link rel="stylesheet" href="${assets.gameCss}"><script defer src="${assets.gameJs}"></script>`:'';
  const photo='/holiday-share/'+(e?e.id:'calendar')+'.jpg?v=2';
  const photoAlt=!e?'Holiday cards for the year ahead':slots.length?e.en+' · '+items.map(o=>o.name).join(', '):title(e);
@@ -204,11 +219,15 @@ function render(e,assets){
  <meta property="og:image:alt" content="${esc(photoAlt)}">
  <meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>
- ${legacy?boot.replace('/spring-paper/paper.js',assets.language)+'<script defer src="'+assets.paper+'"></script><link rel="stylesheet" href="'+assets.bridge+'">':theme.init+'<script defer src="'+assets.language+'"></script>'}
+ ${e?boot.replace('/spring-paper/paper.js',assets.language)+'<link rel="stylesheet" href="'+assets.bridge+'">'+(legacy?'<script defer src="'+assets.paper+'"></script>':''):theme.init+'<script defer src="'+assets.language+'"></script>'}
  ${special}
  <link rel="stylesheet" href="${assets.css}">
  <script defer src="${assets.js}"></script>
  </head><body class="edition">${paperHeader(path)}
- ${e?desk(e):directory()}${paperFooter()}${legacy?studio:''}</body></html>`;
+ ${e?desk(e):directory()}${paperFooter()}${workshop}</body></html>`;
 }
-module.exports={render,source};
+function editionStudio(id){
+ const key='holiday-'+id;
+ return studio.replace('id="studio"','id="studio" data-edition="'+key+'" data-sheets="'+themes[key].ids.join(',')+'"');
+}
+module.exports={render,source,editionStudio};

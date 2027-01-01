@@ -174,6 +174,10 @@
   node('about-cut').hidden=make.hidden=sample.hidden=!paper;
   const holiday=card.dataset.print.startsWith('holiday-');
   node('about-holiday').hidden=!holiday;
+  const cut=node('fold-print');
+  cut.hidden=!holiday;
+  if(holiday){const url=urlFor(card);url.hash='paper';cut.href=url.href}
+  else cut.removeAttribute('href');
   node('about-ink').hidden=paper||holiday;
   node('open-print').hidden=node('write-on-print').hidden=paper;
   if(paper){
@@ -256,7 +260,7 @@
  // paper.js binds the original buttons. Close quick look before the studio
  // opens so there is exactly one focus trap and one Escape action.
  modal.addEventListener('click',event=>{
-  const action=event.target.closest('[data-play],[data-sample],#open-print,#write-on-print');
+  const action=event.target.closest('[data-play],[data-sample],#open-print,#write-on-print,#fold-print');
   if(!action)return;
   noteState();
   if(action.tagName==='A'&&!(event.ctrlKey||event.metaKey||event.shiftKey)){
@@ -291,6 +295,7 @@
  }
  limit=initial?.limit||pageSize();
  if(location.hash==='#saved')filter='saved';
+ mountEdition(/* @holidays */{},lookup,featured,display,translate);
  root.classList.add('gallery-ready');
  language();
  if(location.hash==='#saved')requestAnimationFrame(address);

@@ -107,18 +107,18 @@
       [...'新年快乐'].forEach((v,i)=>g.fillText(v,600+(i-1.5)*135,186));
     }
   }
-  function fit(g,text) {
+  function fit(g,text,edition) {
     // Balance the lines. Prefer whole Latin words and avoid stranded punctuation.
     const units=typeof Intl!=='undefined' && Intl.Segmenter
       ? Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text),item=>item.segment)
       : Array.from(text);
     const latin=/[a-zA-Z0-9]/,closes=/[\s。！？、，：；）」”’》】…?!,.;:)]/,opens=/[（「“‘《【(]/;
-    for(let size=47;size>=25;size-=2){
+    for(let size=47;size>=(edition?19:25);size-=2){
       g.font=size+'px '+serif;
       const widths=units.map(ch=>g.measureText(ch).width);
       const full=widths.reduce((sum,w)=>sum+w,0);
       const limit=840, count=Math.max(1,Math.ceil(full/limit));
-      if(count>3)continue;
+      if(edition?count*size*1.38>470:count>3)continue;
       const lines=[];let i=0;
       for(let n=count;n>0&&i<units.length;n--){
         const goal=widths.slice(i).reduce((a,b)=>a+b,0)/n;
@@ -135,14 +135,25 @@
       }
       if(i===units.length)return {lines,size};
     }
-    return {lines:[text],size:26};
+    if(!edition)return {lines:[text],size:26};
+    // A very long unbroken word can defeat the balanced wrap. Keep all the
+    // graphemes visible rather than compressing the whole note to one row.
+    g.font='19px '+serif;
+    const lines=[''];
+    for(const ch of units){
+      const row=lines.length-1;
+      if(g.measureText(lines[row]+ch).width>840)lines.push(ch);
+      else lines[row]+=ch
+    }
+    return {lines,size:19};
   }
   function tidy(value,n){
     return String(value||'').slice(0,n).replace(/[\ud800-\udbff]$/,'').replace(/\s+/g,' ').trim();
   }
   window.paintStationery=function(canvas,info={}){
     canvas.width=W;canvas.height=H;
-    const g=canvas.getContext('2d'),theme=paperThemeFor(info);
+    const g=canvas.getContext('2d'),key=paperThemeFor(info);
+    const theme=paperSeasons[key].edition?'holiday':key;
     if(!papers.has(theme)){
       if(theme==='spring')paperBase(g);
       else{
@@ -161,15 +172,17 @@
     return canvas;
   };
   window.paintPostcard=function(canvas,art,info={}){
-    const en=!!info.en,to=tidy(info.to,16),from=tidy(info.from,16),msg=tidy(info.msg,64);
+    const edition=paperSeasons[paperThemeFor(info)].edition;
+    const en=!!info.en,to=tidy(info.to,edition?42:16),from=tidy(info.from,edition?42:16),msg=tidy(info.msg,edition?450:64);
     window.paintStationery(canvas,info);
     const g=canvas.getContext('2d');
     g.save();g.textAlign='center';g.textBaseline='middle';
     salutation(g,en,info);
-    const body=msg?fit(g,msg):{lines:[],size:0};
+    const body=msg?fit(g,msg,edition):{lines:[],size:0};
     const height=body.lines.length*body.size*1.38;
     const space=height+(to?74:0)+(from?68:0);
-    const side=Math.min(940,1072-space*.9-(to?0:38)),top=254+(940-side)*.12;
+    const side=edition?Math.min(958,1118-space-(to?0:38)):Math.min(940,1072-space*.9-(to?0:38));
+    const top=edition?237:254+(940-side)*.12;
     canvas.dataset.artBox=[(W-side)/2,top,side].join(',');
     g.save();g.shadowColor='rgba(88,37,4,.24)';g.shadowOffsetX=5;g.shadowOffsetY=11;g.shadowBlur=12;
     g.imageSmoothingQuality='high';

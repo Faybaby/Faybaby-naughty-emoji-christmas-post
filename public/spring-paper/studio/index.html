@@ -14,6 +14,7 @@
 <script defer src="./folk.js"></script>
 <script defer src="./motifs.js"></script>
 <script defer src="./seasonal-patterns.js"></script>
+<!-- @editions -->
 <script defer src="./postcard.js"></script>
 <script defer src="./v2-garden.js"></script>
 <script defer src="./v2-rabbit.js"></script>
@@ -26,6 +27,7 @@
 <script defer src="./festival.js"></script>
 <script defer src="./fold-geometry.js"></script>
 <script defer src="./unfold.js"></script>
+<script defer src="./portraits.js"></script>
 <script defer src="./ceremony.js"></script>
 <script defer src="./gifts.js"></script>
 <link rel="stylesheet" href="./ceremony.css">
@@ -243,7 +245,7 @@
  <section id="instructions" hidden>
   <h2 data-zh="怎么玩" data-en="How to play"></h2>
   <h3 data-zh="跟着剪" data-en="Guided"></h3>
-  <p data-zh="选好花样，顺着箭头把整张纸对折，拿起剪刀。从亮点沿虚线慢慢拖动，可以松手再接着剪。也可以按住下方按钮跟着剪。剪完轮廓，亲手展开。" data-en="Fold the paper along the arrow. Pick up the scissors and drag the bright dot along the dotted line. Lift and resume anytime, or hold the cut button. Unfold after the last cut."></p>
+  <p id="guideInstructions" data-zh="选好花样，顺着箭头把整张纸对折，拿起剪刀。从亮点沿虚线慢慢拖动，可以松手再接着剪。也可以按住下方按钮跟着剪。剪完轮廓，亲手展开。" data-en="Fold the paper along the arrow. Pick up the scissors and drag the bright dot along the dotted line. Lift and resume anytime, or hold the cut button. Unfold after the last cut."></p>
   <h3 data-zh="自由剪" data-en="Freestyle"></h3>
   <p data-zh="选好纸形和折法，折好纸、拿起剪刀，画出想剪掉的区域，松手剪下。轻点可打孔。至少剪一刀后，随时可以展开。" data-en="Pick a paper shape and symmetry. Fold, pick up the scissors and draw a cutout. Tap to punch a hole. Unfold when ready."></p>
   <h3 data-zh="送出你的作品" data-en="Send your artwork"></h3>
@@ -268,9 +270,11 @@
 </dialog>
 <dialog id="receive">
  <button id="back" class="round" data-icon="undo" data-zh="返回编辑" data-en="Edit card"></button>
+ <button type="button" id="readNote" class="round" hidden data-zh="放大读信" data-en="Read note"></button>
  <div class="receive-decor" aria-hidden="true"><img src="./plum.svg" alt=""><img src="./plum.svg" alt=""></div>
  <div id="opening">
   <button id="envelope">
+   <img id="jacket" hidden alt="">
    <div class="envface"></div><div class="flap"></div><div class="wax"><img src="./mark.svg" alt=""></div>
    <span id="envname"></span>
   </button>
@@ -299,6 +303,10 @@
    </div>
   </div>
  </div>
+</dialog>
+<dialog id="noteSheet" class="paper" aria-labelledby="noteSubject">
+ <button type="button" class="close circle" data-icon="close" data-lab="关闭|Close"></button>
+ <h2 id="noteSubject"></h2><b dir="auto"></b><p dir="auto"></p><em dir="auto"></em>
 </dialog>
 <dialog id="imagebox" class="paper"><button class="close circle" data-icon="close" data-lab="关闭|Close"></button><img id="cardfile" alt="2027"><p id="saving"></p><a id="pngDownload" class="round" download="PaperBloom-2027.png" data-zh="下载高清 PNG" data-en="Download PNG"></a></dialog>
 <div id="toast" role="status"></div>
