@@ -114,3 +114,10 @@ for(const e of events){
 }
 assert.equal(seen.size,28);
 console.log('PASS 28 paired paper interiors, 112 contour routes, guided and DIY gifts, 59 studio themes plus Spring Festival.');
+
+// The shared unfold implementation also runs in the isolated legacy holiday reader.
+const unfoldSource=fs.readFileSync('public/spring-paper/studio/unfold.js','utf8');
+const portraitGuard=unfoldSource.match(/if\(design&&!(\(design\.v===2[^)]*\))/)[1];
+assert.equal(vm.runInNewContext(portraitGuard,{design:{v:2,i:14}}),false);
+assert.equal(vm.runInNewContext(portraitGuard,{design:{v:2,i:20},patterns:{20:{portrait:true}}}),true);
+console.log('PASS isolated reader can unfold without studio globals.');
