@@ -91,7 +91,7 @@ function hero(i,featured){
 // The workshop and the seasonal home share controls, never article content.
 const version=file=>file+'?v='+require('node:crypto').createHash('sha256').update(fs.readFileSync('public'+file)).digest('hex').slice(0,10);
 const boot=require('./site-theme.cjs').init+'<script>if(/^#(gift=|demo-|start)/.test(location.hash))document.documentElement.classList.add("opening")</script><script defer src="'+publicRoot+'paper.js"></script>';
-const studio='<dialog id="studio" aria-label="Paper Bloom"><div class="framebar"><button id="return">'+t('← Back','← 返回')+'</button><span>'+t('Paper Bloom','一纸生花')+'</span><button id="close" aria-label="Close" data-cn-label="关闭">×</button></div><div id="workspace"></div></dialog>';
+const studio='<dialog id="studio" aria-label="Paper Bloom" data-cn-label="一纸生花"><div class="framebar"><button id="return">'+t('← Back','← 返回')+'</button><span>'+t('Paper Bloom','一纸生花')+'</span><button id="close" aria-label="Close" data-cn-label="关闭">×</button></div><div id="workspace"></div></dialog>';
 function article(id){
  const featured=id===0;
  const description=featured?'Make a free Chinese New Year paper-cut card. Find the 2027 Chinese zodiac animal, print a goat pattern and send a wish in English or Chinese.':descriptions[id];

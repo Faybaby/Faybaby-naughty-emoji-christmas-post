@@ -21,7 +21,7 @@ if(lang)lang.onclick=()=>{
  zh=!zh;translate();
  if(frame&&!gift){
   frame.title=zh?'一纸生花剪纸工坊':'Paper Bloom interactive paper cutting';
-  if(ready)frame.contentWindow.postMessage({kind:'locale',value:zh?'zh':'en'},location.origin);
+  syncLanguage();
  }
  document.dispatchEvent(new Event('xmas-language-change'));
 };
@@ -40,17 +40,26 @@ function show(fragment){
  if(!fragment&&frame)return;
  ready=false;
  frame=document.createElement('iframe');
+ frame.dataset.locale=zh?'zh':'en';
  frame.addEventListener('paperExit',e=>{if(e.currentTarget===frame&&dialog.open)close()});
  frame.title=zh?'一纸生花剪纸工坊':'Paper Bloom interactive paper cutting';
  frame.allow='clipboard-write; web-share';frame.src='/spring-paper/studio/#'+fragment;
  space.replaceChildren(frame);
+}
+// The host may have been closed and translated while the editor iframe was still starting.
+function syncLanguage(){
+ if(!frame||gift||!ready)return;
+ const locale=zh?'zh':'en';
+ if(frame.dataset.locale===locale)return;
+ frame.dataset.locale=locale;
+ frame.contentWindow.postMessage({kind:'locale',value:locale},location.origin);
 }
 function sendWish(){
  if(chosen&&ready){frame.contentWindow.postMessage({kind:'wish',value:chosen},location.origin);chosen=''}
 }
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frame?.contentWindow)return;
- if(e.data?.kind==='paperReady'){ready=true;sendWish()}
+ if(e.data?.kind==='paperReady'){ready=true;syncLanguage();sendWish()}
  if(e.data?.kind==='paperReply'){gift=false;history.replaceState(history.state,'',location.pathname+location.search)}
 });
 function start(fragment,wish=''){
