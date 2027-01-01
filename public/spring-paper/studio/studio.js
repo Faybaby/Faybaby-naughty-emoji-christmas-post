@@ -18,6 +18,9 @@
   }else if(p.has('fold'))action.click();
  }
  function incoming(msg){
+  if(msg.kind==='locale'&&['zh','en'].includes(msg.value)&&!receive.open&&en!==(msg.value==='en')){
+   en=msg.value==='en';localize();controls();newLanguage();if(!busy)draw();
+  }
   if(msg.kind==='wish'&&typeof msg.value==='string'&&msg.value.length<=64){
    draftNote={...(draftNote||{}),en,msg:msg.value};if(phase==='shown'&&studioStamped)freshCard();
    else toast(t('祝福已选好，盖章后可以修改','Wish saved. Edit it after stamping.'))

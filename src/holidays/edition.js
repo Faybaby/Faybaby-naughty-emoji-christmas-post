@@ -117,6 +117,8 @@ const HolidayLink=(()=>{
  });
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stop(cover);stop(letter)}
+  else if(reader.open&&active&&!reader.matches('.ep-sealed,.ep-folding'))play(letter,active[2],active[0]);
+  else if(cover&&!reader.open&&!writer.open)play(cover,current);
  });
  const saved=()=>{
   try{
@@ -149,7 +151,7 @@ const HolidayLink=(()=>{
   const turn=delta=>choose(offset(delta));
   all('[data-turn]').forEach(b=>b.onclick=()=>turn(+b.dataset.turn));
   all('button[data-design]').forEach(b=>b.onclick=()=>choose(+b.dataset.design,!writer.open));
-  $('.ep-showcase .ep-replay').onclick=()=>play(cover,current);
+  $('.ep-showcase .ep-replay').onclick=()=>$('#ep-cut')?$('#preview').click():play(cover,current);
   let start=null;
   cover.onpointerdown=event=>{if(event.isPrimary)start=[event.clientX,event.clientY]};
   cover.onpointercancel=()=>{start=null};
@@ -182,7 +184,7 @@ const HolidayLink=(()=>{
   };
   document.addEventListener('xmas-language-change',()=>{
    for(const name of all('.ep-name'))name.textContent=caption(current);
-   if(!manual){note.value=textAt(suggestion);count()}
+   if(!manual||note.value===textAt(suggestion,!cn())){note.value=textAt(suggestion);count()}
    cover.querySelector('img').alt=caption(current);
    syncSaved();
   });
@@ -213,13 +215,14 @@ const HolidayLink=(()=>{
   };
   $('#preview').onclick=()=>{
    if(!note.value.trim()){compose();note.focus();return}
-   view(draft(),false,true);
+   view(draft());
   };
  }
  function count(){note.setCustomValidity('');$('#chars').textContent=note.value.length+' / '+note.maxLength}
  function choose(i,animate=true,wish){
   if(!images.has(i))i=slots[0];
   current=i;
+  if($('#ep-cut'))$('#ep-cut').dataset.play=options[slots.indexOf(i)].dataset.fold;
   for(const button of all('button[data-design]'))button.setAttribute('aria-pressed',String(+button.dataset.design===i));
   for(const name of all('.ep-name'))name.textContent=caption(i);
   if($('#slot'))$('#slot').textContent='0'+(slots.indexOf(i)+1)+' / 0'+slots.length;
@@ -235,25 +238,29 @@ const HolidayLink=(()=>{
  }
  const draft=()=>[2,id,current,t('en','zh'),to.value.trim(),note.value.trim(),from.value.trim()];
  const status=message=>{$('.ep-status').textContent=message};
- let openTimer;
+ let openTimer,paper;
+ function clearOpening(){
+  clearTimeout(openTimer);paper?.stop();paper=null;
+  reader.classList.remove('ep-sealed','ep-opening','ep-folding');
+ }
+ function reveal(){
+  clearOpening();
+  if(!reader.open||!active)return;
+  play(letter,active[2],active[0]);
+  reader.scrollTop=0;
+  $('#reader-title').focus({preventScroll:true});
+  if(received)window.xmasMeasure?.('card_reveal_complete');
+ }
  function unwrap(){
   if(!reader.open||!reader.classList.contains('ep-sealed')||reader.classList.contains('ep-opening'))return;
   clearTimeout(openTimer);
   reader.classList.add('ep-opening');
-  function reveal(){
-   reader.classList.remove('ep-sealed','ep-opening');
-   if(!reader.open||!active)return;
-   play(letter,active[2],active[0]);
-   reader.scrollTop=0;
-   $('#reader-title').focus({preventScroll:true});
-   if(received)window.xmasMeasure?.('card_reveal_complete');
-  }
-  if(prefersStill())reveal();
-  else openTimer=setTimeout(reveal,720);
+  const open=()=>{if(paper)paper.show();else reveal()};
+  if(prefersStill())open();
+  else openTimer=setTimeout(open,720);
  }
- function view(data,recipient=false,opening=false){
-  clearTimeout(openTimer);
-  reader.classList.remove('ep-opening');
+ function view(data,recipient=false,replay=false){
+  clearOpening();
   stop(cover);stop(letter);
   active=data;received=recipient;
   const [version, ,i,lang,a,body,z]=data;
@@ -267,7 +274,9 @@ const HolidayLink=(()=>{
    $('#manual').hidden=true;$('#manual').value='';
    if(writer.open)writer.close();
   }
-  const sealed=received||(opening&&!prefersStill());
+  const fold=version===2&&options[slots.indexOf(i)]?.dataset.fold;
+  if(fold)paper=window.openHolidayPaper?.(reader,+fold,reveal);
+  const sealed=!!paper||(!replay&&(received||!prefersStill()));
   reader.classList.toggle('ep-sealed',sealed);
   if(sealed){
    const src=artwork(i,version);
@@ -279,17 +288,17 @@ const HolidayLink=(()=>{
   reader.scrollTop=0;
   $('#reader-title').focus({preventScroll:true});
   if(!sealed)play(letter,i,version);
-  else if(!received)openTimer=setTimeout(unwrap,460);
+  else if(!received||replay)openTimer=setTimeout(unwrap,prefersStill()?0:650);
  }
  $('.ep-open').onclick=unwrap;
- $('.ep-letter .ep-replay').onclick=()=>{play(letter,active[2],active[0]);reader.scrollTo({top:0,behavior:prefersStill()?'instant':'smooth'})};
+ $('.ep-letter .ep-replay').onclick=()=>view(active,received,true);
  function clearLink(){
   if(/^#(?:wish=|write|preview)/.test(location.hash)||new URLSearchParams(location.search).get('view')==='open')
    history.replaceState(history.state,'',location.pathname+(writer?'?design='+(current+1):''));
  }
  all('.ep-x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
  for(const dialog of all('dialog.ep-dialog'))dialog.addEventListener('close',()=>{
-  if(dialog===reader&&!reader.open){clearTimeout(openTimer);stop(letter);active=null}
+  if(dialog===reader&&!reader.open){clearOpening();stop(letter);active=null}
   if(!reader.open&&!writer?.open){
    clearLink();
    if(cover)play(cover,current);
@@ -346,7 +355,7 @@ const HolidayLink=(()=>{
   if($('#midnight')&&['#midnight','#ny-editor'].includes(h)){
    $('#midnight').open=true;$(h).scrollIntoView();
   }
-  if(q.get('view')==='open'||h==='#preview')view(draft(),false,true);
+  if(q.get('view')==='open'||h==='#preview')view(draft());
   else if(h==='#write')compose();
  }
  $('.ep-game-link')?.addEventListener('click',()=>{$('#midnight').open=true});

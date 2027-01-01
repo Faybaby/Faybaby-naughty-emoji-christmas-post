@@ -14,7 +14,16 @@ function build(output,{themedPage,read,writeHash,gameJs,gameCss}){
  write(output,pages,k=>drawings[k]());
  const script='(()=>{\n'+read('holidays/layer.js')+'\n'+read('holidays/motion.js')+'\n'+read('holidays/edition.js')+'\n})();';
  new vm.Script(script);
- const assets={gameJs,gameCss,css:writeHash('holiday','css',read('holidays/edition.css')),
+ // Only Easter and New Year need the workshop's articulated cut-paper animation.
+ const {seasonalPatterns}=require('../../public/spring-paper/studio/seasonal-patterns.js');
+ const cuts=Object.fromEntries(seasonalPatterns.map(({id,n,slug})=>[id,{n,slug}]));
+ const paperScript=['(()=>{', 'const cuts='+JSON.stringify(cuts)+';',
+  'const PI=Math.PI,reduce=matchMedia("(prefers-reduced-motion: reduce)");',
+  'const noise=()=>{},canvas=size=>Object.assign(document.createElement("canvas"),{width:size,height:size});',
+  ...['fold-geometry','live-paper','unfold'].map(file=>fs.readFileSync('public/spring-paper/studio/'+file+'.js','utf8')),
+  read('holidays/open-paper.js'),'})();'].join('\n');
+ new vm.Script(paperScript);
+ const assets={gameJs,gameCss,bridge:writeHash('paper-bridge','css',fs.readFileSync('public/spring-paper/occasion-bridge.css')),paper:writeHash('paper-opener','js',paperScript),css:writeHash('holiday','css',read('holidays/edition.css')),
   js:writeHash('holiday','js',script),language:writeHash('paper-language','js',fs.readFileSync('public/spring-paper/paper.js'))};
  return [null,...pages].map(e=>{
   const path=e?e.path:indexPath,dir=output+path.slice(1);

@@ -41,9 +41,8 @@
 .zy-print img{display:block;width:95%;height:auto;aspect-ratio:1;filter:drop-shadow(1px 3px 1.5px #7c271f45)}
 .zy-year{display:flex;align-items:center;gap:10px;color:#88531c;font:bold clamp(.85rem,5.1cqw,1.3rem)/1 Georgia,serif;letter-spacing:.2em;padding-left:.2em}
 .zy-year::before,.zy-year::after{content:"";width:12cqw;height:1px;background:#cda14f}
-.zy-motto{text-align:center;font:600 clamp(1.2rem,8.8cqw,2.1rem)/1.2 var(--font);letter-spacing:.22em}
-.zy-motto span{padding-left:.22em}
-.zy-motto em{display:block;color:#704020;font:italic clamp(.85rem,5.2cqw,1.2rem)/1.2 Georgia,serif;letter-spacing:0;margin-top:.38em}
+.zy-motto{display:grid;place-items:center;min-height:2.3em;text-align:center;text-wrap:balance;font:italic 600 clamp(.98rem,6.55cqw,1.45rem)/1.1 var(--font)}
+.zy-motto:lang(zh){min-height:1.7em;font:600 clamp(1.2rem,8.8cqw,2.1rem)/1.2 var(--font);letter-spacing:.22em;padding-left:.22em}
 .zy-download{grid-area:files;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 13px;color:var(--secondary);font-size:.9rem}
 .zy-download .files{gap:12px;justify-content:center}
 .zy-download .files a{display:flex;align-items:center;min-height:44px}
@@ -60,12 +59,11 @@
 .zy-switch[hidden]~.zy-notes .actions,.zy-switch[hidden]~.zy-hint{display:none}
 .zy-notes h4{margin:18px 0 6px;font-weight:600}
 .zy-notes p{font:500 clamp(1.17rem,1.6vw,1.42rem)/1.37 var(--font);text-wrap:pretty}
-.zy-notes p[lang=zh-CN]{margin:7px 0 0;color:var(--red);font-size:1.03rem;line-height:1.65}
+.zy-notes p:lang(zh){font-size:1.1rem;line-height:1.65}
 .zy-notes .actions{margin-top:21px}
 .zy-notes .actions button{min-height:49px;font-size:1rem;padding:9px 21px}
 .zy-hint{color:var(--secondary);max-width:58ch;font-size:.89rem;margin-top:16px;text-wrap:pretty}
 html:not([data-xmas-theme=day]) .zy-switch button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#3e230f}
-html:not([data-xmas-theme=day]) .zy-notes .cream{background:#fff7e7;border-color:#f2c682}
 @media(min-width:761px) and (max-width:1080px){
  #zodiac{grid-template-columns:41% minmax(0,1fr);column-gap:4%}
  .zy-switch button{padding-inline:14px}
@@ -84,7 +82,7 @@ html:not([data-xmas-theme=day]) .zy-notes .cream{background:#fff7e7;border-color
  .zy-switch{display:grid;grid-template-columns:1fr 1.04fr 1.24fr .84fr;margin:10px auto 14px;gap:6px;max-width:386px}
  .zy-switch button{padding-inline:3px;font-size:clamp(.855rem,3.85vw,.975rem)}
  .zy-notes p{font-size:1.15rem;text-wrap:balance}
- .zy-notes p[lang=zh-CN]{font-size:.97rem;line-height:1.5}
+ .zy-notes p:lang(zh){font-size:1.05rem;line-height:1.55}
  .zy-notes .actions{gap:9px;margin-top:16px}
  .zy-notes .actions button{padding-inline:13px;font-size:.94rem;min-height:48px}
  .zy-notes .red::after{display:none}
@@ -101,8 +99,7 @@ html:not([data-xmas-theme=day]) .zy-notes .cream{background:#fff7e7;border-color
 }
 @media(min-width:761px) and (max-width:880px){.zy-switch button{padding-inline:10px}}
 @media(max-width:440px){
- .zy-notes .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .zy-notes .actions button{padding-inline:5px}
+ .zy-notes .actions button{min-width:60%}
  .zy-choices h3{font-size:clamp(1.1rem,5.12vw,1.25rem)}
 }
 @media(prefers-reduced-motion:no-preference){

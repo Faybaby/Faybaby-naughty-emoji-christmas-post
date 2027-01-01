@@ -74,14 +74,14 @@ console.log('PASS guided Half default and explicit quarter/DIY fold overrides.')
 // The three New Year cards link directly to the chosen paper toy.
 // Test the landing controller rather than merely asserting the URL in HTML.
 const landing=fs.readFileSync('public/spring-paper/paper.js','utf8');
-function landingPage(hash,pathname,buttons=[],confirm=()=>true){
+function landingPage(hash,pathname,buttons=[],confirm=()=>true,locale='en'){
  const noop=()=>{},dialog={open:false,showModal(){this.open=true},close(){this.open=false},addEventListener:noop};
  const lang={},space={replaceChildren(el){this.frame=el}},elements={'#studio':dialog,'#workspace':space,'#lang':lang,'#return':{},'#close':{}};
  const listeners={},messages=[],origin='https://animatedxmascards.com';
  const doc={querySelector:q=>elements[q]||null,querySelectorAll:q=>q==='[data-msg]'?buttons:[],
   documentElement:{classList:{remove:noop}},body:{classList:{add:noop,remove:noop}},
   createElement:()=>({addEventListener(name,on){this[name]=on},contentWindow:{postMessage(data,target){assert.equal(target,origin);messages.push(data.value)}}})};
- vm.runInNewContext(landing,{document:doc,window:{addEventListener:(key,fn)=>listeners[key]=fn},location:{hash,pathname,origin},localStorage:{getItem:()=>null},confirm});
+ vm.runInNewContext(landing,{document:doc,window:{addEventListener:(key,fn)=>listeners[key]=fn},location:{hash,pathname,origin},localStorage:{getItem:()=>locale},confirm});
  const send=(data,overrides={})=>listeners.message({origin,source:space.frame.contentWindow,data,...overrides});
  return {space,dialog,messages,send,ready:()=>send({kind:'paperReady'})};
 }
@@ -108,24 +108,26 @@ const guide=zodiacPage.match(/<section id="zodiac"[^>]*>([\s\S]*?)<\/section>/)[
 assert(!read('index.html').includes('id="zodiac"'));
 assert(read(routes[2]+'/index.html').includes('href="/chinese-new-year-cards/#zodiac"'));
 for(const value of ['2027 Chinese Zodiac','Year of the Fire Goat','2027-02-06','2028-01-25','Horse','丁未羊年','/print/goat.webp','/print/goat-letter.pdf','/print/goat-a4.pdf','/print/goat.svg'])assert(guide.includes(value),value);
-assert.equal((guide.match(/data-msg="goat-/g)||[]).length,8);
+assert.equal((guide.match(/data-msg="goat-/g)||[]).length,4);
+assert(!guide.includes('Use Chinese wish')&&!guide.includes('<p lang="zh">'));
 const goatWishes=require('../src/spring-zodiac.cjs').greetings;
 for(const [i,wish] of goatWishes.entries()){
  const article=guide.split('id="zy-note-'+i+'"')[1].split('</article>')[0];
- const paragraphs=Object.fromEntries([...article.matchAll(/<p lang="([^"]+)">([^<]+)<\/p>/g)]
-  .map(([,lang,textContent])=>['p[lang='+lang+']',{textContent}]));
- const row={dataset:{pattern:article.match(/data-pattern="(\d+)"/)[1]},querySelector:q=>paragraphs[q]};
- const buttons=['en','zh'].map(lang=>({dataset:{msg:'goat-'+i+'-'+lang},closest:()=>row}));
- for(const button of buttons){
-  const value=button===buttons[0]?wish.en:wish.zh;
+ assert.equal((article.match(/<button/g)||[]).length,1);
+ assert(article.includes('data-msg="goat-'+i+'"'));
+ assert(article.includes('<p><span data-cn="'+wish.zh+'">'+wish.en+'</span></p>'));
+ for(const lang of ['en','zh']){
+  const value=wish[lang];
   assert(value.length>0&&value.length<=64);
-  assert(article.includes('data-msg="'+button.dataset.msg+'"'));
-  const page=landingPage('','/chinese-new-year-cards/',buttons,()=>false);
+  const row={dataset:{pattern:article.match(/data-pattern="(\d+)"/)[1]},querySelector:q=>q==='p'?{textContent:value}:null};
+  const button={dataset:{msg:'goat-'+i},closest:()=>row};
+  const page=landingPage('','/chinese-new-year-cards/',[button],()=>false,lang);
   button.onclick();
-  assert.equal(page.space.frame.src,'/spring-paper/studio/#p=10&lang=en');
+  assert.equal(page.space.frame.src,'/spring-paper/studio/#p=10&lang='+lang);
   assert.deepEqual(page.messages,[]);
-  // Cancel a new sheet before the first iframe is ready.
-  buttons.find(b=>b!==button).onclick();
+  // A second attempt cancelled before the first iframe is ready must not replace the wish.
+  row.querySelector=()=>({textContent:'cancelled'});
+  button.onclick();
   page.ready();page.ready();
   assert.deepEqual(page.messages,[value]);
  }
@@ -152,7 +154,8 @@ assert(easter.includes('Easter Cards')&&easter.includes('id="studio"'));
 assert.equal(map.split('<loc>https://animatedxmascards.com/easter-cards/</loc>').length,2);
 for(const m of seasonalPatterns) {
  const html=read(m.theme==='easter'?'easter-cards/index.html':'animated-new-year-cards/index.html');
- assert(html.includes('id="studio"')&&!html.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'Only old links use the archived pattern');
+ assert(html.includes('id="studio"')&&!html.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'Defer seasonal paper images until the reader is opened');
+ assert(html.includes('data-fold="'+m.id+'"')&&html.includes('/assets/paper-opener.')&&html.includes('class="ep-unfold"'));
  assert(fs.existsSync('dist/spring-paper/seasonal/'+m.slug+'.webp'));
  const gallery=read('index.html').match(/<section id="gallery"([\s\S]*?)<\/section>/)[1];
  assert(gallery.includes('<template id="saved-paper">')&&gallery.includes('data-fold="'+m.id+'"')&&gallery.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'A seasonal print must open the matching existing pattern');

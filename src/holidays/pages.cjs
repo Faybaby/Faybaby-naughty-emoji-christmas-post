@@ -5,6 +5,8 @@ const {ui:{t,boot,studio}}=require('../spring.cjs');
 const theme=require('../site-theme.cjs');
 const {palettes}=require('./print.cjs');
 const {asset,available,proof,names}=require('./covers.cjs');
+const pattern={bunny:18,lily:19,chick:17,clock:16,calendar:14,cork:15};
+const paper=e=>e&&['easter','new-year'].includes(e.id);
 const origin='https://animatedxmascards.com';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ribbon=(s)=>'<div class="ep-kicker">'+s+'</div>';
@@ -63,8 +65,9 @@ function picker(e){
  const slots=available(e);
  return `<div class="ep-swatches" role="group" aria-label="Card covers" data-label="选择封面">${slots.map(i=>{
   const face=`<img src="${asset(e,i)}"${proof(asset(e,i))} width="45" height="60" alt=""><span class="ep-sr">${t(...names[e.motifs[i]])}</span>`;
-  return slots.length===1?`<span data-design="${i}">${face}</span>`:
-   `<button type="button" data-design="${i}" aria-pressed="${i===slots[0]}">${face}</button>`;
+  const fold=paper(e)?' data-fold="'+pattern[e.motifs[i]]+'"':'';
+  return slots.length===1?`<span data-design="${i}"${fold}>${face}</span>`:
+   `<button type="button" data-design="${i}"${fold} aria-pressed="${i===slots[0]}">${face}</button>`;
  }).join('')}</div>`;
 }
 const download=(e,i)=>`<a href="${asset(e,i)}" class="ep-download" download>${down}${t('Save cover','保存封面')}</a>`;
@@ -113,6 +116,7 @@ function showcase(e,slots){
   <div class="ep-cta">
    <div class="ep-actions"><button class="ep-main" id="write">${pen}${t('Write a card','写贺卡')}</button><button class="ep-alt" id="preview">${play}${t('Preview','预览')}</button></div>
    <p>${t('Free to send · No sign-up','免费分享 · 无需注册')}</p>
+   ${paper(e)?`<button type="button" id="ep-cut" data-play="${pattern[e.motifs[first]]}" data-first>${t('Make a paper cut','亲手剪纸')}</button>`:''}
    ${slots.length<e.notes.length?slots.map(i=>download(e,i)).join(' '):''}
   </div>
   ${game?`<a class="ep-game-link" href="#midnight">${t('Or try a three-ending New Year quiz','也可以玩三种结局的跨年问答')} ${right}</a>`:''}
@@ -149,6 +153,13 @@ function viewer(e){
  <section class="ep-inside">
  <div class="ep-package">
  <button class="ep-open" type="button" aria-label="Open your card" data-label="打开贺卡"><i class="ep-envelope"><span class="ep-lining"></span><img class="ep-stamp" alt="" width="72" height="72"></i><strong>${t('Open your card','打开贺卡')}</strong></button>
+ ${paper(e)?`<div class="ep-paper">
+  <div class="ep-paper-mat"><div class="ep-paper-art" aria-hidden="true"><div class="ep-leaves">
+   <canvas width="1200" height="1200"></canvas><canvas width="1200" height="1200" hidden></canvas>
+  </div></div></div>
+  <button type="button" class="ep-unfold" aria-live="polite"></button>
+  <button type="button" class="ep-skip">${t('Read the card','直接读贺卡')}</button>
+ </div>`:''}
  ${stage()}
  </div>
  <div class="ep-letter">
@@ -179,7 +190,7 @@ function render(e,assets){
  const crumbs=[['Home','/'],['Holiday Cards',indexPath],...(e?[[title(e),path]]:[])];
  const graph=[{'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',position:i+1,name,item:origin+href}))},
  {'@type':'CollectionPage',url,name:heading,description,mainEntity:{'@type':'ItemList',itemListElement:items.map((o,i)=>({'@type':'ListItem',position:i+1,...o}))}}];
- const legacy=e&&['easter','new-year'].includes(e.id);
+ const legacy=paper(e);
  const special=e?.id==='new-year'?`<link rel="stylesheet" href="${assets.gameCss}"><script defer src="${assets.gameJs}"></script>`:'';
  const photo='/holiday-share/'+(e?e.id:'calendar')+'.jpg?v=2';
  const photoAlt=!e?'Holiday cards for the year ahead':slots.length?e.en+' · '+items.map(o=>o.name).join(', '):title(e);
@@ -193,7 +204,7 @@ function render(e,assets){
  <meta property="og:image:alt" content="${esc(photoAlt)}">
  <meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>
- ${legacy?boot+'<link rel="stylesheet" href="/spring-paper/occasion-bridge.css">':theme.init+'<script defer src="'+assets.language+'"></script>'}
+ ${legacy?boot.replace('/spring-paper/paper.js',assets.language)+'<script defer src="'+assets.paper+'"></script><link rel="stylesheet" href="'+assets.bridge+'">':theme.init+'<script defer src="'+assets.language+'"></script>'}
  ${special}
  <link rel="stylesheet" href="${assets.css}">
  <script defer src="${assets.js}"></script>
