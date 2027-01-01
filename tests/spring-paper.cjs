@@ -27,7 +27,20 @@ for (const route of routes) {
 assert.equal(titles.size, 4);
 assert.equal(descriptions.size, 4);
 assert(!map.includes('#gift=') && !map.includes('/spring-paper/studio/'));
-assert(read('spring-paper/studio/index.html').includes('noindex'));
+const editor=read('spring-paper/studio/index.html');
+assert(editor.includes('noindex'));
+const editorScripts=[...editor.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(editorScripts.length,1);
+const editorBundle=read(editorScripts[0].slice(1));
+const editorHash=require('node:crypto').createHash('sha256').update(editorBundle).digest('hex').slice(0,14);
+assert.equal(editorScripts[0],'/assets/paper-studio.'+editorHash+'.js');
+let previous=-1;
+for(const name of ['fold-geometry','unfold','ceremony','gifts','studio']){
+ const source=fs.readFileSync('public/spring-paper/studio/'+name+'.js','utf8');
+ const position=editorBundle.indexOf(source);
+ assert(position>previous,'Expected editor script in dependency order: '+name);
+ previous=position;
+}
 const templates = read(routes[3] + '/index.html');
 const folder = 'dist/spring-paper/print/';
 const patterns = fs.readdirSync(folder).filter(x => x.endsWith('.svg'));
