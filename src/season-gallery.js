@@ -209,8 +209,16 @@
  }
  document.querySelector('.post-bundle').addEventListener('click',activate);
  grid.addEventListener('click',activate);
+ // Only live prints can be drawn. Historical paper favorites and vector
+ // cards from previously delivered holiday links are never draw candidates.
+ const draws=cards.filter(card=>{
+  if(card.hasAttribute('data-archive'))return false;
+  const id=card.dataset.print;
+  if(!id.startsWith('holiday-'))return true;
+  return card.querySelector('img').getAttribute('src')==='/holiday-art/'+id.slice(8)+'.webp'
+   &&!/^holiday-(memorial-day|patriot-day|good-friday|yom-kippur|ash-wednesday|day-of-the-dead)-/.test(id);
+ });
  node('surprise').onclick=event=>{
-  const draws=cards.filter(card=>!card.hasAttribute('data-archive')&&!/^holiday-(memorial-day|patriot-day|good-friday|yom-kippur|ash-wednesday|day-of-the-dead)-/.test(card.dataset.print));
   const items=draws.filter(card=>card.dataset.print!==last);
   open(items[Math.floor(Math.random()*items.length)],draws,event.currentTarget);
  };

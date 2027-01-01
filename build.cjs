@@ -552,7 +552,8 @@ const themeTag='<script defer src="'+themeScript+'"></script>';
 const deskCSS=read('desk-tokens.css') .replace('STUDIO_ROMAN',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))
  .replace('STUDIO_ITALIC',writeHash('cormorant-garamond-latin-500-italic','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-500-italic.woff2')));
 const frameCss=writeHash('site-frame','css',deskCSS+read('site-frame.css')+read('collection-surfaces.css'));
-const frameSource=read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations));
+const frameSource=read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations))
+ .replace('/* FRAME_PRINTS */[]',JSON.stringify([...catalog.hero,...catalog.selection,...catalog.archived].map(c=>c.id)));
 new vm.Script(frameSource);
 const frameJs=writeHash('site-frame','js',frameSource);
 const frameAssets='<link rel="stylesheet" href="'+frameCss+'"><script defer src="'+frameJs+'"></script>';

@@ -1,7 +1,6 @@
 'use strict';
 const {pages}=require('./calendar.cjs');
-const names=require('./names.cjs');
-const {asset}=require('./print.cjs');
+const {asset,available,names}=require('./covers.cjs');
 const audience={
  'valentines-day':'lover bestie family','mothers-day':'family','fathers-day':'family',
  'parents-day':'family','grandparents-day':'family','administrative-professionals-day':'coworker',
@@ -10,8 +9,8 @@ const audience={
  'labor-day':'coworker family bestie',friendsgiving:'bestie family',halloween:'bestie family lover',
  thanksgiving:'family coworker bestie lover',easter:'family bestie lover coworker'
 };
-const occasions=pages.flatMap(e=>e.motifs.map((key,i)=>{
- const n=i+1;
+const occasions=pages.flatMap(e=>available(e).map(i=>{
+ const n=i+1,key=e.motifs[i];
  return {id:'holiday-'+e.id+'-'+n,occasion:['new-year','easter'].includes(e.id)?e.id:'holidays',
   event:[e.en,e.zh],keywords:[e.en,e.zh,e.aliases,key.replace(/([A-Z])/g,' $1'),e.group,'animated 动画'].join(' '),
   roles:(audience[e.id]||'bestie family coworker').split(' '),src:asset(e,i),name:names[key],

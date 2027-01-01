@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const covers=require('../src/covers.json');
 const {hero,selection,archived,recipients,occasions,printChoices}=require('../src/print-catalog.cjs');
-const {painted}=require('../src/holidays/print.cjs');
+const {available}=require('../src/holidays/covers.cjs');
 const topics=require('../src/occasion-pages.cjs');
 const home=fs.readFileSync('dist/index.html','utf8');
 const maker=require('./hosted.cjs')('dist/christmas-cards/index.html');
@@ -34,8 +34,9 @@ for(const card of cards){
   const i=Number(query.get('design'));
   assert(e&&i>=1&&i<=3);
   assert.deepEqual(card.event,[e.en,e.zh],'Show the actual holiday for '+id);
-  const format=painted.has(e.motifs[i-1])?'.webp':'.svg';
-  assert.equal(src,'/holiday-art/'+e.id+'-'+i+format);
+  assert(available(e).includes(i-1),'Unpublished cover in gallery or draw pool: '+id);
+  assert.equal(id,'holiday-'+e.id+'-'+i);
+  assert.equal(src,'/holiday-art/'+e.id+'-'+i+'.webp');
   assert.equal(link.hash,'#write');
   continue;
  }
@@ -64,7 +65,7 @@ assert.equal(valentines.length,3);
 assert(valentines.every(c=>c.id.startsWith('holiday-valentines-day-')));
 assert.equal(archived.length,6);
 assert(hero.concat(selection).every(c=>!(c.pattern>=14)));
-assert.equal(cards.filter(c=>c.id.startsWith('holiday-')).length,174);
+assert.equal(cards.filter(c=>c.id.startsWith('holiday-')).length,28);
 assert.equal(scenes.size,Object.keys(jackets).length);
 for(const [key,old] of Object.entries(topics.printChoices)){
  assert.deepEqual(printChoices[key].slice(0,old.length),old,'Published edition numbers must stay stable');

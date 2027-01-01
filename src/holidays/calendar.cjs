@@ -1,9 +1,8 @@
 'use strict';
 
 // Calendar dates, not the weekday on which offices close. See docs/holidays.md.
-// Each row owns the URL, names, alternate title, three illustrated editions,
-// context and the three notes a writer can actually select. Keep edition order
-// stable so a link from a previous year still shows the original artwork.
+// Keep all three original motif slots in order for previously sent links.
+// covers.cjs controls which illustrations are available to new senders.
 const year=2027;
 const split=pair=>pair.split('|');
 const groups={

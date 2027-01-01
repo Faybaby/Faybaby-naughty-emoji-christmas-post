@@ -70,12 +70,23 @@ body.edition{margin:0;background:var(--desk-paper);color:var(--desk-ink);font:16
 .ep-stories article{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 clamp(2px,1.3vw,25px)}
 .ep-stories h2{text-align:center}
 .ep-stories .ep-story-cover{width:126px;height:168px;border-radius:3px;box-shadow:0 8px 14px -6px #45241445,0 1px 4px #251c122b}
-.ep-stories .ep-story-clip{height:168px;object-fit:contain}
+.ep-single .ep-cta{margin-top:26px}
+.ep-quotes>div{gap:clamp(16px,3vw,42px)}
+.ep-quotes article{border-top:1px solid var(--desk-rule);padding-top:22px}
+.ep-quotes article p{font:600 clamp(24px,2.15vw,31px)/1.22 var(--ep-display);color:var(--desk-ink);text-wrap:pretty}
+.ep-quotes small{color:var(--desk-copy);margin-top:6px}
+.ep-quotes small:empty{display:none}
 .ep-stories h3{font-size:clamp(25px,2.3vw,33px);margin:15px 0 12px}
 .ep-stories article p{color:var(--desk-copy);margin-bottom:22px;flex:1}
 .ep-stories .ep-note{background:var(--desk-ink);color:var(--desk-paper);padding:4px 21px;border-radius:30px}
 .ep-download{text-decoration:none;font-size:13px;font-weight:500;margin-top:8px}
-.ep-download>img{width:32px;height:32px;object-fit:contain}
+.ep-dates{margin-top:clamp(40px,6vw,78px)}
+.ep-dates h2{font-size:clamp(32px,3.4vw,44px);margin-bottom:24px}
+.ep-dates>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));column-gap:clamp(24px,4vw,66px)}
+.ep-dates .ep-tile{display:grid;grid-template-columns:92px 1fr;align-items:center;min-height:68px;border-top:1px solid var(--desk-rule);gap:10px;padding-block:12px}
+.ep-dates .ep-date,.ep-dates h3{margin:0}
+.ep-dates h3{font-size:24px}
+.ep-results[hidden]+.ep-dates{margin-top:16px}
 .ep-near>div:first-child{margin-bottom:26px}
 .ep-near .ep-back{flex-direction:row-reverse;white-space:nowrap}
 .ep-near .ep-back svg{transform:rotate(180deg)}
@@ -90,7 +101,8 @@ body.edition{margin:0;background:var(--desk-paper);color:var(--desk-ink);font:16
 .ep-intro p,.ep-notes p{color:var(--desk-copy);font-size:17px;max-width:56ch;margin:15px auto 0;text-wrap:balance}
 .ep-filters{display:grid;grid-template-columns:1.65fr 1fr 1.25fr;gap:12px}
 .ep-filters label,.ep-dialog :is(input,textarea){display:flex;background:var(--desk-raised);border:1px solid var(--desk-rule);border-radius:10px;width:100%;align-items:center}
-.ep-filters label:focus-within{border-color:var(--desk-ink)}
+.ep-filters label:focus-within{border-color:var(--desk-ink);outline:2px solid var(--desk-accent);outline-offset:2px}
+.ep-filters label:focus-within :focus-visible{outline:none}
 .ep-filters input,.ep-filters select{font-size:16px;background:transparent;border:none;padding:0 16px;width:100%;height:51px;min-width:0;appearance:none;border-radius:10px}
 .ep-filters select{padding-right:32px;background:var(--select-chevron);cursor:pointer}
 .ep-filters option{background:var(--desk-raised)}
@@ -130,7 +142,7 @@ html:has(.ep-dialog[open]){overflow:hidden}
 .ep-hint{margin:16px 0}
 #suggest{color:var(--desk-accent)}
 .ep-tools+label{margin-top:0}
-#wish-form .ep-main,#reply{width:100%;min-height:50px}
+#wish-form .ep-main,.ep-letter>.ep-main{width:100%;min-height:50px}
 #reader{width:min(920px,96%)}
 .ep-inside{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);align-items:center;padding:var(--gutter);gap:var(--gutter)}
 .ep-package{display:flex;justify-content:center;position:relative}
@@ -208,7 +220,10 @@ html:has(.ep-dialog[open]){overflow:hidden}
  .ep-swatches{gap:5px}
  .ep-stories>div{display:flex;flex-direction:column;gap:24px;margin-top:22px}
  .ep-stories article{padding:4px 0 15px;max-width:400px;margin:auto}
- .ep-stories .ep-story-clip{width:130px;height:130px}
+ .ep-quotes article{padding-top:24px}
+ .ep-quotes article:first-child{border-top:0;padding-top:0}
+ .ep-single .ep-cta{margin-top:10px}
+ .ep-single .ep-download{margin-top:0}
  .ep-stories .ep-story-cover{width:105px;height:140px}
  .ep-stories article p{margin-bottom:15px}
  .ep-shelf,.ep-near .ep-shelf{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}

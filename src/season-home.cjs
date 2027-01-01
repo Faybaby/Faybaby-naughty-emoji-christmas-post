@@ -2,14 +2,14 @@
 const {paperHeader,paperFooter}=require('./site-frame.cjs');
 const {routes,ui:{t,link,img,boot,studio}}=require('./spring.cjs');
 const [cards,crafts,tool,templates]=routes;
-const modified='2026-12-31';
+const modified='2027-01-01';
 const name='Free Animated Greeting Cards for Every Celebration';
 const title='Free Animated Greeting Cards | Animated Xmas Cards';
 const description='Browse free animated greeting cards for U.S. holidays, cultural festivals and family celebrations. Add your own note and send a link your friend can open without signing up.';
 const paper='/spring-paper/';
 const {glyph,postmark,sparkles,pocket}=require('./studio-art.cjs');
 const {hero,selection,archived,occasions,recipients}=require('./print-catalog.cjs');
-const {proof}=require('./holidays/print.cjs');
+const {proof}=require('./holidays/covers.cjs');
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
 const celebrations=[
@@ -26,7 +26,7 @@ const workshop=[
 ];
 const images=[...hero.map(item=>item.src),...celebrations.map(item=>item.image)];
 function metadata(url){
- const pic=new URL('/holiday-share/home.jpg',url).href;
+ const pic=new URL('/holiday-share/home.jpg?v=2',url).href;
  const list=[["/holiday-cards/","Holiday Cards"],...celebrations.map(item=>[item.path,item.title[0]+' Cards'])];
  const graph=[
   {'@type':'WebSite','@id':url+'#website',url,name:'Animated Xmas Cards'},
