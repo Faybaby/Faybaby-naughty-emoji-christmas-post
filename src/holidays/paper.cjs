@@ -1,6 +1,6 @@
 'use strict';
 const {fold}=require('./folds/index.cjs');
-const {subjects,byScene,occasions}=require('./folds/library.cjs');
+const {subjects,byScene,priorScenes,occasions}=require('./folds/library.cjs');
 const {events,year}=require('./calendar.cjs');
 const {names,asset,available}=require('./covers.cjs');
 
@@ -51,12 +51,25 @@ const portraits=prints.map(([key,en,zh],pos)=>{
 const folds=portraits.map(({portrait,...m},pos)=>({...m,...fold(m.key,48+pos)}));
 const regional=subjects.map((key,pos)=>({...fold(key,76+pos),contextual:true}));
 const byKey=Object.fromEntries([...folds,...regional].map(m=>[m.key,m]));
-const springCuts=require('../spring.cjs').patterns.map(p=>p.slug);
+const {slugs:springCuts}=require('../spring-patterns.cjs');
 const sceneSheets=Object.fromEntries(Object.entries(byScene).map(([scene,key])=>{
  if(typeof key==='number')return [scene,{id:key,preview:'/spring-paper/print/'+springCuts[key]+'.webp'}];
  const {id,preview}=byKey[key];
  return [scene,{id,preview}]
 }));
+const changedScenes=Object.fromEntries(Object.keys(priorScenes).filter(k=>priorScenes[k]!==byScene[k]).map(k=>{
+ const {id,preview}=byKey[priorScenes[k]];
+ return [k,{id,preview}]
+}));
+const atlas=require('../landmarks/catalog.cjs');
+const landmarks={
+ en:'Paper Landmarks',zh:'纸上环游',route:atlas.path,ids:atlas.list.map(([k])=>byKey[k].id),
+ views:Object.fromEntries(atlas.list.map(([k,,,en,zh,cell])=>[byKey[k].id,[cell,en,zh]])),
+ edition:true,single:true,landmarks:true,year:'POST',greeting:['见字如面','Wish you were here'],
+ wishes:[['把这座城折起来寄给你。下一次，我们一起去看吧。','I folded a little piece of this city for you. Let’s see it together one day.'],
+  ['路过好看的风景，总想起你。','Every beautiful view makes me think of you.'],
+  ['翻过山，越过海，寄一张小小的问候。','Across the mountains and over the sea, a little hello from me.']]
+};
 const occasionSheet=id=>byKey[occasions[id]];
 const themes={};
 for(const e of events){
@@ -69,8 +82,41 @@ for(const e of events){
   year:e.date.length>5?e.date.slice(0,4):String(year),greeting:[e.zh,e.lettering.replaceAll('/',' ')],wishes:e.notes.map(([en,zh])=>[zh,en])};
 }
 
+// A public holiday cover is the real unfolded sheet. Order stays in sync
+// with the selectable slots of its workshop, including non-consecutive IDs.
+const originalFile=i=>'/spring-paper/print/'+springCuts[i]+'.svg';
+// The fold number is stored in already-sent cards. Change the order here,
+// never the shelf indices in library.cjs. #10 is the original bell lamb.
+const sheep=[
+ byKey.ramRuyi,byKey.ramPearl,byKey.ramPlum,byKey.ramSun,
+ byKey.ramPeach,byKey.ramBloom,byKey.ramMoon,byKey.ramStar,
+ byKey.ramLotus,byKey.ramCrescent,byKey.ramDawn,
+ {id:10,key:'goat',en:'Bell lamb',zh:'铃铛羊',preview:originalFile(10)}
+].map(({id,key,en,zh,preview,cuts},i)=>({
+ id,key,en,zh,preview,tier:2-Math.floor(i/4),
+ strokes:id===10?10:cuts.reduce((total,c)=>total+1+(c.lace.match(/M/g)||[]).length,1)
+}));
+const flock={
+ en:'Year of the Goat',zh:'羊年窗花',patterns:sheep,ids:sheep.map(m=>m.id),route:'/chinese-new-year-cards/',
+ edition:true,single:true,flock:true,color:0,year:'2027',greeting:['新春快乐','Happy Lunar New Year'],
+ wishes:[['把如意剪进羊角，把春天贴上窗。祝你新岁安康，万事顺意。','A little spring for your window. May the Year of the Goat bring you good health and good fortune.'],
+  ['灯笼亮起来，家里就暖了。今年也要常回家吃饭。','When the lanterns glow, I think of our table at home. Here’s to more meals together this year.'],
+  ['剪一朵窗花，隔着千里，跟你一起过年。','Though we’re miles apart, we can welcome the new year under the same moon.']]
+};
+const calendarSheets={lunar:[
+ {id:sheep[0].id,preview:sheep[0].preview,theme:'flock',color:0},
+ ...[0,3].map(id=>({id,preview:originalFile(id),theme:'spring',color:0}))
+]};
+for(const [theme,season] of Object.entries(themes)){
+ const ids=season.paired?season.ids:season.ids.slice(0,1);
+ calendarSheets[theme.slice(8)]=ids.map(id=>{
+  const {preview,slot}=id<76?folds[id-48]:regional[id-76];
+  return {id,preview,theme,color:season.color,...(slot!=null?{design:slot+1}:{})}
+ })
+}
+
 function studioMetadata(){
  return 'paperSeasons.spring.files='+JSON.stringify(springCuts.map(key=>'/spring-paper/print/'+key+'.svg'))+';\n'+
-  'Object.assign(paperSeasons,'+JSON.stringify(themes)+');\nseasonalPatterns.push(...'+JSON.stringify([...portraits,...folds,...regional])+');';
+  'Object.assign(paperSeasons,'+JSON.stringify({...themes,landmarks,flock})+');\nseasonalPatterns.push(...'+JSON.stringify([...portraits,...folds,...regional])+');';
 }
-module.exports={byKey,portraits,folds,regional,sceneSheets,occasionSheet,themes,studioMetadata};
+module.exports={sheep,flock,calendarSheets,byKey,portraits,folds,regional,sceneSheets,changedScenes,landmarks,occasionSheet,themes,studioMetadata};

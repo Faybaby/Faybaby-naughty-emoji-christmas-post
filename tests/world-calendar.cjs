@@ -27,13 +27,53 @@ assert.equal(count,247);
 assert.deepEqual(Object.keys(zones).sort(),Object.keys(data.calendars).sort());
 const subjects=new Set();
 for(const sprite of Object.values(art.artwork)){
+ if(sprite.preview){
+  assert(sprite.preview.endsWith('.svg')&&fs.existsSync('dist'+sprite.preview),sprite.preview);
+  subjects.add(sprite.preview);continue
+ }
  const {sheet,column,row}=sprite;
  assert(fs.existsSync('dist/postage/world/'+sheet+'.webp'));
  assert(column>=0&&column<3&&row>=0&&row<4);
  subjects.add([sheet,column,row].join('/'))
 }
-assert(subjects.size>=60);
-const {sceneSheets}=require('../src/holidays/paper.cjs');
+assert.equal(subjects.size,84);
+const scenes=new Set();
+for(const [key,{sheet,column,row}] of Object.entries(art.landscapes)){
+ assert(fs.existsSync('dist/postage/world/'+sheet+'.webp'),key);
+ assert(column>=0&&column<2&&row>=0&&row<3,key);
+ scenes.add([sheet,column,row].join('/'))
+}
+assert.equal(scenes.size,48);
+const {sceneSheets,calendarSheets,themes,flock}=require('../src/holidays/paper.cjs');
+const files=new Set();
+function checkPrint(item,native){
+ const designs=art.designs(item),label=item.code||item.id;
+ assert(designs.length>0,label);
+ const [first]=designs;
+ const row={dataset:{},style:{setProperty:(key,value)=>{row[key]=value}}};
+ art.postmark(row,item);
+ assert.equal(row.dataset.stamp,first.id,label);
+ assert.equal(row['--stamp'],'url("'+first.preview+'")',label);
+ if(native){
+  assert.deepEqual(Array.from(designs,d=>d.id),calendarSheets[native].map(d=>d.id),label);
+ }else{
+  assert.equal(first.theme,'day.'+item.code,label);
+  assert.equal(first.id,art.paper(item).id,label)
+ }
+ for(const d of designs){
+  assert(Number.isInteger(d.id)&&d.preview.endsWith('.svg'),label);
+  if(!files.has(d.preview)){
+   assert(fs.existsSync('dist'+d.preview),d.preview);
+   files.add(d.preview)
+  }
+  if(d.theme!=='spring'&&native)assert((d.theme==='flock'?flock:themes[d.theme]).ids.includes(d.id),label)
+ }
+}
+for(const e of events)checkPrint(e,e.id);
+for(const retired of ['almanac','neighborhood','civic'])assert(!fs.existsSync('public/postage/world/'+retired+'.webp'));
+assert(!home.includes('moon-post.webp'),'Calendar hero should use the selected holiday');
+for(const item of events)assert(Object.hasOwn(art.landscapes,art.scenery(item)),item.id);
+
 assert.deepEqual(Object.keys(sceneSheets).sort(),Object.keys(art.artwork).sort());
 assert.equal(new Set(Object.values(sceneSheets).map(d=>d.id)).size,subjects.size);
 for(const sheet of Object.values(sceneSheets))assert(fs.existsSync('dist'+sheet.preview),sheet.preview);
@@ -88,6 +128,19 @@ assert(at('TW','0808').active.some(item=>item.id==='qixi-festival'));
 assert.equal(new Set(['ramadan','eid-al-fitr','eid-al-adha'].map(id=>art.scene({country:'SA',id}))).size,3);
 assert.equal(art.scene(at('JP','0505').current),'koi');
 assert.equal(art.scene(at('CN','0609').current),'dragon');
+for(const [country,iso,artKey,backdrop] of [
+ ['CN','0115','laba','courtyard'],['CN','0205','reunion','palace'],
+ ['CN','0220','lanterns','riverlights'],['CN','0609','dragon','regatta'],
+ ['CN','0915','cakes','harvestMoon'],['IN','1029','diya','lamps'],
+ ['JP','0505','koi','sakura'],['MX','1102','calavera','marigolds']
+]){
+ const day=at(country,iso).current;
+ assert.equal(art.scene(day),artKey,day.code);
+ assert.equal(art.scenery(day),backdrop,day.code)
+}
+assert.equal(art.paper(at('CN','0115').current).preview,'/spring-paper/folds/porridge.svg');
+assert.equal(art.originalScene(at('CN','0115').current),'lanterns');
+assert.equal(art.originalPaper(at('CN','0115').current).id,3);
 assert.equal(art.scene(at('MX','1101').current),'calavera');
 assert(!dates.entries('CN',data.last+1).some(item=>item.id==='spring-festival'));
 assert.equal(dates.resolve('CN.2027.0229.dragon-boat-festival'),null);
@@ -112,7 +165,10 @@ for(const [code,z] of Object.entries(zones)){
    assert(e.name.length===2&&e.name.every(v=>v.trim()&&v!=='-'),e.code);
    assert(art.wish(e).every(note=>note.trim()&&note.length<=450),e.code);
    assert(Object.hasOwn(art.artwork,art.scene(e)),e.code);
+   assert(Object.hasOwn(art.landscapes,art.scenery(e)),e.code);
+   assert(art.originalPaper(e),e.code+' retains its old paper');
    assert.equal(art.paper(e).id,sceneSheets[art.scene(e)].id,e.code);
+   checkPrint(e,e.native);
    if(e.native)assert(routes.has(e.native),e.code);
    else assert.equal(e.path,'/holiday-cards/#day='+e.code)
   }
@@ -127,12 +183,16 @@ const decode=v=>letters.decode(v,dates.resolve,art.artwork);
 const message=decode(token);
 assert.equal(message.msg,payload[5]);assert.equal(message.language,'zh');assert.equal(message.key,'dragon');
 assert.equal(message.item.id,'dragon-boat-festival');
+assert.equal(message.printed,true);
+const paperLetter=decode(letters.encode([2,...payload.slice(1)]));
+assert.equal(paperLetter.printed,false);
+assert.equal(paperLetter.msg,payload[5]);
 assert.throws(()=>letters.encode([...payload.slice(0,5),'   ','']));
 assert.throws(()=>letters.encode([...payload.slice(0,5),'x'.repeat(451),'']));
 assert.equal(decode(letters.encode([1,payload[1],'imaginary',...payload.slice(3)])),null);
 assert.equal(decode(letters.encode([1,'CN.2027.0101.impossible',...payload.slice(2)])),null);
 assert.equal(decode('not+a+link'),null);
-console.log('PASS',count,'local calendars,',total,'dated occasions,',subjects.size,'illustrations, cross-year selection and recipient links.');
+console.log('PASS',count,'local calendars,',total,'dated occasions,',files.size,'paper fronts, cross-year selection and recipient links.');
 
 // Simulate the deployed country lookup, including a response arriving after
 // a manual selection. No real requests, storage, browser, or system date.
@@ -212,7 +272,7 @@ async function lifecycle(){
  assert.equal(bad.app.view.country,'CN');
  bad.win.dispatchEvent(new Event('focus'));
  assert.equal(bad.calls.length,1);
- for(const prefix of ['letter','card','gift','wish','choice','day']){
+ for(const prefix of ['letter','card','gift','wish','choice','day','window','place']){
   assert.equal(simulate(origin+'#'+prefix+'=private').calls.length,0)
  }
  console.log('PASS browser clock, late country hint, remembered choices, auto reset and private link isolation.');

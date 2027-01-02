@@ -79,14 +79,16 @@ a.equal(new Set(art).size,art.length,'Do not reuse the featured butterfly or a h
 const jacketImages=html=>[...html.matchAll(/<img\b[^>]*src="(\/(?:art|holiday-art)\/[^"]+)"/g)].map(m=>m[1]);
 const christmasHero=christmas.slice(christmas.indexOf('id="screen-hero"'),christmas.indexOf('id="screen-builder"'));
 const shopHero=body.slice(0,body.indexOf('id="gallery"'));
-a.equal(jacketImages(shopHero).length,3);
+a.equal(jacketImages(shopHero).length,0,'The opening cover must use the real paper die');
+a(shopHero.includes('class="world-cover cut-cover"')&&shopHero.includes('/spring-paper/folds/clock.svg'));
+a(jacketImages(body.slice(body.indexOf('id="gallery"'))).length>=28,'Keep the original illustrated catalogue');
 const first=shopHero.split('</section>')[0];
-a.match(first,/<a id="edition-make" href="[^"]+#write">/);
+a.match(first,/<a id="edition-make" href="[^"]+#paper">/);
 a(first.includes('Make this card')&&first.includes('id="edition-preview"'));
 a(!first.includes('<input')&&!first.includes('role="search"'),'Start by making a card');
 a(body.slice(body.indexOf('id="gallery"')).includes('id="print-search"'));
 a(jacketImages(christmasHero).length>=3);
-for(const image of jacketImages(shopHero))a(!jacketImages(christmasHero).includes(image),'Shared lead jacket: '+image);
+a(!shopHero.includes('world-paint'),'A date must never start on a painted fallback');
 for(const image of art.filter(file=>file.startsWith('/postage/')))a(!christmas.includes('src="'+image+'"'));
 const entry=fs.readFileSync('dist/sitemap.xml','utf8').split('<loc>'+base+'</loc>')[1].split('</url>')[0];
 for(const [,image] of entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)){

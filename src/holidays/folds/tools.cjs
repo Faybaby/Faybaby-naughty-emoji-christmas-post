@@ -69,6 +69,8 @@ function unfold(d){
    back.push((cmd==='C'||cmd==='Q'?cmd:'L')+[...controls,fmt(600-x),y].join(' '));
   }else start=args[1];
   [x,y]=args.slice(-2);
+  // A corner spilling into the other half would cross its own reflection.
+  if(x<300)throw Error('Cut crosses the fold: '+part);
  }
  if(x!==300||y===start)throw Error('Cut must return to the crease: '+d);
  return d+back.reverse().join('')+'Z'

@@ -4,6 +4,7 @@
  const get=s=>frame.querySelector(s);
  const nav=get('.site-nav'),menu=get('.frame-menu'),veil=get('.frame-veil');
  const saved=get('.frame-saved'),total=get('.frame-total'),collapse=get('.frame-collapse');
+ const tabs=get('.frame-tabs');
  const prefs=get('.frame-prefs'),options=get('.frame-options'),details=get('.frame-more');
  const translations=/* FRAME_LABELS */{};
  const word=en=>translations[en]?.[root.lang.split('-')[0]]||en;
@@ -22,7 +23,16 @@
  const monthList=get('.frame-scroll'),jumps=document.createElement('div');
  const W=typeof HolidayRegions==='undefined'?null:HolidayRegions;
  const originalRows=[...monthList.children].map(m=>[...m.querySelectorAll('a')]);
- const rowMap=new Map();
+ const rowMap=new Map(),datesByPath=/* FRAME_DATES */{};
+ function stampRow(link,item,plate){
+  if(typeof WorldCards==='undefined'||!item?.id)return;
+  if(!link.dataset.stamp){
+   const stamp=document.createElement('i');
+   stamp.className='calendar-stamp';stamp.setAttribute('aria-hidden','true');
+   link.prepend(stamp)
+  }
+  WorldCards.postmark(link,item,plate)
+ }
  const shortDate=get('.frame-country');
  const picker=get('.frame-jump select');
  jumps.className='frame-months';
@@ -85,10 +95,11 @@
    b.textContent=item.month?'·':String(item.d).padStart(2,'0');
    name.textContent=W.text(...item.name);
    if(item.tentative)a.dataset.estimate='';
-   a.append(b,name);rowMap.set(a,item);grouped[item.m-1].push(a)
+   a.append(b,name);stampRow(a,item);rowMap.set(a,item);grouped[item.m-1].push(a)
   }
   monthButtons.forEach((button,i)=>{
    const month=monthList.children[i],rows=events?grouped[i]:originalRows[i];
+   if(!events)for(const a of rows)stampRow(a,{country:'US',id:datesByPath[a.pathname]});
    month.replaceChildren(month.firstElementChild,...rows);
    month.hidden=button.hidden=!rows.length;
    picker.options[i+1].disabled=picker.options[i+1].hidden=!rows.length
@@ -155,7 +166,9 @@
   const section=home&&['#saved','#gallery'].includes(location.hash)?location.hash:'';
   saved.toggleAttribute('data-current',section==='#saved');
   get('.frame-tabs a[href="/#gallery"]').toggleAttribute('data-current',section==='#gallery');
-  const shown=home?document.getElementById('edition-link'):location;
+  const related=location.pathname==='/chinese-new-year-window-decorations/';
+  const shown=home?document.getElementById('edition-link'):related?{pathname:'/chinese-new-year-cards/'}:location;
+  const current=home&&document.querySelector('.post-bundle .cut-cover');
   const routeHash=shown?.hash?.split('&')[0];
   const regional=routeHash?.startsWith('#day=');
   const dir=get('.frame-holidays');
@@ -163,7 +176,12 @@
   else dir.removeAttribute('aria-current');
   for(const a of monthList.querySelectorAll('a')){
    const active=a.pathname===shown?.pathname&&(a.hash?a.hash===routeHash:!regional);
-   if(active)a.setAttribute('aria-current',home?'true':'page');
+   if(home&&a.dataset.stamp&&(active||a.hasAttribute('aria-current'))){
+    const item=rowMap.get(a)||{country:'US',id:datesByPath[a.pathname]};
+    const plate=active&&current?WorldCards.designs(item).find(p=>String(p.id)===current.dataset.sheet):undefined;
+    stampRow(a,item,plate)
+   }
+   if(active)a.setAttribute('aria-current',home||related?'true':'page');
    else a.removeAttribute('aria-current')
   }
  }
@@ -203,6 +221,7 @@
  const oldParent=theme?.parentElement,oldPlace=theme?.nextSibling;
  const isOpen=()=>menu.getAttribute('aria-expanded')==='true';
  function close(focus=false){
+  if(nav.contains(details))details.open=false;
   root.classList.remove('drawer-open');veil.hidden=true;menu.setAttribute('aria-expanded','false');
   if(focus)menu.focus({preventScroll:true})
  }
@@ -214,7 +233,12 @@
   labelPanel()
  }
  function resize(){
-  close();setPanel();centerDate();
+  close();details.open=false;
+  // Move the live links, including the language and audio controls in
+  // More, so that their listeners and keyboard order survive a rotation.
+  if(small.matches)shortDate.after(tabs);
+  else prefs.before(tabs);
+  setPanel();centerDate();
   // Preserve language and audio handlers in the Christmas app. On phones
   // reserve the top row for the theme switch, move all other tools together.
   if(!controls||controls.querySelector('#lang')||controls.classList.contains('settings'))return;
@@ -243,7 +267,7 @@
   if(isOpen()){close(true);return}
   root.classList.add('drawer-open');veil.hidden=false;menu.setAttribute('aria-expanded','true');
   details.open=false;centerDate();
-  const current=nav.querySelector('[aria-current],[data-current]')||nav.querySelector('a');
+  const current=monthList.querySelector('[aria-current]')||shortDate;
   current.focus({preventScroll:true})
  };
  veil.onclick=()=>close(true);
@@ -255,13 +279,13 @@
   if(!isOpen())return;
   if(e.key==='Escape'){e.preventDefault();close(true)}
   if(e.key==='Tab'){
-   const items=[menu,...[...nav.querySelectorAll('a,select,button')].filter(el=>el.getClientRects().length)];
+   const items=[menu,...[...nav.querySelectorAll('a,select,button,summary')].filter(el=>el.getClientRects().length)];
    e.preventDefault();
    items[(items.indexOf(document.activeElement)+(e.shiftKey?-1:1)+items.length)%items.length].focus()
   }
  });
  frame.addEventListener('click',e=>{
-  if(isOpen()&&e.target.closest('a,.frame-find,.frame-more summary'))close();
+  if(isOpen()&&e.target.closest('a,.frame-find'))close();
  });
  window.addEventListener('pageshow',()=>{close();refresh()});
  small.addEventListener('change',resize);

@@ -5,7 +5,7 @@ const {calendar}=require('../src/holiday-clock.js');
 const schedule=require('../src/holidays/feature.cjs').schedule();
 const {hero,selection}=require('../src/print-catalog.cjs');
 const {events,year}=require('../src/holidays/calendar.cjs');
-const {byKey,portraits,folds,themes,regional,sceneSheets}=require('../src/holidays/paper.cjs');
+const {byKey,portraits,folds,themes,regional,sceneSheets,changedScenes,landmarks,flock}=require('../src/holidays/paper.cjs');
 const {available,asset}=require('../src/holidays/covers.cjs');
 const ids=new Set([...hero,...selection].map(c=>c.id));
 const read=path=>fs.readFileSync('dist'+path,'utf8');
@@ -167,14 +167,16 @@ assert.equal(files.length,14);
 for(const file of files)assert.match(read(file),/<svg\b/);
 // An opening touching the fold must pass across it, never run a blade down it twice.
 assert.throws(()=>svg({...folds[0],cuts:[{d:'M350 330 L300 305 L300 335Z',lace:''}]}),/on the fold/);
+assert.throws(()=>svg({...folds[0],outline:'M300 30 L299 136 L360 150 L300 500'}),/crosses the fold/);
 const published=[...folds,...regional];
-const active=new Set([...Object.values(themes).flatMap(theme=>theme.ids),...Object.values(sceneSheets).map(m=>m.id)]);
+const active=new Set([...Object.values(themes).flatMap(theme=>theme.ids),...Object.values(sceneSheets).map(m=>m.id),...landmarks.ids,...flock.ids]);
+const earlierSheets=new Set(Object.values(changedScenes).map(m=>m.id));
 assert.equal(Object.keys(plates).length,published.length);
 assert.equal(new Set(published.map(m=>m.outline)).size,published.length);
 for(const [slot,m] of published.entries()){
  assert.equal(m.id,48+slot);
  assert.equal(ctx.sheets[m.id].key,m.key);
- assert(active.has(m.id)&&m.n===2,m.key);
+ assert((active.has(m.id)||earlierSheets.has(m.id))&&m.n===2,m.key);
  assert(m.cuts.length>=3&&m.cuts.every(c=>c.en&&c.name&&/^M[^M]+$/.test(c.d)),m.key);
  assert.equal(read(m.preview),svg(m),m.key);
  const vector=read(m.preview);
@@ -238,7 +240,22 @@ console.log('PASS 28 mirrored interiors, 112 legacy contour routes, guided and D
 
 // The shared unfold implementation also runs in the isolated legacy holiday reader.
 const unfoldSource=fs.readFileSync('public/spring-paper/studio/unfold.js','utf8');
-const portraitGuard=unfoldSource.match(/if\(design&&!(\(design\.v===2[^)]*\))/)[1];
-assert.equal(vm.runInNewContext(portraitGuard,{design:{v:2,i:14}}),false);
-assert.equal(vm.runInNewContext(portraitGuard,{design:{v:2,i:20},patterns:{20:{portrait:true}}}),true);
+function unfoldWith(design){
+ let finished=0,flourished=0;
+ const node=()=>({style:{},classList:{toggle(){},add(){},remove(){}},querySelector:()=>({style:{}})});
+ const leaf=vm.runInNewContext(unfoldSource+';Leaf',{
+  window:{livePaper({finish}){flourished++;finish()}},performance:{now:()=>100},reduce:{matches:false},
+  PI:Math.PI,radians:a=>a*Math.PI/180,view:()=>[0,0,1],
+  clipped(){},noise(){},requestAnimationFrame:fn=>fn(1800)
+ });
+ const t=leaf.create({design,stage:node(),holder:node(),still:node(),flipping:node(),
+  steps:leaf.layers(2),level:1,final:()=>finished++});
+ t.open();
+ assert.equal(finished,1);
+ assert.equal(t.state().left,0);
+ return flourished
+}
+for(const i of [10,14,20,48,76,145,176,200])assert.equal(unfoldWith({v:2,i}),0);
+assert.equal(unfoldWith({v:2,i:0}),1,'Keep the original butterfly flight');
+assert.equal(unfoldWith({v:1,i:6,front:1}),0,'Keep a hand-cut holiday sheet intact');
 console.log('PASS isolated reader can unfold without studio globals.');

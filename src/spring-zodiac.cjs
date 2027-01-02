@@ -58,7 +58,7 @@ function render({t,downloads,pattern}){
       </div>
       <p class="zy-hint">${t('Fold once, trace one curled horn and unfold to see both. Edit your wish after stamping.','对折一次，沿虚线剪出一只卷角，展开就是一对。盖章后可修改祝福。')}</p>
     </div>
-    <div class="zy-download">${t('Print the goat','打印瑞羊纸样')}${downloads(pattern)}</div>
+    <div class="zy-download">${t('Print the bell lamb','打印铃铛羊纸样')}${downloads(pattern)}</div>
   </section>`;
 }
 

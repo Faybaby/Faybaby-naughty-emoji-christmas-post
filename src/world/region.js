@@ -86,7 +86,7 @@ async function locate(){
  }catch{}
  // A country remembered on the homepage still applies on its topic pages.
  // Never start a new lookup while viewing a named occasion or a private link.
- if(/^#(?:card|letter|world|gift|day|receive|open|choice|wish)=/.test(location.hash))return;
+ if(/^#(?:card|letter|world|gift|day|receive|open|choice|wish|window|goat|place)=/.test(location.hash))return;
  if(request||!navigator.onLine||!window.AbortController||Date.now()<retryAt)return;
  // Repeated tab switches must not hammer a failing or blocked service.
  retryAt=Date.now()+300000;

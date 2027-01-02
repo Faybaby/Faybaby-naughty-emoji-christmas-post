@@ -11,6 +11,8 @@ const artwork={};
 for(const [sheet,keys] of Object.entries(sheets)){
  keys.split(' ').forEach((key,i)=>artwork[key]={sheet,column:i%3,row:Math.floor(i/3)})
 }
+// Kept intact for #gift links created before the illustrated calendar.
+// Those cards store a fold number, while #letter links store the artwork key.
 const motifs={
  'sham-el-nessim':'dawn',novruz:'sabzeh',nowruz:'sabzeh','pancake-day':'family',
  'nooruz-holiday':'sabzeh','international-nowruz-day':'sabzeh','eid-al-fitr':'sweets','eid-al-adha':'lamb',
@@ -90,15 +92,78 @@ function theme(id,country){
  if(test(/birthday|bank-holiday|anniversary|royal|declaration|revolution|national|day-of-the-republic/))return 'bunting';
  return 'dawn'
 }
-function scene(item){return theme(item.id,item.country)}
+const newEditions={
+ 'laba-festival':'laba','dongzhi-festival':'dumplings','qingming-festival':'willow',
+ 'double-ninth-festival':'hike','chinese-new-years-eve':'reunion','mid-autumn-festival':'cakes',
+ tet:'chung','tet-holiday':'chung','coming-of-age-day':'furisode',hinamatsuri:'dolls',
+ 'shichi-go-san':'shrine',seollal:'bowing',obon:'obon',epiphany:'magi','three-kings-day':'magi',
+ 'black-history-month':'jazz','groundhog-day':'groundhog','mlk-day':'march',
+ 'presidents-day':'capitol','inauguration-day':'capitol','palm-sunday':'palms',passover:'seder',
+ 'rosh-hashanah':'apples',hanukkah:'hanukkah',kwanzaa:'kinara',juneteenth:'freedom',
+ 'st-patricks-day':'ireland','day-of-the-dead':'calavera','teacher-appreciation-day':'book',
+ 'administrative-professionals-day':'book','fourth-of-july':'liberty','columbus-day':'ship',
+ 'friendsgiving':'harvest','arbor-day':'dawn','pride':'bunting','womens-equality-day':'women',
+ 'armed-forces-day':'service','patriot-day':'candle','nurses-day':'women','flag-day':'liberty',
+ 'ash-wednesday':'candle','hanami':'sakura','sham-el-nessim':'dawn','childrens-day':'pinwheel',
+ 'japan-mountain-day':'dawn','white-day':'peonies', 'labor-thanksgiving-day':'harvest'
+};
+function originalScene(item){return theme(item.id,item.country)}
+function scene(item){
+ const {id,country}=item;
+ if(id==='childrens-day'&&country==='JP')return 'koi';
+ if(id==='memorial-day'&&country==='US')return 'service';
+ if(id==='lunar-new-years-eve'&&country==='VN')return 'chung';
+ if(id==='national-foundation-day'&&country==='KR')return 'hanok';
+ if(id==='national-foundation-day'&&country==='JP')return 'sakura';
+ if(id==='respect-for-the-aged-day'&&country==='JP')return 'family';
+ if(id==='winter-solstice'&&['CN','HK','TW','MO'].includes(country))return 'dumplings';
+ if(Object.hasOwn(newEditions,id))return newEditions[id];
+ if(/death|remembrance|victims|commemoration|memorial|mourning/.test(id))return originalScene(item);
+ if(/independence|national-day|republic-day/.test(id)&&country==='MX')return 'pinata';
+ if(/pancake-day/.test(id))return 'family';
+ if(/vesak|buddha|buddhist|mahavir|nirvana|enlightenment|lotus/.test(id))return 'lotus';
+ if(/arbaeen|lailat|maulid|muharram|hijri|ashura-e/.test(id))return 'crescent';
+ if(/dashami|bhai-tika|chhath|nanak|vaisakhi/.test(id))return 'diya';
+ if(/all-hallows|all-saints|ash-wednesday|candlemas|black-saturday|holy-week|vigil/.test(id))return 'candle';
+ if(/ancestry|ancestors|reunion-day|grandparents/.test(id))return 'family';
+ if(/tree-plant|forestry|ecology|earth-day|tree-day/.test(id))return 'dawn';
+ if(/physician|health|nurse|doctor/.test(id))return 'women';
+ return originalScene(item)
+}
 function category(item){
  const key=scene(item);
  if(/mothers|fathers|valentine|qixi|friendship|childrens|parents|520-day/.test(item.id))return 'family';
- if(/christmas|easter|diwali|eid-al|ramadan|holi|buddha|orthodox/.test(item.id)||['candle','church','crescent','star','lotus','diya','sweets','lamb','pysanky'].includes(key))return 'faith';
- if(['book','dove','workers','poppies','women'].includes(key))return 'community';
+ if(/christmas|easter|diwali|eid-al|ramadan|holi|buddha|orthodox/.test(item.id)||['candle','church','crescent','star','lotus','diya','sweets','lamb','pysanky','magi','hanukkah','apples','palms','seder','obon'].includes(key))return 'faith';
+ if(['book','dove','workers','poppies','women','march','jazz','service','freedom'].includes(key))return 'community';
  if(/independence|national-day|republic|constitution|bastille|unity-day|australia-day|canada-day/.test(item.id))return 'national';
  return 'tradition'
 }
+// Retain the original atlas only for previously sent v1 letters. Every
+// new front, postmark and workshop uses the SVG made from the actual die.
+function registerSheets(){
+ for(const [key,cut] of Object.entries(cutSheets)){
+  if(!artwork[key])artwork[key]={preview:cut.preview}
+ }
+}
+function designs(item){
+ const native=item.native||(!item.country||item.country==='US'&&!item.code?item.id:null);
+ if(native&&Object.hasOwn(calendarSheets,native))return calendarSheets[native];
+ const sheet=cutSheets[scene(item)];
+ return [{...sheet,preview:sheet.preview.replace(/\.webp$/,'.svg'),theme:'day.'+item.code,color:0}]
+}
+function printCover(item,title,design=designs(item)[0]){
+ const card=document.createElement('span');
+ card.className='world-cover cut-cover';
+ card.dataset.sheet=design.id;
+ const face=document.createElement('span');
+ face.className='paper-finish';
+ face.setAttribute('aria-hidden','true');
+ face.style.setProperty('--stencil','url("'+design.preview+'")');
+ if(design.color)face.style.setProperty('--print-ink',paperColors[design.color]);
+ card.append(face);
+ return labelCover(card,item,title)
+}
+const paperColors=['#cc261b','#ec6429','#cd8d20','#207466','#29548d','#873351','#df795e','#8062a3'];
 function illustration(key){
  const node=document.createElement('span'),{sheet,column,row}=artwork[key];
  node.className='world-paint';
@@ -108,9 +173,14 @@ function illustration(key){
  node.style.setProperty('--world-row',row);
  return node
 }
-function cover(item,title,key=scene(item)){
+function cover(item,title,key){
+ if(!key||!artwork[key]?.sheet)return printCover(item,title);
  const card=document.createElement('span');
  card.className='world-cover';card.dataset.scene=key;
+ card.append(illustration(key));
+ return labelCover(card,item,title)
+}
+function labelCover(card,item,title){
  const label=document.createElement('span');
  label.className='world-type';
  const name=document.createElement('strong');
@@ -119,7 +189,8 @@ function cover(item,title,key=scene(item)){
  if(units>28)name.className='wc-smaller';
  if(units>45)name.className='wc-smallest';
  const mark=document.createElement('small');
- mark.textContent=item.country+'   ✦   '+item.mmdd.slice(0,2)+' / '+item.mmdd.slice(2);
- label.append(mark,name);card.append(illustration(key),label);
+ const mmdd=item.mmdd||(Number.isFinite(item.start)?new Date(item.start*86400000).toISOString().slice(5,10).replace('-',''):'');
+ mark.textContent=(item.country||'US')+'   ✦   '+(mmdd.slice(0,2)||'POST')+(mmdd.length>2&&!item.month?' / '+mmdd.slice(2):'');
+ label.append(mark,name);card.append(label);
  return card
 }

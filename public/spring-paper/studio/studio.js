@@ -4,6 +4,12 @@
  const host=window.frameElement;
  const inFrame=!!host;
  if(inFrame)document.body.classList.add('framed');
+ if(inFrame&&p.has('window')&&!p.has('gift')){
+  document.body.dataset.windowCut='';
+  $('#make').onclick=()=>{
+   if(phase==='shown'&&!busy)parent.postMessage({kind:'windowCut',value:current()},location.origin)
+  }
+ }
  if(!p.has('gift')){
   if(p.has('lang'))en=p.get('lang')!=='zh';
   let i=p.has('p')?Number(p.get('p')):0;
@@ -12,6 +18,7 @@
   const valid=knownOccasion(requested)&&acceptsSheet(paperSeasons[requested],i);
   setPaperTheme(valid?requested:i>=14?patternTheme(i):'spring');
   i=activeSheet(paperTheme(),i);
+  calendarFront=valid&&inFrame&&p.get('calendar')==='1';
   index=i;color=paperTheme().color??patterns[i].color??0;
   localize();controls();newLanguage();free=p.has('free');fold=[2,4,6,8].includes(+p.get('free'))?+p.get('free'):2;
   if(fold===6)shape=0;
@@ -31,6 +38,8 @@
   openEnvelope({...current(),s:model().paths.length,seal:1,en,to:note.to??t('你','You'),from:note.from??t('一纸生花','Paper Bloom'),msg},false)
  }
  function incoming(msg){
+  if(msg.kind==='watchCut'){tour.play();return}
+  if(msg.kind==='stopCut'){tour.stop();return}
   if(msg.kind==='locale'&&['zh','en'].includes(msg.value)&&!receive.open&&en!==(msg.value==='en')){
    en=msg.value==='en';localize();controls();newLanguage();if(!busy)draw();
   }
@@ -54,11 +63,11 @@
   // Only the selected ID and progress leave the game until a note is edited.
   let lastState='';
   const report=()=>{
-   if(!paperTheme().edition||receive.open)return;
+   if(!paperTheme().edition&&!calendarFront&&!p.has('window')||receive.open)return;
    const dirty=!!(step||cuts.length||along||layer||busy);
    const state=index+'/'+dirty;
    if(lastState!==state){
-    lastState=state;parent.postMessage({kind:'paperSheet',index,dirty,day:paperTheme().item?.code},location.origin)
+    lastState=state;parent.postMessage({kind:'paperSheet',index,dirty,theme:paperOccasion,day:paperTheme().item?.code},location.origin)
    }
   };
   new MutationObserver(report).observe(document.body,{attributes:true,attributeFilter:['data-phase','class']});

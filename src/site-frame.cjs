@@ -25,6 +25,8 @@ const groups=[
   ['/christmas-snow-forecast/','Snow forecast','圣诞降雪预报','雪予報','Previsión de nieve']
  ]],
  [['Paper Bloom','剪纸工坊','切り紙','Papel recortado'],[
+  ['/chinese-new-year-window-decorations/','Window game','新春贴窗花','窓飾り','Decorar la ventana'],
+  ['/landmark-paper-cuts/','Paper landmarks','世界建筑剪纸','建物の切り紙','Monumentos de papel'],
   ['/chinese-new-year-crafts/','Paper crafts','春节手工','紙工作','Manualidades'],
   ['/chinese-paper-cutting/','Cut online','在线剪纸','切り紙を作る','Recortar'],
   ['/chinese-paper-cutting/templates/','Templates','剪纸模板','型紙','Plantillas']

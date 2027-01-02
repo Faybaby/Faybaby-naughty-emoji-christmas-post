@@ -18,7 +18,7 @@ function schedule(){
   return {id:e.id,month:e.month,date:e.date,name:[e.en,e.zh],path:e.path,prints,lead:prints.length?(leadDays[e.id]??14):0,
    colors:ink.startsWith('#f')?[stock,ink]:[ink,stock],
    ...(!prints.length?{cut:occasionSheet(e.id).preview}:{}),
-   text:prints.length?e.description:e.notes[0],lettering:e.lettering.split('/'),
+   wish:e.notes[0],text:prints.length?e.description:e.notes[0],lettering:e.lettering.split('/'),
    ...(sunsets.has(e.id)?{sunset:true}:tentative.has(e.id)?{tentative:true}:{})};
  })};
 }

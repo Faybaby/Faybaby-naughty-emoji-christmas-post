@@ -15,7 +15,10 @@ const plates={
  ...require('./landmarks.cjs'),
  ...require('./parade.cjs'),
  ...require('./community.cjs'),
- ...require('./voyages.cjs')
+ ...require('./voyages.cjs'),
+ ...require('./almanac.cjs'),
+ ...require('./monuments.cjs'),
+ ...require('./sheep.cjs')
 };
 
 function writeFolds(output){

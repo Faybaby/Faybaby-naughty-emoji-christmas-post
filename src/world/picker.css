@@ -82,3 +82,82 @@ dialog.region-chooser::backdrop{background:rgba(17,15,23,.54);backdrop-filter:bl
  .region-chooser:has(.rc-input:focus) .rc-auto{display:none}
  .region-chooser .rc-zone:has(:disabled){display:none}
 }
+
+/* The calendar is a stamp album. Thumbnails are a tiny copy of the same
+   sheet as the date’s cover. The day remains a separate, legible column. */
+#site-frame .frame-scroll{padding-inline:10px;scroll-padding-top:40px}
+#site-frame .frame-scroll h3{
+ padding:14px 9px 6px;display:flex;align-items:center;gap:10px;line-height:1.6;
+ color:var(--hint);letter-spacing:.12em
+}
+#site-frame .frame-scroll h3:after{content:"";flex:1;height:1px;background:var(--line)}
+#site-frame .frame-scroll>div+div{margin-top:4px;border:0}
+#site-frame .frame-scroll a{
+ gap:10px;min-height:52px;padding:6px 10px;line-height:1.34;letter-spacing:-.012em;
+ border-radius:7px;color:var(--letter)
+}
+#site-frame .frame-scroll a b{order:1;margin-left:auto;font-size:12px;min-width:17px}
+#site-frame .frame-scroll a .calendar-stamp{
+ display:grid;place-items:center;flex:none;width:32px;height:32px;border:3px solid #fff9ec;
+ background-color:#f4ead3;
+ box-shadow:0 1px 3px #39201144;box-sizing:content-box;
+ border-radius:2px;transform:rotate(-4deg);transition:transform .21s
+}
+#site-frame .calendar-stamp:before{
+ content:"";width:93%;height:93%;background-color:var(--stamp-ink);
+ -webkit-mask:var(--stamp) center/contain no-repeat;mask:var(--stamp) center/contain no-repeat
+}
+#site-frame .frame-scroll a:nth-child(odd) .calendar-stamp{transform:rotate(3deg)}
+#site-frame .frame-scroll a[aria-current]{
+ color:var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--mast));font-weight:730;
+ box-shadow:inset 3px 0 var(--rose)
+}
+#site-frame .site-nav .frame-country{min-height:75px;gap:12px;padding:10px 17px}
+#site-frame .frame-country strong{font-family:var(--desk-display);font-size:17px;color:var(--letter);letter-spacing:-.02em}
+#site-frame .frame-country>svg:first-child{
+ display:block;box-sizing:content-box;width:23px;height:23px;padding:7px;color:var(--rose);
+ border:1px solid color-mix(in srgb,var(--rose) 60%,transparent);border-radius:50%;
+ background:var(--soft);outline:1px dashed color-mix(in srgb,var(--rose) 49%,transparent);
+ outline-offset:-4px;transform:rotate(-15deg)
+}
+#site-frame .frame-country small{margin-top:2px}
+#site-frame .site-nav .frame-holidays{padding-left:19px}
+#site-frame .site-nav .frame-heading{border-bottom:1px dashed var(--line)}
+#site-frame .site-nav .frame-collapse{min-height:45px}
+#site-frame .frame-menu[aria-expanded=true]~nav{padding-bottom:env(safe-area-inset-bottom)}
+@media(hover:hover){
+ #site-frame .frame-scroll a:hover .calendar-stamp,#site-frame .frame-scroll a:focus-visible .calendar-stamp{transform:rotate(0) scale(1.075)}
+ #site-frame .frame-country:hover>svg:first-child{transform:rotate(5deg)}
+}
+@media(max-width:1040px){
+ #site-frame.frame-ready{flex-wrap:nowrap}
+ #site-frame .site-nav .frame-tabs{
+  display:flex;align-items:center;flex:none;align-self:stretch;order:0;justify-content:space-between;
+  gap:3px;padding:3px 12px;position:relative;margin:0;border-bottom:1px solid var(--line);z-index:4
+ }
+ #site-frame .site-nav .frame-tabs>a,#site-frame .site-nav .frame-more summary{
+  font-size:clamp(11.5px,3.2vw,13px);min-width:0;text-align:center;white-space:normal;line-height:1.15;
+  max-width:23%;padding:4px 2px;border-radius:5px;text-wrap:balance
+ }
+ #site-frame .site-nav .frame-more summary{max-width:none;white-space:nowrap;gap:1px}
+ #site-frame .site-nav .frame-more{position:static;flex:none}
+ #site-frame .site-nav .frame-directory{
+  top:100%;left:0;right:auto;max-height:calc(100dvh - var(--cap) - 134px);width:100%;
+  grid-template-columns:1fr 1fr;gap:0 5px;padding:6px 12px 16px;border-radius:0 0 10px 10px
+ }
+ #site-frame .site-nav .frame-directory a{min-height:44px;color:var(--letter)}
+ #site-frame .frame-scroll a{min-height:54px;font-size:14px}
+ #site-frame .site-nav .frame-country{min-height:66px}
+ #site-frame .site-nav .frame-holidays{min-height:46px}
+ #site-frame .site-nav .frame-scroll a .calendar-stamp{width:34px;height:34px}
+}
+@media(max-height:510px){
+ #site-frame .site-nav .frame-country{min-height:47px;padding-block:4px}
+ #site-frame .frame-country>svg:first-child{width:18px;height:18px;padding:5px}
+ #site-frame .site-nav .frame-directory{max-height:calc(100dvh - var(--cap) - 102px)}
+ #site-frame .site-nav .frame-holidays{min-height:42px}
+ #site-frame .frame-scroll a{padding-block:3px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ #site-frame .frame-scroll a .calendar-stamp{transform:none;transition:none}
+}

@@ -1,0 +1,17 @@
+.mail-scene{
+ --edge:/* DECKLE */;display:block;position:absolute;pointer-events:none;
+ aspect-ratio:1.5;transform:rotate(-6deg);filter:drop-shadow(0 6px 4px #37140926);
+}
+.mail-scene:before,.mail-scene:after{content:"";position:absolute;inset:0;clip-path:var(--edge)}
+.mail-scene:before{background:#f2deba;transform:translate(-.4%,.8%) scale(1.012)}
+.mail-scene:after{
+ background-color:#edd7b6;background-image:var(--panorama);background-size:204.1% 306.2%;
+ background-position:var(--pan-x) var(--pan-y);background-repeat:no-repeat
+}
+.letter-stage .mail-scene{width:89%;left:.3%;top:10%}
+.world-detail .world-print{width:61%;margin:6% 6% 6% auto;transform:rotate(6deg)}
+.world-detail .world-print:before{display:none}
+.world-detail .mail-scene{width:153%;top:8%;left:-55%;z-index:-1;transform:rotate(-11deg)}
+@media(max-width:760px){
+ .world-detail .world-page .world-print{width:min(51vw,220px);margin:11px auto 14px;translate:28% 0}
+}

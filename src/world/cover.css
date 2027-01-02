@@ -34,3 +34,28 @@
 .world-cover .world-type .wc-smallest{font-size:6.2cqw;line-height:1.06}
 .world-cover .world-type .wc-smaller:lang(zh){font-size:6.5cqw}
 .world-cover .world-type .wc-smallest:lang(zh){font-size:5.1cqw}
+
+/* The preview die itself supplies the outline and every opening. Shadows,
+   grain and the single fold follow the surface left after cutting. */
+.world-cover.cut-cover{
+ --ink:#662713;background:#fff2d6 url(/spring-paper/fiber.webp) center/cover;
+ background-blend-mode:multiply;box-shadow:0 1px 1px #47230c45,0 6px 18px #35170130
+}
+.cut-cover:before{content:"";position:absolute;inset:4.35cqw;border:1px solid #b575353d}
+.cut-cover:after{border-color:#a069378c}
+.paper-finish{
+ display:block;position:relative;flex:none;width:83%;aspect-ratio:1;margin:9% auto 1%;
+ filter:drop-shadow(.1cqw .8cqw .6cqw #451e1440)
+}
+.paper-finish:before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent 42%,#ffba8828 49.6%,#40090044 50.1%,transparent 57%),
+  url(/spring-paper/fiber.webp) center/cover,var(--print-ink,#c52618);
+ background-blend-mode:normal,multiply,normal;
+ -webkit-mask:var(--stencil) center/contain no-repeat;mask:var(--stencil) center/contain no-repeat
+}
+.cut-cover .world-type{padding:0 9% 7%;gap:2.4cqw}
+.cut-cover .world-type strong{font-size:9.3cqw;line-height:1.03}
+.cut-cover .world-type small{color:#8a5429}
+.cut-cover .world-type .wc-smaller{font-size:7cqw}
+.cut-cover .world-type .wc-smallest{font-size:5.45cqw}

@@ -39,7 +39,8 @@ function knownOccasion(o){
  const sheet=WorldCards.paper(item);
  if(!sheet)return false;
  const [en,zh]=item.name,[wishEN,wishZH]=WorldCards.wish(item);
- paperSeasons[o]={en,zh,ids:[sheet.id],edition:true,single:true,item,
+ const oldSheet=WorldCards.originalPaper(item);
+ paperSeasons[o]={en,zh,ids:[sheet.id],legacyIds:oldSheet.id===sheet.id?[]:[oldSheet.id],edition:true,single:true,item,
   route:'/holiday-cards/',year:String(item.cycle),greeting:[zh,en],wishes:[[wishZH,wishEN]],color:0};
  return true
 }

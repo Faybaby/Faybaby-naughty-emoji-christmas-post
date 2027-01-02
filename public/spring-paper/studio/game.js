@@ -2,7 +2,6 @@
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const drawings=[springButterfly,artExtra[0],artFolk[0],artExtra[1],artFolk[1],artExtra[2]];
 const cn=['春蝶','梅花','玉兔','灯笼','双喜','锦鲤'],english=['Butterfly','Plum','Rabbit','Lantern','Joy','Koi'];
-const colors=['#cc261b','#ec6429','#cd8d20','#207466','#29548d','#873351','#df795e','#8062a3'];
 const colorNames=['朱砂|Vermilion','橘红|Tangerine','鎏金|Gold','松石|Jade','靛蓝|Indigo','绛紫|Plum','珊瑚|Coral','薰衣草|Lavender'];
 const svgPaths={
  redo:"M15 4 21 10 15 16M20 10H10Q3 10 3 17V19",
@@ -104,20 +103,6 @@ function bits(x,y,color,count=9,parent=document.body){
  }
 }
 const PI=Math.PI,area=$('.artbox'),art=$('#art'),trace=$('#trace');
-function symmetry(c,n,fn){
- for(let k=0;k<n;k++){c.save();c.translate(300,300);c.rotate(Math.floor(k/2)*4*PI/n);if(k%2)c.scale(-1,1);c.translate(-300,-300);fn();c.restore()}
-}
-function mask(c,a){
- if(a.s===0){c.beginPath();c.arc(300,300,282,0,PI*2);c.fill()}else c.fillRect(32,32,536,536);
- c.globalCompositeOperation='destination-out';
- c.lineCap='round';c.lineJoin='round';c.lineWidth=7;
- for(let points of a.p){
-  const d=new Path2D();
-  if(points.length<3)d.arc(points[0][0],points[0][1],10,0,PI*2);
-  else{points.forEach(([x,y],j)=>j?d.lineTo(x,y):d.moveTo(x,y));d.closePath()}
-  symmetry(c,a.n,()=>{c.fill(d);c.stroke(d)});
- }
-}
 function paint(dest,a,foldView=false,draft=false){
  if(a.v===2||a.i===6)return paper(dest,a,true);
  const c=dest.getContext('2d'),scale=dest.width/600;

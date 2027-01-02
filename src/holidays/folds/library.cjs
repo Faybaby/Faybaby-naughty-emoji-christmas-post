@@ -10,10 +10,23 @@ const subjects=[
  'crown','monas','coast','torch','fan','pinata','bunting','mill',
  'book','home','dove','gear','wheat','mimosa','marmot','capitol',
  'nurse','eagle','rainbow','ballot','scales','libertyStar',
- 'cottage','moonlight','yams','ship','carnival','gardenEgg','sky'
+ 'cottage','moonlight','yams','ship','carnival','gardenEgg','sky',
+ 'porridge','dumpling','kite','mums','feast','chung','kimono','hina','shrine','hanbok','litBoat','mooncake',
+ 'trumpets','sederPlate','lincoln',
+ 'tiantan','wumen','watchtower','oriental','yueyang','bellTower','pavilion',
+ 'pagoda','miyajima','gwanghwamun','taj','gateway','indiaGate','angkor','petronas','nationalMonument',
+ 'eiffel','arcParis','cathedral','brandenburg','elizabeth','towerBridge','parthenon',
+ 'colosseum','rialto','florence','spain','spas',
+ 'empire','capitolHill','golden','peaceTower','kukulkan','brasilia',
+ 'giza','fez','petra','frameDubai','zayed','harbour','auckland',
+ 'ramLotus','ramCrescent','ramDawn','ramPeach','ramBloom','ramMoon','ramStar','ramRuyi','ramPearl','ramPlum','ramSun'
 ];
 // Indexes below 20 select an original Paper Bloom sheet.
 const byScene={
+ laba:'porridge',dumplings:'dumpling',willow:'kite',hike:'mums',reunion:'feast',chung:'chung',
+ furisode:'kimono',dolls:'hina',shrine:'shrine',bowing:'hanbok',obon:'litBoat',cakes:'mooncake',
+ magi:'bethlehem',jazz:'trumpets',groundhog:'marmot',march:'lincoln',capitol:'capitol',palms:'palms',
+ seder:'sederPlate',apples:'fruit',hanukkah:'hanukkiah',kinara:'kinara',freedom:'libertyStar',service:'eagle',
  sweets:'sweets',lamb:'ram',sabzeh:'sprouts',cairo:'fanous',diriyah:'fort',yams:'yams',
  matariki:'matariki',moscow:'crown',sevilla:'fan',parol:'parol',jakarta:'monas',pysanky:'pysanky',
  lanterns:3,dragon:'dragon',moon:'moon',sakura:'sakura',koi:5,hanok:'hanok',
@@ -25,6 +38,12 @@ const byScene={
  magpies:'magpies',water:'water',wall:'wall',book:'book',pinwheel:'mill',women:'mimosa',
  coast:'coast',star:'star',beach:'island',baobab:'baobab',ship:'ship',family:'home'
 };
+// A previously sent card keeps the earlier plate and its original step count.
+const priorScenes={...byScene};
+Object.assign(byScene,{
+ paris:'eiffel',berlin:'brandenburg',london:'elizabeth',sydney:'harbour',delhi:'indiaGate',
+ moscow:'spas',jakarta:'nationalMonument',rome:'colosseum',wall:'watchtower'
+});
 const occasions={
  epiphany:'bethlehem','mlk-day':'dove','black-history-month':'torch','groundhog-day':'marmot',
  ramadan:'fanous','ash-wednesday':'palms','presidents-day':'capitol',
@@ -40,4 +59,4 @@ const occasions={
  'veterans-day':'poppy','native-american-heritage-day':'oak','christmas-eve':'candle',
  christmas:'tree',kwanzaa:'kinara','new-years-eve':'clock','inauguration-day':'capitol'
 };
-module.exports={subjects,byScene,occasions};
+module.exports={subjects,byScene,priorScenes,occasions};

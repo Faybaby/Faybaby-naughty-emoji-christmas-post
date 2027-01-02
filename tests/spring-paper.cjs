@@ -75,7 +75,7 @@ const studio=fs.readFileSync('public/spring-paper/studio/studio.js','utf8');
 const simulate=hash=>{
  const noop=()=>{}, element={onclick:null}, patterns=Array.from({length:20},(_,i)=>({n:[1,6,7,8,9,12,13,15,19].includes(i)?4:2,paths:[],color:0}));
  const frame={};
- const ctx={URLSearchParams,location:{hash,origin:'https://animatedxmascards.com'},window:frame,parent:frame,document:{body:{dataset:{},classList:{add:noop}}},localize:noop,controls:noop,newLanguage:noop,patterns,index:99,color:0,free:false,fold:99,shape:1,en:true,draw:noop,action:{click:noop},openEnvelope:noop,receive:{addEventListener:noop},$:()=>element};
+ const ctx={URLSearchParams,location:{hash,origin:'https://animatedxmascards.com'},window:frame,parent:frame,document:{body:{dataset:{},classList:{add:noop}}},localize:noop,controls:noop,newLanguage:noop,patterns,calendarFront:false,index:99,color:0,free:false,fold:99,shape:1,en:true,draw:noop,action:{click:noop},openEnvelope:noop,receive:{addEventListener:noop},$:()=>element};
  frame.addEventListener=noop;
  vm.runInNewContext(fs.readFileSync('public/spring-paper/studio/seasonal-patterns.js','utf8')+'\n'+studio,ctx);
  return [ctx.index,ctx.free,ctx.free?ctx.fold:patterns[ctx.index].n];

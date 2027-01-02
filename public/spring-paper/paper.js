@@ -35,7 +35,12 @@ if(zh&&lang)translate();
 if(!dialog)return;
 const edition=dialog.dataset?.edition,regional=edition==='regional';
 const allowed=edition&&!regional?dialog.dataset.sheets.split(',').map(Number):[];
-let selected=null,selectedDay,dirty=false,suspended=null;
+let selected=null,selectedDay,dirty=false,suspended=null,watching=false;
+const travel=dialog.dataset?.travel?.split(',').map(Number)||[];
+const sheep=dialog.dataset?.sheep?.split(',').map(Number)||[];
+const leadRam=dialog.dataset?.lead;
+const isWindow=location.pathname==='/chinese-new-year-window-decorations/';
+const springPage=location.pathname==='/chinese-new-year-cards/';
 function isSheet(index,day){
  if(!regional)return allowed.includes(index);
  if(typeof day!=='string'||!Number.isInteger(index))return false;
@@ -81,7 +86,14 @@ function sendWish(){
 }
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frame?.contentWindow)return;
- if(e.data?.kind==='paperReady'){ready=true;syncLanguage();sendWish()}
+ if(e.data?.kind==='windowCut'&&isWindow&&dialog.open&&!gift){
+  close();space.replaceChildren();frame=null;ready=false;
+  dialog.dispatchEvent(new CustomEvent('windowPaper',{detail:e.data.value}));return
+ }
+ if(e.data?.kind==='paperReady'){
+  ready=true;syncLanguage();sendWish();
+  if(watching&&dialog.open)frame.contentWindow.postMessage({kind:'watchCut'},location.origin)
+ }
  if(e.data?.kind==='paperReply'){
   gift=false;
   const replyDay=regional&&isSheet(e.data.index,e.data.day)?e.data.day:null;
@@ -100,6 +112,9 @@ window.addEventListener('message',e=>{
   const target=replyDay&&selectedDay?'#day='+selectedDay:'';
   history.replaceState(history.state,'',location.pathname+location.search+target);
   if(target)window.dispatchEvent(new Event('hashchange'))
+ }
+ if((isWindow||springPage||location.pathname==='/')&&e.data?.kind==='paperSheet'&&!gift){
+  selected=e.data.index;selectedDay=e.data.theme;dirty=e.data.dirty
  }
  if(edition&&e.data?.kind==='paperSheet'&&!gift&&isSheet(e.data.index,e.data.day)){
   dirty=e.data.dirty;selected=e.data.index;selectedDay=e.data.day;
@@ -120,6 +135,9 @@ function close(){dialog.close()}
 $('#close').onclick=close;$('#return').onclick=close;
 dialog.addEventListener('close',()=>{
  document.body.classList.remove('modal');
+ if(edition==='landmarks'||isWindow||springPage||selectedDay==='flock'){
+  watching=false;frame?.contentWindow?.postMessage({kind:'stopCut'},location.origin)
+ }
  if(fromNewYear()){
   const ref=document.referrer;
   if(ref&&new URL(ref).origin===location.origin&&new URL(ref).pathname==='/animated-new-year-cards/')history.back();
@@ -129,14 +147,19 @@ dialog.addEventListener('close',()=>{
  if(suspended)restore();
  else if(gift){space.replaceChildren();ready=false;frame=null;gift=false;selected=null;selectedDay=undefined;dirty=false}
  if(edition&&['#paper','#paper-preview'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);
- if(/^#(gift=|demo-|start)/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
+ if(/^#(gift=|demo-|start|sheep(?:-preview)?$)/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
 });
 const locale=()=>zh?'&lang=zh':'&lang=en';
 // A preview gets a separate iframe. Leave the editor mounted so a sample
 // cannot erase a half-finished cut or overwrite the user's message.
-function openEdition({index=allowed[0],note,sample=false,day}={}){
+function openEdition({index=allowed[0],note,sample=false,day,watch=false}={}){
  if(!edition||!isSheet(index,day))return;
- if(!sample&&frame&&!gift&&selected===index&&selectedDay===day){start('',note);return}
+ watching=edition==='landmarks'&&watch&&!sample;
+ if(!sample&&frame&&!gift&&selected===index&&selectedDay===day){
+  start('',note);
+  if(ready&&watching)frame.contentWindow.postMessage({kind:'watchCut'},location.origin);
+  return
+ }
  if(sample){
   suspend();
   if(suspended?.selected===index&&suspended.selectedDay===day)suspended.note=note
@@ -148,10 +171,42 @@ function openEdition({index=allowed[0],note,sample=false,day}={}){
  show('p='+index+'&occasion='+(regional?'day.'+day:edition)+'&lang='+language+mode)
 }
 dialog.addEventListener('editionOpen',event=>openEdition(event.detail));
+// The homepage uses the same calendar die for a preview and for editing.
+// Look it up again here so the host cannot pass a URL into the workshop.
+dialog.addEventListener('calendarCut',({detail:{item,design,sample}})=>{
+ if(location.pathname!=='/'||typeof WorldCards==='undefined')return;
+ const cut=WorldCards.designs(item).find(m=>m.id===design.id&&m.theme===design.theme);
+ if(!cut)return;
+ const same=selected===cut.id&&selectedDay===cut.theme;
+ if(!sample&&same&&frame&&!gift){start('');return}
+ if(sample)suspend();
+ else if(frame&&!gift&&dirty&&!confirm(zh?'换一张会清空当前剪口。继续吗？':'Changing designs will clear these cuts. Continue?'))return;
+ selected=cut.id;selectedDay=cut.theme;dirty=false;chosen='';gift=sample;
+ show('p='+cut.id+'&occasion='+encodeURIComponent(cut.theme)+'&calendar=1'+locale()+(sample?'&sample=1':''))
+});
+dialog.addEventListener('windowOpen',({detail:i})=>{
+ if(!isWindow||!Number.isInteger(i)||i<0||i>13&&!travel.includes(i)&&!sheep.includes(i))return;
+ if(frame&&!gift){
+  if(selected===i)return start('');
+  if(dirty&&!confirm(zh?'换一张会清空当前剪口。继续吗？':'Changing designs will clear these cuts. Continue?'))return
+ }
+ selected=i;dirty=false;gift=false;chosen='';
+ const theme=travel.includes(i)?'landmarks':sheep.includes(i)?'flock':'';
+ show('p='+i+'&window=1'+(theme?'&occasion='+theme:'')+locale())
+});
 all('[data-fold-card]').forEach(el=>el.onclick=()=>openEdition({sample:el.hasAttribute('data-example')}));
+function springSheet(i){
+ return 'p='+i+(leadRam&&String(i)===leadRam?'&occasion=flock':'')+locale()
+}
+function previewSpring(id){
+ if(springPage)suspend();
+ start(springSheet(id)+'&sample=1')
+}
 function parse(){
  const h=location.hash.slice(1);
  if(h.startsWith('gift=')){if(edition)suspend();gift=true;chosen='';show(h)}
+ else if(h==='sheep'&&springPage&&leadRam)start(springSheet(leadRam));
+ else if(h==='sheep-preview'&&springPage&&leadRam)previewSpring(leadRam);
  else if(regional)root.classList.remove('opening')
  else if((h==='paper'||h==='paper-preview')&&edition&&!$('#writer'))openEdition({sample:h==='paper-preview'})
  else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
@@ -162,9 +217,9 @@ window.addEventListener('hashchange',parse);parse();
 all('[data-play]').forEach(el=>{el.onclick=()=>{
  const main=el.closest('.hero,.related');
  if(main&&frame&&!gift){start('');return}
- start('p='+el.dataset.play+locale()+(el.hasAttribute('data-first')?'&fold=1':''))
+ start(springSheet(el.dataset.play)+(el.hasAttribute('data-first')?'&fold=1':''))
 }});
-all('[data-sample]').forEach(el=>el.onclick=()=>start('p='+el.dataset.sample+'&sample=1'+locale()));
+all('[data-sample]').forEach(el=>el.onclick=()=>previewSpring(el.dataset.sample));
 all('[data-free]').forEach(el=>el.onclick=()=>start('free='+el.dataset.free+locale()));
 all('[data-msg]').forEach(el=>el.onclick=()=>{
  const row=el.closest('.wish,[data-pattern]');
@@ -172,7 +227,8 @@ all('[data-msg]').forEach(el=>el.onclick=()=>{
  const pattern=row.dataset.pattern;
  // A pattern-specific wish always goes with that design. General wishes
  // still follow the sheet already in progress. The text stays out of the URL.
- start(!pattern&&frame&&!gift?'':'p='+(pattern||basePattern)+locale(),message);
+ const first=springPage&&leadRam||basePattern;
+ start(!pattern&&frame&&!gift?'':springSheet(pattern||first),message);
 });
 const picker=$('#zodiac .zy-switch');
 if(picker){

@@ -2,14 +2,6 @@
 (()=>{
  const node=id=>document.getElementById(id);
  const root=document.documentElement,grid=document.querySelector('.print-grid');
- const featured=[...document.querySelectorAll('.post-bundle .stationery')];
- // Add the static fallback designs once, before the calendar selects the
- // active feature. There is only one copy of each print in the catalogue.
- for(const cover of featured){
-  const copy=cover.cloneNode(true);
-  copy.querySelector('img').removeAttribute('fetchpriority');
-  grid.append(copy);
- }
  // Prior paper favorites still open the same workshop. Keep those six
  // out of discovery, even when someone searches for Easter.
  const archive=node('saved-paper').content;
@@ -67,7 +59,6 @@
  function updateSaved(){
   for(const card of cards)setSave(card.querySelector('.save-print'),card.dataset.print);
   if(current)setSave(modalSave,current.dataset.print);
-  for(const card of featured)setSave(card.querySelector('.save-print'),card.dataset.print);
  }
  function save(id,button){
   const on=favorites.has(id);
@@ -93,7 +84,7 @@
   const searchSet=query?new Set(CardFinder.search(query).cards.map(hit=>hit.id)):null;
   const original=filter==='all'&&role.value==='all'&&!searchSet;
   matches=[];
-  const onDisplay=new Set([featured[0]?.dataset.print,...Array.from(document.querySelectorAll('[data-upcoming-print]'),a=>a.dataset.upcomingPrint)]);
+  const onDisplay=new Set(Array.from(document.querySelectorAll('[data-upcoming-print]'),a=>a.dataset.upcomingPrint));
   for(const card of cards){
    const {category,roles,print}=card.dataset;
    const people=roles.split(' ');
@@ -214,9 +205,8 @@
   if(favorite){save(id,favorite);return}
   if(!event.target.closest('.print-link'))return;
   event.preventDefault();
-  open(lookup.get(id),grid.contains(item)?matches:featured.map(c=>lookup.get(c.dataset.print)),item.querySelector('a'));
+  open(lookup.get(id),matches,item.querySelector('a'));
  }
- document.querySelector('.post-bundle').addEventListener('click',activate);
  grid.addEventListener('click',activate);
  // Only live prints can be drawn. Historical paper favorites and vector
  // cards from previously delivered holiday links are never draw candidates.
@@ -331,7 +321,7 @@
  }
  limit=initial?.limit||pageSize();
  if(location.hash==='#saved'){filter='saved';query=search.value='';role.value='all'}
- mountEdition(/* @holidays */{},lookup,featured,display,translate);
+ mountEdition(/* @holidays */{},display,translate);
  root.classList.add('gallery-ready');
  language();
  if(location.hash==='#saved')requestAnimationFrame(address);

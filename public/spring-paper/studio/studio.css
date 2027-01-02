@@ -292,3 +292,37 @@ body[data-edition] #models .cut-proof canvas{
  body[data-edition] #models .tile .cut-proof{width:clamp(27px,8.5vw,36px)}
  body[data-paired] #models .tile{flex-basis:112px}
 }
+body:is([data-occasion=landmarks],[data-occasion=flock]) #models .tile{
+ white-space:normal;line-height:1.15;min-width:0;max-width:100%;overflow-wrap:anywhere;
+ padding:7px 9px;flex:1 1 auto
+}
+#models #demoCut{
+ flex:none;color:#873118;background:#fff8e7;border:1px solid #c5875a;
+ border-radius:22px;padding:9px 14px;min-height:42px;line-height:1.16;
+ font:600 14px/1.2 Georgia,serif;box-shadow:0 2px 3px #5a110827
+}
+#demoCut[aria-pressed=true]{background:#ffe4c7!important}
+@media(max-width:820px){
+ body:is([data-occasion=landmarks],[data-occasion=flock]) #models:not([hidden]){align-items:center;display:flex;gap:9px;max-width:100%;justify-content:center}
+ body:is([data-occasion=landmarks],[data-occasion=flock]) #models .tile{flex:0 1 210px;font-size:12px}
+ #models #demoCut{padding:6px 12px;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ body:is([data-occasion=landmarks],[data-occasion=flock]) #models:not([hidden]){flex-direction:column}
+ body:is([data-occasion=landmarks],[data-occasion=flock]) #models .tile{flex-basis:auto}
+}
+
+/* A landmark letter starts with the same little print as the travel album. */
+#worldJacket.travel-jacket{
+ aspect-ratio:1;width:82%;bottom:87%;container-type:inline-size;
+ background:#f4e8cf url(/postage/world/postcards.webp) var(--paper-x) var(--paper-y)/319% 425% no-repeat;
+ outline:1px solid #a56638a3;outline-offset:-6px;overflow:hidden
+}
+.travel-jacket canvas{position:absolute;inset:6% 12% 18%;width:76%;height:76%;filter:drop-shadow(1px 2px 1px #4412084d)}
+.travel-jacket span{position:absolute;inset:auto 0 11%;font:700 5.3cqw/1.25 var(--song);letter-spacing:.1em;color:#852718;text-align:center;text-transform:uppercase}
+#worldJacket.cut-jacket{
+ aspect-ratio:1;bottom:87%;width:82%;
+ background:#fff1d7 url(/spring-paper/fiber.webp) center/cover;background-blend-mode:multiply;
+ outline:1px solid #a56638a3;outline-offset:-6px
+}
+#worldJacket.cut-jacket canvas{width:83%;height:83%;position:absolute;inset:6% 8.5% 11%;filter:drop-shadow(0 2px 1px #4010004a)}

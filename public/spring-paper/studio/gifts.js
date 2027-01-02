@@ -23,6 +23,7 @@ function safeData(v){
  const okInt=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
  if(!v||![1,2].includes(v.v)||!okInt(v.c,colors.length-1)||typeof v.en!=='boolean')return false;
  if(v.o!==undefined&&!knownOccasion(v.o))return false;
+ if(v.front!==undefined&&(v.front!==1||(v.v===1?v.i!==6:patterns[v.i]?.portrait)))return false;
  const occasion=paperSeasons[v.o];
  if(v.v===2){
   if(!okInt(v.i,patterns.length-1)||v.s!==patterns[v.i].paths.length||v.b!==undefined)return false;
@@ -250,6 +251,7 @@ function openEnvelope(v,test){
  clearGift();received=v;isTest=test;
  const sheet=matchFor(v),season=seasonOf(v);
  if(!test){
+  calendarFront=v.front===1;
   setPaperTheme(paperThemeFor(v));
   const chosen=v.v===2?v.i:v.b;
   index=activeSheet(season,chosen);
@@ -257,14 +259,33 @@ function openEnvelope(v,test){
   en=v.en;localize();controls();draw();newLanguage()
  }
  const jacket=$('#jacket'),regional=$('#worldJacket');
- jacket.hidden=!season.paired||!sheet?.cover;
+ const hasDie=v.front===1;
+ jacket.hidden=hasDie||!season.paired||!sheet?.cover;
  if(!jacket.hidden){jacket.src=sheet.cover;jacket.alt=sheet.title[v.en?0:1]}
  else jacket.removeAttribute('src');
- regional.hidden=!season.item;
+ // Older regional mail used the painted jacket. Its original design is
+ // determined by the sending calendar, independently of today's edition.
+ const printed=season.item;
+ const view=season.landmarks&&season.views[sheet?.id];
+ regional.hidden=!hasDie&&!printed&&!view;
  regional.replaceChildren();
- if(season.item){
+ regional.classList.toggle('travel-jacket',!!view);
+ regional.classList.toggle('cut-jacket',hasDie&&!view);
+ if(hasDie&&!view){
+  regional.append(paint(canvas(600),v))
+ }else if(view){
+  // The seal and paper use the same plate, color and city as the sender.
+  const [cell,city,local]=view;
+  const miniature=paper(canvas(500),v,true);
+  const label=document.createElement('span');
+  label.textContent=v.en?city:local;
+  regional.style.setProperty('--paper-x',1.4+48.6*(cell%3)+'%');
+  regional.style.setProperty('--paper-y',1+32.66*Math.floor(cell/3)+'%');
+  regional.append(miniature,label)
+ }else if(printed){
   regional.lang=v.en?'en':'zh';
-  regional.append(WorldCards.cover(season.item,season.item.name[v.en?0:1]))
+  const key=WorldCards.originalScene(printed);
+  regional.append(WorldCards.cover(printed,printed.name[v.en?0:1],key))
  }
  $('#opening h2').textContent=t('轻触花印，拆开这封信','Tap the seal to open your letter');
  opening.hidden=false;opened.hidden=true;opening.classList.remove('tearing');

@@ -61,7 +61,7 @@ function openRegionalDesk(W,art){
  }
  function makeLink(item,draft){
   const target=new URL('/holiday-cards/',location.origin);
-  target.hash='letter='+RegionalLetter.encode([1,item.code,art.scene(item),t('en','zh'),draft.to.trim(),draft.msg.trim(),draft.from.trim()]);
+  target.hash='letter='+RegionalLetter.encode([2,item.code,art.scene(item),t('en','zh'),draft.to.trim(),draft.msg.trim(),draft.from.trim()]);
   return target.href
  }
  function makeControls(item,draft,form){
@@ -151,7 +151,12 @@ function openRegionalDesk(W,art){
   if(!received&&!draft.personal)draft.msg=defaultNote(item);
   const page=el('section','world-page');
   const face=el('div','world-print');
-  face.append(art.cover(item,label,received?.key));
+  if(isTopic){
+   art.backdrop(face,item);
+   const backdrop=el('span','mail-scene');backdrop.setAttribute('aria-hidden','true');
+   face.append(backdrop)
+  }
+  face.append(art.cover(item,label,received?.printed?received.key:undefined));
   if(received)face.lang=received.language;
   const title=el('h1','',label);title.tabIndex=-1;
   if(label.length>32)title.className='world-long';
@@ -162,6 +167,9 @@ function openRegionalDesk(W,art){
    const actions=el('div','world-actions');
    actions.append(action(t('Make this card','制作这张贺卡'),item.href+'&mode=write'),action(t('Preview','预览'),item.href+'&mode=open','rcard-secondary'));
    message.append(el('blockquote','',draft.msg),actions,foldButton(item));
+   if(['laba-festival','chinese-new-years-eve','lantern-festival','spring-festival'].includes(item.id)){
+    message.append(action(t('Decorate a Lunar New Year window','新春贴窗花'),'/chinese-new-year-window-decorations/','world-fold'))
+   }
   }else if(isWrite)message.append(write(item,draft));
   else message.append(reveal(item,draft,received));
   page.append(intro,face,message);
