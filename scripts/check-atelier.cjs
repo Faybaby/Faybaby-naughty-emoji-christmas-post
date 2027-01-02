@@ -48,11 +48,14 @@ async function gallery(browser){
  const home=await visit(browser,'/','2027-02-06');
  const click=s=>home.locator(s).click();
  const visible='#gallery [data-print]:visible';
+ const deck=key=>'#prints-drawn [data-occasion="'+key+'"]';
+ const toggleSet=key=>click(deck(key)+' .set-toggle');
  const panel=async(medium,count)=>{
   a.equal(await home.getAttribute('#gallery','data-medium'),medium);
   a.equal(await home.getAttribute('#tab-'+medium,'aria-selected'),'true');
   a.equal(await home.locator('.print-grid:visible').count(),1);
-  const ids=await home.locator(visible).evaluateAll(els=>els.map(el=>el.dataset.print));
+  const ids=await home.locator(visible+',#gallery .set-stack:visible').evaluateAll(els=>els.flatMap(el=>
+   el.dataset.print||el.dataset.covers.split(' ')));
   a(ids.length>0&&ids.every(id=>id.startsWith('fold-')===(medium==='paper')),ids.join(', '));
   if(count)a.equal(Number(await home.textContent('#tab-'+medium+' small')),count)
  };
@@ -66,14 +69,51 @@ async function gallery(browser){
  await home.waitForSelector('html.gallery-ready');
  if(await home.getAttribute('html','data-xmas-theme')==='day')await click(theme);
  await panel('drawn',57);
+ a(await home.isVisible('#prints-drawn.print-list.set-overview'),'Phone index has the artwork next to the label');
  await dark(home,'.workshop-projects a:first-child');
  await home.locator('#gallery').scrollIntoViewIfNeeded();
  await click('.frame-menu');
  a((await home.locator('.frame-menu').boundingBox()).y>=0,'close button stays in view');
  a(await home.locator('.frame-menu svg:last-of-type').isVisible());
  await click('.frame-menu');
+ const sets=await home.locator('#prints-drawn .holiday-set:visible').evaluateAll(nodes=>nodes.map(set=>({
+  key:set.dataset.occasion,ids:set.querySelector('.set-stack').dataset.covers.split(' '),
+  prints:[...set.querySelectorAll('[data-print]')].map(card=>card.dataset.print)
+ })));
+ a.equal(sets.length,18);
+ a.equal(new Set(sets.map(s=>s.key)).size,18);
+ a.equal(sets.flatMap(s=>s.prints).length,57);
+ a.equal(await home.locator(visible).count(),0);
+ for(const set of sets)a.deepEqual(set.ids,set.prints.slice(0,3),set.key+' uses only its own covers');
+ // Tap the cover, away from the caption. A pressed-state transform must
+ // not shrink the touch target to just the text while the finger is down.
+ const stack=home.locator(deck('valentines-day')+' .set-stack');
+ await stack.scrollIntoViewIfNeeded();
+ const box=await stack.boundingBox();
+ await home.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ await home.waitForSelector(deck('valentines-day')+' .set-toggle[aria-expanded=true]');
+ a(await home.isVisible('#prints-drawn:not(.print-list) .set-cards:visible'));
+ a.equal(await home.locator(visible).count(),3);
+ a.equal(await home.locator(visible+':not([data-category=valentines-day])').count(),0);
+ await click('[data-print=holiday-valentines-day-1] .print-link');
+ await home.keyboard.press('ArrowLeft');
+ a.match(await home.getAttribute('#quick-art img','src'),/valentines-day-3.webp$/);
+ await home.keyboard.press('Escape');
+ await toggleSet('valentines-day');
+ await home.waitForSelector('#prints-drawn.set-overview');
+ const thankStack=home.locator(deck('thanks')+' .set-stack');
+ await thankStack.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ const y=(await thankStack.boundingBox()).y;
+ await toggleSet('thanks');
  await click('[data-print=art-47] .save-print');
+ await home.goBack();
+ await home.waitForSelector('#prints-drawn.set-overview');
+ await home.waitForFunction(top=>Math.abs(document.querySelector('[data-occasion=thanks] .set-stack').getBoundingClientRect().top-top)<3,y);
+ await toggleSet('christmas');
  await click('#more-prints');await panel('drawn',57);
+ a.equal(await home.locator(visible+':not([data-category=christmas])').count(),0);
+ await toggleSet('christmas');
+ await home.waitForSelector('#prints-drawn.set-overview');
  await click('[data-view=list]');
  await home.locator('#tab-drawn').press('ArrowRight');
  await panel('paper',15);
@@ -142,7 +182,8 @@ async function gallery(browser){
  await panel('paper',1);
  await click('#clear-prints');await panel('paper',15);
  a(!(await home.locator('[data-print=fold-17]').isVisible()));
- await click('#tab-drawn');await click('[data-print=holiday-fourth-of-july-1] .print-link');
+ await click('#tab-drawn');await toggleSet('fourth-of-july');
+ a.equal(await home.locator('#quick-print [data-step]:visible').count(),0);
  await click('#write-on-print');
  await home.waitForSelector('#writer[open]');
  a(await home.locator('#studio').isHidden());
@@ -167,6 +208,8 @@ async function paperCalendar(browser){
  };
  const set=calendarSheets.easter;
  await check(set[0]);
+ a.equal(await home.locator('#prints-drawn .holiday-set').first().getAttribute('data-occasion'),'easter','Promote the current holiday once');
+ a.equal(await home.locator('#prints-drawn [data-occasion=easter]').count(),1);
  await home.click('#later');await check(set[1]);
  await home.click('#edition-preview');
  const f=await studio(home);

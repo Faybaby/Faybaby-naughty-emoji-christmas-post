@@ -139,7 +139,7 @@ function mountEdition(schedule,display,translate){
    }
   }
   also.hidden=!others.length;
-  display();document.dispatchEvent(new Event('card-edition'))
+  display(item.native||item.id);document.dispatchEvent(new Event('card-edition'))
  }
  function select(index){
   position=(index+slides.length)%slides.length;
