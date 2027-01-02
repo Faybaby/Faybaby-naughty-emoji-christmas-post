@@ -28,18 +28,42 @@ const paperSeasons={
 };
 let paperOccasion='spring';
 const patternTheme=i=>seasonalPatterns.find(m=>m.id===i)?.theme||'spring';
-const knownOccasion=o=>typeof o==='string'&&Object.hasOwn(paperSeasons,o);
+// No holiday names, URLs or arbitrary art are taken from an incoming card.
+// Resolve the stable calendar code against the same tables as the sender.
+function knownOccasion(o){
+ if(typeof o!=='string')return false;
+ if(Object.hasOwn(paperSeasons,o))return true;
+ if(!o.startsWith('day.')||typeof HolidayRegions==='undefined'||typeof WorldCards==='undefined')return false;
+ const item=HolidayRegions.dates.resolve(o.slice(4));
+ if(!item)return false;
+ const sheet=WorldCards.paper(item);
+ if(!sheet)return false;
+ const [en,zh]=item.name,[wishEN,wishZH]=WorldCards.wish(item);
+ const oldSheet=WorldCards.originalPaper(item);
+ paperSeasons[o]={en,zh,ids:[sheet.id],legacyIds:oldSheet.id===sheet.id?[]:[oldSheet.id],edition:true,single:true,item,
+  route:'/holiday-cards/',year:String(item.cycle),greeting:[zh,en],wishes:[[wishZH,wishEN]],color:0};
+ return true
+}
+const acceptsSheet=(season,i)=>season.ids.includes(i)||!!season.legacyIds?.includes(i);
+// Incoming mail paints its saved number. New sheets and replies start on
+// the corresponding active design, keeping the original jacket.
+function activeSheet(season,i){
+ if(season.ids.includes(i))return i;
+ const slot=season.legacyIds?.indexOf(i);
+ return season.ids[slot]??season.ids[0]
+}
 const paperThemeFor=v=>{
- if(knownOccasion(v?.o)&&(v.v===1||paperSeasons[v.o].ids.includes(v.i)))return v.o;
+ if(knownOccasion(v?.o)&&(v.v===1||acceptsSheet(paperSeasons[v.o],v.i)))return v.o;
  return v?.v===2?patternTheme(v.i):'spring'
 };
 const paperTheme=()=>paperSeasons[paperOccasion]||paperSeasons.spring;
+const singleFold=()=>paperTheme().paired||paperTheme().single;
 function setPaperTheme(theme){
  paperOccasion=knownOccasion(theme)?theme:'spring';
  const season=paperTheme(),flags=document.body.dataset;
  flags.occasion=paperOccasion;
  if(season.edition)flags.edition='';else delete flags.edition;
- if(season.paired)flags.paired='';else delete flags.paired;
+ if(singleFold())flags.paired='';else delete flags.paired;
  const seal=document.querySelector?.('#imprint');
  if(seal)seal.textContent=paperOccasion==='easter'?'✿':paperOccasion==='spring'?'吉祥':'★';
 }

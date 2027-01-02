@@ -43,7 +43,7 @@ html body #ax-home-guide{
  --ax-border:var(--desk-rule);--ax-gold:var(--desk-accent);--ax-card:var(--desk-raised);
 }
 html body #ax-home-guide:before{
- content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 calc((100% - 100vw)/2);background:var(--desk-paper);
+ content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 calc((100% - 100vw + var(--page-inset,0px))/2);background:var(--desk-paper);
  border-top:1px solid var(--desk-rule)
 }
 #ax-home-guide #card-ideas{padding-top:clamp(30px,4.2vw,58px);border:0}

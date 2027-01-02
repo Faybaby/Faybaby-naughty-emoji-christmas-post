@@ -46,7 +46,7 @@ const HolidayLink=(()=>{
  document.addEventListener('xmas-language-change',translate);
  if($('#calendar')){
   const find=$('#find'),kind=$('#kind'),month=$('#month'),reset=$('#reset-list');
-  const tiles=all('.ep-tile');
+  let tiles=all('.ep-tile');
   const clean=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.-]/g,'').trim();
   function filter(){
    const query=clean(find.value).split(/\s+/);
@@ -65,6 +65,11 @@ const HolidayLink=(()=>{
   }
   reset.onclick=()=>{find.value=month.value=kind.value='';filter();find.focus()};
   find.oninput=kind.onchange=month.onchange=filter;
+  document.addEventListener('calendar-tiles',e=>{
+   tiles=all('#calendar .ep-tile');
+   if(e.detail.reset)find.value=kind.value=month.value='';
+   filter()
+  });
   window.addEventListener('pageshow',filter);
   filter();
   return;
@@ -95,6 +100,9 @@ const HolidayLink=(()=>{
  }
  function format(paper,animate=true){
   cutting=paper;
+  const opt=options[slots.indexOf(current)].dataset;
+  const design=t(opt.foldEn,opt.foldZh);
+  for(const name of all('.ep-name'))name.textContent=paper?design:caption(current);
   for(const b of all('[data-format]'))b.setAttribute('aria-pressed',String((b.dataset.format==='paper')===paper));
   for(const el of all('.ep-ink-cta'))el.hidden=paper;
   for(const el of all('.ep-cut-cta'))el.hidden=!paper;
@@ -109,8 +117,8 @@ const HolidayLink=(()=>{
   }
   stop(cover);
   const img=proof.querySelector('img');
-  img.src=options[slots.indexOf(current)].dataset.cut;
-  img.alt=caption(current)+t(' · Paper cut',' · 剪纸');
+  img.src=opt.cut;
+  img.alt=design+t(' · Folded paper cut',' · 对称剪纸');
   if(animate&&!prefersStill()&&img.animate){
    img.animate([{transform:'perspective(550px) rotateY(-60deg) scale(.82)',opacity:0},{transform:'none',opacity:1}],{duration:470,easing:'ease-out'})
   }
@@ -186,7 +194,7 @@ const HolidayLink=(()=>{
   all('[data-turn]').forEach(b=>b.onclick=()=>turn(+b.dataset.turn));
   all('button[data-design]').forEach(b=>b.onclick=()=>choose(+b.dataset.design,!writer.open));
   for(const b of all('[data-format]'))b.onclick=()=>format(b.dataset.format==='paper');
-  $('.ep-showcase .ep-replay').onclick=()=>cutting?workshop(true):options[slots.indexOf(current)].dataset.fold?view(draft()):play(cover,current);
+  $('.ep-showcase .ep-replay').onclick=()=>cutting?workshop(true):window.openHolidayPaper?view(draft()):play(cover,current);
   studio.addEventListener('editionSheet',({detail})=>{
    const opt=options.find(el=>+el.dataset.sheet===detail);
    if(opt){cutting=true;choose(+opt.dataset.design,false)}
@@ -225,7 +233,8 @@ const HolidayLink=(()=>{
    shuffling=false;
   };
   document.addEventListener('xmas-language-change',()=>{
-   for(const name of all('.ep-name'))name.textContent=caption(current);
+   if(cutting)format(true,false);
+   else for(const name of all('.ep-name'))name.textContent=caption(current);
    if(!manual||note.value===textAt(suggestion,!cn())){note.value=textAt(suggestion);count()}
    cover.querySelector('img').alt=caption(current);
    syncSaved();
@@ -264,9 +273,7 @@ const HolidayLink=(()=>{
  function choose(i,animate=true,wish){
   if(!images.has(i))i=slots[0];
   current=i;
-  if($('#ep-cut'))$('#ep-cut').dataset.play=options[slots.indexOf(i)].dataset.fold;
   for(const button of all('button[data-design]'))button.setAttribute('aria-pressed',String(+button.dataset.design===i));
-  for(const name of all('.ep-name'))name.textContent=caption(i);
   if($('#slot'))$('#slot').textContent='0'+(slots.indexOf(i)+1)+' / 0'+slots.length;
   syncSaved();
   if(!manual){suggestion=wish??i;note.value=textAt(suggestion);count()}
@@ -315,8 +322,10 @@ const HolidayLink=(()=>{
    $('#manual').hidden=true;$('#manual').value='';
    if(writer.open)writer.close();
   }
-  const fold=version===2&&options[slots.indexOf(i)]?.dataset.fold;
-  if(fold)paper=window.openHolidayPaper?.(reader,+fold,reveal);
+  // Use the very same sheet as the selected cover's guided workshop.
+  // Legacy gifts carry their own pattern in #gift, independent of the picker.
+  const sheet=version===2&&options[slots.indexOf(i)]?.dataset.sheet;
+  if(sheet&&!prefersStill())paper=window.openHolidayPaper?.(reader,+sheet,reveal);
   const sealed=!!paper||(!replay&&(received||!prefersStill()));
   reader.classList.toggle('ep-sealed',sealed);
   if(sealed){

@@ -3,7 +3,9 @@ const root='dist/';
 const html=require('./hosted.cjs')(root+'christmas-cards/index.html');
 const offline=fs.readFileSync(root+'card-source.txt','utf8');
 const part=(s,e)=>{let b=html.indexOf(s),t=html.indexOf(e,b+1);a(b>=0&&t>b);return html.slice(b,t)};
-const ids=Array.from(html.replace(/<script type="application\/ld\+json">[^<]*<\/script>/g,'').replace(/<img (?:class="(?:mini|post-folio-image|ax-tour-img|ax-rack-img|ax-occasion-img|delivery-mini-img)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
+// The shared search index references existing art. Count only the app's
+// original lazy-loaded sources when comparing with the offline data URIs.
+const ids=Array.from(html.replace(/const \{topics,cards\}=\{[^\n]+\};/,'').replace(/<script type="application\/ld\+json">[^<]*<\/script>/g,'').replace(/<img (?:class="(?:mini|post-folio-image|ax-tour-img|ax-rack-img|ax-occasion-img|delivery-mini-img)"|[^>]*class="ax-sample-cover")[^>]*>/g,'').matchAll(/art\/(\d+)\.webp/g),m=>Number(m[1]));
 a.equal(ids.length,150);a.deepEqual([...ids].sort((x,y)=>x-y),Array.from({length:160},(_,i)=>i+1).filter(x=>x!==150&&x!==1&&(x<35||x>42)));
 a.equal(fs.readdirSync(root+'art').filter(f=>f!=='150.webp').length,150);
 // The old cover atlas (150.webp) may remain after an incremental build.
@@ -138,13 +140,13 @@ for(const page of [html,offline]){
  if(page===html){
   const navigation=header.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/);
   a(navigation);
-  const [tabs,directory]=navigation[1].split('<details');
-  a.deepEqual([...tabs.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),[
-   '/','/christmas-cards/','/holiday-cards/','/chinese-new-year-cards/','/easter-cards/'
-  ]);
+  const {events,months}=require('../src/holidays/calendar.cjs');
+  const dates=months.flatMap((_,i)=>events.filter(e=>e.month===i+1).map(e=>e.path));
+  a.deepEqual([...navigation[1].matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['/holiday-cards/',...dates]);
+  const directory=header.match(/<details class="frame-more".*?<\/details>/s)[0];
   for(const link of ['/christmas-thank-you-cards/','/animated-christmas-cards-for-whatsapp/','#card-ideas'])a(directory.includes('href="'+link+'"'));
-  a(tabs.includes('href="/christmas-cards/" aria-current="page"'));
-  a(navigation[1].includes('All holidays')&&navigation[1].includes('Thank You'));
+  a(navigation[1].includes('href="/christmas-cards/" aria-current="page"'));
+  a(navigation[1].includes('All holidays')&&directory.includes('Thank You'));
  }else a(!header.includes('site-nav'));
  if(page===html){
   for(const id of ['how-it-works','card-ideas','faq'])a(page.includes('id="'+id+'"'));

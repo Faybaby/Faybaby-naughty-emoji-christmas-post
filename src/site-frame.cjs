@@ -12,7 +12,7 @@ const primary=[
  ['/chinese-new-year-cards/','Spring Festival','春节','春節','Año Lunar'],
  ['/easter-cards/','Easter','复活节','イースター','Pascua']
 ];
-const calendarPaths=new Set(require('./holidays/calendar.cjs').pages.map(e=>e.path));
+const {events,months}=require('./holidays/calendar.cjs');
 const emoji=['/emoji-connect/','Emoji Post','全球连线','絵文字ポスト','Correo emoji'];
 const groups=[
  [['Christmas','圣诞','クリスマス','Navidad'],[
@@ -25,6 +25,8 @@ const groups=[
   ['/christmas-snow-forecast/','Snow forecast','圣诞降雪预报','雪予報','Previsión de nieve']
  ]],
  [['Paper Bloom','剪纸工坊','切り紙','Papel recortado'],[
+  ['/chinese-new-year-window-decorations/','Window game','新春贴窗花','窓飾り','Decorar la ventana'],
+  ['/landmark-paper-cuts/','Paper landmarks','世界建筑剪纸','建物の切り紙','Monumentos de papel'],
   ['/chinese-new-year-crafts/','Paper crafts','春节手工','紙工作','Manualidades'],
   ['/chinese-paper-cutting/','Cut online','在线剪纸','切り紙を作る','Recortar'],
   ['/chinese-paper-cutting/templates/','Templates','剪纸模板','型紙','Plantillas']
@@ -34,51 +36,80 @@ const groups=[
   ['/guides/','Help & guides','玩法指南','遊び方','Guías y ayuda']
  ]]
 ];
-const icon=path=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="${path}"/></svg>`;
+const icon=path=>`<svg aria-hidden="true" viewBox="0 0 24 24" class="frame-glyph"><path d="${path}"/></svg>`;
 const heart=icon('M12 20.5 4 12.7C-1.4 7.1 5.5.4 10.6 5.4L12 6.8l1.4-1.4c5.1-5 12 1.7 6.6 7.3Z');
 const more=icon('M3 5.5h18M3 12h18M3 18.5h18');
 const caret=icon('m6 9 6 6 6-6');
-const moreLabel=['Explore','探索','もっと見る','Explorar'];
-const holidays=['Occasions','按节日','イベント','Celebraciones'];
-const boxes=['Box sets','盲盒套装','ボックス','Cajas'];
-const favorites=['Saved cards','收藏的贺卡','お気に入り','Guardadas'];
-const menuLabel=['Menu','菜单','メニュー','Menú'];
-const labels=[moreLabel,holidays,boxes,favorites,menuLabel,...primary.map(item=>item.slice(1))];
+const {glyph}=require('./studio-art.cjs');
+const panel=icon('M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16m7-11-3 3 3 3');
+const menuLabel=['Holiday menu','节日专题菜单','祝日一覧','Menú de fiestas'];
+const favorites=['Saved','收藏','お気に入り','Guardadas'];
+const find=['Search cards','搜索贺卡','カード検索','Buscar tarjetas'];
+const fold=['Collapse','收起侧栏','折りたたむ','Contraer'];
+const reveal=['Expand','展开侧栏','展開する','Expandir'];
+const box=['/christmas-cards/?hero=box','Box sets','盲盒套装','ボックス','Cajas'];
+const actions=[
+ ['/#gallery','Gallery','贺卡馆','カード','Galería'],
+ ['/#surprise','Draw a card','抽卡','引く','Sorpresa'],
+ ['/chinese-paper-cutting/','Paper cut','剪纸','切り紙','Recortar'],box
+];
+const moreLabel=['More','更多','その他','Más'];
+const skipLabel=['Skip to content','跳到正文','本文へ移動','Ir al contenido'];
+const monthLabel=['Jump to month','按月份定位','月を選択','Ir al mes'];
+const labels=[monthLabel,skipLabel,moreLabel,favorites,menuLabel,find,fold,reveal,...primary.map(a=>a.slice(1)),...actions.map(a=>a.slice(1))];
 for(const [heading,items] of groups)labels.push(heading,...items.map(item=>item.slice(1)));
+for(const [i,month] of months.entries())labels.push([month,(i+1)+'月',(i+1)+'月',
+ ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][i]]);
+for(const e of events){
+ const suffix=e.date.length===10?' '+e.date.slice(0,4):'';
+ labels.push([e.en+suffix,e.zh+suffix])
+}
 const translations=Object.fromEntries(labels.map(([en,zh,ja,es])=>[en,{zh,ja,es}]));
 const text=([en])=>'<span>'+en.replaceAll('&','&amp;')+'</span>';
-function section(path){
- if(calendarPaths.has(path)&&path!=='/easter-cards/')return '/holiday-cards/';
- if(/^\/(?:chinese-|lunar-new-year-)/.test(path))return '/chinese-new-year-cards/';
- if(/^\/(?:christmas-|animated-christmas-|letter-to-santa|funny-|snowfall-|watch\/christmas-)/.test(path))return '/christmas-cards/';
- return path;
-}
 function frame(path,controls,shortcuts=""){
+ const current=url=>url===path?' aria-current="page"':'';
  const link=([url,...labels])=>{
   const href=path==='/christmas-cards/'&&url==='/christmas-cards/#card-ideas'?'#card-ideas':url;
-  const current=url===path?' aria-current="page"':url===section(path)?' data-section':'';
-  return `<a href="${href}"${current}>${text(labels)}</a>`;
+  const cls=url==='/#surprise'?' class="frame-random"':'';
+  return `<a href="${href}"${current(url)}${cls}>${text(labels)}</a>`;
  };
- const links=groups.map(([heading,items])=>`<div class="frame-group"><b>${text(heading)}</b>${items.map(link).join('')}</div>`).join('');
- const active=primary.some(([url])=>url===section(path))?'':' data-section';
- return `<div id="site-frame">
+ const directory=groups.map(([heading,items])=>`<div class="frame-group"><b>${text(heading)}</b>${
+  items.filter(([url])=>!actions.some(a=>a[0]===url)).map(link).join('')
+ }</div>`).join('');
+ // Print every destination into the document, including months without an
+ // illustrated edition. The user can reach them with scripts disabled.
+ const calendar=months.map((month,i)=>{
+  const links=events.filter(e=>e.month===i+1).map(e=>{
+   const date=e.date.length===2?'·':e.date.slice(-2);
+   const year=e.date.length===10?' '+e.date.slice(0,4):'';
+   return `<a href="${e.path}"${current(e.path)}><b>${date}</b><span>${e.en.replaceAll('&','&amp;')}${year}</span></a>`
+  }).join('');
+  return `<div><h3>${month}</h3>${links}</div>`
+ }).join('');
+ return `<div id="site-frame" translate="no">
+ <button class="frame-skip" type="button" hidden>${text(skipLabel)}</button>
+ <button class="frame-menu" type="button" aria-expanded="false" aria-controls="frame-nav" hidden>${more}${text(menuLabel)}</button>
  <a class="frame-brand" href="/" translate="no">${brand}<span>Animated Xmas Cards</span></a>
- <button class="frame-menu" type="button" aria-expanded="false" aria-controls="frame-nav" translate="no" hidden>${more}${text(menuLabel)}</button>
- <nav class="site-nav" aria-label="Card collections" translate="no" id="frame-nav">
-  ${link(primary[0])}
-  <div class="frame-holidays">
-   <button type="button" aria-expanded="false" aria-controls="holiday-nav" hidden>${text(holidays)}${caret}</button>
-   <div class="frame-directory" id="holiday-nav">${primary.slice(1).map(link).join('')}</div>
-  </div>
-  <details class="frame-more"${active}>
-   <summary>${text(moreLabel)}${caret}</summary>
-   <div class="frame-directory">${shortcuts}${links}</div>
+ <div class="frame-tabs">${actions.map(link).join('')}
+  <details class="frame-more"><summary>${text(moreLabel)}${caret}</summary>
+   <div class="frame-directory"><div class="frame-options"></div>${shortcuts}${directory}</div>
   </details>
-  <a href="/christmas-cards/?hero=box">${text(boxes)}</a>
-  <div class="frame-options"></div>
- </nav>
- <a class="frame-saved" href="/#saved" translate="no">${heart}${text(favorites)}</a>
+ </div>
  <div class="frame-prefs">${controls}</div>
+ <button type="button" class="frame-find" aria-haspopup="dialog" hidden>${glyph('search',20)}${text(find)}</button>
+ <a class="frame-saved" href="/#saved" translate="no">${heart}${text(favorites)}<b class="frame-total" hidden></b></a>
+ <div class="frame-veil" hidden></div>
+ <nav class="site-nav" aria-label="Holidays by month" id="frame-nav">
+  <button class="frame-country" type="button" aria-haspopup="dialog" aria-controls="region-chooser" hidden>
+   ${icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c6 4 6 16 0 20-6-4-6-16 0-20Z')}
+   <span><strong></strong><small></small></span><b></b>${caret}
+  </button>
+  <div class="frame-heading"><a class="frame-holidays" href="/holiday-cards/"${current(primary[2][0])}>${text(primary[2].slice(1))}${glyph('next',17)}</a>
+   <label class="frame-jump" hidden>${icon('M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18M8 14h2m4 0h2m-8 3h2')}<select></select></label>
+  </div>
+  <div class="frame-scroll">${calendar}</div>
+  <button type="button" class="frame-collapse" aria-expanded="true" hidden>${panel}${text(fold)}</button>
+ </nav>
 </div>`;
 }
 function paperHeader(path){
@@ -94,4 +125,5 @@ function paperFooter(){
  </footer>`;
 }
 
-module.exports={translations,brand,frame,paperHeader,paperFooter};
+const finderLinks=[primary[2],...groups.flatMap(([,links])=>links),box];
+module.exports={translations,brand,frame,paperHeader,paperFooter,finderLinks};

@@ -4,14 +4,21 @@
  const host=window.frameElement;
  const inFrame=!!host;
  if(inFrame)document.body.classList.add('framed');
+ if(inFrame&&p.has('window')&&!p.has('gift')){
+  document.body.dataset.windowCut='';
+  $('#make').onclick=()=>{
+   if(phase==='shown'&&!busy)parent.postMessage({kind:'windowCut',value:current()},location.origin)
+  }
+ }
  if(!p.has('gift')){
   if(p.has('lang'))en=p.get('lang')!=='zh';
   let i=p.has('p')?Number(p.get('p')):0;
   if(!Number.isInteger(i)||!patterns[i])i=0;
   const requested=p.get('occasion');
-  const valid=knownOccasion(requested)&&paperSeasons[requested].ids.includes(i);
+  const valid=knownOccasion(requested)&&acceptsSheet(paperSeasons[requested],i);
   setPaperTheme(valid?requested:i>=14?patternTheme(i):'spring');
-  if(!paperTheme().ids.includes(i))i=paperTheme().ids[0];
+  i=activeSheet(paperTheme(),i);
+  calendarFront=valid&&inFrame&&p.get('calendar')==='1';
   index=i;color=paperTheme().color??patterns[i].color??0;
   localize();controls();newLanguage();free=p.has('free');fold=[2,4,6,8].includes(+p.get('free'))?+p.get('free'):2;
   if(fold===6)shape=0;
@@ -27,11 +34,12 @@
   }
  }
  function sample(note={}){
-  const lines=paperWishes();
-  const msg=note.msg||lines[patterns[index].slot||0][+en];
+  const msg=note.msg||defaultPaperWish();
   openEnvelope({...current(),s:model().paths.length,seal:1,en,to:note.to??t('你','You'),from:note.from??t('一纸生花','Paper Bloom'),msg},false)
  }
  function incoming(msg){
+  if(msg.kind==='watchCut'){tour.play();return}
+  if(msg.kind==='stopCut'){tour.stop();return}
   if(msg.kind==='locale'&&['zh','en'].includes(msg.value)&&!receive.open&&en!==(msg.value==='en')){
    en=msg.value==='en';localize();controls();newLanguage();if(!busy)draw();
   }
@@ -50,16 +58,16 @@
  }
  window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data)incoming(e.data)});
  $('#saveArt').onclick=()=>{if(phase==='shown')download(paper(canvas(1200),current(),true))};
- receive.addEventListener('close',()=>{if(!isTest&&inFrame)parent.postMessage({kind:'paperReply'},location.origin)});
+ receive.addEventListener('close',()=>{if(!isTest&&inFrame)parent.postMessage({kind:'paperReply',index,day:paperTheme().item?.code},location.origin)});
  if(inFrame){
   // Only the selected ID and progress leave the game until a note is edited.
   let lastState='';
   const report=()=>{
-   if(!paperTheme().edition||receive.open)return;
+   if(!paperTheme().edition&&!calendarFront&&!p.has('window')||receive.open)return;
    const dirty=!!(step||cuts.length||along||layer||busy);
    const state=index+'/'+dirty;
    if(lastState!==state){
-    lastState=state;parent.postMessage({kind:'paperSheet',index,dirty},location.origin)
+    lastState=state;parent.postMessage({kind:'paperSheet',index,dirty,theme:paperOccasion,day:paperTheme().item?.code},location.origin)
    }
   };
   new MutationObserver(report).observe(document.body,{attributes:true,attributeFilter:['data-phase','class']});

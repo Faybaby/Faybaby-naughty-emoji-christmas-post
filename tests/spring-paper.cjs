@@ -30,10 +30,13 @@ assert(!map.includes('#gift=') && !map.includes('/spring-paper/studio/'));
 const editor=read('spring-paper/studio/index.html');
 assert(editor.includes('noindex'));
 const editorScripts=[...editor.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(editorScripts.length,1);
-const editorBundle=read(editorScripts[0].slice(1));
+assert.equal(editorScripts.length,3);
+assert(editor.includes('data-calendar-only src="'+editorScripts[0]+'"'));
+assert.match(editorScripts[0],/^\/assets\/calendar-regions\.\w+\.js$/);
+assert.match(editorScripts[1],/^\/assets\/world-cards\.\w+\.js$/);
+const editorBundle=read(editorScripts[2].slice(1));
 const editorHash=require('node:crypto').createHash('sha256').update(editorBundle).digest('hex').slice(0,14);
-assert.equal(editorScripts[0],'/assets/paper-studio.'+editorHash+'.js');
+assert.equal(editorScripts[2],'/assets/paper-studio.'+editorHash+'.js');
 let previous=-1;
 for(const name of ['fold-geometry','unfold','ceremony','gifts','studio']){
  const source=fs.readFileSync('public/spring-paper/studio/'+name+'.js','utf8');
@@ -72,7 +75,7 @@ const studio=fs.readFileSync('public/spring-paper/studio/studio.js','utf8');
 const simulate=hash=>{
  const noop=()=>{}, element={onclick:null}, patterns=Array.from({length:20},(_,i)=>({n:[1,6,7,8,9,12,13,15,19].includes(i)?4:2,paths:[],color:0}));
  const frame={};
- const ctx={URLSearchParams,location:{hash,origin:'https://animatedxmascards.com'},window:frame,parent:frame,document:{body:{dataset:{},classList:{add:noop}}},localize:noop,controls:noop,newLanguage:noop,patterns,index:99,color:0,free:false,fold:99,shape:1,en:true,draw:noop,action:{click:noop},openEnvelope:noop,receive:{addEventListener:noop},$:()=>element};
+ const ctx={URLSearchParams,location:{hash,origin:'https://animatedxmascards.com'},window:frame,parent:frame,document:{body:{dataset:{},classList:{add:noop}}},localize:noop,controls:noop,newLanguage:noop,patterns,calendarFront:false,index:99,color:0,free:false,fold:99,shape:1,en:true,draw:noop,action:{click:noop},openEnvelope:noop,receive:{addEventListener:noop},$:()=>element};
  frame.addEventListener=noop;
  vm.runInNewContext(fs.readFileSync('public/spring-paper/studio/seasonal-patterns.js','utf8')+'\n'+studio,ctx);
  return [ctx.index,ctx.free,ctx.free?ctx.fold:patterns[ctx.index].n];
@@ -177,7 +180,8 @@ assert.equal(map.split('<loc>https://animatedxmascards.com/easter-cards/</loc>')
 for(const m of seasonalPatterns) {
  const html=read(m.theme==='easter'?'easter-cards/index.html':'animated-new-year-cards/index.html');
  assert(html.includes('id="studio"')&&!html.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'Defer seasonal paper images until the reader is opened');
- assert(html.includes('data-fold="'+m.id+'"')&&html.includes('/assets/paper-opener.')&&html.includes('class="ep-unfold"'));
+ assert(!html.includes('data-fold="'+m.id+'"'),'Archived patterns must not replace a current illustration');
+ assert(html.includes('/assets/paper-opener.')&&html.includes('class="ep-unfold"'));
  assert(fs.existsSync('dist/spring-paper/seasonal/'+m.slug+'.webp'));
  const gallery=read('index.html').match(/<section id="gallery"([\s\S]*?)<\/section>/)[1];
  assert(gallery.includes('<template id="saved-paper">')&&gallery.includes('data-fold="'+m.id+'"')&&gallery.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'A seasonal print must open the matching existing pattern');

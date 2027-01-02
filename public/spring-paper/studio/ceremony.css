@@ -113,3 +113,7 @@ body[data-occasion=easter] .packet{background:linear-gradient(145deg,#e9c9a9,#d0
 body[data-occasion=easter] .letter .greeting b{color:#426956}
 body[data-occasion=easter] .letter .greeting em{color:#557e67}
 body[data-occasion=easter] .receive-decor{opacity:.16}
+/* Scissors travel above the bridges between separate piercings. */
+.held #shears.lifted .bladeA,.held #shears.lifted .bladeB{animation:none}
+#shears.lifted svg{opacity:.8;filter:drop-shadow(4px 12px 7px #561800a6)}
+#caption.cut-progress span:first-child{font-variant-numeric:tabular-nums}

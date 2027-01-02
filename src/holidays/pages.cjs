@@ -2,12 +2,10 @@
 const {groups,events,pages,indexPath,when,months,year}=require('./calendar.cjs');
 const {paperHeader,paperFooter}=require('../site-frame.cjs');
 const {ui:{t,boot,studio}}=require('../spring.cjs');
-const theme=require('../site-theme.cjs');
 const {palettes}=require('./print.cjs');
 const {asset,available,proof,names}=require('./covers.cjs');
-const pattern={bunny:18,lily:19,chick:17,clock:16,calendar:14,cork:15};
 const paper=e=>e&&['easter','new-year'].includes(e.id);
-const {byKey,themes}=require('./paper.cjs');
+const {byKey,themes,occasionSheet}=require('./paper.cjs');
 const origin='https://animatedxmascards.com';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ribbon=(s)=>'<div class="ep-kicker">'+s+'</div>';
@@ -72,10 +70,10 @@ function stage(e,i){
 function picker(e){
  const slots=available(e);
  return `<div class="ep-swatches" role="group" aria-label="Card covers" data-label="选择封面">${slots.map(i=>{
-  const m=byKey[e.motifs[i]],attrs=`data-design="${i}" data-sheet="${m.id}" data-cut="${m.portrait}"`;
+  const m=byKey[e.motifs[i]],attrs=`data-design="${i}" data-sheet="${m.id}" data-cut="${m.preview}" data-fold-en="${esc(m.en)}" data-fold-zh="${esc(m.zh)}"`;
   const face=`<img src="${asset(e,i)}"${proof(asset(e,i))} width="45" height="60" alt=""><span class="ep-sr">${t(...names[e.motifs[i]])}</span>`;
-  return slots.length===1?`<span ${attrs}${paper(e)?' data-fold="'+pattern[e.motifs[i]]+'"':''}>${face}</span>`:
-   `<button type="button" ${attrs}${paper(e)?' data-fold="'+pattern[e.motifs[i]]+'"':''} aria-pressed="${i===slots[0]}">${face}</button>`;
+  return slots.length===1?`<span ${attrs}>${face}</span>`:
+   `<button type="button" ${attrs} aria-pressed="${i===slots[0]}">${face}</button>`;
  }).join('')}</div>`;
 }
 const download=(e,i)=>`<a href="${asset(e,i)}" class="ep-download" download>${down}${t('Save cover','保存封面')}</a>`;
@@ -102,13 +100,21 @@ function nearby(e){
  <div class="ep-shelf">${next.map((o,i)=>tile(o,i+4)).join('')}</div></section>`;
 }
 function showcase(e,slots){
- if(!slots.length)return `<div class="ep-intro">
-  ${ribbon(t('Messages to share','节日寄语'))}<h1>${t(title(e),e.zh+'寄语')}</h1>
+ if(!slots.length){
+  const sheet=occasionSheet(e.id);
+  return `<div class="ep-intro ep-fold-intro">
+  <div class="ep-fold-title">
+  ${ribbon(t('Messages to share','节日寄语'))}<h1>${t(title(e),e.zh+'寄语')}</h1></div>
+  <button type="button" class="ep-fold-print" data-fold-card data-example>
+   <img src="${sheet.preview}" width="600" height="600" fetchpriority="high" alt="">
+   <span class="ep-sr">${t('Preview the '+sheet.en+' paper cut','预览'+sheet.zh+'剪纸')}</span>
+  </button>
   <p class="ep-lede">${t(...e.description)}</p>
   <div class="ep-actions">
    <button class="ep-main" type="button" data-fold-card>${scissors}${t('Fold a card','折剪贺卡')}</button>
    <button class="ep-alt" type="button" data-fold-card data-example>${play}${t('Preview','预览')}</button>
   </div></div>`;
+ }
  const first=slots[0],multiple=slots.length>1;
  const game=e.id==='new-year';
  const gameAside=game?`<details id="midnight"><summary>${t('Play the midnight game','玩跨年问答')}${right}</summary>
@@ -195,17 +201,17 @@ function viewer(e){
 function render(e,assets){
  const path=e?e.path:indexPath,url=origin+path;
  const slots=e?available(e):[];
- const heading=e?(slots.length?'Free Animated ':'')+title(e):'Holiday Cards for U.S. Holidays & Observances '+year;
+ const heading=e?(slots.length?'Free Animated ':'')+title(e):'Holiday Cards by Country & Occasion';
  const description=e?e.description[0]+(slots.length?' Choose an animated card, add your message and share a free link.':' Find a message to copy and share.'):
- 'Browse animated greeting cards and messages by holiday and month. Check U.S. holiday dates, choose a cover or copy a personal wish.';
+ 'Explore holiday cards by country, region and month. Choose a local celebration, write a personal message and share a free greeting card.';
  const items=!e?events.map(o=>({name:title(o),url:origin+o.path,...(illustrated(o)?{image:origin+source(o)}:{})})):
   slots.length?slots.map(i=>({name:names[e.motifs[i]][0],image:origin+asset(e,i),url:url+'?design='+(i+1)})):
   e.notes.map(([name])=>({name}));
  const crumbs=[['Home','/'],['Holiday Cards',indexPath],...(e?[[title(e),path]]:[])];
  const graph=[{'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,href],i)=>({'@type':'ListItem',position:i+1,name,item:origin+href}))},
  {'@type':'CollectionPage',url,name:heading,description,mainEntity:{'@type':'ItemList',itemListElement:items.map((o,i)=>({'@type':'ListItem',position:i+1,...o}))}}];
- const legacy=paper(e);
- const workshop=e?editionStudio(e.id):'';
+ const hasOpener=paper(e);
+ const workshop=e?editionStudio(e.id):studio.replace('id="studio"','id="studio" data-edition="regional"');
  const special=e?.id==='new-year'?`<link rel="stylesheet" href="${assets.gameCss}"><script defer src="${assets.gameJs}"></script>`:'';
  const photo='/holiday-share/'+(e?e.id:'calendar')+'.jpg?v=2';
  const photoAlt=!e?'Holiday cards for the year ahead':slots.length?e.en+' · '+items.map(o=>o.name).join(', '):title(e);
@@ -219,7 +225,7 @@ function render(e,assets){
  <meta property="og:image:alt" content="${esc(photoAlt)}">
  <meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replaceAll('<','\\u003c')}</script>
- ${e?boot.replace('/spring-paper/paper.js',assets.language)+'<link rel="stylesheet" href="'+assets.bridge+'">'+(legacy?'<script defer src="'+assets.paper+'"></script>':''):theme.init+'<script defer src="'+assets.language+'"></script>'}
+ ${boot.replace('/spring-paper/paper.js',assets.language)+'<link rel="stylesheet" href="'+assets.bridge+'">'+(hasOpener?'<script defer src="'+assets.paper+'"></script>':'')}
  ${special}
  <link rel="stylesheet" href="${assets.css}">
  <script defer src="${assets.js}"></script>

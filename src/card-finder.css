@@ -1,0 +1,56 @@
+/* Header dialog and inline suggestions share the same keyboard model. */
+html:has(#card-finder[open]){overflow:hidden}
+#card-finder{
+ position:fixed;inset:0 0 auto;margin:clamp(16px,12dvh,110px) auto auto;width:min(575px,100% - 28px);max-width:none;
+ height:auto;max-height:78dvh;padding:0;overflow:hidden;background:var(--mast);color:var(--letter);
+ border-radius:18px;border:1px solid var(--line);box-shadow:var(--raised-shadow);box-sizing:border-box;
+ font:500 16px/1.4 var(--desk-sans);text-align:start
+}
+#card-finder:not([open]),.finder-results[hidden]{display:none!important}
+#card-finder::backdrop{background:#050b1a85;backdrop-filter:blur(5px)}
+#card-finder :is(*,form),.finder-results *{box-sizing:border-box}
+#finder-title,.finder-feedback{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+#card-finder .finder-bar{display:flex;align-items:center;gap:13px;margin:0;padding:10px 10px 10px 21px;color:var(--ash)}
+#card-finder .finder-bar svg{flex:none;width:21px;height:21px}
+#card-finder #finder-query{
+ appearance:none;flex:auto;min-width:0;padding:0;margin:0;width:auto;border:0;outline:0;
+ color:var(--letter);background:none;min-height:44px;font:450 17px/1.4 var(--desk-sans);box-shadow:none
+}
+#card-finder #finder-query::placeholder{opacity:1;color:var(--hint)}
+#card-finder .finder-exit{
+ display:grid;place-items:center;flex:none;width:58px;min-height:44px;border:none;border-radius:7px;
+ padding:0;background:transparent;color:var(--rose);font:630 14px/1 var(--desk-sans);box-shadow:none;cursor:pointer
+}
+.finder-results{
+ display:flex;flex-direction:column;gap:2px;align-items:stretch;overflow-y:auto;overscroll-behavior:contain;scroll-padding:6px;
+ padding:8px;background:var(--mast);max-height:min(60dvh,510px);border-top:1px solid var(--line);
+ color:var(--letter);font:540 15px/1.35 var(--desk-sans);text-align:start
+}
+.front-search .finder-results{
+ position:absolute;inset:calc(100% + 10px) 0 auto;z-index:3;
+ border:1px solid var(--line);border-radius:18px;box-shadow:var(--raised-shadow);max-height:min(45dvh,384px)
+}
+.finder-results :is(.finder-result,.finder-all){
+ display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;background:none;
+ border:0;margin:0;box-shadow:none;font:inherit;text-shadow:none;letter-spacing:0;
+ padding:8px 12px;min-height:48px;border-radius:10px;flex:none;cursor:pointer;transition:background .16s,color .16s
+}
+.finder-results .finder-result small{display:block;color:var(--ash);font:450 13px/1.4 var(--desk-sans);margin:2px 0 0}
+.finder-results .finder-result img{width:32px;height:42px;object-fit:cover;border-radius:4px;flex:none}
+.finder-results .finder-result svg{width:18px;margin:0 7px;flex:none;color:var(--ash)}
+.finder-results .finder-result .ico-next{margin:0 0 0 auto;width:17px;height:17px;color:var(--hint);transform:rotate(-40deg)}
+.finder-results .finder-all{color:var(--rose);justify-content:center;font-weight:650}
+.finder-results .finder-none{padding:12px 14px;margin:0;font:450 15px/1.55 var(--desk-sans);color:var(--ash);text-align:center}
+.finder-results [role=option]:is(:hover,[aria-selected=true]),#card-finder .finder-exit:is(:hover,:focus-visible){
+ background:var(--soft);color:var(--rose)
+}
+@media(max-width:740px),(max-height:520px){
+ #card-finder{margin-top:max(12px,env(safe-area-inset-top));max-height:calc(100dvh - 32px)}
+ #card-finder .finder-bar{gap:9px;padding:6px 6px 6px 16px}
+ #card-finder #finder-query{font-size:16px}
+ #card-finder #finder-query::placeholder{font-size:14px}
+ #card-finder .finder-results{max-height:min(64dvh,100dvh - 105px)}
+ .front-search .finder-results{max-height:min(47dvh,324px)}
+ .finder-results :is(.finder-result,.finder-all){padding:7px 10px;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.finder-results :is(.finder-result,.finder-all){transition:none}}

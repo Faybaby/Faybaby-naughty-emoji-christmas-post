@@ -89,9 +89,10 @@ const Leaf=(()=>{
      if(!reduce.matches&&typeof holder.animate==='function')shine=glint(holder,source,0);
      final?.(state())
     };
-    // Mirrored rosettes suit the symmetric folds only. A portrait opens
-    // as two different halves of the exact illustration on the cover.
-    if(design&&!(design.v===2&&typeof patterns!=='undefined'&&patterns[design.i]?.portrait)&&!reduce.matches&&window.livePaper){
+    // Only the original butterflies and rosettes have joints for a second
+    // movement. A landmark or animal must land intact at its last crease.
+    const flourish=design&&(design.v===1&&!design.front||design.v===2&&[0,1,6,7,8,9,12,13].includes(design.i));
+    if(flourish&&!reduce.matches&&window.livePaper){
      try{performanceOff=window.livePaper({stage,still,source,design,finish:settle})}
      catch{settle()}
     }else settle();

@@ -1,0 +1,163 @@
+#site-frame .site-nav .frame-country{
+ width:100%;justify-content:flex-start;gap:11px;min-height:71px;padding:11px 19px;border-bottom:1px solid var(--line);
+ flex:none;color:var(--letter);text-align:left;line-height:1.3
+}
+#site-frame .frame-country>svg:first-child{width:22px;height:22px;color:var(--rose);stroke-width:1.55}
+#site-frame .frame-country>span{flex:1;min-width:0}
+#site-frame .frame-country strong,#site-frame .frame-country small{display:block;white-space:normal}
+#site-frame .frame-country strong{font:680 14px/1.3 var(--desk-sans);overflow-wrap:anywhere}
+#site-frame .frame-country small{font:500 12px/1.4 var(--desk-sans);color:var(--hint);margin-top:4px}
+#site-frame .frame-country b{display:none;font:700 12px/1.3 var(--desk-sans);letter-spacing:.06em}
+#site-frame .frame-country>svg:last-child{width:16px;height:16px;color:var(--ash)}
+.rail-compact #site-frame .site-nav .frame-country{flex-direction:column;justify-content:center;gap:5px;padding:9px 0}
+.rail-compact #site-frame .frame-country :is(span,svg:last-child){display:none}
+.rail-compact #site-frame .frame-country b{display:inline}
+#site-frame .frame-scroll>div[hidden]{display:none}
+#site-frame .site-nav .frame-holidays{min-height:49px;font-size:17px}
+#site-frame .site-nav .frame-heading{padding-right:8px}
+#site-frame .frame-scroll [data-estimate] b:before{content:'~';font-size:.85em}
+#site-frame .frame-scroll a span{min-width:0;overflow-wrap:anywhere}
+html:has(dialog.region-chooser[open]){overflow:hidden}
+dialog.region-chooser{
+ inset:0;position:fixed;width:min(430px,calc(100vw - 26px));max-width:none;
+ max-height:min(705px,92vh);max-height:min(705px,92dvh);height:min(690px,92vh);height:min(690px,92dvh);overflow:hidden;
+ margin:auto;border:1px solid var(--line);background:var(--mast);color:var(--letter);
+ border-radius:16px;box-shadow:var(--raised-shadow);padding:0;text-align:left;color-scheme:dark;
+ font:500 15px/1.4 var(--desk-sans);letter-spacing:0;box-sizing:border-box;text-shadow:none
+}
+:root[data-xmas-theme=day] dialog.region-chooser{color-scheme:light}
+dialog.region-chooser[open]{display:flex;flex-direction:column}
+dialog.region-chooser:not([open]){display:none}
+dialog.region-chooser::backdrop{background:rgba(17,15,23,.54);backdrop-filter:blur(4px)}
+.region-chooser *{box-sizing:border-box}
+.region-chooser :is(button,input,select){
+ font:inherit;cursor:pointer;position:static;color:inherit;letter-spacing:0;border:0;
+ box-shadow:none;background:none;min-height:44px;text-transform:none;touch-action:manipulation;
+ margin:0;border-radius:0;transform:none;padding:0;max-width:100%;transition:background .16s,color .16s
+}
+.region-chooser :is(button,input,select):focus-visible{outline:2px solid var(--rose);outline-offset:-2px}
+.region-chooser .rc-head{
+ display:flex;gap:12px;align-items:center;position:static;width:100%;background:none;padding:12px 14px 10px 23px;min-height:0;
+ border:0;box-shadow:none;transform:none
+}
+.region-chooser .rc-head svg{width:23px;height:23px;stroke:var(--rose);stroke-width:1.65;fill:none;flex:none}
+.region-chooser h2{margin:0!important;font:650 22px/1.2 var(--desk-display)!important;letter-spacing:-.02em;color:var(--letter)!important}
+.region-chooser :is(.rc-head,.rc-zone,.rc-auto){flex:none}
+.region-chooser .rc-exit{width:44px;flex-shrink:0;margin-left:auto;font-size:26px;line-height:1;color:var(--ash);border-radius:50%}
+.region-chooser .rc-input{
+ display:block;cursor:text;font-size:16px;padding:10px 14px;margin:0 20px;
+ width:calc(100% - 40px);border:1px solid var(--line);border-radius:8px;color:var(--letter);background:var(--lift);
+ text-align:left
+}
+.region-chooser .rc-input::placeholder{color:var(--hint);opacity:1}
+.region-chooser .rc-auto,.region-chooser .rc-row,.region-chooser .rc-zone{
+ display:flex;align-items:center;justify-content:flex-start;width:100%;gap:12px;text-align:left;
+ padding:10px 20px;line-height:1.38;white-space:normal;overflow-wrap:anywhere
+}
+.region-chooser .rc-auto{font-weight:660;min-height:55px;border-bottom:1px solid var(--line);margin-top:6px}
+.region-chooser .rc-auto small{font-size:13px;font-weight:550;color:var(--ash);margin-left:auto;text-align:right}
+.region-chooser .rc-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:6px 0}
+.region-chooser .rc-id{width:32px;flex:none;color:var(--hint);font-size:13px;font-weight:680;letter-spacing:.04em}
+.region-chooser .rc-name{flex:1}
+.region-chooser [aria-pressed=true]{color:var(--rose);background:var(--soft);font-weight:700}
+.region-chooser [aria-pressed=true]:after{content:"";width:6px;height:12px;flex:none;transform:rotate(45deg);border:solid var(--rose);border-width:0 2px 2px 0;margin:0 5px 3px}
+.region-chooser .rc-rest{padding:17px 20px 7px;border-top:1px solid var(--line);margin-top:8px;letter-spacing:.1em;font-size:11px;text-transform:uppercase;color:var(--hint)}
+.region-chooser .rc-zone{border-top:1px solid var(--line);background:var(--well);padding-block:8px;justify-content:space-between;font-size:13px;color:var(--ash)}
+.region-chooser .rc-zone-select{max-width:48%;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--mast);color:var(--letter);appearance:auto}
+.region-chooser .rc-zone-select:disabled{cursor:auto;appearance:none;border:0;background:none;opacity:1;font-size:14px;color:var(--hint);-webkit-text-fill-color:var(--hint)}
+.region-chooser .rc-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.region-chooser .rc-empty{margin:0;padding:21px 20px 36px;color:var(--ash);font:inherit}
+@media(hover:hover){
+ #site-frame .site-nav .frame-country:hover,.region-chooser :is(.rc-row,.rc-auto,.rc-exit):hover{color:var(--rose);background:var(--soft)}
+}
+@media(max-height:570px){
+ #site-frame .site-nav .frame-country{min-height:49px;padding-block:4px}
+ #site-frame .frame-country small{display:none}
+ .region-chooser .rc-head{padding-block:0}
+ .region-chooser .rc-zone{min-height:40px;padding-block:0}
+ .region-chooser .rc-auto{min-height:40px;margin-top:2px}
+}
+@media(max-height:365px){
+ .region-chooser .rc-head h2{font-size:16px!important}
+ .region-chooser:has(.rc-input:focus) .rc-auto{display:none}
+ .region-chooser .rc-zone:has(:disabled){display:none}
+}
+
+/* The calendar is a stamp album. Thumbnails are a tiny copy of the same
+   sheet as the date’s cover. The day remains a separate, legible column. */
+#site-frame .frame-scroll{padding-inline:10px;scroll-padding-top:40px}
+#site-frame .frame-scroll h3{
+ padding:14px 9px 6px;display:flex;align-items:center;gap:10px;line-height:1.6;
+ color:var(--hint);letter-spacing:.12em
+}
+#site-frame .frame-scroll h3:after{content:"";flex:1;height:1px;background:var(--line)}
+#site-frame .frame-scroll>div+div{margin-top:4px;border:0}
+#site-frame .frame-scroll a{
+ gap:10px;min-height:52px;padding:6px 10px;line-height:1.34;letter-spacing:-.012em;
+ border-radius:7px;color:var(--letter)
+}
+#site-frame .frame-scroll a b{order:1;margin-left:auto;font-size:12px;min-width:17px}
+#site-frame .frame-scroll a .calendar-stamp{
+ display:grid;place-items:center;flex:none;width:32px;height:32px;border:3px solid #fff9ec;
+ background-color:#f4ead3;
+ box-shadow:0 1px 3px #39201144;box-sizing:content-box;
+ border-radius:2px;transform:rotate(-4deg);transition:transform .21s
+}
+#site-frame .calendar-stamp:before{
+ content:"";width:93%;height:93%;background-color:var(--stamp-ink);
+ -webkit-mask:var(--stamp) center/contain no-repeat;mask:var(--stamp) center/contain no-repeat
+}
+#site-frame .frame-scroll a:nth-child(odd) .calendar-stamp{transform:rotate(3deg)}
+#site-frame .frame-scroll a[aria-current]{
+ color:var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--mast));font-weight:730;
+ box-shadow:inset 3px 0 var(--rose)
+}
+#site-frame .site-nav .frame-country{min-height:75px;gap:12px;padding:10px 17px}
+#site-frame .frame-country strong{font-family:var(--desk-display);font-size:17px;color:var(--letter);letter-spacing:-.02em}
+#site-frame .frame-country>svg:first-child{
+ display:block;box-sizing:content-box;width:23px;height:23px;padding:7px;color:var(--rose);
+ border:1px solid color-mix(in srgb,var(--rose) 60%,transparent);border-radius:50%;
+ background:var(--soft);outline:1px dashed color-mix(in srgb,var(--rose) 49%,transparent);
+ outline-offset:-4px;transform:rotate(-15deg)
+}
+#site-frame .frame-country small{margin-top:2px}
+#site-frame .site-nav .frame-holidays{padding-left:19px}
+#site-frame .site-nav .frame-heading{border-bottom:1px dashed var(--line)}
+#site-frame .site-nav .frame-collapse{min-height:45px}
+#site-frame .frame-menu[aria-expanded=true]~nav{padding-bottom:env(safe-area-inset-bottom)}
+@media(hover:hover){
+ #site-frame .frame-scroll a:hover .calendar-stamp,#site-frame .frame-scroll a:focus-visible .calendar-stamp{transform:rotate(0) scale(1.075)}
+ #site-frame .frame-country:hover>svg:first-child{transform:rotate(5deg)}
+}
+@media(max-width:1040px){
+ #site-frame.frame-ready{flex-wrap:nowrap}
+ #site-frame .site-nav .frame-tabs{
+  display:flex;align-items:center;flex:none;align-self:stretch;order:0;justify-content:space-between;
+  gap:3px;padding:3px 12px;position:relative;margin:0;border-bottom:1px solid var(--line);z-index:4
+ }
+ #site-frame .site-nav .frame-tabs>a,#site-frame .site-nav .frame-more summary{
+  font-size:clamp(11.5px,3.2vw,13px);min-width:0;text-align:center;white-space:normal;line-height:1.15;
+  max-width:23%;padding:4px 2px;border-radius:5px;text-wrap:balance
+ }
+ #site-frame .site-nav .frame-more summary{max-width:none;white-space:nowrap;gap:1px}
+ #site-frame .site-nav .frame-more{position:static;flex:none}
+ #site-frame .site-nav .frame-directory{
+  top:100%;left:0;right:auto;max-height:calc(100dvh - var(--cap) - 134px);width:100%;
+  grid-template-columns:1fr 1fr;gap:0 5px;padding:6px 12px 16px;border-radius:0 0 10px 10px
+ }
+ #site-frame .site-nav .frame-directory a{min-height:44px;color:var(--letter)}
+ #site-frame .frame-scroll a{min-height:54px;font-size:14px}
+ #site-frame .site-nav .frame-country{min-height:66px}
+ #site-frame .site-nav .frame-holidays{min-height:46px}
+ #site-frame .site-nav .frame-scroll a .calendar-stamp{width:34px;height:34px}
+}
+@media(max-height:510px){
+ #site-frame .site-nav .frame-country{min-height:47px;padding-block:4px}
+ #site-frame .frame-country>svg:first-child{width:18px;height:18px;padding:5px}
+ #site-frame .site-nav .frame-directory{max-height:calc(100dvh - var(--cap) - 102px)}
+ #site-frame .site-nav .frame-holidays{min-height:42px}
+ #site-frame .frame-scroll a{padding-block:3px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ #site-frame .frame-scroll a .calendar-stamp{transform:none;transition:none}
+}

@@ -2,14 +2,6 @@
 (()=>{
  const node=id=>document.getElementById(id);
  const root=document.documentElement,grid=document.querySelector('.print-grid');
- const featured=[...document.querySelectorAll('.post-bundle .stationery')];
- // The three jackets belong to the same catalogue. Only repeat one below the
- // envelope when the visitor explicitly asks for that filter, print or favorite.
- for(const cover of featured){
-  const copy=cover.cloneNode(true);
-  copy.querySelector('img').removeAttribute('fetchpriority');
-  grid.append(copy);
- }
  // Prior paper favorites still open the same workshop. Keep those six
  // out of discovery, even when someone searches for Easter.
  const archive=node('saved-paper').content;
@@ -17,7 +9,7 @@
  grid.append(archive);
  const cards=[...grid.children];
  const lookup=new Map(cards.map(card=>[card.dataset.print,card]));
- const cat=new Map([...node('occasions').children].map(b=>[b.dataset.pick,b]));
+ const cat=new Map([...node('card-occasion').options].map(option=>[option.value,option]));
  const search=node('print-search'),role=node('for-whom'),nextPage=node('more-prints');
  const empty=node('no-prints'),status=node('gallery-status'),modal=node('quick-print');
  const modalSave=modal.querySelector('.save-print');
@@ -26,9 +18,6 @@
  const savedKey='ax-saved-prints-v1';
  const translate=(en,zh)=>root.lang.startsWith('zh')?zh:en;
  const occasion=node('card-occasion'),reset=node('clear-prints');
- const selected=()=>occasion.getClientRects().length?occasion:cat.get(filter);
- const normalize=term=>term.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.-]/g,'');
- const words=node=>[node.textContent,node.dataset.en,node.dataset.cn].filter(Boolean);
  const title=card=>card.querySelector('.print-name>span').textContent;
  const savedList=()=>{
   try{
@@ -40,10 +29,24 @@
  let favorites=savedList(),filter='all',last='',focusItem=null,current=null;
  let matches=[],pool=[],limit=10;
  const initial=history.state?.cardShelf;
- const pageSize=()=>innerWidth>1100?10:innerWidth>900?8:innerWidth>720?9:8;
+ let query='';
+ const pageSize=()=>innerWidth>=1450?12:innerWidth>=1050?8:innerWidth>=741?9:6;
+ const viewSwitcher=document.querySelector('.view-switch');
+ function view(mode){
+  grid.classList.toggle('print-list',mode==='list');
+  for(const button of viewSwitcher.children)button.setAttribute('aria-pressed',String(button.dataset.view===mode))
+ }
+ viewSwitcher.hidden=false;
+ viewSwitcher.onclick=e=>{
+  const button=e.target.closest('button');if(!button)return;
+  view(button.dataset.view);
+  try{localStorage.setItem('ax-card-layout',button.dataset.view)}catch{}
+ };
+ try{view(localStorage.getItem('ax-card-layout'))}catch{view('grid')}
+ const queryChip=node('query-chip');
  function noteState(){
   // Keep discovery state in this history entry. No search or filter URL is indexed.
-  const cardShelf={filter,role:role.value,query:search.value,limit};
+  const cardShelf={filter,role:role.value,query,limit};
   try{history.replaceState({...history.state,cardShelf},'')}catch{}
  }
  function setSave(button,id){
@@ -78,25 +81,20 @@
   if(!stored)button.title=live.textContent;
  }
  function display(){
-  const searchTerms=normalize(search.value).trim().split(/\s+/).filter(Boolean);
-  const original=filter==='all'&&role.value==='all'&&!searchTerms.length;
+  const searchSet=query?new Set(CardFinder.search(query).cards.map(hit=>hit.id)):null;
+  const original=filter==='all'&&role.value==='all'&&!searchSet;
   matches=[];
+  const onDisplay=new Set(Array.from(document.querySelectorAll('[data-upcoming-print]'),a=>a.dataset.upcomingPrint));
   for(const card of cards){
-   const {category,roles,tags,print,fold}=card.dataset;
-   const categories=cat.get(category);
+   const {category,roles,print}=card.dataset;
    const people=roles.split(' ');
-   const paper=fold!==undefined;
    const relevant=(!card.hasAttribute('data-archive')||filter==='saved')&&(filter==='all'||(filter==='saved'?favorites.has(print):filter===category))
     &&(role.value==='all'||people.includes(role.value))
-    &&!(original&&featured.some(cover=>cover.dataset.print===print));
-   const terms=normalize([tags,...words(card.querySelector('.print-name span')),...words(categories.firstElementChild),
-    ...people.flatMap(key=>recipientChoices[key]),paper?'paper cut fold 剪纸 叠纸':'envelope 信封',
-    category==='lunar'?'chinese new year spring festival 新春 农历新年':''].join(' '));
-   const match=relevant&&searchTerms.every(term=>terms.includes(term));
+    &&!(original&&onDisplay.has(print));
+   const match=relevant&&(!searchSet||searchSet.has(print));
    if(match)matches.push(card);
    card.hidden=!match||matches.length>limit;
   }
-  for(const [key,item] of cat)item.setAttribute('aria-pressed',String(filter===key));
   const none=!matches.length,unfilled=filter==='saved'&&!favorites.size;
   empty.hidden=!none;
   if(none){
@@ -104,38 +102,36 @@
    empty.querySelector('p').textContent=unfilled?translate('Tap the heart on a card to keep it here on this device.','轻点贺卡旁的爱心，就能在这台设备上再次找到它。'):translate('Try a different word or clear your filters.','换个关键词，或清除筛选条件再试试。');
   }
   occasion.value=filter;
+  node('gallery-name').textContent=filter==='saved'?translate('Saved cards','我的收藏'):translate('Card gallery','贺卡馆');
   reset.hidden=original||none;
+  queryChip.hidden=!query;
+  queryChip.querySelector('span').textContent=query;
+  queryChip.setAttribute('aria-label',translate('Clear search','清除搜索')+' '+query);
   document.querySelector('.all-dates').hidden=!reset.hidden;
   nextPage.hidden=matches.length<=limit;
   const count=Math.min(limit,matches.length);
+  node('print-count').textContent=translate(matches.length+(matches.length===1?' card':' cards'),matches.length+' 张');
   status.textContent=translate('Showing '+count+' of '+matches.length+' cards','已显示 '+count+' 张，共 '+matches.length+' 张');
- }
- function rail(){
-  const strip=node('occasions'),tab=cat.get(filter);
-  if(!strip.clientWidth)return;
-  strip.scrollLeft+=tab.getBoundingClientRect().left+tab.offsetWidth/2-strip.getBoundingClientRect().left-strip.clientWidth/2;
  }
  function changeFilter(next,reset){
   filter=next;
-  if(reset){search.value='';role.value='all'}
+  if(reset){query=search.value='';role.value='all'}
   if((next==='saved'||location.hash==='#saved')&&location.hash!==(next==='saved'?'#saved':'#gallery')){
    history.replaceState(history.state,'',next==='saved'?'#saved':'#gallery');
    document.dispatchEvent(new Event('cards-saved'));
   }
-  limit=pageSize();display();noteState();rail();
+  limit=pageSize();display();noteState();
  }
  function address(){
   if(location.hash==='#saved'){
    changeFilter('saved',true);
    node('gallery').scrollIntoView({block:'start'});
-   selected().focus({preventScroll:true});
+   occasion.focus({preventScroll:true});
   }else if(location.hash==='#gallery'&&filter==='saved')changeFilter('all',true);
  }
  function language(){
-  occasion.replaceChildren(...[...cat].map(([key,button])=>new Option(button.textContent.trim(),key)));
-  search.placeholder=translate('Search cards','搜索贺卡');
-  node('occasions').setAttribute('aria-label',translate('Occasions','贺卡分类'));
-  display();rail();updateSaved();
+  search.placeholder=translate('Search cards and holidays…','搜索贺卡和节日…');
+  display();updateSaved();
  }
  function urlFor(card){
   const url=new URL(card.querySelector('a').href);
@@ -209,9 +205,8 @@
   if(favorite){save(id,favorite);return}
   if(!event.target.closest('.print-link'))return;
   event.preventDefault();
-  open(lookup.get(id),grid.contains(item)?matches:featured.map(c=>lookup.get(c.dataset.print)),item.querySelector('a'));
+  open(lookup.get(id),matches,item.querySelector('a'));
  }
- document.querySelector('.post-bundle').addEventListener('click',activate);
  grid.addEventListener('click',activate);
  // Only live prints can be drawn. Historical paper favorites and vector
  // cards from previously delivered holiday links are never draw candidates.
@@ -222,17 +217,45 @@
   return card.querySelector('img').getAttribute('src')==='/holiday-art/'+id.slice(8)+'.webp'
    &&!/^holiday-(memorial-day|patriot-day|good-friday|yom-kippur|ash-wednesday|day-of-the-dead)-/.test(id);
  });
- node('surprise').onclick=event=>{
+ function surprise(trigger){
   const items=draws.filter(card=>card.dataset.print!==last);
-  open(items[Math.floor(Math.random()*items.length)],draws,event.currentTarget);
- };
+  open(items[Math.floor(Math.random()*items.length)],draws,trigger);
+ }
+ document.querySelector('.frame-random').addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();surprise(e.currentTarget)
+ });
+ document.addEventListener('open-gallery-print',event=>{
+  const {id,trigger,matches:ids}=event.detail;
+  const card=lookup.get(id);
+  if(!card||card.hasAttribute('data-archive'))return;
+  event.preventDefault();
+  const results=ids.map(key=>lookup.get(key)).filter(c=>c&&!c.hasAttribute('data-archive'));
+  open(card,results,trigger)
+ });
  const chooseCategory=key=>changeFilter(key,key==='saved');
- for(const [key,button] of cat)button.onclick=()=>chooseCategory(key);
  occasion.onchange=()=>chooseCategory(occasion.value);
- reset.onclick=()=>{changeFilter('all',true);selected().focus({preventScroll:true})};
- node('reset-gallery').onclick=()=>{changeFilter('all',true);selected().focus()};
+ reset.onclick=()=>{changeFilter('all',true);occasion.focus({preventScroll:true})};
+ node('reset-gallery').onclick=()=>{changeFilter('all',true);occasion.focus()};
  const revise=()=>{limit=pageSize();display();noteState()};
- role.onchange=revise;search.oninput=revise;
+ role.onchange=revise;
+ const goToGallery=()=>{
+  const locationURL=new URL(location.href);locationURL.hash='gallery';
+  history.replaceState(history.state,'',locationURL);
+  document.dispatchEvent(new Event('cards-saved'));
+  node('gallery-name').focus({preventScroll:true});node('gallery').scrollIntoView({block:'start'})
+ };
+ function find(value){
+  query=search.value=value;filter='all';role.value='all';revise();goToGallery()
+ }
+ document.addEventListener('find-in-gallery',e=>find(e.detail));
+ search.form.hidden=false;
+ search.addEventListener('input',()=>{
+  if(!search.value&&query){query='';revise()}
+ });
+ queryChip.onclick=()=>{
+  query=search.value='';revise();occasion.focus({preventScroll:true})
+ };
  nextPage.onclick=()=>{
   const first=matches[limit];
   limit+=pageSize();display();noteState();
@@ -253,7 +276,7 @@
   node('quick-art').replaceChildren();
   current=null;
   if(node('studio').open)return;
-  const restore=focusItem?.closest('[hidden]')?selected():focusItem;
+  const restore=focusItem?.closest('[hidden]')?occasion:focusItem;
   restore?.focus({preventScroll:true});
  });
  modalSave.onclick=()=>save(current.dataset.print,modalSave);
@@ -281,8 +304,11 @@
   point=null;
  },{passive:true});
  window.addEventListener('hashchange',address);
- document.querySelector('.frame-saved').addEventListener('click',()=>{
-  if(location.hash==='#saved')address();
+ document.querySelectorAll('#site-frame a[href="/#saved"]').forEach(el=>el.addEventListener('click',()=>{
+  if(location.hash==='#saved')address()
+ }));
+ document.querySelector('#site-frame a[href="/#gallery"]').addEventListener('click',()=>{
+  changeFilter('all',true)
  });
  document.addEventListener('xmas-language-change',language);
  const reloadSaved=()=>{favorites=savedList();updateSaved();display()};
@@ -290,13 +316,17 @@
  window.addEventListener('pageshow',e=>{if(e.persisted)reloadSaved()});
  filter=cat.has(initial?.filter)?initial.filter:'all';
  if(initial){
-  search.value=initial.query||'';
+  query=search.value=initial.query||'';
   if(Object.hasOwn(recipientChoices,initial.role))role.value=initial.role;
  }
  limit=initial?.limit||pageSize();
- if(location.hash==='#saved')filter='saved';
- mountEdition(/* @holidays */{},lookup,featured,display,translate);
+ if(location.hash==='#saved'){filter='saved';query=search.value='';role.value='all'}
+ mountEdition(/* @holidays */{},display,translate);
  root.classList.add('gallery-ready');
  language();
  if(location.hash==='#saved')requestAnimationFrame(address);
+ if(location.hash==='#surprise'){
+  history.replaceState(history.state,'',location.pathname+location.search);
+  surprise(document.querySelector('.frame-random'))
+ }
 })();

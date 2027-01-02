@@ -15,12 +15,14 @@ function build(output,{themedPage,read,writeHash,gameJs,gameCss}){
  const script='(()=>{\n'+read('holidays/layer.js')+'\n'+read('holidays/motion.js')+'\n'+read('holidays/edition.js')+'\n})();';
  new vm.Script(script);
  // Only Easter and New Year need the workshop's articulated cut-paper animation.
- const {seasonalPatterns}=require('../../public/spring-paper/studio/seasonal-patterns.js');
- const cuts=Object.fromEntries(seasonalPatterns.map(({id,n,slug})=>[id,{n,slug}]));
- const paperScript=['(()=>{', 'const cuts='+JSON.stringify(cuts)+';',
+ require('./folds/index.cjs').writeFolds(output);
+ const {folds}=require('./paper.cjs');
+ const sheets=folds.filter(p=>p.theme==='holiday-new-year'||p.theme==='holiday-easter');
+ const patterns=Object.fromEntries(sheets.map(({id,n,preview})=>[id,{n,preview}]));
+ const paperScript=['(()=>{', 'const patterns='+JSON.stringify(patterns)+';',
   'const PI=Math.PI,reduce=matchMedia("(prefers-reduced-motion: reduce)");',
   'const noise=()=>{},canvas=size=>Object.assign(document.createElement("canvas"),{width:size,height:size});',
-  ...['fold-geometry','live-paper','unfold'].map(file=>fs.readFileSync('public/spring-paper/studio/'+file+'.js','utf8')),
+  ...['fold-geometry','unfold'].map(file=>fs.readFileSync('public/spring-paper/studio/'+file+'.js','utf8')),
   read('holidays/open-paper.js'),'})();'].join('\n');
  new vm.Script(paperScript);
  const assets={gameJs,gameCss,bridge:writeHash('paper-bridge','css',fs.readFileSync('public/spring-paper/occasion-bridge.css')),paper:writeHash('paper-opener','js',paperScript),css:writeHash('holiday','css',read('holidays/edition.css')),
@@ -31,7 +33,7 @@ function build(output,{themedPage,read,writeHash,gameJs,gameCss}){
   fs.writeFileSync(dir+'index.html',themedPage(render(e,assets)));
   const images=e?available(e).map(i=>asset(e,i)):[];
   return {path,images,lastmod:'2027-01-01',
-   title:e?e.en+(images.length?' Cards':' Messages'):'U.S. Holiday Cards'};
+   title:e?e.en+(images.length?' Cards':' Messages'):'Holiday Cards by Country'};
  });
 }
 module.exports={build,drawings};

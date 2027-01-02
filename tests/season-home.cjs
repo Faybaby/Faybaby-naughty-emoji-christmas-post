@@ -3,8 +3,8 @@ const fs=require('node:fs'),a=require('node:assert/strict'),vm=require('node:vm'
 const home=fs.readFileSync('dist/index.html','utf8'),christmas=fs.readFileSync('dist/christmas-cards/index.html','utf8');
 a(home.includes('Free Chinese New Year Cards')&&home.includes('class="season-home-header"'));
 const masthead=home.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
-a.match(masthead,/<a href="\/" aria-current="page">[\s\S]*?>Home<\/span><\/a>/);
-a.match(masthead,/<a href="\/chinese-new-year-cards\/"><span>Spring Festival/);
+a.match(home,/<a class="frame-brand" href="\/"/);
+a.match(masthead,/<a href="\/chinese-new-year-cards\/"><b>06<\/b><span>Chinese New Year<\/span><\/a>/);
 a(home.includes('data-xmas-theme="day"')&&home.includes('site-theme.')&&home.includes('data-theme-switch'));
 a(home.includes('id="studio"')&&home.includes('/spring-paper/paper.js')&&home.includes('href="/animated-new-year-cards/"'));
 const january=fs.readFileSync('dist/animated-new-year-cards/index.html','utf8');a(january.includes('data-ny-game="create"')&&january.includes('id="write"'));
@@ -61,14 +61,16 @@ a(body.includes('data-play="0" data-first')&&body.includes('data-sample="0"'));
 a.equal(route('','#celebrations'),null);
 a(home.includes('id="celebrations"'));
 const holidays=body.match(/<div class="season-shelf">([\s\S]*?)<\/section>/)[1];
-const entries=[...holidays.matchAll(/<a href="([^"]+)">\s*<img src="([^"]+)" width="168" height="126"/g)];
+const entries=[...holidays.matchAll(/<a href="([^"]+)">\s*<img src="([^"]+)" width="580" height="435"/g)];
 a.deepEqual(entries.map(([,path,stamp])=>[path,stamp]),[
- ['/chinese-new-year-cards/','/postage/lunar.svg'],['/easter-cards/','/postage/easter.svg'],
- ['/christmas-cards/','/postage/christmas.svg'],['/animated-new-year-cards/','/postage/midnight.svg']
+ ['/chinese-new-year-cards/','/postage/lunar.webp'],['/easter-cards/','/postage/easter.webp'],
+ ['/christmas-cards/','/postage/christmas.webp'],['/animated-new-year-cards/','/postage/midnight.webp']
 ]);
 for(const [,path,stamp] of entries){
  a(fs.existsSync('dist'+path+'index.html'),path);
- a(fs.readFileSync('dist'+stamp,'utf8').includes('viewBox="0 0 168 126"'),stamp);
+ const art=fs.readFileSync('dist'+stamp);
+ a.equal(art.toString('ascii',8,16),'WEBPVP8X',stamp);
+ a.deepEqual([art.readUIntLE(24,3)+1,art.readUIntLE(27,3)+1],[580,435],stamp);
 }
 const art=[...body.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map(m=>m[1]);
 a.equal(new Set(art).size,art.length,'Do not reuse the featured butterfly or a holiday stamp in the workshop');
@@ -77,9 +79,16 @@ a.equal(new Set(art).size,art.length,'Do not reuse the featured butterfly or a h
 const jacketImages=html=>[...html.matchAll(/<img\b[^>]*src="(\/(?:art|holiday-art)\/[^"]+)"/g)].map(m=>m[1]);
 const christmasHero=christmas.slice(christmas.indexOf('id="screen-hero"'),christmas.indexOf('id="screen-builder"'));
 const shopHero=body.slice(0,body.indexOf('id="gallery"'));
-a.equal(jacketImages(shopHero).length,3);
+a.equal(jacketImages(shopHero).length,0,'The opening cover must use the real paper die');
+a(shopHero.includes('class="world-cover cut-cover"')&&shopHero.includes('/spring-paper/folds/clock.svg'));
+a(jacketImages(body.slice(body.indexOf('id="gallery"'))).length>=28,'Keep the original illustrated catalogue');
+const first=shopHero.split('</section>')[0];
+a.match(first,/<a id="edition-make" href="[^"]+#paper">/);
+a(first.includes('Make this card')&&first.includes('id="edition-preview"'));
+a(!first.includes('<input')&&!first.includes('role="search"'),'Start by making a card');
+a(body.slice(body.indexOf('id="gallery"')).includes('id="print-search"'));
 a(jacketImages(christmasHero).length>=3);
-for(const image of jacketImages(shopHero))a(!jacketImages(christmasHero).includes(image),'Shared lead jacket: '+image);
+a(!shopHero.includes('world-paint'),'A date must never start on a painted fallback');
 for(const image of art.filter(file=>file.startsWith('/postage/')))a(!christmas.includes('src="'+image+'"'));
 const entry=fs.readFileSync('dist/sitemap.xml','utf8').split('<loc>'+base+'</loc>')[1].split('</url>')[0];
 for(const [,image] of entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)){

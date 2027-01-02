@@ -1,12 +1,12 @@
 // Uses the same cut sheet, fold geometry and motion as a hand-made Paper Bloom gift.
 window.openHolidayPaper=(reader,id,complete)=>{
- const cut=cuts[id];
+ const cut=patterns[id];
  if(!cut)return;
  const image=new Image(),stage=reader.querySelector('.ep-paper-art'),holder=stage.querySelector('.ep-leaves');
  const [still,flipping]=holder.querySelectorAll('canvas'),next=reader.querySelector('.ep-unfold'),skip=reader.querySelector('.ep-skip');
  const en=!document.documentElement.lang.startsWith('zh');
  let disposed=false,leaf,wait,automatic,finished=false;
- image.src='/spring-paper/seasonal/'+cut.slug+'.webp';
+ image.src=cut.preview;
  const stop=()=>{
   disposed=true;clearTimeout(wait);clearTimeout(automatic);leaf?.destroy();
   stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=next.onclick=skip.onclick=null;

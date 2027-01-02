@@ -1,5 +1,6 @@
 'use strict';
-const fs=require('node:fs');
+const {fold}=require('./folds/index.cjs');
+const {subjects,byScene,priorScenes,occasions}=require('./folds/library.cjs');
 const {events,year}=require('./calendar.cjs');
 const {names,asset,available}=require('./covers.cjs');
 
@@ -19,9 +20,8 @@ const prints=[
  ['jackLantern','Witch','女巫'],['blackCat','Kitten','南瓜猫'],['hauntedHouse','Manor','古堡'],
  ['pumpkinPie','A slice','南瓜派'],['hanukkiah','Candles','烛光']
 ];
-// On occasions without a published illustration the sender can use two
-// existing studio patterns (half fold, quarter fold) and the occasion's text.
-// These are never added to the illustrated gallery or draw pool.
+// Original sheet IDs (two per occasion) and ink. Keep old mail readable
+// and preserve the quarter-fold option alongside the new half fold.
 const sheets={
  epiphany:[14,15,2],'mlk-day':[0,6,4],'black-history-month':[14,12,3],'groundhog-day':[2,7,1],
  ramadan:[3,8,4],'ash-wednesday':[0,8,5],'presidents-day':[14,7,4],
@@ -36,7 +36,7 @@ const sheets={
  'yom-kippur':[0,8,4],'indigenous-peoples-day':[0,9,3],'columbus-day':[5,7,4],
  friendsgiving:[0,6,1],'day-of-the-dead':[0,12,1],'election-day':[14,15,4],
  'veterans-day':[14,6,4],'native-american-heritage-day':[0,9,3],
- 'christmas-eve':[14,7,3],christmas:[7,14,0],kwanzaa:[3,6,3],'new-years-eve':[16,15,2],
+ 'christmas-eve':[14,7,3],christmas:[14,7,0],kwanzaa:[3,6,3],'new-years-eve':[16,15,2],
  'inauguration-day':[14,15,4]
 };
 const portraits=prints.map(([key,en,zh],pos)=>{
@@ -46,17 +46,77 @@ const portraits=prints.map(([key,en,zh],pos)=>{
   cover:asset(e,slot).replace('/holiday-art/','/holiday-thumbs/'),title:names[key],
   portrait:'/spring-paper/portraits/'+key+'.svg'};
 });
-const byKey=Object.fromEntries(portraits.map(m=>[m.key,m]));
+// Slots 20–47 are old one-piece illustrations. Keep them read-only: a
+// received gift must never change its outline, number of cuts or cover.
+const folds=portraits.map(({portrait,...m},pos)=>({...m,...fold(m.key,48+pos)}));
+const regional=subjects.map((key,pos)=>({...fold(key,76+pos),contextual:true}));
+const byKey=Object.fromEntries([...folds,...regional].map(m=>[m.key,m]));
+const {slugs:springCuts}=require('../spring-patterns.cjs');
+const sceneSheets=Object.fromEntries(Object.entries(byScene).map(([scene,key])=>{
+ if(typeof key==='number')return [scene,{id:key,preview:'/spring-paper/print/'+springCuts[key]+'.webp'}];
+ const {id,preview}=byKey[key];
+ return [scene,{id,preview}]
+}));
+const changedScenes=Object.fromEntries(Object.keys(priorScenes).filter(k=>priorScenes[k]!==byScene[k]).map(k=>{
+ const {id,preview}=byKey[priorScenes[k]];
+ return [k,{id,preview}]
+}));
+const atlas=require('../landmarks/catalog.cjs');
+const landmarks={
+ en:'Paper Landmarks',zh:'纸上环游',route:atlas.path,ids:atlas.list.map(([k])=>byKey[k].id),
+ views:Object.fromEntries(atlas.list.map(([k,,,en,zh,cell])=>[byKey[k].id,[cell,en,zh]])),
+ edition:true,single:true,landmarks:true,year:'POST',greeting:['见字如面','Wish you were here'],
+ wishes:[['把这座城折起来寄给你。下一次，我们一起去看吧。','I folded a little piece of this city for you. Let’s see it together one day.'],
+  ['路过好看的风景，总想起你。','Every beautiful view makes me think of you.'],
+  ['翻过山，越过海，寄一张小小的问候。','Across the mountains and over the sea, a little hello from me.']]
+};
+const occasionSheet=id=>byKey[occasions[id]];
 const themes={};
 for(const e of events){
  if(e.id==='lunar')continue;
  const slots=available(e),paired=!!slots.length;
- const ids=paired?slots.map(i=>byKey[e.motifs[i]].id):sheets[e.id].slice(0,2);
- themes['holiday-'+e.id]={en:e.en,zh:e.zh,route:e.path,ids,paired,edition:true,color:paired?0:sheets[e.id][2],
+ const legacyIds=paired?slots.map(i=>portraits.find(p=>p.key===e.motifs[i]).id):sheets[e.id].slice(0,2);
+ const ids=paired?slots.map(i=>byKey[e.motifs[i]].id):
+  [occasionSheet(e.id).id,legacyIds[1]];
+ themes['holiday-'+e.id]={en:e.en,zh:e.zh,route:e.path,ids,legacyIds,paired,edition:true,color:paired?0:sheets[e.id][2],
   year:e.date.length>5?e.date.slice(0,4):String(year),greeting:[e.zh,e.lettering.replaceAll('/',' ')],wishes:e.notes.map(([en,zh])=>[zh,en])};
 }
 
-function studioMetadata(){
- return 'Object.assign(paperSeasons,'+JSON.stringify(themes)+');\nseasonalPatterns.push(...'+JSON.stringify(portraits)+');';
+// A public holiday cover is the real unfolded sheet. Order stays in sync
+// with the selectable slots of its workshop, including non-consecutive IDs.
+const originalFile=i=>'/spring-paper/print/'+springCuts[i]+'.svg';
+// The fold number is stored in already-sent cards. Change the order here,
+// never the shelf indices in library.cjs. #10 is the original bell lamb.
+const sheep=[
+ byKey.ramRuyi,byKey.ramPearl,byKey.ramPlum,byKey.ramSun,
+ byKey.ramPeach,byKey.ramBloom,byKey.ramMoon,byKey.ramStar,
+ byKey.ramLotus,byKey.ramCrescent,byKey.ramDawn,
+ {id:10,key:'goat',en:'Bell lamb',zh:'铃铛羊',preview:originalFile(10)}
+].map(({id,key,en,zh,preview,cuts},i)=>({
+ id,key,en,zh,preview,tier:2-Math.floor(i/4),
+ strokes:id===10?10:cuts.reduce((total,c)=>total+1+(c.lace.match(/M/g)||[]).length,1)
+}));
+const flock={
+ en:'Year of the Goat',zh:'羊年窗花',patterns:sheep,ids:sheep.map(m=>m.id),route:'/chinese-new-year-cards/',
+ edition:true,single:true,flock:true,color:0,year:'2027',greeting:['新春快乐','Happy Lunar New Year'],
+ wishes:[['把如意剪进羊角，把春天贴上窗。祝你新岁安康，万事顺意。','A little spring for your window. May the Year of the Goat bring you good health and good fortune.'],
+  ['灯笼亮起来，家里就暖了。今年也要常回家吃饭。','When the lanterns glow, I think of our table at home. Here’s to more meals together this year.'],
+  ['剪一朵窗花，隔着千里，跟你一起过年。','Though we’re miles apart, we can welcome the new year under the same moon.']]
+};
+const calendarSheets={lunar:[
+ {id:sheep[0].id,preview:sheep[0].preview,theme:'flock',color:0},
+ ...[0,3].map(id=>({id,preview:originalFile(id),theme:'spring',color:0}))
+]};
+for(const [theme,season] of Object.entries(themes)){
+ const ids=season.paired?season.ids:season.ids.slice(0,1);
+ calendarSheets[theme.slice(8)]=ids.map(id=>{
+  const {preview,slot}=id<76?folds[id-48]:regional[id-76];
+  return {id,preview,theme,color:season.color,...(slot!=null?{design:slot+1}:{})}
+ })
 }
-module.exports={byKey,portraits,themes,studioMetadata};
+
+function studioMetadata(){
+ return 'paperSeasons.spring.files='+JSON.stringify(springCuts.map(key=>'/spring-paper/print/'+key+'.svg'))+';\n'+
+  'Object.assign(paperSeasons,'+JSON.stringify({...themes,landmarks,flock})+');\nseasonalPatterns.push(...'+JSON.stringify([...portraits,...folds,...regional])+');';
+}
+module.exports={sheep,flock,calendarSheets,byKey,portraits,folds,regional,sceneSheets,changedScenes,landmarks,occasionSheet,themes,studioMetadata};

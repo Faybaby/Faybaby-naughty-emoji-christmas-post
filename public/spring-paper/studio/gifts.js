@@ -8,6 +8,10 @@ const wishes=[
  ['新年第一份想念，折进这张小小的纸里，送给你。','My first wish of the year, folded into a little paper gift.']
 ];
 const paperWishes=()=>paperTheme().wishes||wishes;
+function defaultPaperWish(){
+ const slot=paperTheme().paired?patterns[index].slot:0;
+ return paperWishes()[slot][+en]
+}
 const receive=$('#receive'),popup=$('#popup'),opening=$('#opening'),opened=$('#opened');
 let greeting=0,draftArt,composition,received,isTest=false,openTimer;
 function newLanguage(){
@@ -19,14 +23,16 @@ function safeData(v){
  const okInt=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
  if(!v||![1,2].includes(v.v)||!okInt(v.c,colors.length-1)||typeof v.en!=='boolean')return false;
  if(v.o!==undefined&&!knownOccasion(v.o))return false;
+ if(v.front!==undefined&&(v.front!==1||(v.v===1?v.i!==6:patterns[v.i]?.portrait)))return false;
  const occasion=paperSeasons[v.o];
  if(v.v===2){
   if(!okInt(v.i,patterns.length-1)||v.s!==patterns[v.i].paths.length||v.b!==undefined)return false;
-  if(occasion&&(!occasion.edition||occasion.paired||!occasion.ids.includes(v.i)))return false;
+  if(patterns[v.i].contextual&&!occasion)return false;
+  if(occasion&&(!occasion.edition||occasion.paired||!acceptsSheet(occasion,v.i)))return false;
  }else{
   if(!okInt(v.i,6)||!okInt(v.s,v.i===6?1:drawings[v.i].steps.length))return false;
   if(occasion?.edition&&v.i!==6)return false;
-  if(occasion?.paired?!occasion.ids.includes(v.b):v.b!==undefined)return false;
+  if(occasion?.paired?!acceptsSheet(occasion,v.b):v.b!==undefined)return false;
  }
  const edition=paperSeasons[paperThemeFor(v)].edition;
  for(const key of ['to','from','msg']){
@@ -85,6 +91,7 @@ function editor(v){
  $('#compose h2').textContent=t('写一封'+season.zh+'贺卡','Your '+season.en+' card');
  $('#to').maxLength=$('#from').maxLength=season.edition?42:16;
  $('#msg').maxLength=season.edition?450:64;
+ $('#another').hidden=season.wishes?.length===1;
  composition=v;draftArt=paint(canvas(1200),v);$('#to').value=v.to;$('#msg').value=v.msg;$('#from').value=v.from;
  refreshPreview();show('compose')
 }
@@ -244,16 +251,42 @@ function openEnvelope(v,test){
  clearGift();received=v;isTest=test;
  const sheet=matchFor(v),season=seasonOf(v);
  if(!test){
+  calendarFront=v.front===1;
   setPaperTheme(paperThemeFor(v));
   const chosen=v.v===2?v.i:v.b;
-  index=season.ids.includes(chosen)?chosen:season.ids[0];
+  index=activeSheet(season,chosen);
   color=season.edition?v.c:patterns[index].color??0;
   en=v.en;localize();controls();draw();newLanguage()
  }
- const jacket=$('#jacket');
- jacket.hidden=!sheet?.cover;
- if(sheet?.cover){jacket.src=sheet.cover;jacket.alt=sheet.title[v.en?0:1]}
+ const jacket=$('#jacket'),regional=$('#worldJacket');
+ const hasDie=v.front===1;
+ jacket.hidden=hasDie||!season.paired||!sheet?.cover;
+ if(!jacket.hidden){jacket.src=sheet.cover;jacket.alt=sheet.title[v.en?0:1]}
  else jacket.removeAttribute('src');
+ // Older regional mail used the painted jacket. Its original design is
+ // determined by the sending calendar, independently of today's edition.
+ const printed=season.item;
+ const view=season.landmarks&&season.views[sheet?.id];
+ regional.hidden=!hasDie&&!printed&&!view;
+ regional.replaceChildren();
+ regional.classList.toggle('travel-jacket',!!view);
+ regional.classList.toggle('cut-jacket',hasDie&&!view);
+ if(hasDie&&!view){
+  regional.append(paint(canvas(600),v))
+ }else if(view){
+  // The seal and paper use the same plate, color and city as the sender.
+  const [cell,city,local]=view;
+  const miniature=paper(canvas(500),v,true);
+  const label=document.createElement('span');
+  label.textContent=v.en?city:local;
+  regional.style.setProperty('--paper-x',1.4+48.6*(cell%3)+'%');
+  regional.style.setProperty('--paper-y',1+32.66*Math.floor(cell/3)+'%');
+  regional.append(miniature,label)
+ }else if(printed){
+  regional.lang=v.en?'en':'zh';
+  const key=WorldCards.originalScene(printed);
+  regional.append(WorldCards.cover(printed,printed.name[v.en?0:1],key))
+ }
  $('#opening h2').textContent=t('轻触花印，拆开这封信','Tap the seal to open your letter');
  opening.hidden=false;opened.hidden=true;opening.classList.remove('tearing');
  $('#back').hidden=!test;
@@ -369,7 +402,7 @@ $('#reply').onclick=()=>{
  if(!isTest){
   // A sender preview is not an incoming letter. Keep the original direction.
   if(!new URLSearchParams(location.hash.slice(1)).has('sample')){
-   draftNote={en,to:received.from,from:received.to,msg:paperWishes()[patterns[index].slot||0][+en],auto:true}
+   draftNote={en,to:received.from,from:received.to,msg:defaultPaperWish(),auto:true}
   }
   resetStudio();
  }

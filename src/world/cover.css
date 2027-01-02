@@ -1,0 +1,61 @@
+/* Each print has the same 3:4 trim as the original illustrated editions.
+   A small bleed protects against adjacent panels on fractional pixel grids. */
+.world-cover{
+ --paper:#ffefcf;--ink:#772e20;position:relative;isolation:isolate;box-sizing:border-box;
+ display:flex;flex-direction:column;width:100%;aspect-ratio:3/4;container-type:inline-size;
+ background:linear-gradient(122deg,#fff8e6,#ffefcf 70%,#f5dab1);border-radius:2.6% / 2%;color:var(--ink);
+ box-shadow:0 1px 1px #4b230834,0 5px 13px #371b0d21;overflow:hidden;text-align:center
+}
+.world-cover[data-scene=island],.world-cover:is([data-scene=dragon],[data-scene=maple],[data-scene=dove],[data-scene=book],[data-scene=mountain],[data-scene=lotus],[data-scene=fields],[data-scene=ireland],[data-scene=coast]){--ink:#183e38}
+.world-cover:is([data-scene=star],[data-scene=crescent],[data-scene=magpies],[data-scene=fireworks],[data-scene=lanterns],[data-scene=hanok],[data-scene=diya],[data-scene=moon],[data-scene=paris],[data-scene=snow],[data-scene=sydney],[data-scene=parol],[data-scene=matariki],[data-scene=moscow]){
+ background:linear-gradient(126deg,#202b49,#172239 80%);--ink:#ffebc1
+}
+.world-cover:after{content:"";position:absolute;inset:2.6cqw;border:1px solid #d4a460b3;border-radius:1.25cqw;pointer-events:none}
+.world-cover .world-paint{
+ display:block;position:relative;overflow:hidden;width:91%;aspect-ratio:1;flex:none;margin:4.5% auto 0;
+ clip-path:polygon(0 0,100% 0,100% 93%,96% 97%,85% 96%,70% 98%,54% 96.5%,38% 99%,24% 97%,11% 98%,0 95%)
+}
+.world-cover .world-paint:before{
+ content:"";position:absolute;inset:-2.75%;background-image:var(--world-sheet);background-repeat:no-repeat;
+ background-size:300% 400%;background-position:calc(var(--world-col) * 50%) calc(var(--world-row) * 100% / 3)
+}
+.world-cover .world-type{
+ padding:0 5.5% 4.8%;min-height:0;flex:1;display:flex;flex-flow:column nowrap;
+ align-items:center;justify-content:center;color:var(--ink);gap:2cqw
+}
+.world-cover .world-type small{font:680 3.3cqw/1.15 var(--desk-sans);letter-spacing:.22em;color:#a5692b;white-space:pre}
+.world-cover .world-type small{color:color-mix(in srgb,var(--ink),#d59d4c 34%)}
+.world-cover .world-type strong{
+ display:block;overflow-wrap:anywhere;max-width:100%;text-wrap:balance;color:inherit;
+ font:italic 600 10cqw/.96 Stationer,Georgia,serif;letter-spacing:-.033em
+}
+.world-cover .world-type strong:lang(zh){font:700 9.1cqw/1.14 var(--desk-display);letter-spacing:.04em}
+.world-cover .world-type .wc-smaller{font-size:7.45cqw;line-height:1.04}
+.world-cover .world-type .wc-smallest{font-size:6.2cqw;line-height:1.06}
+.world-cover .world-type .wc-smaller:lang(zh){font-size:6.5cqw}
+.world-cover .world-type .wc-smallest:lang(zh){font-size:5.1cqw}
+
+/* The preview die itself supplies the outline and every opening. Shadows,
+   grain and the single fold follow the surface left after cutting. */
+.world-cover.cut-cover{
+ --ink:#662713;background:#fff2d6 url(/spring-paper/fiber.webp) center/cover;
+ background-blend-mode:multiply;box-shadow:0 1px 1px #47230c45,0 6px 18px #35170130
+}
+.cut-cover:before{content:"";position:absolute;inset:4.35cqw;border:1px solid #b575353d}
+.cut-cover:after{border-color:#a069378c}
+.paper-finish{
+ display:block;position:relative;flex:none;width:83%;aspect-ratio:1;margin:9% auto 1%;
+ filter:drop-shadow(.1cqw .8cqw .6cqw #451e1440)
+}
+.paper-finish:before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,transparent 42%,#ffba8828 49.6%,#40090044 50.1%,transparent 57%),
+  url(/spring-paper/fiber.webp) center/cover,var(--print-ink,#c52618);
+ background-blend-mode:normal,multiply,normal;
+ -webkit-mask:var(--stencil) center/contain no-repeat;mask:var(--stencil) center/contain no-repeat
+}
+.cut-cover .world-type{padding:0 9% 7%;gap:2.4cqw}
+.cut-cover .world-type strong{font-size:9.3cqw;line-height:1.03}
+.cut-cover .world-type small{color:#8a5429}
+.cut-cover .world-type .wc-smaller{font-size:7cqw}
+.cut-cover .world-type .wc-smallest{font-size:5.45cqw}

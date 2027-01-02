@@ -31,7 +31,7 @@
           "within": {
             "start": "<section class=\"season-choices\">",
             "end": "</section>",
-            "answer": "Choose a celebration"
+            "answer": "Holiday collections"
           }
         },
         {
@@ -42,7 +42,7 @@
           "within": {
             "start": "<nav class=\"site-nav\"",
             "end": "</nav>",
-            "answer": "Spring Festival"
+            "answer": "Chinese New Year"
           }
         }
       ]
@@ -1926,6 +1926,73 @@
             "start": "<div class=\"ep-intro\">",
             "end": "</p>",
             "answer": "Find a date, choose a cover and write a note."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/chinese-new-year-window-decorations/",
+      "topic": "Decorate a frosted window with paper cuts for the 2027 Year of the Fire Goat",
+      "mappings": [
+        {
+          "query": "chinese new year window decorations 2027",
+          "intent": "Make and share an interactive window scene",
+          "source": "proposed",
+          "component": "window game",
+          "within": {
+            "start": "<section class=\"window-game\"",
+            "end": "</figure>",
+            "answer": "Wipe the frost, then tap or drag a paper cut onto the glass."
+          }
+        },
+        {
+          "query": "how to make chinese paper window flowers",
+          "intent": "Learn how to cut a connected window decoration",
+          "source": "proposed",
+          "component": "folding instructions",
+          "within": {
+            "start": "How to make a Chinese paper window flower",
+            "end": "</section>",
+            "answer": "Leave two short strips of the fold intact"
+          }
+        },
+        {
+          "query": "lunar new year window decorations meaning",
+          "intent": "Understand the paper symbols",
+          "source": "proposed",
+          "component": "window traditions",
+          "within": {
+            "start": "Why hang paper cuts at Lunar New Year?",
+            "end": "</section>",
+            "answer": "福 means good fortune."
+          }
+        }
+      ]
+    },
+    {
+      "path": "/landmark-paper-cuts/",
+      "topic": "Make a symmetrical building from folded paper",
+      "mappings": [
+        {
+          "query": "landmark paper cutting templates",
+          "intent": "Choose a landmark SVG and download the matched pattern",
+          "source": "proposed",
+          "component": "downloadable designs",
+          "within": {
+            "start": "<div class=\"atlas-grid\">",
+            "end": "</section>",
+            "answer": "/spring-paper/folds/tiantan.svg"
+          }
+        },
+        {
+          "query": "how to cut a paper building",
+          "intent": "Learn the order of folds, openings and outer cuts",
+          "source": "proposed",
+          "component": "cutting tutorial",
+          "within": {
+            "start": "How to cut a building from one sheet",
+            "end": "</section>",
+            "answer": "Pick a view with a clear line of symmetry."
           }
         }
       ]

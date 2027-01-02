@@ -2,7 +2,6 @@
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const drawings=[springButterfly,artExtra[0],artFolk[0],artExtra[1],artFolk[1],artExtra[2]];
 const cn=['春蝶','梅花','玉兔','灯笼','双喜','锦鲤'],english=['Butterfly','Plum','Rabbit','Lantern','Joy','Koi'];
-const colors=['#cc261b','#ec6429','#cd8d20','#207466','#29548d','#873351','#df795e','#8062a3'];
 const colorNames=['朱砂|Vermilion','橘红|Tangerine','鎏金|Gold','松石|Jade','靛蓝|Indigo','绛紫|Plum','珊瑚|Coral','薰衣草|Lavender'];
 const svgPaths={
  redo:"M15 4 21 10 15 16M20 10H10Q3 10 3 17V19",
@@ -38,7 +37,7 @@ function localize(){
   if(el.dataset.lab)title(el,t(...el.dataset.lab.split('|')));
  });
  $('.greeting b').textContent=t(...paperTheme().greeting);$('.greeting em').textContent=paperTheme().year;$('#compose h2').textContent=t('写一封'+paperTheme().zh+'贺卡','Your '+paperTheme().en+' card');$('#language').textContent=t('EN','中');title($('#language'),t('English','中文'));drawSound();
- if(paperTheme().paired)$('#guideInstructions').textContent=t('先对折修角，再展开。沿亮点剪掉三处留白，剪出外轮廓，再轻点镂刻细纹。可以手动拖动剪刀，或按住跟剪。','Fold and trim a corner. Open the paper and trace three openings and the silhouette, then tap to cut the fine details. Drag the scissors or hold the cut button.');
+ if(paperTheme().edition)$('#guideInstructions').textContent=t('沿虚线折好纸，再沿亮点剪。花纹随每一刀镂空，剪完外缘再展开。也可以按住跟剪，松手暂停。','Fold on the crease. Follow the dots or hold to cut. Each cut releases the little details around it. Cut the outer edge last, then unfold.');
  title($('#album'),t('我的作品集','My cards'));
 }
 function drawSound(){label($('#sound'),sound?'sound':'mute');title($('#sound'),sound?t('关闭音效','Mute sounds'):t('开启音效','Enable sounds'))}
@@ -66,7 +65,15 @@ function ask(q,c,fn){
  $('#yes').onclick=()=>{$('#popup').close();fn()};
 }
 $('#no').onclick=()=>$('#popup').close();all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('#help').onclick=()=>show('instructions');
+$('#help').onclick=()=>{
+ const file=$('#cutFile');
+ const path=!free&&(model().preview||paperSeasons.spring.files?.[index]);
+ file.hidden=!path;
+ if(path){
+  file.href=path;file.download='PaperBloom-'+path.split('/').pop()
+ }else file.removeAttribute('href');
+ show('instructions')
+};
 $('#popup').onclick=e=>{let d=e.currentTarget,r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()};
 function canvas(size){let a=document.createElement('canvas');a.width=a.height=size;return a}
 function decorate(){
@@ -96,20 +103,6 @@ function bits(x,y,color,count=9,parent=document.body){
  }
 }
 const PI=Math.PI,area=$('.artbox'),art=$('#art'),trace=$('#trace');
-function symmetry(c,n,fn){
- for(let k=0;k<n;k++){c.save();c.translate(300,300);c.rotate(Math.floor(k/2)*4*PI/n);if(k%2)c.scale(-1,1);c.translate(-300,-300);fn();c.restore()}
-}
-function mask(c,a){
- if(a.s===0){c.beginPath();c.arc(300,300,282,0,PI*2);c.fill()}else c.fillRect(32,32,536,536);
- c.globalCompositeOperation='destination-out';
- c.lineCap='round';c.lineJoin='round';c.lineWidth=7;
- for(let points of a.p){
-  const d=new Path2D();
-  if(points.length<3)d.arc(points[0][0],points[0][1],10,0,PI*2);
-  else{points.forEach(([x,y],j)=>j?d.lineTo(x,y):d.moveTo(x,y));d.closePath()}
-  symmetry(c,a.n,()=>{c.fill(d);c.stroke(d)});
- }
-}
 function paint(dest,a,foldView=false,draft=false){
  if(a.v===2||a.i===6)return paper(dest,a,true);
  const c=dest.getContext('2d'),scale=dest.width/600;
