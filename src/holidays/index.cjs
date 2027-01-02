@@ -15,9 +15,10 @@ function build(output,{themedPage,read,writeHash,gameJs,gameCss}){
  const script='(()=>{\n'+read('holidays/layer.js')+'\n'+read('holidays/motion.js')+'\n'+read('holidays/edition.js')+'\n})();';
  new vm.Script(script);
  // Only Easter and New Year need the workshop's articulated cut-paper animation.
- const {portraits}=require('./paper.cjs');
- const sheets=portraits.filter(p=>p.theme==='holiday-new-year'||p.theme==='holiday-easter');
- const patterns=Object.fromEntries(sheets.map(({id,n,portrait})=>[id,{n,portrait}]));
+ require('./folds/index.cjs').writeFolds(output);
+ const {folds}=require('./paper.cjs');
+ const sheets=folds.filter(p=>p.theme==='holiday-new-year'||p.theme==='holiday-easter');
+ const patterns=Object.fromEntries(sheets.map(({id,n,preview})=>[id,{n,preview}]));
  const paperScript=['(()=>{', 'const patterns='+JSON.stringify(patterns)+';',
   'const PI=Math.PI,reduce=matchMedia("(prefers-reduced-motion: reduce)");',
   'const noise=()=>{},canvas=size=>Object.assign(document.createElement("canvas"),{width:size,height:size});',

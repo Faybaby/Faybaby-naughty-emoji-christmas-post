@@ -124,11 +124,13 @@ html:not([data-xmas-theme=day]) .letter-stage:before{background:var(--golden)}
 .date-letter:after{inset:5%;opacity:.64;border-radius:5% / 8%}
 .date-letter i{font:400 9cqw/1 Georgia,serif;opacity:.93}
 .date-letter:before{background:repeating-linear-gradient(116deg,#ffffff04 0 1px,transparent 1px 4px)}
-.date-letter small{display:flex;gap:3cqw;align-items:center;font-size:5.2cqw;line-height:1.12;margin-bottom:2%}
-.date-letter small:before,.date-letter small:after{content:"";height:1px;width:18cqw;background:currentColor}
+.date-letter .date-fold{
+ display:block;flex:none;width:63cqw;height:63cqw;margin-bottom:5cqw;background:currentColor;
+ -webkit-mask:var(--die) center/contain no-repeat;mask:var(--die) center/contain no-repeat
+}
 .date-letter span{font:600 clamp(12px,9.4cqw,44px)/1.08 var(--headline);text-align:center}
 .date-letter span:last-of-type{font-style:italic;font-weight:500}
-.date-letter span:lang(zh){font-style:normal;margin-block:4%}
+.date-letter span:lang(zh){font-style:normal;margin-block:1%}
 /* Browse covers */
 #gallery{padding-block:clamp(38px,4vw,60px) clamp(48px,5vw,76px)}
 :where(#gallery,#ax-home-guide,#quick-print) h2{

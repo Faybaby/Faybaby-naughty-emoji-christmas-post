@@ -2,6 +2,7 @@
 const {events,year,sunsets,tentative}=require('./calendar.cjs');
 const {available}=require('./covers.cjs');
 const {palettes}=require('./print.cjs');
+const {occasionSheet}=require('./paper.cjs');
 const specials={
  lunar:['fold-10','fold-0','fold-3'],
  christmas:['art-54','art-139','art-56']
@@ -16,6 +17,7 @@ function schedule(){
   const [stock,ink]=palettes[e.palette];
   return {id:e.id,month:e.month,date:e.date,name:[e.en,e.zh],path:e.path,prints,lead:prints.length?(leadDays[e.id]??14):0,
    colors:ink.startsWith('#f')?[stock,ink]:[ink,stock],
+   ...(!prints.length?{cut:occasionSheet(e.id).preview}:{}),
    text:prints.length?e.description:e.notes[0],lettering:e.lettering.split('/'),
    ...(sunsets.has(e.id)?{sunset:true}:tentative.has(e.id)?{tentative:true}:{})};
  })};

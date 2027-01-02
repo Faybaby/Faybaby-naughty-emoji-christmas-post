@@ -46,6 +46,17 @@
 .world-field textarea{resize:vertical;min-height:128px;max-height:65vh}
 .world-field :is(input,textarea)::placeholder{color:var(--hint)}
 .world-tools{margin-top:20px}
+.world-desk .world-fold{
+ display:inline-flex;gap:11px;align-items:center;margin-top:16px;padding:3px 6px 3px 0;
+ min-height:48px;border:none;background:transparent;color:var(--letter);font:inherit;font-weight:650;cursor:pointer
+}
+.world-fold img{width:42px;height:42px;box-sizing:border-box;padding:3px;background:#fff7e5;box-shadow:0 1px 4px #5e301923;transform:rotate(-5deg)}
+.world-fold span{font-size:1.2em}
+@media(hover:hover){
+ .world-desk .world-fold:hover{text-decoration:underline;text-underline-offset:.27em}
+ .world-fold:hover img{transform:rotate(0)}
+}
+@media(prefers-reduced-motion:no-preference){.world-fold img{transition:transform .2s ease}}
 .world-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .world-desk :is(.rcard-primary,.rcard-secondary){
  display:inline-flex;align-items:center;justify-content:center;border-radius:7px;min-height:50px;

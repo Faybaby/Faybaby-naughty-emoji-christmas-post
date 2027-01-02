@@ -1,5 +1,6 @@
 'use strict';
-const fs=require('node:fs');
+const {fold}=require('./folds/index.cjs');
+const {subjects,byScene,occasions}=require('./folds/library.cjs');
 const {events,year}=require('./calendar.cjs');
 const {names,asset,available}=require('./covers.cjs');
 
@@ -19,9 +20,8 @@ const prints=[
  ['jackLantern','Witch','女巫'],['blackCat','Kitten','南瓜猫'],['hauntedHouse','Manor','古堡'],
  ['pumpkinPie','A slice','南瓜派'],['hanukkiah','Candles','烛光']
 ];
-// On occasions without a published illustration the sender can use two
-// existing studio patterns (half fold, quarter fold) and the occasion's text.
-// These are never added to the illustrated gallery or draw pool.
+// Original sheet IDs (two per occasion) and ink. Keep old mail readable
+// and preserve the quarter-fold option alongside the new half fold.
 const sheets={
  epiphany:[14,15,2],'mlk-day':[0,6,4],'black-history-month':[14,12,3],'groundhog-day':[2,7,1],
  ramadan:[3,8,4],'ash-wednesday':[0,8,5],'presidents-day':[14,7,4],
@@ -36,7 +36,7 @@ const sheets={
  'yom-kippur':[0,8,4],'indigenous-peoples-day':[0,9,3],'columbus-day':[5,7,4],
  friendsgiving:[0,6,1],'day-of-the-dead':[0,12,1],'election-day':[14,15,4],
  'veterans-day':[14,6,4],'native-american-heritage-day':[0,9,3],
- 'christmas-eve':[14,7,3],christmas:[7,14,0],kwanzaa:[3,6,3],'new-years-eve':[16,15,2],
+ 'christmas-eve':[14,7,3],christmas:[14,7,0],kwanzaa:[3,6,3],'new-years-eve':[16,15,2],
  'inauguration-day':[14,15,4]
 };
 const portraits=prints.map(([key,en,zh],pos)=>{
@@ -46,17 +46,31 @@ const portraits=prints.map(([key,en,zh],pos)=>{
   cover:asset(e,slot).replace('/holiday-art/','/holiday-thumbs/'),title:names[key],
   portrait:'/spring-paper/portraits/'+key+'.svg'};
 });
-const byKey=Object.fromEntries(portraits.map(m=>[m.key,m]));
+// Slots 20–47 are old one-piece illustrations. Keep them read-only: a
+// received gift must never change its outline, number of cuts or cover.
+const folds=portraits.map(({portrait,...m},pos)=>({...m,...fold(m.key,48+pos)}));
+const regional=subjects.map((key,pos)=>({...fold(key,76+pos),contextual:true}));
+const byKey=Object.fromEntries([...folds,...regional].map(m=>[m.key,m]));
+const springCuts=require('../spring.cjs').patterns.map(p=>p.slug);
+const sceneSheets=Object.fromEntries(Object.entries(byScene).map(([scene,key])=>{
+ if(typeof key==='number')return [scene,{id:key,preview:'/spring-paper/print/'+springCuts[key]+'.webp'}];
+ const {id,preview}=byKey[key];
+ return [scene,{id,preview}]
+}));
+const occasionSheet=id=>byKey[occasions[id]];
 const themes={};
 for(const e of events){
  if(e.id==='lunar')continue;
  const slots=available(e),paired=!!slots.length;
- const ids=paired?slots.map(i=>byKey[e.motifs[i]].id):sheets[e.id].slice(0,2);
- themes['holiday-'+e.id]={en:e.en,zh:e.zh,route:e.path,ids,paired,edition:true,color:paired?0:sheets[e.id][2],
+ const legacyIds=paired?slots.map(i=>portraits.find(p=>p.key===e.motifs[i]).id):sheets[e.id].slice(0,2);
+ const ids=paired?slots.map(i=>byKey[e.motifs[i]].id):
+  [occasionSheet(e.id).id,legacyIds[1]];
+ themes['holiday-'+e.id]={en:e.en,zh:e.zh,route:e.path,ids,legacyIds,paired,edition:true,color:paired?0:sheets[e.id][2],
   year:e.date.length>5?e.date.slice(0,4):String(year),greeting:[e.zh,e.lettering.replaceAll('/',' ')],wishes:e.notes.map(([en,zh])=>[zh,en])};
 }
 
 function studioMetadata(){
- return 'Object.assign(paperSeasons,'+JSON.stringify(themes)+');\nseasonalPatterns.push(...'+JSON.stringify(portraits)+');';
+ return 'paperSeasons.spring.files='+JSON.stringify(springCuts.map(key=>'/spring-paper/print/'+key+'.svg'))+';\n'+
+  'Object.assign(paperSeasons,'+JSON.stringify(themes)+');\nseasonalPatterns.push(...'+JSON.stringify([...portraits,...folds,...regional])+');';
 }
-module.exports={byKey,portraits,themes,studioMetadata};
+module.exports={byKey,portraits,folds,regional,sceneSheets,occasionSheet,themes,studioMetadata};

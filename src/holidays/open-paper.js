@@ -6,7 +6,7 @@ window.openHolidayPaper=(reader,id,complete)=>{
  const [still,flipping]=holder.querySelectorAll('canvas'),next=reader.querySelector('.ep-unfold'),skip=reader.querySelector('.ep-skip');
  const en=!document.documentElement.lang.startsWith('zh');
  let disposed=false,leaf,wait,automatic,finished=false;
- image.src=cut.portrait;
+ image.src=cut.preview;
  const stop=()=>{
   disposed=true;clearTimeout(wait);clearTimeout(automatic);leaf?.destroy();
   stage.onpointerdown=stage.onpointermove=stage.onpointerup=stage.onpointercancel=next.onclick=skip.onclick=null;

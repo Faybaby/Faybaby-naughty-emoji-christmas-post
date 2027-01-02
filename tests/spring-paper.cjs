@@ -30,10 +30,13 @@ assert(!map.includes('#gift=') && !map.includes('/spring-paper/studio/'));
 const editor=read('spring-paper/studio/index.html');
 assert(editor.includes('noindex'));
 const editorScripts=[...editor.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(editorScripts.length,1);
-const editorBundle=read(editorScripts[0].slice(1));
+assert.equal(editorScripts.length,3);
+assert(editor.includes('data-calendar-only src="'+editorScripts[0]+'"'));
+assert.match(editorScripts[0],/^\/assets\/calendar-regions\.\w+\.js$/);
+assert.match(editorScripts[1],/^\/assets\/world-cards\.\w+\.js$/);
+const editorBundle=read(editorScripts[2].slice(1));
 const editorHash=require('node:crypto').createHash('sha256').update(editorBundle).digest('hex').slice(0,14);
-assert.equal(editorScripts[0],'/assets/paper-studio.'+editorHash+'.js');
+assert.equal(editorScripts[2],'/assets/paper-studio.'+editorHash+'.js');
 let previous=-1;
 for(const name of ['fold-geometry','unfold','ceremony','gifts','studio']){
  const source=fs.readFileSync('public/spring-paper/studio/'+name+'.js','utf8');

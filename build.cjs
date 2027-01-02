@@ -559,7 +559,8 @@ const worldSource='const HolidayRegions=(()=>{\n'+read('world/calendar.js')+'\n'
  .replace('/* COUNTRY_ZONES */{}',()=>json(require('./src/world/regions.json')))
  .replace('/* EDITION_ROUTES */{}',()=>json(editionRoutes))+'\n})();';
 const worldCardsSource='const WorldCards=(()=>{\n'+read('world/postage.js')+'\n'+read('world/wishes.js')+
- '\n return {artwork,cover,scene,category,wish};\n})();';
+ '\nconst cutSheets='+json(require('./src/holidays/paper.cjs').sceneSheets)+';\n'+
+ 'return {artwork,cover,scene,category,wish,paper:item=>cutSheets[scene(item)]};\n})();';
 new vm.Script(worldSource);
 new vm.Script(worldCardsSource);
 const worldScript=writeHash('calendar-regions','js',worldSource);
@@ -677,7 +678,11 @@ const spring=require('./src/spring.cjs');
  const bundle=files.map(file=>fs.readFileSync(dir+file,'utf8')+(file==='seasonal-patterns.js'?'\n;\n'+require('./src/holidays/paper.cjs').studioMetadata():'' )).join('\n;\n');
  new vm.Script(bundle);
  const url=writeHash('paper-studio','js',bundle);
- const studio=html.replace(tag,'').replace('<!-- @editions -->','').replace('</head>','<script defer src="'+url+'"></script>\n</head>');
+ // The reader resolves the sender's dated holiday, even in another country
+ // or when the card is reopened from the album in a different workshop.
+ const studioDeps='<script defer data-calendar-only src="'+worldScript+'"></script>'+worldCardsTag+
+  '<link rel="stylesheet" href="'+writeHash('world-cover','css',read('world/cover.css'))+'">';
+ const studio=html.replace(tag,'').replace('<!-- @editions -->','').replace('</head>',studioDeps+'<script defer src="'+url+'"></script>\n</head>');
  fs.writeFileSync(dir+'index.html',studio);
 }
 const paperPages=spring.build(output,themedPage);

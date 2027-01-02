@@ -7,7 +7,11 @@ for(const [i,m] of patterns.entries()){
  if(m.portrait){m.paths=Portraits.steps(m.key);continue}
  m.paths=[...m.cuts,{name:'外轮廓',en:'Outer edge',d:m.outline}];
  m.edge=new Path2D(m.outline+(m.n===4?' L300 300Z':'Z'));
- m.holes=m.cuts.map(p=>new Path2D(p.d));
+ m.holes=m.cuts.map(p=>new Path2D(p.d+(p.lace?' '+p.lace:'')));
+ if(m.preview){
+  m.trim=new Path2D(m.edge);
+  m.trim.rect(300,0,300,600)
+ }
 }
 const board=$('#board'),flap=$('#flap'),tools=$('#shears'),action=$('#action');
 let free=false,index=0,color=0,fold=2,shape=1,cuts=[],phase='fold',layer=0,step=0,busy=false;
@@ -91,10 +95,29 @@ function slices(){return Leaf.layers(sides())}
 function shift(v){
  const [x,y,z]=v;board.style.transform='scale('+z+') translate('+x/6+'%,'+y/6+'%)'
 }
+// Print the waste lightly on the doubled paper. Use exactly the same
+// plate as paper(), leaving the unmarked stock untouched for the gift.
+function guides(){
+ const m=model();
+ if(free||!m.preview||!['fold','pick','cut'].includes(phase))return;
+ const c=art.getContext('2d');
+ c.save();c.scale(art.width/600,art.height/600);c.globalCompositeOperation='source-atop';
+ mirrors(c,m.n,()=>{
+  const active=phase==='cut';
+  c.fillStyle=active&&step===m.holes.length?'#fff3d38c':'#fff3d350';
+  c.fill(m.trim,'evenodd');
+  for(let i=step;i<m.holes.length;i++){
+   c.fillStyle=active&&i===step?'#fff4dca8':'#fff3d34a';
+   c.fill(m.holes[i])
+  }
+ });
+ c.restore()
+}
 function render(){
  const deg=slices()[layer];
  paper(master,current(),phase==='shown');clipped(art,master,0,deg);shift(view(deg));flap.hidden=true;
  if(portrait()&&model().print&&(phase==='fold'||phase==='cut'&&step>0||phase==='detail'))Portraits.stencil(art,model(),step);
+ guides();
  board.classList.toggle('multi',layer>0);
 }
 function play(ms,each,done){
@@ -208,27 +231,25 @@ function setFoldLine(){
 }
 function controls(){
  $('#models').replaceChildren();$('#palette').replaceChildren();
- patterns.forEach((m,i)=>{
-  let tile=button('#models','tile',()=>{if(i!==index&&!busy){pickSheet(i,false)}});
+ for(const i of paperTheme().ids){
+  const m=patterns[i];
+  const tile=button('#models','tile',()=>{if(i!==index&&!busy){pickSheet(i,false)}});
+  tile.dataset.sheet=i;
   title(tile,t(names[i],titles[i]));
   let packet=document.createElement('span');packet.className='packet';
-  if(m.portrait){
-   if(paperTheme().ids.includes(i)){
-    const cover=document.createElement('img');cover.src=m.cover;cover.alt='';packet.append(cover);
-    title(tile,m.title[en?0:1])
-   }
-  }else packet.innerHTML='<i>'+['蝶','梅','兔','灯','囍','鲤','心','雪','莲','舞','羊','福','丹','窗',...seasonalPatterns.map(x=>x.mark)][i]+'</i>';
+  if(paperTheme().edition){
+   packet.classList.add('cut-proof');packet.append(canvas(144))
+  }else packet.innerHTML='<i>'+(['蝶','梅','兔','灯','囍','鲤','心','雪','莲','舞','羊','福','丹','窗'][i]||m.mark)+'</i>';
   tile.append(packet,document.createTextNode(t(names[i],titles[i])));
   let seal=document.createElement('span');seal.className='seal';seal.innerHTML=icon('check');tile.append(seal)
- });
+ }
  colors.forEach((s,i)=>{
   let b=button('#palette','swatch',()=>{if(!busy){color=i;draw();snip(.036)}});
   title(b,t(...colorNames[i].split('|')));b.style.setProperty('--c',s);label(b,'check')
  });
  const diy=button('#models','draw-own',()=>pickSheet(index,true));
- // The paired shelf already has a DIY tab. Exclude the hidden fourth tile
- // from the mobile strip count so its next arrow cannot displace the mat.
- diy.hidden=!!paperTheme().paired;
+ // Every holiday already has the DIY tab above the stock picker.
+ diy.hidden=!!paperTheme().edition;
  title(diy,t('用这个折法自己剪','Use this fold for DIY'));
  diy.innerHTML='<span class="packet">'+icon('pen')+'</span><span>DIY</span>';
  $('#shapes').replaceChildren();$('#counts').replaceChildren();
@@ -277,15 +298,24 @@ function draw(){
  chapters();selected($('#guide'),!free);selected($('#free'),free);
  $('#folds').hidden=!free;$('#models').hidden=free;
  $('#chooser').textContent=free?t('纸形','Paper'):t('选个花样','Patterns');
- $('#chooseStack').hidden=free||paperTheme().paired;
+ $('#chooseStack').hidden=free||singleFold();
  selected($('#two'),sides()===2);selected($('#four'),sides()===4);
  all('.swatch').forEach((b,i)=>selected(b,i===color));
- all('.tile').forEach((b,i)=>{b.hidden=!paperTheme().ids.includes(i)||patterns[i].n!==model().n;selected(b,i===index);b.querySelector('.seal').hidden=!earned.has(i)});
+ for(const b of all('#models .tile')){
+  const i=+b.dataset.sheet;
+  b.hidden=patterns[i].n!==model().n;
+  const proof=b.querySelector('.cut-proof canvas');
+  if(proof&&!b.hidden&&proof.dataset.ink!==String(color)){
+   paper(proof,{v:2,i,c:color,s:patterns[i].paths.length});
+   proof.dataset.ink=color
+  }
+  selected(b,i===index);b.querySelector('.seal').hidden=!earned.has(i)
+ }
  all('#shapes button').forEach((b,i)=>{selected(b,i===shape);b.disabled=layer>0||last});
  all('#counts button').forEach((b,i)=>{selected(b,[2,4,6,8][i]===fold);b.disabled=layer>0||last});
  $('#caption').textContent=last?(free?t('随心剪纸','My paper cut'):t(['春蝶翩翩','梅开报喜','玉兔衔春','华灯初上','双喜临门','双鲤戏水','心心相印','瑞雪迎春','莲开如意','蝶舞成双','瑞羊迎春','福到万家','花开富贵','团圆窗花',...seasonalPatterns.map(x=>x.zh)][index],titles[index])):t(paperTheme().zh+'剪纸  ·  ',paperTheme().en+'  ·  ')+(free?t('自由剪','Freestyle'):t(names[index],titles[index]));
  if(portrait())$('#caption').textContent=m.title[en?0:1];
- const tracking=portrait()&&step>0&&(cutting||phase==='detail');
+ const tracking=!free&&(m.preview&&cutting||portrait()&&step>0&&(cutting||phase==='detail'));
  $('#caption').classList.toggle('cut-progress',tracking);
  if(tracking)cutProgress(m.paths[step]);
  $('#imprint').hidden=!last||!studioStamped;
@@ -343,7 +373,7 @@ function draw(){
  if(phase!=='unfold')meter.hidden=!meter.textContent;
 }
 function guideHint(){
- if(portrait()&&step>0)return t('沿虚线拖动，或按住下方按钮跟剪','Trace the dots or hold to cut');
+ if(model().preview||portrait()&&step>0)return t('沿虚线拖动，或按住下方按钮跟剪','Trace the dots or hold to cut');
  const guide=model().paths[step];
  return t('沿虚线拖动剪刀 · ','Trace the dots · ')+t(guide.name,guide.en)
 }
@@ -356,7 +386,8 @@ function cutProgress(guide){
  updateProgress(0)
 }
 function updateProgress(fraction){
- const amount=Math.floor((step-1+fraction)*100/(model().paths.length-1));
+ const offset=portrait()?1:0;
+ const amount=Math.floor((step-offset+fraction)*100/(model().paths.length-offset));
  const bar=$('#caption progress');
  if(bar.nextElementSibling.textContent!==amount+'%'){
   bar.value=amount;bar.nextElementSibling.textContent=amount+'%'
@@ -378,8 +409,8 @@ function pointTool(x,y,deg){
  const edge=Math.min(u,600-u,v,600-v);
  let size=Math.min(1,Math.max(.63,.63+edge/310));
  let width='';
- if(portrait()){
-  const tool=Portraits.scissors(u,v,deg,step===0);
+ if(portrait()||!free&&model().preview&&phase==='cut'){
+  const tool=Portraits.scissors(u,v,deg,portrait()&&step===0);
   width='width:'+tool.width/6+'%;';deg=tool.angle;size=1
  }
  tools.style.cssText=width+'left:0;top:0;transform:translate3d('+(u*px)+'px,'+(v*px)+'px,0) translate(-1%,-50%) rotate('+deg+'deg) scale('+size+')'
@@ -399,7 +430,7 @@ function buildRoute(d){
 }
 function marker(){
  const n=Math.floor(along),[x,y]=route[n];
- const tracing=portrait()&&step>0;
+ const tracing=!!model().preview||portrait()&&step>0;
  const ahead=route[Math.min(route.length-1,n+(tracing?15:7))],prev=route[Math.max(n-(tracing?15:6),0)];
  const dir=Math.atan2(prev[1]-ahead[1],prev[0]-ahead[0])*180/PI;
  if(heading==null)heading=dir;else heading+=((dir-heading%360+540)%360-180)*.48;
@@ -475,7 +506,7 @@ function holdCut(){
  let prev=performance.now();startMotion();hold=1;action.classList.add('pressed');
  function tick(now){
   if(!hold)return;
-  const velocity=portrait()?lengthNow/(step===4?3.2:1.2):Math.min(670,Math.max(172,lengthNow*.78));
+  const velocity=model().preview?lengthNow/(step===model().holes.length?2.9:1.25):portrait()?lengthNow/(step===4?3.2:1.2):Math.min(670,Math.max(172,lengthNow*.78));
   markProgress(along+Math.max(0,now-prev)*velocity/1000*(route.length-1)/lengthNow);prev=now;
   if(hold)hID=requestAnimationFrame(tick)
  }

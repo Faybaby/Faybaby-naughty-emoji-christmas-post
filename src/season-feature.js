@@ -20,7 +20,9 @@ function mountEdition(schedule,lookup,featured,display,translate){
   const cn=translate(false,true);
   const name=event.name[1],split=name.length>5?Math.ceil(name.length/2):name.length;
   const lines=cn?[name.slice(0,split),name.slice(split)]:[first,last];
-  const ornament=tag('small','✦');
+  const ornament=tag('b','');
+  ornament.className='date-fold';
+  ornament.style.setProperty('--die','url("'+event.cut+'")');
   ornament.setAttribute('aria-hidden','true');
   card.append(ornament);
   for(const line of lines.filter(Boolean)){
@@ -95,7 +97,7 @@ function mountEdition(schedule,lookup,featured,display,translate){
   featured.length=0;
   sample.hidden=true;preview.hidden=false;fold.hidden=true;
   const postcard=!!item.country&&!id&&!item.native;
-  front.toggleAttribute('data-world-cover',postcard);
+  front.toggleAttribute('data-world-cover',!id);
   if(postcard){
    const link=tag('a','');
    link.href=item.path+'&mode=open';link.className='world-sample';
@@ -104,6 +106,7 @@ function mountEdition(schedule,lookup,featured,display,translate){
    bundle.append(link);
    make.href=item.path+'&mode=write';
    preview.href=link.href;
+   fold.href=item.path+'&mode=paper';fold.hidden=false;
    caption.textContent=W.countryName(region);
    return
   }
@@ -229,6 +232,7 @@ function mountEdition(schedule,lookup,featured,display,translate){
    event.text=existing?.text||WorldCards.wish(event);
    event.colors=existing?.colors||['#772e20','#fff4db'];
    event.lettering=existing?.lettering;
+   event.cut=existing?.cut;
    event.lead??=event.priority>=3?10:0
   }
   // Adjacent years inform overlap and lead times, but going back one

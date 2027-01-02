@@ -2,6 +2,8 @@
 // anonymous network hint is ephemeral, contains only a country code, and must
 // never win a race against a manual choice or an explicitly opened occasion.
 const dates=regionalCalendar(/* COUNTRY_DATES */{},/* COUNTRY_ZONES */{});
+// Studio iframes only need the lookup table. Skip location and header listeners.
+if(typeof document!=='undefined'&&document.currentScript?.hasAttribute?.('data-calendar-only'))return {dates};
 const nativeRoutes=/* EDITION_ROUTES */{};
 const prefKey='ax-holiday-calendar-v1',hintKey='ax-country-hint-v1';
 const root=document.documentElement;

@@ -8,7 +8,37 @@ function openRegionalDesk(W,art){
  const desk=el('main','world-desk');
  desk.id='regional-topic';desk.hidden=true;
  calendar.after(desk);
- const drafts=new Map();
+ const drafts=new Map(),studio=document.getElementById('studio');
+ function startFold(item){
+  const {to,msg,from,personal}=drafts.get(item.code);
+  const note={to:to.trim(),msg:msg.trim(),from:from.trim(),auto:!personal};
+  const detail={index:art.paper(item).id,day:item.code,note};
+  studio.dispatchEvent(new CustomEvent('editionOpen',{detail}));
+  if(studio.open)window.xmasMeasure?.('card_start')
+ }
+ function foldButton(item){
+  const b=button(t('Make a paper cut','折一张剪纸贺卡'),()=>startFold(item),'world-fold');
+  const print=el('img');
+  print.src=art.paper(item).preview;print.alt='';
+  const arrow=el('span','','→');arrow.setAttribute('aria-hidden','true');
+  b.prepend(print);b.append(arrow);
+  return b
+ }
+ // Return the edited note to its own day, including when two holidays
+ // happen to have the same fold or the sender changes countries.
+ studio.addEventListener('editionNote',e=>{
+  const {day,to,msg,from}=e.detail;
+  const draft=drafts.get(day);
+  if(!draft||![to,msg,from].every(s=>typeof s==='string'))return;
+  if(msg!==draft.msg)draft.personal=true;
+  Object.assign(draft,{to,msg,from});
+  if(new URLSearchParams(location.hash.slice(1)).get('day')!==day)return;
+  const form=desk.querySelector('.world-form');
+  if(!form)return;
+  for(const key of ['to','msg','from'])form.elements[key].value=draft[key];
+  form.querySelector('.world-count').textContent=msg.length+' / 450';
+  form.querySelector('.world-status').replaceChildren()
+ });
  const button=(label,action,cls='rcard-secondary')=>{
   const b=el('button',cls,label);b.type='button';b.onclick=action;return b
  };
@@ -90,7 +120,7 @@ function openRegionalDesk(W,art){
   };
   form.onsubmit=e=>e.preventDefault();
   update();
-  form.append(names,note,makeControls(item,draft,form),
+  form.append(names,note,makeControls(item,draft,form),foldButton(item),
    el('p','world-small',t('Anyone with the link can read your card.','收到链接的人都能打开这张贺卡。')));
   return form
  }
@@ -131,7 +161,7 @@ function openRegionalDesk(W,art){
   if(isTopic){
    const actions=el('div','world-actions');
    actions.append(action(t('Make this card','制作这张贺卡'),item.href+'&mode=write'),action(t('Preview','预览'),item.href+'&mode=open','rcard-secondary'));
-   message.append(el('blockquote','',defaultNote(item)),actions);
+   message.append(el('blockquote','',draft.msg),actions,foldButton(item));
   }else if(isWrite)message.append(write(item,draft));
   else message.append(reveal(item,draft,received));
   page.append(intro,face,message);
@@ -165,12 +195,17 @@ function openRegionalDesk(W,art){
    if(visible||previous!==null)window.scrollTo({top:0,behavior:'instant'});
    if(visible)desk.querySelector('h1')?.focus({preventScroll:true})
   }
-  previous=hash
+  if(item&&mode==='paper'&&!onLanguage){
+   // A single launch, even if a language switch redraws the topic.
+   history.replaceState(history.state,'',item.href);
+   startFold(item)
+  }
+  previous=location.hash.slice(1)
  }
  window.addEventListener('hashchange',()=>render());
  document.addEventListener('xmas-language-change',()=>render(true));
  document.addEventListener('holiday-region-picked',()=>{
-  if(!location.hash.startsWith('#day='))return;
+  if(studio.open||!location.hash.startsWith('#day='))return;
   const params=new URLSearchParams(location.hash.slice(1));
   if(['write','open'].includes(params.get('mode')))return;
   const code=params.get('day');

@@ -332,3 +332,37 @@ html:has(.ep-dialog[open]){overflow:hidden}
  .ep-formats button{gap:5px;font-size:13px}
  .ep-cut-cta,.ep-ink-cta{gap:4px}
 }
+
+/* A first look at the actual folded design for message-only occasions. */
+.ep-fold-intro{
+ display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"title art" "text art" "actions art";
+ text-align:left;column-gap:6%;align-items:center;max-width:1100px;margin:auto;padding-bottom:clamp(44px,6vw,90px)
+}
+.ep-fold-title{grid-area:title;align-self:end}
+.ep-fold-title .ep-kicker{justify-content:flex-start}
+.ep-fold-title h1{font-size:clamp(40px,4.3vw,67px);overflow-wrap:anywhere}
+.ep-fold-intro .ep-lede{margin:18px 0 0;text-wrap:pretty}
+.ep-fold-intro .ep-actions{grid-area:actions;align-self:start;justify-content:flex-start}
+.ep-fold-print{
+ position:relative;isolation:isolate;grid-area:art;place-self:center;display:block;width:87%;max-width:390px;
+ transform:rotate(3deg);aspect-ratio:1;padding:6%;background:#fff5dd;border-radius:1.8%;
+ box-shadow:0 1px 2px #64340b55,0 10px 32px -12px #562a1361,0 0 0 1px #7928071c
+}
+.ep-fold-print:before{
+ content:'';position:absolute;inset:0;border-radius:inherit;opacity:.27;mix-blend-mode:multiply;
+ background:linear-gradient(100deg,transparent 26%,#a5703840 49.7%,#fff 50%,transparent 60%),url(/spring-paper/fiber.webp)
+}
+.ep-fold-print:after{
+ content:'';position:absolute;inset:4%;outline:1px solid #c493526b;outline-offset:3px;border:1px solid #be8a46c4
+}
+.ep-fold-print img{display:block;width:100%;height:auto;filter:drop-shadow(1px 3px 1px #7b191538)}
+@media(hover:hover){.ep-fold-print:hover{transform:rotate(0) translateY(-3px)}}
+@media(max-width:800px){
+ .ep-fold-intro{grid-template-columns:1fr;grid-template-areas:"title" "art" "actions" "text";justify-items:center;text-align:center;padding:15px 0 32px}
+ .ep-fold-title .ep-kicker{display:none}
+ .ep-fold-intro .ep-fold-title h1{font-size:clamp(30px,8.5vw,47px)}
+ .ep-fold-print{width:min(58vw,32svh,288px);margin:24px auto 2px;padding:min(4vw,2.3svh,20px)}
+ .ep-fold-intro .ep-actions{width:min(100%,400px);justify-content:center}
+ .ep-fold-intro .ep-actions button{padding-inline:14px;font-size:clamp(14px,4vw,16px)}
+ .ep-fold-intro .ep-lede{text-wrap:balance}
+}

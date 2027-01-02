@@ -100,6 +100,9 @@ const HolidayLink=(()=>{
  }
  function format(paper,animate=true){
   cutting=paper;
+  const opt=options[slots.indexOf(current)].dataset;
+  const design=t(opt.foldEn,opt.foldZh);
+  for(const name of all('.ep-name'))name.textContent=paper?design:caption(current);
   for(const b of all('[data-format]'))b.setAttribute('aria-pressed',String((b.dataset.format==='paper')===paper));
   for(const el of all('.ep-ink-cta'))el.hidden=paper;
   for(const el of all('.ep-cut-cta'))el.hidden=!paper;
@@ -114,8 +117,8 @@ const HolidayLink=(()=>{
   }
   stop(cover);
   const img=proof.querySelector('img');
-  img.src=options[slots.indexOf(current)].dataset.cut;
-  img.alt=caption(current)+t(' · Paper cut',' · 剪纸');
+  img.src=opt.cut;
+  img.alt=design+t(' · Folded paper cut',' · 对称剪纸');
   if(animate&&!prefersStill()&&img.animate){
    img.animate([{transform:'perspective(550px) rotateY(-60deg) scale(.82)',opacity:0},{transform:'none',opacity:1}],{duration:470,easing:'ease-out'})
   }
@@ -230,7 +233,8 @@ const HolidayLink=(()=>{
    shuffling=false;
   };
   document.addEventListener('xmas-language-change',()=>{
-   for(const name of all('.ep-name'))name.textContent=caption(current);
+   if(cutting)format(true,false);
+   else for(const name of all('.ep-name'))name.textContent=caption(current);
    if(!manual||note.value===textAt(suggestion,!cn())){note.value=textAt(suggestion);count()}
    cover.querySelector('img').alt=caption(current);
    syncSaved();
@@ -270,7 +274,6 @@ const HolidayLink=(()=>{
   if(!images.has(i))i=slots[0];
   current=i;
   for(const button of all('button[data-design]'))button.setAttribute('aria-pressed',String(+button.dataset.design===i));
-  for(const name of all('.ep-name'))name.textContent=caption(i);
   if($('#slot'))$('#slot').textContent='0'+(slots.indexOf(i)+1)+' / 0'+slots.length;
   syncSaved();
   if(!manual){suggestion=wish??i;note.value=textAt(suggestion);count()}

@@ -1,0 +1,43 @@
+'use strict';
+// Append only. These shared dies are selected by subject, not by the order
+// of countries in the picker. Existing numbered cards keep their dies.
+const subjects=[
+ 'dragon','moon','magpies','sakura','hanok','wall','kites','water',
+ 'maple','baobab','island','oak','dawn','matariki','poppy','sprouts',
+ 'fanous','ram','sweets','diwali','pigments','skull','pysanky','star',
+ 'tree','parol','chapel','candle','palms','kinara','fruit','bethlehem',
+ 'paris','berlin','london','sydney','delhi','fort','windmill','rome',
+ 'crown','monas','coast','torch','fan','pinata','bunting','mill',
+ 'book','home','dove','gear','wheat','mimosa','marmot','capitol',
+ 'nurse','eagle','rainbow','ballot','scales','libertyStar',
+ 'cottage','moonlight','yams','ship','carnival','gardenEgg','sky'
+];
+// Indexes below 20 select an original Paper Bloom sheet.
+const byScene={
+ sweets:'sweets',lamb:'ram',sabzeh:'sprouts',cairo:'fanous',diriyah:'fort',yams:'yams',
+ matariki:'matariki',moscow:'crown',sevilla:'fan',parol:'parol',jakarta:'monas',pysanky:'pysanky',
+ lanterns:3,dragon:'dragon',moon:'moon',sakura:'sakura',koi:5,hanok:'hanok',
+ kites:'kites',diya:'diwali',colors:'pigments',crescent:'moonlight',lotus:8,calavera:'skull',
+ paris:'paris',berlin:'berlin',london:'london',sydney:'sydney',maple:'maple',liberty:'torch',
+ rio:'carnival',ireland:'cottage',windmill:'windmill',pinata:'pinata',rome:'rome',delhi:'delhi',
+ bunting:'bunting',fireworks:'sky',poppies:'poppy',workers:'gear',harvest:'wheat',dove:'dove',
+ candle:'candle',rabbit:'gardenEgg',snow:'tree',peonies:12,church:'chapel',dawn:'dawn',
+ magpies:'magpies',water:'water',wall:'wall',book:'book',pinwheel:'mill',women:'mimosa',
+ coast:'coast',star:'star',beach:'island',baobab:'baobab',ship:'ship',family:'home'
+};
+const occasions={
+ epiphany:'bethlehem','mlk-day':'dove','black-history-month':'torch','groundhog-day':'marmot',
+ ramadan:'fanous','ash-wednesday':'palms','presidents-day':'capitol',
+ 'international-womens-day':'mimosa','eid-al-fitr':'sweets','palm-sunday':'palms',
+ holi:'pigments','good-friday':'palms','administrative-professionals-day':'book',
+ passover:'star','arbor-day':'oak','orthodox-easter':'pysanky','teacher-appreciation-day':'book',
+ 'cinco-de-mayo':'pinata','nurses-day':'nurse','armed-forces-day':'eagle','eid-al-adha':'ram',
+ 'memorial-day':'poppy',pride:'rainbow','flag-day':'eagle',juneteenth:'libertyStar',
+ 'parents-day':'home','womens-equality-day':'scales','labor-day':'gear','patriot-day':'candle',
+ 'grandparents-day':'home','mid-autumn-festival':'moon','rosh-hashanah':'fruit',
+ 'yom-kippur':'star','indigenous-peoples-day':'oak','columbus-day':'sailboat',
+ friendsgiving:'pumpkinPie','day-of-the-dead':'skull','election-day':'ballot',
+ 'veterans-day':'poppy','native-american-heritage-day':'oak','christmas-eve':'candle',
+ christmas:'tree',kwanzaa:'kinara','new-years-eve':'clock','inauguration-day':'capitol'
+};
+module.exports={subjects,byScene,occasions};

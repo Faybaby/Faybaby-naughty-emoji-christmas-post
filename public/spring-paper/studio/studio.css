@@ -193,14 +193,16 @@ body[data-occasion=new-year] .receive-decor img{content:url(../seasonal/new-year
 }
 
 /* Holiday editions keep the original workshop and its fold mechanics.
-   The miniature on the desk and the jacket in the envelope are the selected print. */
+   The desk shows the folded design. The envelope keeps the illustrated cover. */
 body[data-edition] :is(.scene .branch,.receive-decor,.stamp,.frame svg,.season){display:none}
 body[data-edition] #imprint{
  writing-mode:horizontal-tb;border-radius:50%;width:7cqw;aspect-ratio:1;
  display:grid;place-items:center;padding:0
 }
 body[data-edition] .greeting b{max-width:73%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body[data-edition] #caption{max-width:84%;margin-inline:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:.02em}
+#cutFile{gap:8px;color:#922414;text-decoration:none;border:1px solid #d6b58a;margin:6px 0 18px}
+#cutFile:is(:focus-visible,:hover){background:#f6e4c2;color:#721609}
+body[data-edition] #caption{left:10%;right:10%;max-width:80%;margin-inline:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:.02em}
 body[data-paired] #chapters{gap:2.5cqw;font-size:3cqw}
 body[data-paired] #chapters span{letter-spacing:0;gap:.8cqw}
 body[data-paired] #chapters span+span:before{width:2.5cqw;margin-right:1cqw}
@@ -212,14 +214,15 @@ body[data-paired] #models .draw-own{display:none}
 body[data-paired] #chooseStack{display:none}
 body[data-edition] #envname{white-space:nowrap}
 body[data-edition] #opening h2{font-size:clamp(15px,4.1vw,21px);text-align:center}
-#opening:has(#jacket:not([hidden])){padding-top:min(35svh,56vw)}
-#opening:has(#jacket:not([hidden])) #envelope{width:min(73vw,42svh,408px)}
-#jacket{
+#opening:has(.mail-cover:not([hidden])){padding-top:min(35svh,56vw)}
+#opening:has(.mail-cover:not([hidden])) #envelope{width:min(73vw,42svh,408px)}
+.mail-cover{
  display:block;position:absolute;bottom:86%;width:67%;aspect-ratio:3/4;
  transform:rotate(7deg);transform-origin:center bottom;object-fit:cover;
  box-shadow:0 5px 18px #52271255,0 1px 3px #2913113b;border-radius:4px;pointer-events:none
 }
-#opening.tearing #jacket{transform:translateY(-18%) rotate(-1deg);transition:transform .6s}
+#worldJacket{--desk-display:var(--song);--desk-sans:system-ui,sans-serif}
+#opening.tearing .mail-cover{transform:translateY(-18%) rotate(-1deg);transition:transform .6s}
 @media(min-width:821px){
  body[data-paired]:not(.freestyle) #models{grid-template-columns:1fr;justify-items:center;row-gap:8px}
  body[data-paired] #models .tile{min-width:90px;font-size:14px}
@@ -233,8 +236,8 @@ body[data-edition] #opening h2{font-size:clamp(15px,4.1vw,21px);text-align:cente
  body[data-paired] #models .seal{right:0;top:0;width:13px;height:13px}
 }
 @media(max-height:490px) and (orientation:landscape){
- #opening:has(#jacket:not([hidden])) #envelope{width:38svh}
- #opening:has(#jacket:not([hidden])) h2{margin-top:12px}
+ #opening:has(.mail-cover:not([hidden])) #envelope{width:38svh}
+ #opening:has(.mail-cover:not([hidden])) h2{margin-top:12px}
 }
 #readNote{position:absolute;right:14px;top:max(env(safe-area-inset-top),13px);z-index:5;color:#6d2519;background:#fff8e9}
 #noteSheet{width:min(92vw,580px);max-height:87dvh;overflow:auto;padding:34px 28px;color:#502819;overflow-wrap:anywhere}
@@ -247,7 +250,7 @@ body[data-edition] #opening h2{font-size:clamp(15px,4.1vw,21px);text-align:cente
 
 /* The guide belongs below the cutting area. Keep its width steady
    while the percentage advances or the language switches. */
-body[data-paired] #caption.cut-progress{
+body[data-edition] #caption.cut-progress{
  display:flex;align-items:center;justify-content:center;gap:2.6cqw;
  left:9%;right:9%;bottom:5.9%;color:#713923;font:600 3.25cqw/1.12 system-ui,sans-serif;
  font-variant-numeric:tabular-nums;letter-spacing:0
@@ -263,3 +266,29 @@ body[data-paired] #caption.cut-progress{
 body[data-paired]:not(.freestyle) #trace #traveled{stroke:#ffde81;stroke-width:3.5}
 body[data-paired]:not(.freestyle) #trace #halo{stroke:#853406;stroke-width:4}
 body[data-paired]:not(.freestyle) #trace #line{stroke:#fffde7;stroke-width:2.1;stroke-dasharray:4 5}
+
+/* One relevant sheet per fold on text-only occasions. */
+body[data-edition]:not([data-paired]) #models{
+ grid-template-columns:1fr;justify-content:center
+}
+body[data-edition]:not([data-paired]) #models .tile{
+ flex:0 1 180px;min-width:0;width:100%;gap:7px;line-height:1.18;white-space:normal
+}
+@media(max-width:820px) and (orientation:portrait), (max-width:630px){
+ body[data-edition]:not([data-paired]) #models .tile{flex-direction:row;justify-content:center;font-size:12px}
+}
+/* Show the actual cut on the stock picker, even for a one-design occasion. */
+body[data-edition] #models .tile .cut-proof{
+ display:grid;place-items:center;background:none;box-shadow:none;
+ aspect-ratio:1;transform:none
+}
+body[data-edition] #models .tile .cut-proof:before,
+body[data-edition] #models .tile .cut-proof:after{content:none}
+body[data-edition] #models .cut-proof canvas{
+ display:block;width:100%;height:100%;object-fit:contain;
+ box-shadow:none;filter:drop-shadow(0 1px 1px #a32b151f)
+}
+@media(max-width:820px) and (orientation:portrait), (max-width:630px){
+ body[data-edition] #models .tile .cut-proof{width:clamp(27px,8.5vw,36px)}
+ body[data-paired] #models .tile{flex-basis:112px}
+}

@@ -31,19 +31,26 @@ try{
 }catch{}
 if(location.hash.startsWith('#demo-')&&location.hash.endsWith('-zh'))zh=true;
 if(zh&&lang)translate();
-// The holiday calendar uses the same language switch, without a paper studio.
+// Static articles also use the language switch.
 if(!dialog)return;
-const edition=dialog.dataset?.edition,allowed=edition?dialog.dataset.sheets.split(',').map(Number):[];
-let selected=null,dirty=false,suspended=null;
+const edition=dialog.dataset?.edition,regional=edition==='regional';
+const allowed=edition&&!regional?dialog.dataset.sheets.split(',').map(Number):[];
+let selected=null,selectedDay,dirty=false,suspended=null;
+function isSheet(index,day){
+ if(!regional)return allowed.includes(index);
+ if(typeof day!=='string'||!Number.isInteger(index))return false;
+ const item=HolidayRegions.dates.resolve(day);
+ return !!item&&WorldCards.paper(item)?.id===index
+}
 function suspend(){
  if(!frame||gift||!ready||suspended)return;
- suspended={frame,selected,dirty};
+ suspended={frame,selected,selectedDay,dirty};
  frame.hidden=true;frame=null
 }
 function restore(){
  if(!suspended)return;
  frame?.remove();
- ({frame,selected,dirty}=suspended);
+ ({frame,selected,selectedDay,dirty}=suspended);
  frame.hidden=false;suspended=null;gift=false;ready=true
 }
 function show(fragment){
@@ -76,9 +83,12 @@ window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==frame?.contentWindow)return;
  if(e.data?.kind==='paperReady'){ready=true;syncLanguage();sendWish()}
  if(e.data?.kind==='paperReply'){
-  gift=false;history.replaceState(history.state,'',location.pathname+location.search);
+  gift=false;
+  const replyDay=regional&&isSheet(e.data.index,e.data.day)?e.data.day:null;
+  if(replyDay){selectedDay=replyDay;selected=e.data.index}
   if(suspended){
-   if(suspended.selected===selected||suspended.dirty&&!confirm(zh?'换一张会清空当前剪口。继续吗？':'Changing designs will clear these cuts. Continue?')){
+   const same=suspended.selected===selected&&suspended.selectedDay===selectedDay;
+   if(same||suspended.dirty&&!confirm(zh?'换一张会清空当前剪口。继续吗？':'Changing designs will clear these cuts. Continue?')){
     const previewNote=suspended.note;
     restore();
     dialog.dispatchEvent(new CustomEvent('editionSheet',{detail:selected}));
@@ -87,13 +97,16 @@ window.addEventListener('message',e=>{
     suspended.frame.remove();suspended=null
    }
   }
+  const target=replyDay&&selectedDay?'#day='+selectedDay:'';
+  history.replaceState(history.state,'',location.pathname+location.search+target);
+  if(target)window.dispatchEvent(new Event('hashchange'))
  }
- if(edition&&e.data?.kind==='paperSheet'&&!gift&&allowed.includes(e.data.index)){
-  dirty=e.data.dirty;selected=e.data.index;
+ if(edition&&e.data?.kind==='paperSheet'&&!gift&&isSheet(e.data.index,e.data.day)){
+  dirty=e.data.dirty;selected=e.data.index;selectedDay=e.data.day;
   dialog.dispatchEvent(new CustomEvent('editionSheet',{detail:selected}))
  }
  if(edition&&e.data?.kind==='paperNote'&&!gift&&e.data.value){
-  dialog.dispatchEvent(new CustomEvent('editionNote',{detail:e.data.value}))
+  dialog.dispatchEvent(new CustomEvent('editionNote',{detail:regional?{...e.data.value,day:selectedDay}:e.data.value}))
  }
 });
 function start(fragment,wish=''){
@@ -114,31 +127,32 @@ dialog.addEventListener('close',()=>{
   return;
  }
  if(suspended)restore();
- else if(gift){space.replaceChildren();ready=false;frame=null;gift=false;selected=null;dirty=false}
+ else if(gift){space.replaceChildren();ready=false;frame=null;gift=false;selected=null;selectedDay=undefined;dirty=false}
  if(edition&&['#paper','#paper-preview'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);
  if(/^#(gift=|demo-|start)/.test(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
 });
 const locale=()=>zh?'&lang=zh':'&lang=en';
 // A preview gets a separate iframe. Leave the editor mounted so a sample
 // cannot erase a half-finished cut or overwrite the user's message.
-function openEdition({index=allowed[0],note,sample=false}={}){
- if(!edition||!allowed.includes(index))return;
- if(!sample&&frame&&!gift&&selected===index){start('',note);return}
+function openEdition({index=allowed[0],note,sample=false,day}={}){
+ if(!edition||!isSheet(index,day))return;
+ if(!sample&&frame&&!gift&&selected===index&&selectedDay===day){start('',note);return}
  if(sample){
   suspend();
-  if(suspended?.selected===index)suspended.note=note
+  if(suspended?.selected===index&&suspended.selectedDay===day)suspended.note=note
  }
  if(!sample&&frame&&!gift&&dirty&&!confirm(zh?'换一张会清空当前剪口。继续吗？':'Changing designs will clear these cuts. Continue?'))return;
- selected=index;dirty=false;gift=sample;chosen=note||'';
+ selected=index;selectedDay=day;dirty=false;gift=sample;chosen=note||'';
  const mode=sample?'&sample=1'+(note?'&draft=1':''):'';
  const language=root.lang?.startsWith('zh')?'zh':'en';
- show('p='+index+'&occasion='+edition+'&lang='+language+mode)
+ show('p='+index+'&occasion='+(regional?'day.'+day:edition)+'&lang='+language+mode)
 }
 dialog.addEventListener('editionOpen',event=>openEdition(event.detail));
 all('[data-fold-card]').forEach(el=>el.onclick=()=>openEdition({sample:el.hasAttribute('data-example')}));
 function parse(){
  const h=location.hash.slice(1);
  if(h.startsWith('gift=')){if(edition)suspend();gift=true;chosen='';show(h)}
+ else if(regional)root.classList.remove('opening')
  else if((h==='paper'||h==='paper-preview')&&edition&&!$('#writer'))openEdition({sample:h==='paper-preview'})
  else if(h.startsWith('demo-')){gift=true;show('p='+({plum:1,peony:12,butterfly:0,wings:9}[h.slice(5).split('-')[0]]??9)+'&sample=1'+(h.endsWith('-zh')?'&lang=zh':locale()))}
  else if(h==='start'||/^start=(?:[0-9]|1[0-9]|[23][0-9]|4[0-7])(?:&from=new-year)?$/.test(h))start(h==='start'&&frame?'':'p='+(h==='start'?basePattern:Number(h.slice(6).split('&')[0]))+locale()+'&fold=1');

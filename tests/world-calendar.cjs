@@ -33,6 +33,12 @@ for(const sprite of Object.values(art.artwork)){
  subjects.add([sheet,column,row].join('/'))
 }
 assert(subjects.size>=60);
+const {sceneSheets}=require('../src/holidays/paper.cjs');
+assert.deepEqual(Object.keys(sceneSheets).sort(),Object.keys(art.artwork).sort());
+assert.equal(new Set(Object.values(sceneSheets).map(d=>d.id)).size,subjects.size);
+for(const sheet of Object.values(sceneSheets))assert(fs.existsSync('dist'+sheet.preview),sheet.preview);
+assert(directory.includes('id="studio" data-edition="regional"'));
+assert(!read('dist/sitemap.xml').includes('#gift='));
 assert.equal(subjects.size,Object.keys(art.artwork).length);
 assert.equal(dates.detect('Asia/Shanghai',['en-US']),'CN');
 assert.equal(dates.detect('Europe/London',['en-US']),'GB');
@@ -106,6 +112,7 @@ for(const [code,z] of Object.entries(zones)){
    assert(e.name.length===2&&e.name.every(v=>v.trim()&&v!=='-'),e.code);
    assert(art.wish(e).every(note=>note.trim()&&note.length<=450),e.code);
    assert(Object.hasOwn(art.artwork,art.scene(e)),e.code);
+   assert.equal(art.paper(e).id,sceneSheets[art.scene(e)].id,e.code);
    if(e.native)assert(routes.has(e.native),e.code);
    else assert.equal(e.path,'/holiday-cards/#day='+e.code)
   }
