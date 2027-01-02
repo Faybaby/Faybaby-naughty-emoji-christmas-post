@@ -6,6 +6,7 @@ const CardFinder=(()=>{
  const {topics,cards}=/* CARD_INDEX */{};
  const frame=document.getElementById('site-frame'),trigger=frame?.querySelector('.frame-find');
  const front=document.getElementById('print-search');
+ const gallery=document.getElementById('gallery');
  const cn=()=>document.documentElement.lang.startsWith('zh');
  const t=(en,zh)=>cn()?zh:en;
  const normalize=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.]/g,'')
@@ -92,6 +93,7 @@ const CardFinder=(()=>{
    const index=Number(cn()),a=el('a','finder-result');
    a.href=item.url;
    if(item.id){
+    a.dataset.medium=item.medium;
     const img=el('img','');img.src=item.src;img.alt='';img.width=32;img.height=42;
     a.append(img)
    }else a.append(trigger.querySelector('svg').cloneNode(true));
@@ -116,26 +118,47 @@ const CardFinder=(()=>{
    a.id=box.id+'-'+items.length;a.tabIndex=-1;a.setAttribute('role','option');
    a.setAttribute('aria-selected','false');items.push(a);box.append(a)
   }
-  function filter(){
+  function filter(style){
    const value=field.value.trim();
    close();if(popup)modal.close();
-   document.dispatchEvent(new CustomEvent('find-in-gallery',{detail:value}))
+   document.dispatchEvent(new CustomEvent('find-in-gallery',{detail:{value,style}}))
   }
-  function render(){
+  // One collection per suggestion list. An explicit link leads to matches in
+  // the other collection; opening a suggestion keeps its arrows in that set.
+  function suggestions(value,selected){
+   const {topics,cards}=search(value);
+   const medium=selected||gallery?.dataset.medium||'drawn';
+   const current=cards.filter(item=>item.medium===medium);
+   const other=cards.filter(item=>item.medium!==medium);
+   if(!front&&!current.length)return {topics,cards:other,alternate:[]};
+   return {topics:selected?[]:topics,cards:current,alternate:other}
+  }
+  function viewResults(list){
+   if(!list.length)return;
+   const medium=list[0].medium,n=list.length;
+   const label=medium==='paper'?t(n+(n===1?' paper cut':' paper cuts'),n+' 张剪纸'):
+    t(n+(n===1?' hand-drawn card':' hand-drawn cards'),n+' 张手绘贺卡');
+   const see=el('button','finder-all',t('View ','查看 ')+label+' →');
+   see.type='button';see.dataset.medium=medium;
+   see.onclick=()=>{
+    if(front)filter(medium);
+    else{field.focus({preventScroll:true});render(medium)}
+   };
+   option(see)
+  }
+  function render(selected){
    close();
    const value=field.value.trim();
    if(!value)return;
-   result=search(value);
-   const pages=result.topics.length,prints=result.cards.length,count=pages+prints;
+   result=suggestions(value,selected);
+   const pages=result.topics.length,prints=result.cards.length,count=pages+prints+result.alternate.length;
    // A short list on the main page, a scrollable set in the dialog.
    const pageLimit=popup||!prints?(popup?pages:5):2;
    const cardLimit=popup&&!front?prints:popup?8:4;
    result.topics.slice(0,pageLimit).forEach(add);
    result.cards.slice(0,cardLimit).forEach(add);
-   if(prints&&front){
-    const see=el('button','finder-all',t('View '+prints+(prints===1?' card':' cards'),'查看 '+prints+' 张贺卡')+' →');
-    see.type='button';see.onclick=filter;option(see)
-   }
+   if(front)viewResults(result.cards);
+   viewResults(result.alternate);
    if(!count){
     box.append(el('p','finder-none',t('No matches. Try a holiday, a name or a recipient.','没有匹配项，试试节日、贺卡名称或收件人。')));
     const link=el('a','finder-all',t('Browse all holidays','浏览全部节日')+' →');
@@ -144,7 +167,7 @@ const CardFinder=(()=>{
    feedback.textContent=t(count+(count===1?' result':' results'),'共 '+count+' 项');
    box.hidden=false;box.scrollTop=0;field.setAttribute('aria-expanded','true')
   }
-  field.addEventListener('input',render);
+  field.addEventListener('input',()=>render());
   // Restoring focus after a preview must not reopen the suggestions.
   field.addEventListener('click',()=>{if(field.value&&box.hidden)render()});
   field.addEventListener('keydown',e=>{
@@ -165,8 +188,10 @@ const CardFinder=(()=>{
   form.addEventListener('submit',e=>{
    e.preventDefault();
    if(active>=0){items[active].click();return}
-   const list=result||search(field.value);
-   if(front&&(list.cards.length||!list.topics.length)){filter();return}
+   const list=result||suggestions(field.value);
+   if(front&&(list.cards.length||list.alternate.length||!list.topics.length)){
+    filter((list.cards[0]||list.alternate[0])?.medium);return
+   }
    if(list.topics.length||list.cards.length){
     if(box.hidden)render();
     items[0]?.click()

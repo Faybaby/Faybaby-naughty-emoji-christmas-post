@@ -140,20 +140,28 @@ const prefs={}; const key='animated-xmas-theme';
 const localStorage={getItem:k=>prefs[k],setItem:(k,v)=>{prefs[k]=v}};
 function themePage(lang='en',blocked=false){
  const listeners={},docEvents={},button={hidden:true,attrs:{},setAttribute:(k,v)=>{button.attrs[k]=v},addEventListener:(k,v)=>listeners[k]=v};
- const root={dataset:{},lang};const document={documentElement:root,querySelectorAll:()=>[button]};
+ const root={dataset:{},lang},mast={};
+ const document={documentElement:root,querySelectorAll:()=>[button],querySelector:s=>s==='meta[data-mast-color]'?mast:null};
+ const getComputedStyle=element=>({getPropertyValue:key=>{
+  a.equal(element,root);a.equal(key,'--mast');
+  return root.dataset.xmasTheme==='day'?' #faf7ee':' #222123'
+ }});
  const window={addEventListener:(k,v)=>docEvents[k]=v};
  const storage=blocked?{getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}}:localStorage;
  vm.runInNewContext(init.slice(8,-9),{localStorage:storage,document});
- vm.runInNewContext(themes,{localStorage:storage,document,window});
- return {root,button,click:listeners.click,sync:docEvents.storage};
+ vm.runInNewContext(themes,{localStorage:storage,document,window,getComputedStyle});
+ return {root,button,mast,click:listeners.click,sync:docEvents.storage};
 }
 const front=themePage('zh-CN');
+a.equal(front.mast.content,'#222123');
 a.equal(front.button.attrs['aria-label'],'白天模式');
 a.equal(front.button.attrs['aria-pressed'],'false');
 front.click();a.equal(prefs[key],'day');a.equal(front.root.dataset.xmasTheme,'day');
+a.equal(front.mast.content,'#faf7ee');
 const next=themePage();a.equal(next.button.attrs['aria-pressed'],'true');
 next.click();a.equal(prefs[key],'night');a.equal(next.root.dataset.xmasTheme,undefined);
 front.sync({key,newValue:'night'});a.equal(front.button.attrs['aria-pressed'],'false');
+a.equal(front.mast.content,'#222123');
 const blocked=themePage('en',true);blocked.click();a.equal(blocked.button.attrs['aria-pressed'],'true');
 for(const path of ['/christmas-cards/','/guides/','/privacy/','/christmas-card-for-sibling/']){
  const html=fs.readFileSync('dist'+path+'index.html','utf8');

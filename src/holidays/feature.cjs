@@ -2,9 +2,9 @@
 const {events,year,sunsets,tentative}=require('./calendar.cjs');
 const {available}=require('./covers.cjs');
 const {palettes}=require('./print.cjs');
-const {occasionSheet}=require('./paper.cjs');
+const {occasionSheet,sheep:[leadRam]}=require('./paper.cjs');
 const specials={
- lunar:['fold-10','fold-0','fold-3'],
+ lunar:['fold-'+leadRam.id,'fold-0','fold-3'],
  christmas:['art-54','art-139','art-56']
 };
 // Only refer to published catalogue IDs. Do not duplicate URLs or include

@@ -44,6 +44,116 @@ async function studio(page){
  await f.waitForFunction(()=>typeof phase!=='undefined'&&typeof tour!=='undefined');
  return f
 }
+async function gallery(browser){
+ const home=await visit(browser,'/','2027-02-06');
+ const click=s=>home.locator(s).click();
+ const visible='#gallery [data-print]:visible';
+ const panel=async(medium,count)=>{
+  a.equal(await home.getAttribute('#gallery','data-medium'),medium);
+  a.equal(await home.getAttribute('#tab-'+medium,'aria-selected'),'true');
+  a.equal(await home.locator('.print-grid:visible').count(),1);
+  const ids=await home.locator(visible).evaluateAll(els=>els.map(el=>el.dataset.print));
+  a(ids.length>0&&ids.every(id=>id.startsWith('fold-')===(medium==='paper')),ids.join(', '));
+  if(count)a.equal(Number(await home.textContent('#tab-'+medium+' small')),count)
+ };
+ const dark=async(page,selector,on=true)=>{
+  const color=await page.locator(selector).evaluate(el=>getComputedStyle(el).backgroundColor);
+  const [r,g,b,alpha=1]=color.match(/[\d.]+/g).map(Number);
+  a(alpha>.85,selector+' background '+color);
+  a.equal((r+g+b)/3<130,on,selector+' '+color)
+ };
+ const theme='#site-frame [data-theme-switch]';
+ await home.waitForSelector('html.gallery-ready');
+ if(await home.getAttribute('html','data-xmas-theme')==='day')await click(theme);
+ await panel('drawn',57);
+ await dark(home,'.workshop-projects a:first-child');
+ await home.locator('#gallery').scrollIntoViewIfNeeded();
+ await click('.frame-menu');
+ a((await home.locator('.frame-menu').boundingBox()).y>=0,'close button stays in view');
+ a(await home.locator('.frame-menu svg:last-of-type').isVisible());
+ await click('.frame-menu');
+ await click('[data-print=art-47] .save-print');
+ await click('#more-prints');await panel('drawn',57);
+ await click('[data-view=list]');
+ await home.locator('#tab-drawn').press('ArrowRight');
+ await panel('paper',15);
+ a(await home.locator('#prints-paper.print-list').isVisible());
+ await click('[data-view=grid]');
+ const lead='[data-print=fold-'+byKey.ramRuyi.id+']';
+ a.equal(await home.locator(visible).first().getAttribute('data-print'),'fold-'+byKey.ramRuyi.id);
+ await click(lead+' .save-print');
+ await click('#gallery-filter');
+ a(await home.locator('#card-occasion').isHidden());
+ await home.selectOption('#cut-level','level-0');
+ a.equal(await home.locator(visible+':not([data-category=level-0])').count(),0);
+ await click('#clear-prints');
+ await click('.frame-saved');
+ await panel('paper',1);await click('#tab-drawn');await panel('drawn',1);
+ await click('#clear-prints');
+ await panel('drawn',57);
+ await home.fill('#print-search','family');
+ a.equal(await home.locator('#front-suggestions a[data-medium=paper]').count(),0);
+ await click('#front-suggestions button[data-medium=paper]');
+ await panel('paper');
+ await home.fill('#print-search','Ruyi ram');
+ await home.press('#print-search','Enter');
+ await panel('paper',1);
+ await click('#clear-prints');
+ await home.reload();
+ await panel('paper',15);
+ for(const key of ['drawn','paper']){
+  await click('#tab-'+key);
+  await click('.frame-menu');await click('.frame-random');
+  for(const arrow of ['ArrowLeft','ArrowRight']){
+   await home.keyboard.press(arrow);
+   a.equal(await home.locator('#quick-art .cut-print').isVisible(),key==='paper');
+   a.equal(await home.locator('#quick-print [data-play]').isVisible(),key==='paper')
+  }
+  await click('.quick-close')
+ }
+ await click('#lang');
+ a.match(await home.textContent('#tab-paper'),/剪纸/);
+ await panel('paper',15);
+ await click(lead+' a');await click('#quick-print [data-play]');
+ const editor=await studio(home);
+ a.equal(await editor.evaluate(()=>model().key),'ramRuyi');
+ await dark(editor,'body>header');
+ await editor.click('[data-sheet][aria-haspopup=dialog]');
+ await dark(editor,'#sheep-picker');
+ await editor.click('#sheep-close');await editor.click('#leaveStudio');
+ await click(theme);
+ await dark(home,'.workshop-projects a:first-child',false);
+ await dark(editor,'body>header',false);
+ await click(theme);
+ await click(lead+' a');await click('#quick-print [data-sample]');
+ const sample=await studio(home);
+ a.equal(await sample.evaluate(()=>received.i),byKey.ramRuyi.id);
+ await click('#close');await click(lead+' a');await click('#quick-print [data-play]');
+ a.equal(await studio(home),editor,'sample and theme switches preserve the pending work');
+ await editor.click('#leaveStudio');
+ // Archived paper is accessible through direct favorites, never in the ordinary shelf.
+ await home.evaluate(()=>{
+  localStorage.setItem('ax-saved-prints-v1','["fold-17"]');
+  localStorage.setItem('ax-card-medium-v1','drawn')
+ });
+ await home.goto(base+'/#saved');
+ await home.reload(); // fresh visit with a saved card from an earlier release
+ await home.waitForSelector('[data-print=fold-17]:visible');
+ await panel('paper',1);
+ await click('#clear-prints');await panel('paper',15);
+ a(!(await home.locator('[data-print=fold-17]').isVisible()));
+ await click('#tab-drawn');await click('[data-print=holiday-fourth-of-july-1] .print-link');
+ await click('#write-on-print');
+ await home.waitForSelector('#writer[open]');
+ a(await home.locator('#studio').isHidden());
+ await home.keyboard.press('Escape');await click('.frame-find');await home.fill('#finder-query','family');
+ const hits='#finder-suggestions .finder-result';
+ a.equal(await home.locator(hits+'[data-medium=paper]').count(),0);
+ await click('#finder-suggestions button[data-medium=paper]');
+ a.equal(await home.locator(hits+'[data-medium=drawn]').count(),0);
+ a(await home.locator(hits+'[data-medium=paper]').count()>0);
+ await home.close()
+}
 async function paperCalendar(browser){
  const home=await visit(browser,'/','2027-03-28');
  const check=async plate=>{
@@ -165,6 +275,17 @@ async function windowGame(browser){
  };
  const pieces=page.locator('#win-pieces button');
  a.equal(await pieces.count(),1);
+ const toggle='#site-frame [data-theme-switch]';
+ const sky=async name=>{
+  a.equal(await page.getAttribute('#'+name,'aria-pressed'),'true');
+  a((await page.getAttribute('#win-view','src')).endsWith('/'+name+'.webp'))
+ };
+ await sky('morning');
+ await click(toggle);await sky('evening');
+ a.equal(await saved(),null,'switching theme is not an edit');
+ await click('#morning');
+ await click(toggle);await click(toggle);
+ await sky('morning'); // an explicit choice wins over a later UI change
  await click('#evening');
  await click('[data-motif="11"]');await click('[data-motif="1"]');
  a.equal(await page.locator('#win-count').textContent(),'3/3');
@@ -174,7 +295,8 @@ async function windowGame(browser){
  await click('#win-undo');a.equal(await saved(),three);
  await click('#win-redo');a.equal(await pieces.count(),2);
  await click('#win-undo');a.equal(await copy(),base+glass+'#window='+three);
- await page.reload();a.equal(await pieces.count(),3);
+ await click(toggle);
+ await page.reload();a.equal(await pieces.count(),3);await sky('evening');
  await click('#win-cut');
  const f=await studio(page);
  const next=async phase=>{
@@ -194,6 +316,7 @@ async function windowGame(browser){
  // The recipient may edit a copy, but their own draft must not be lost.
  await page.goto(base+glass+'#window='+three);
  await page.waitForFunction(()=>document.querySelectorAll('#win-pieces button').length===3);
+ await click(toggle);await click(toggle);await sky('evening');
  await click('#win-reset');a.equal(await pieces.count(),0);
  a.equal(await saved(),local);
  await page.goto(url);await page.waitForFunction(()=>document.querySelectorAll('#win-pieces button').length===4);
@@ -327,7 +450,7 @@ async function landmarks(browser){
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||undefined});
  try{
-  for(const test of [paperCalendar,frost,windowGame,rams,landmarks]){
+  for(const test of [gallery,paperCalendar,frost,windowGame,rams,landmarks]){
    if(process.argv.length>2&&!process.argv.includes(test.name))continue;
    await test(b);a.deepEqual(errors,[]);console.log('PASS',test.name)
   }

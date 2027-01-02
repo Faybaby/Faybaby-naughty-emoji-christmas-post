@@ -1,0 +1,12 @@
+/* Shared by the site and the embedded paper desk. */
+:root{
+ --library:#201f21;--mast:#222123;--lift:#302f30;--well:#19191b;--line:#f7efd62b;
+ --letter:#fcf8ed;--ash:#d4cfc4;--hint:#b7b3aa;--rose:#f6ac8a;--soft:#f3b28918;
+ --golden:#f7cc98;--cta:#9c3924;--cta-hover:#7c2d1d;
+ --raised-shadow:0 22px 64px -16px #000b;
+}
+:root[data-xmas-theme=day]{
+ --library:#f9f6eb;--mast:#faf7ee;--lift:#fffdf5;--well:#f2ecde;--line:#48331831;
+ --letter:#211f1c;--ash:#554f46;--hint:#6d665c;--rose:#a33319;--soft:#b63f1c11;
+ --golden:#895220;--raised-shadow:0 16px 48px -15px #3e2b1240;
+}

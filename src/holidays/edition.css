@@ -298,6 +298,9 @@ html:has(.ep-dialog[open]){overflow:hidden}
 .ep-formats svg,.ep-use-paper svg{width:18px;height:18px}
 .ep-formats button:hover{color:var(--desk-accent)}
 .ep-formats button[aria-pressed=true]{color:var(--desk-paper);background:var(--desk-ink)}
+html:not([data-xmas-theme=day]) .ep-formats button[aria-pressed=true]{
+ color:var(--rose);background:var(--lift);box-shadow:inset 0 0 0 1px var(--line)
+}
 .ep-proof{
  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;
  background:radial-gradient(ellipse at 38% 21%,#fffdf4,#fcf3e1 62%,#f4dfb6);

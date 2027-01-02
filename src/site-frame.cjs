@@ -39,6 +39,7 @@ const groups=[
 const icon=path=>`<svg aria-hidden="true" viewBox="0 0 24 24" class="frame-glyph"><path d="${path}"/></svg>`;
 const heart=icon('M12 20.5 4 12.7C-1.4 7.1 5.5.4 10.6 5.4L12 6.8l1.4-1.4c5.1-5 12 1.7 6.6 7.3Z');
 const more=icon('M3 5.5h18M3 12h18M3 18.5h18');
+const closeMenu=icon('M5 5l14 14M5 19L19 5');
 const caret=icon('m6 9 6 6 6-6');
 const {glyph}=require('./studio-art.cjs');
 const panel=icon('M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16m7-11-3 3 3 3');
@@ -88,7 +89,7 @@ function frame(path,controls,shortcuts=""){
  }).join('');
  return `<div id="site-frame" translate="no">
  <button class="frame-skip" type="button" hidden>${text(skipLabel)}</button>
- <button class="frame-menu" type="button" aria-expanded="false" aria-controls="frame-nav" hidden>${more}${text(menuLabel)}</button>
+ <button class="frame-menu" type="button" aria-expanded="false" aria-controls="frame-nav" hidden>${more}${closeMenu}${text(menuLabel)}</button>
  <a class="frame-brand" href="/" translate="no">${brand}<span>Animated Xmas Cards</span></a>
  <div class="frame-tabs">${actions.map(link).join('')}
   <details class="frame-more"><summary>${text(moreLabel)}${caret}</summary>

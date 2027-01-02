@@ -63,3 +63,23 @@ body:has(#sheep-picker[open]){overflow:hidden}
  .ram-levels{margin:0 0 6px}
  #sheep-picker .ram-actions{margin-top:8px}
 }
+
+/* Both the window and the cutting desk use the site's night palette. */
+html:not([data-xmas-theme=day]) #sheep-picker{
+ --ram-ink:var(--letter);--ram-red:var(--rose);--ram-edge:var(--line);
+ color-scheme:dark;background:var(--mast);box-shadow:0 0 0 1px var(--line),var(--raised-shadow)
+}
+html:not([data-xmas-theme=day]) #sheep-picker header{border-color:var(--line)}
+html:not([data-xmas-theme=day]) #sheep-picker .ram-levels{background:var(--well)}
+html:not([data-xmas-theme=day]) #sheep-picker :is([data-ram],.ram-levels [aria-pressed=true],.ram-actions button){background:var(--lift)}
+html:not([data-xmas-theme=day]) #sheep-picker [data-ram][aria-pressed=true]{background:#43322e}
+html:not([data-xmas-theme=day]) #sheep-picker [data-ram][aria-pressed=true]:after{color:var(--well)}
+html:not([data-xmas-theme=day]) #sheep-picker [data-ram] img{filter:brightness(1.4) drop-shadow(0 2px 2px #13070569)}
+html:not([data-xmas-theme=day]) #sheep-picker [data-ram] small{color:var(--ash)}
+html:not([data-xmas-theme=day]) #sheep-picker #ram-file{color:var(--rose)}
+html:not([data-xmas-theme=day]) #sheep-picker :is(button,a):focus-visible{outline-color:var(--rose)}
+html:not([data-xmas-theme=day]) #sheep-picker button:not([aria-pressed=true]):hover{background:#483630;color:var(--letter)}
+html:not([data-xmas-theme=day]) #sheep-picker .ram-actions button:first-child{
+ color:white;background:var(--cta);border-color:var(--cta)
+}
+html:not([data-xmas-theme=day]) #sheep-picker .ram-actions button:first-child:hover{background:var(--cta-hover)}

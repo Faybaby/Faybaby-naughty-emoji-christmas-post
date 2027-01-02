@@ -37,6 +37,7 @@ html:has(#card-finder[open]){overflow:hidden}
 }
 .finder-results .finder-result small{display:block;color:var(--ash);font:450 13px/1.4 var(--desk-sans);margin:2px 0 0}
 .finder-results .finder-result img{width:32px;height:42px;object-fit:cover;border-radius:4px;flex:none}
+.finder-results .finder-result[data-medium=paper] img{object-fit:contain;background:var(--soft);padding:2px}
 .finder-results .finder-result svg{width:18px;margin:0 7px;flex:none;color:var(--ash)}
 .finder-results .finder-result .ico-next{margin:0 0 0 auto;width:17px;height:17px;color:var(--hint);transform:rotate(-40deg)}
 .finder-results .finder-all{color:var(--rose);justify-content:center;font-weight:650}

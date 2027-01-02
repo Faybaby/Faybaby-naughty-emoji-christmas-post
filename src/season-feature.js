@@ -41,7 +41,6 @@ function mountEdition(schedule,display,translate){
    const panel=tag('span','');panel.className='shelf-print';
    panel.setAttribute('aria-hidden','true');
    const cut=WorldCards.designs(item)[0];
-   if(cut.id<14)link.dataset.upcomingPrint='fold-'+cut.id;
    panel.append(WorldCards.printCover(item,label,cut));
    const detail=tag('div','');
    detail.append(tag('h3',label),tag('p',date));
@@ -61,7 +60,6 @@ function mountEdition(schedule,display,translate){
    if(design.design)url.searchParams.set('design',design.design);
    url.hash='paper'
   }
-  if(design.id<14)link.dataset.upcomingPrint='fold-'+design.id;
   make.href=url.href;
   preview.href=link.href=design.theme==='flock'?item.path+'#sheep-preview':item.path;
   link.className='world-sample';

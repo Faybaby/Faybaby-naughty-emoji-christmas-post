@@ -569,7 +569,7 @@ new vm.Script(worldCardsSource);
 const worldScript=writeHash('calendar-regions','js',worldSource);
 const worldCardsScript=writeHash('world-cards','js',worldCardsSource);
 const worldCardsTag='<script defer src="'+worldCardsScript+'"></script>';
-const frameCss=writeHash('site-frame','css',deskCSS+read('site-frame.css')+read('collection-surfaces.css')+read('card-finder.css')+read('world/picker.css'));
+const frameCss=writeHash('site-frame','css',deskCSS+read('site-colors.css')+read('site-frame.css')+read('collection-surfaces.css')+read('card-finder.css')+read('world/picker.css'));
 const finderIndex=require('./src/card-finder.cjs').index(siteFrame.finderLinks);
 const frameSource=read('world/picker.js')+'\n'+read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations))
  .replace('/* FRAME_DATES */{}',json(Object.fromEntries(Object.entries(editionRoutes).map(([k,v])=>[v,k]))))
@@ -687,7 +687,10 @@ const spring=require('./src/spring.cjs');
  // or when the card is reopened from the album in a different workshop.
  const studioDeps='<script defer data-calendar-only src="'+worldScript+'"></script>'+worldCardsTag+
   '<link rel="stylesheet" href="'+writeHash('world-cover','css',read('world/cover.css'))+'">';
- const studio=html.replace(tag,'').replace('<!-- @editions -->','').replace('</head>',studioDeps+'<script defer src="'+url+'"></script>\n</head>');
+ const deskTheme=writeHash('paper-theme','css',read('site-colors.css')+read('paper-theme.css'));
+ const studio=html.replace(tag,'').replace('<!-- @editions -->','')
+  .replace('<meta charset="utf-8">','$&'+theme.init)
+  .replace('</head>','<link rel="stylesheet" href="'+deskTheme+'">'+studioDeps+'<script defer src="'+url+'"></script>\n</head>');
  fs.writeFileSync(dir+'index.html',studio);
 }
 const paperPages=spring.build(output,themedPage);
