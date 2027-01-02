@@ -98,6 +98,10 @@ function frame(path,controls,shortcuts=""){
  <a class="frame-saved" href="/#saved" translate="no">${heart}${text(favorites)}<b class="frame-total" hidden></b></a>
  <div class="frame-veil" hidden></div>
  <nav class="site-nav" aria-label="Holidays by month" id="frame-nav">
+  <button class="frame-country" type="button" aria-haspopup="dialog" aria-controls="region-chooser" hidden>
+   ${icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c6 4 6 16 0 20-6-4-6-16 0-20Z')}
+   <span><strong></strong><small></small></span><b></b>${caret}
+  </button>
   <div class="frame-heading"><a class="frame-holidays" href="/holiday-cards/"${current(primary[2][0])}>${text(primary[2].slice(1))}${glyph('next',17)}</a>
    <label class="frame-jump" hidden>${icon('M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18M8 14h2m4 0h2m-8 3h2')}<select></select></label>
   </div>

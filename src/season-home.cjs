@@ -2,10 +2,10 @@
 const {paperHeader,paperFooter}=require('./site-frame.cjs');
 const {routes,ui:{t,link,img,boot,studio}}=require('./spring.cjs');
 const [cards,crafts,tool,templates]=routes;
-const modified='2027-01-01';
+const modified='2027-01-02';
 const name='Free Animated Greeting Cards for Every Celebration';
 const title='Free Animated Greeting Cards | Animated Xmas Cards';
-const description='Browse free animated greeting cards for U.S. holidays, cultural festivals and family celebrations. Add your own note and send a link your friend can open without signing up.';
+const description='Find free animated greeting cards for local holidays, cultural festivals and family celebrations. Add your own note and send a link your friend can open without signing up.';
 const paper='/spring-paper/';
 const {glyph}=require('./studio-art.cjs');
 const {hero,selection,archived,occasions,recipients}=require('./print-catalog.cjs');

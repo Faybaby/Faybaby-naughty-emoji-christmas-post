@@ -194,9 +194,9 @@ function viewer(e){
 function render(e,assets){
  const path=e?e.path:indexPath,url=origin+path;
  const slots=e?available(e):[];
- const heading=e?(slots.length?'Free Animated ':'')+title(e):'Holiday Cards for U.S. Holidays & Observances '+year;
+ const heading=e?(slots.length?'Free Animated ':'')+title(e):'Holiday Cards by Country & Occasion';
  const description=e?e.description[0]+(slots.length?' Choose an animated card, add your message and share a free link.':' Find a message to copy and share.'):
- 'Browse animated greeting cards and messages by holiday and month. Check U.S. holiday dates, choose a cover or copy a personal wish.';
+ 'Explore holiday cards by country, region and month. Choose a local celebration, write a personal message and share a free greeting card.';
  const items=!e?events.map(o=>({name:title(o),url:origin+o.path,...(illustrated(o)?{image:origin+source(o)}:{})})):
   slots.length?slots.map(i=>({name:names[e.motifs[i]][0],image:origin+asset(e,i),url:url+'?design='+(i+1)})):
   e.notes.map(([name])=>({name}));

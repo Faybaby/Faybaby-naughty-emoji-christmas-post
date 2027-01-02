@@ -401,3 +401,50 @@ html:has(#quick-print[open]){overflow:hidden}
  body[data-page=home] main *,body[data-page=home] main *:before{animation:none!important;transition:none!important}
  .season-shelf a:hover img,.post-bundle .print-link:hover .print-face,.date-letter:hover,.print-grid .print-link:hover .print-face{transform:none}
 }
+
+.shop-title button.edition-place{
+ display:inline-flex;gap:9px;align-items:center;min-height:40px;margin:-9px 0 14px;padding:0;
+ font:660 13px/1.25 var(--desk-sans);letter-spacing:.085em;text-transform:uppercase;color:var(--rose);text-align:left
+}
+.shop-title .edition-place:after{content:"";width:6px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+@media(min-width:1041px){html:not(.rail-compact) .shop-title button.edition-place{display:none}}
+.shop-title h1.extra-long{font-size:10cqi;line-height:1.04}
+.shop-title h1.extended{font-size:8.9cqi;line-height:1.08}
+.shop-title h1.extra-long:lang(zh){font-size:8.9cqi}
+.shop-title h1.extended:lang(zh){font-size:7.6cqi}
+.shop-front[data-world-cover] .post-bundle{width:51%;bottom:7%;right:6%;transform:rotate(6deg);filter:drop-shadow(0 9px 10px #2616124d)}
+.shop-front[data-world-cover] .mail-scene{width:78%;position:absolute;left:0;top:8%;transform:rotate(-6deg)}
+.shop-front[data-world-cover] .world-sample{display:block;text-decoration:none;transition:transform .26s}
+.shop-front[data-world-cover] .letter-stage:before{top:12%}
+.shop-front[data-world-cover] .letter-stage:after{left:38%;top:91%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .world-sample:hover{transform:rotate(-4deg) translateY(-7px)}
+ .edition-place:hover{text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:1040px){
+ .shop-front:has(.edition-place){padding-top:clamp(16px,3.6vw,40px)}
+ .shop-title button.edition-place{margin-bottom:7px}
+}
+@media(prefers-reduced-motion:reduce){.shop-front .world-sample{transition:none}}
+
+/* Upcoming local cards share a consistent trim, regardless of print medium. */
+.season-shelf.local-shelf{grid-template-columns:repeat(var(--local-topics),minmax(0,1fr))}
+.season-shelf.local-shelf a{grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+.season-shelf.local-shelf h3{overflow-wrap:anywhere;text-wrap:balance}
+.local-shelf .shelf-print{
+ grid-column:1/-1;display:block;width:min(71%,182px);aspect-ratio:3/4;margin:8px auto 22px;
+ transform:rotate(-3deg);transition:transform .25s ease
+}
+.local-shelf a:nth-child(even) .shelf-print{transform:rotate(3deg)}
+.local-shelf .shelf-print img{
+ width:100%;height:100%;object-fit:cover;margin:0;border-radius:2.6%/2%;transform:none;filter:none;
+ box-shadow:0 1px 1px #4b230834,0 5px 13px #371b0d21
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .local-shelf a:is(:hover,:focus-visible) .shelf-print{transform:rotate(0) translateY(-5px)}
+ .local-shelf a:hover .shelf-print img{transform:none}
+}
+@media(max-width:800px){
+ .season-shelf.local-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .local-shelf .shelf-print{width:min(85%,175px);margin:5px auto 16px}
+}

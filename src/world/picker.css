@@ -1,0 +1,84 @@
+#site-frame .site-nav .frame-country{
+ width:100%;justify-content:flex-start;gap:11px;min-height:71px;padding:11px 19px;border-bottom:1px solid var(--line);
+ flex:none;color:var(--letter);text-align:left;line-height:1.3
+}
+#site-frame .frame-country>svg:first-child{width:22px;height:22px;color:var(--rose);stroke-width:1.55}
+#site-frame .frame-country>span{flex:1;min-width:0}
+#site-frame .frame-country strong,#site-frame .frame-country small{display:block;white-space:normal}
+#site-frame .frame-country strong{font:680 14px/1.3 var(--desk-sans);overflow-wrap:anywhere}
+#site-frame .frame-country small{font:500 12px/1.4 var(--desk-sans);color:var(--hint);margin-top:4px}
+#site-frame .frame-country b{display:none;font:700 12px/1.3 var(--desk-sans);letter-spacing:.06em}
+#site-frame .frame-country>svg:last-child{width:16px;height:16px;color:var(--ash)}
+.rail-compact #site-frame .site-nav .frame-country{flex-direction:column;justify-content:center;gap:5px;padding:9px 0}
+.rail-compact #site-frame .frame-country :is(span,svg:last-child){display:none}
+.rail-compact #site-frame .frame-country b{display:inline}
+#site-frame .frame-scroll>div[hidden]{display:none}
+#site-frame .site-nav .frame-holidays{min-height:49px;font-size:17px}
+#site-frame .site-nav .frame-heading{padding-right:8px}
+#site-frame .frame-scroll [data-estimate] b:before{content:'~';font-size:.85em}
+#site-frame .frame-scroll a span{min-width:0;overflow-wrap:anywhere}
+html:has(dialog.region-chooser[open]){overflow:hidden}
+dialog.region-chooser{
+ inset:0;position:fixed;width:min(430px,calc(100vw - 26px));max-width:none;
+ max-height:min(705px,92vh);max-height:min(705px,92dvh);height:min(690px,92vh);height:min(690px,92dvh);overflow:hidden;
+ margin:auto;border:1px solid var(--line);background:var(--mast);color:var(--letter);
+ border-radius:16px;box-shadow:var(--raised-shadow);padding:0;text-align:left;color-scheme:dark;
+ font:500 15px/1.4 var(--desk-sans);letter-spacing:0;box-sizing:border-box;text-shadow:none
+}
+:root[data-xmas-theme=day] dialog.region-chooser{color-scheme:light}
+dialog.region-chooser[open]{display:flex;flex-direction:column}
+dialog.region-chooser:not([open]){display:none}
+dialog.region-chooser::backdrop{background:rgba(17,15,23,.54);backdrop-filter:blur(4px)}
+.region-chooser *{box-sizing:border-box}
+.region-chooser :is(button,input,select){
+ font:inherit;cursor:pointer;position:static;color:inherit;letter-spacing:0;border:0;
+ box-shadow:none;background:none;min-height:44px;text-transform:none;touch-action:manipulation;
+ margin:0;border-radius:0;transform:none;padding:0;max-width:100%;transition:background .16s,color .16s
+}
+.region-chooser :is(button,input,select):focus-visible{outline:2px solid var(--rose);outline-offset:-2px}
+.region-chooser .rc-head{
+ display:flex;gap:12px;align-items:center;position:static;width:100%;background:none;padding:12px 14px 10px 23px;min-height:0;
+ border:0;box-shadow:none;transform:none
+}
+.region-chooser .rc-head svg{width:23px;height:23px;stroke:var(--rose);stroke-width:1.65;fill:none;flex:none}
+.region-chooser h2{margin:0!important;font:650 22px/1.2 var(--desk-display)!important;letter-spacing:-.02em;color:var(--letter)!important}
+.region-chooser :is(.rc-head,.rc-zone,.rc-auto){flex:none}
+.region-chooser .rc-exit{width:44px;flex-shrink:0;margin-left:auto;font-size:26px;line-height:1;color:var(--ash);border-radius:50%}
+.region-chooser .rc-input{
+ display:block;cursor:text;font-size:16px;padding:10px 14px;margin:0 20px;
+ width:calc(100% - 40px);border:1px solid var(--line);border-radius:8px;color:var(--letter);background:var(--lift);
+ text-align:left
+}
+.region-chooser .rc-input::placeholder{color:var(--hint);opacity:1}
+.region-chooser .rc-auto,.region-chooser .rc-row,.region-chooser .rc-zone{
+ display:flex;align-items:center;justify-content:flex-start;width:100%;gap:12px;text-align:left;
+ padding:10px 20px;line-height:1.38;white-space:normal;overflow-wrap:anywhere
+}
+.region-chooser .rc-auto{font-weight:660;min-height:55px;border-bottom:1px solid var(--line);margin-top:6px}
+.region-chooser .rc-auto small{font-size:13px;font-weight:550;color:var(--ash);margin-left:auto;text-align:right}
+.region-chooser .rc-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:6px 0}
+.region-chooser .rc-id{width:32px;flex:none;color:var(--hint);font-size:13px;font-weight:680;letter-spacing:.04em}
+.region-chooser .rc-name{flex:1}
+.region-chooser [aria-pressed=true]{color:var(--rose);background:var(--soft);font-weight:700}
+.region-chooser [aria-pressed=true]:after{content:"";width:6px;height:12px;flex:none;transform:rotate(45deg);border:solid var(--rose);border-width:0 2px 2px 0;margin:0 5px 3px}
+.region-chooser .rc-rest{padding:17px 20px 7px;border-top:1px solid var(--line);margin-top:8px;letter-spacing:.1em;font-size:11px;text-transform:uppercase;color:var(--hint)}
+.region-chooser .rc-zone{border-top:1px solid var(--line);background:var(--well);padding-block:8px;justify-content:space-between;font-size:13px;color:var(--ash)}
+.region-chooser .rc-zone-select{max-width:48%;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--mast);color:var(--letter);appearance:auto}
+.region-chooser .rc-zone-select:disabled{cursor:auto;appearance:none;border:0;background:none;opacity:1;font-size:14px;color:var(--hint);-webkit-text-fill-color:var(--hint)}
+.region-chooser .rc-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.region-chooser .rc-empty{margin:0;padding:21px 20px 36px;color:var(--ash);font:inherit}
+@media(hover:hover){
+ #site-frame .site-nav .frame-country:hover,.region-chooser :is(.rc-row,.rc-auto,.rc-exit):hover{color:var(--rose);background:var(--soft)}
+}
+@media(max-height:570px){
+ #site-frame .site-nav .frame-country{min-height:49px;padding-block:4px}
+ #site-frame .frame-country small{display:none}
+ .region-chooser .rc-head{padding-block:0}
+ .region-chooser .rc-zone{min-height:40px;padding-block:0}
+ .region-chooser .rc-auto{min-height:40px;margin-top:2px}
+}
+@media(max-height:365px){
+ .region-chooser .rc-head h2{font-size:16px!important}
+ .region-chooser:has(.rc-input:focus) .rc-auto{display:none}
+ .region-chooser .rc-zone:has(:disabled){display:none}
+}

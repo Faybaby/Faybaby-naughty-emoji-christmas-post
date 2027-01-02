@@ -32,7 +32,7 @@ function build(output,{themedPage,read,writeHash,gameJs,gameCss}){
   fs.writeFileSync(dir+'index.html',themedPage(render(e,assets)));
   const images=e?available(e).map(i=>asset(e,i)):[];
   return {path,images,lastmod:'2027-01-01',
-   title:e?e.en+(images.length?' Cards':' Messages'):'U.S. Holiday Cards'};
+   title:e?e.en+(images.length?' Cards':' Messages'):'Holiday Cards by Country'};
  });
 }
 module.exports={build,drawings};

@@ -25,12 +25,30 @@ const HolidayClock=(()=>{
   return day(y,3,h+l-7*m+22)
  }
  const offsets={'mardi-gras':-47,'ash-wednesday':-46,'palm-sunday':-7,'good-friday':-2,easter:0};
- const varying=new Set(['lunar','ramadan','eid-al-fitr','holi','passover','orthodox-easter','eid-al-adha',
-  'mid-autumn-festival','rosh-hashanah','yom-kippur','diwali','hanukkah']);
+ // Civil dates for US greetings, in order from 2026. The published edition
+ // overrides this table. Jewish observances start at sundown. Local dates
+ // of Ramadan and the two Eids are estimates, just as in the US edition.
+ const movable={
+  lunar:'0217 0206 0126 0213 0203 0123 0211',
+  ramadan:'0218 0208 0128 0116 0106,1226 1215 1204',
+  'eid-al-fitr':'0320 0310 0227 0215 0205 0125 0114',
+  holi:'0304 0322 0311 0301 0320 0309 0327',
+  passover:'0401 0421 0410 0330 0417 0407 0326',
+  'orthodox-easter':'0412 0502 0416 0408 0428 0413 0502',
+  'eid-al-adha':'0527 0517 0505 0425 0414 0403 0323',
+  'mid-autumn-festival':'0925 0915 1003 0922 0912 1001 0919',
+  'rosh-hashanah':'0911 1001 0920 0909 0927 0917 0905',
+  'yom-kippur':'0920 1010 0929 0918 1006 0926 0914',
+  diwali:'1108 1028 1017 1105 1026 1114 1102',
+  hanukkah:'1204 1224 1212 1201 1220 1209 1127'
+ };
  function starts(e,y,edition){
   if(e.date.length===10)return +e.date.slice(0,4)===y?day(...e.date.split('-').map(Number)):null;
   if(y!==edition){
-   if(varying.has(e.id))return null;
+   if(movable[e.id]){
+    const encoded=movable[e.id].split(' ')[y-2026];
+    return encoded?encoded.split(',').map(s=>day(y,+s.slice(0,2),+s.slice(2))):null
+   }
    if(nth[e.id])return weekday(y,...nth[e.id]);
    if(e.id in offsets)return easter(y)+offsets[e.id];
    if(e.id==='grandparents-day')return weekday(y,9,1,1)+6;
@@ -44,17 +62,18 @@ const HolidayClock=(()=>{
  function calendar(now,{events,year}){
   const y=now.getFullYear(),date=today(now),list=[];
   for(const cycle of [y-1,y,y+1])for(const e of events){
-   const start=starts(e,cycle,year);
-   if(start===null)continue;
+   const result=starts(e,cycle,year);
+   if(result===null)continue;
    const month=e.date.length===2;
-   const end=month?day(cycle,e.month+1,0):start+(lengths[e.id]||1)-1;
-   list.push({...e,start,end,month,cycle})
+   for(const start of Array.isArray(result)?result:[result]){
+    const end=month?day(cycle,e.month+1,0):start+(lengths[e.id]||1)-1;
+    list.push({...e,start,end,month,cycle})
+   }
   }
-  // Ramadan ends the day before the edition's estimated Eid al-Fitr.
-  const ramadan=list.find(e=>e.id==='ramadan');
-  if(ramadan){
-   const eid=list.find(e=>e.id==='eid-al-fitr'&&e.cycle===ramadan.cycle);
-   if(eid&&eid.start>ramadan.start)ramadan.end=eid.start-1
+  // The second Ramadan of 2030 runs into the following January.
+  for(const month of list.filter(e=>e.id==='ramadan')){
+   const eid=list.find(e=>e.id==='eid-al-fitr'&&e.start-month.start>=28&&e.start-month.start<=31);
+   month.end=eid?eid.start-1:month.start+28
   }
   list.sort((a,b)=>a.start-b.start||Number(a.month)-Number(b.month));
   const active=list.filter(e=>e.start<=date&&date<=e.end);

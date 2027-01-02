@@ -2,7 +2,7 @@
 
 ## Directory and routes
 
-The home gallery links to `/holiday-cards/`. That directory lists 60 occasions. It covers all 11 recurring U.S. federal holidays, selected family, religious, cultural and civic observances, and the next regional Inauguration Day. It does not cover every state, city or local observance.
+The home gallery links to `/holiday-cards/`. The directory follows the calendar in the sidebar. The static U.S. edition lists 60 occasions. It covers all 11 recurring U.S. federal holidays, selected family, religious, cultural and civic observances, and the next regional Inauguration Day. It does not cover every state, city or local observance.
 
 - `/chinese-new-year-cards/` is the only Spring Festival landing page. The old `/lunar-new-year-cards/` file uses a noindex directive and a client-side redirect that preserves the query and fragment. A legacy `#card=` still opens the original illustration. Keep this route out of the sitemap.
 - `/christmas-cards/` retains the Christmas gallery, scratch reveal, box sets and existing sender.
@@ -11,13 +11,35 @@ The home gallery links to `/holiday-cards/`. That directory lists 60 occasions. 
 - The 58 holiday paths keep all 174 original positions for delivered links. The active collection has 28 painted covers across 14 dates. Seven dates have three choices and a random draw. Seven have one cover with all three editable wishes. The other 44 dates offer three messages to copy or send as a folded paper card and still open delivered cards.
 - The directory separates illustrated collections from text messages. Only published covers appear in the home gallery, saved designs, suggestions, filters, card pickers, random draws, social images and image sitemap. Christmas and Spring Festival keep their own collections.
 
+## Country and time zone
+
+The globe at the top of the holiday sidebar opens a searchable country and region chooser. On mobile the country name above the featured title opens the same chooser. Use the selector at its foot to change the calendar city for a country that spans several time zones. Switching language leaves the chosen calendar alone.
+
+On animatedxmascards.com, automatic mode can request a two-letter country code from the existing Emoji Post service. The lookup sends an empty JSON object without credentials or a referrer. A network estimate can be wrong, especially with VPNs. The browser first uses its IANA time zone, then its locale, with the U.S. as a last resort. These browser signals also work on previews and when the service is blocked. A device in a matching time zone keeps that zone. Elsewhere, the first supported zone in the selected region is the default.
+
+Manual preferences live in `ax-holiday-calendar-v1` in local storage. Selecting “Detect automatically” clears them. The optional network estimate lives in `ax-country-hint-v1` in session storage for up to 30 minutes. An outstanding lookup cannot override an explicit choice. No geolocation permission is needed. Device time, the selected calendar and site language are independent.
+
 ## Today's feature
 
-The home page stays at `/`. The static gallery works without scripting. With scripting, `src/holiday-clock.js` checks the visitor’s local date on load, at the next local midnight and when the tab returns to the foreground. It schedules the next check from the calendar, so changing the clock for daylight saving does not shift the day. The reader can browse adjacent dates or go back to today without resetting a gallery search.
+The home page stays at `/`. The static gallery works without scripting. `src/world/region.js` checks the civil date in the selected time zone on load, at local midnight, on a time zone or preference change and when the tab returns to the foreground. A minute check accounts for daylight saving and unexpected device time changes. Changing dates keeps the gallery filters and does not switch a card someone is writing or reading.
 
-Events that begin today take priority, with a specific date ahead of a month-long event. Otherwise `src/holidays/feature.cjs` gives illustrated holidays up to 14 days on the front page, 21 for Spring Festival, 28 for Christmas and 6 for New Year’s Day. Shared dates, ongoing events and a closer holiday may appear as links. A date without a published illustration gets a letter with its own wording. Letters stay out of the card draw.
+An occasion starting today takes precedence. Outside the U.S. edition a celebration in progress or a date within two days comes next. Major holidays can be featured earlier. Other dates stay linked, including when two celebrations coincide. The next collections use distinct subjects. The original U.S. feature schedule in `src/holidays/feature.cjs` gives illustrated holidays up to 14 days, 21 for Spring Festival, 28 for Christmas and 6 for New Year’s Day.
 
-The calendar uses published dates for the edition. Beyond that year the clock calculates fixed dates, weekday rules and dates relative to Western Easter. It skips holidays that require a new calendar or an independent date check. Review the published calendar and dated artwork before the next edition.
+The directory, navigation, search and homepage share the selected calendar. Matching editions keep their original routes and editors. Additional local topics use `/holiday-cards/#day=CN.2027.0609.dragon-boat-festival` and support `&mode=write` or `&mode=open`. Their greeting links carry sender language, artwork key, occasion and message in `#letter=`. Anyone with that link can read it. Keep published date IDs and illustration keys stable for existing recipients. Sheets in `public/postage/world/` each contain twelve scenes. Several occasions can share a scene. The country-specific cards stay out of the random draw.
+
+## Maintaining regional dates
+
+The checked-in data covers 247 countries and territories in 2026–2032, including the existing U.S. edition. The calendars combine public observances and selected family and cultural dates. They omit many state, local and religious observances. A celebration can fall on a different day from an office closure. Lunar and religious dates can vary by community. Review dates each year, especially estimates, before extending the range. Variable dates are omitted outside the published range. Artwork with a printed year stays in its own edition.
+
+Normal builds use Node and the checked-in JSON. To refresh the JSON use an isolated Python environment from the project root.
+
+```sh
+python -m pip install holidays==0.111 tzdata==2026.6 python-dateutil==4.0.0
+python scripts/world-calendar/generate.py
+npm test
+```
+
+The generator uses [Vacanza holidays](https://github.com/vacanza/holidays) under its MIT license and the public-domain [IANA time zone table](https://www.iana.org/time-zones). The license and credits are in `scripts/world-calendar/`. Review the new English labels in `zh.json` and the date exceptions in `observances.py`. Retain earlier years and existing keys when adding data. `src/world/us.cjs` derives the U.S. navigation from `src/holiday-clock.js` and the original edition. The U.S. movable dates include the previous evening for the Jewish festivals and estimates for Ramadan and the Eids.
 
 ## Paper interiors
 

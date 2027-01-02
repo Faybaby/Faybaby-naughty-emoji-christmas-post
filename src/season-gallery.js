@@ -93,13 +93,13 @@
   const searchSet=query?new Set(CardFinder.search(query).cards.map(hit=>hit.id)):null;
   const original=filter==='all'&&role.value==='all'&&!searchSet;
   matches=[];
-  const lead=featured[0]?.dataset.print;
+  const onDisplay=new Set([featured[0]?.dataset.print,...Array.from(document.querySelectorAll('[data-upcoming-print]'),a=>a.dataset.upcomingPrint)]);
   for(const card of cards){
    const {category,roles,print}=card.dataset;
    const people=roles.split(' ');
    const relevant=(!card.hasAttribute('data-archive')||filter==='saved')&&(filter==='all'||(filter==='saved'?favorites.has(print):filter===category))
     &&(role.value==='all'||people.includes(role.value))
-    &&!(original&&lead===print);
+    &&!(original&&onDisplay.has(print));
    const match=relevant&&(!searchSet||searchSet.has(print));
    if(match)matches.push(card);
    card.hidden=!match||matches.length>limit;

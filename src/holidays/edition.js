@@ -46,7 +46,7 @@ const HolidayLink=(()=>{
  document.addEventListener('xmas-language-change',translate);
  if($('#calendar')){
   const find=$('#find'),kind=$('#kind'),month=$('#month'),reset=$('#reset-list');
-  const tiles=all('.ep-tile');
+  let tiles=all('.ep-tile');
   const clean=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.-]/g,'').trim();
   function filter(){
    const query=clean(find.value).split(/\s+/);
@@ -65,6 +65,11 @@ const HolidayLink=(()=>{
   }
   reset.onclick=()=>{find.value=month.value=kind.value='';filter();find.focus()};
   find.oninput=kind.onchange=month.onchange=filter;
+  document.addEventListener('calendar-tiles',e=>{
+   tiles=all('#calendar .ep-tile');
+   if(e.detail.reset)find.value=kind.value=month.value='';
+   filter()
+  });
   window.addEventListener('pageshow',filter);
   filter();
   return;

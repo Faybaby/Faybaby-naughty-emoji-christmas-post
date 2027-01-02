@@ -15,6 +15,16 @@ const CardFinder=(()=>{
   item.keys=normalize(item.title+' '+item.tags)
  };
  [...topics,...cards].forEach(prepare);
+ let localTopics=topics;
+ if(typeof HolidayRegions!=='undefined')HolidayRegions.listen(({events,time,country})=>{
+  if(!events){localTopics=topics;return}
+  const calendar=events.list.filter(e=>e.cycle===time.year).map(item=>{
+   const topic={name:item.name,url:item.path,tags:[country,HolidayRegions.countryName(country,'en'),HolidayRegions.countryName(country,'zh'),
+    item.id.replaceAll('-',' '),item.mmdd,HolidayRegions.stamp(item)].join(' ')};
+   prepare(topic);return topic
+  });
+  localTopics=[...calendar,...topics.filter(topic=>!calendar.some(item=>item.url===topic.url))]
+ });
  function search(value){
   const q=normalize(value);
   if(!q)return {topics:[],cards:[]};
@@ -24,7 +34,7 @@ const CardFinder=(()=>{
    return items.filter(item=>terms.every(word=>item.keys.includes(word)))
     .sort((a,b)=>Number(b.title.includes(q))-Number(a.title.includes(q)))
   }
-  return {topics:terms.length?rank(topics):[],cards:rank(cards)}
+  return {topics:terms.length?rank(localTopics):[],cards:rank(cards)}
  }
  if(!trigger)return {search};
  const el=(tag,cls,text)=>{

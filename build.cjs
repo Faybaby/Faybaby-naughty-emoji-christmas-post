@@ -551,15 +551,34 @@ const themeScript=writeHash('site-theme','js',read('site-theme.js'));
 const themeTag='<script defer src="'+themeScript+'"></script>';
 const deskCSS=read('desk-tokens.css') .replace('STUDIO_ROMAN',writeHash('cormorant-garamond-latin-600-normal','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-600-normal.woff2')))
  .replace('STUDIO_ITALIC',writeHash('cormorant-garamond-latin-500-italic','woff2',fs.readFileSync('src/fonts/cormorant/cormorant-garamond-latin-500-italic.woff2')));
-const frameCss=writeHash('site-frame','css',deskCSS+read('site-frame.css')+read('collection-surfaces.css')+read('card-finder.css'));
+// A shared, static region table. No runtime dependency on a calendar service.
+const worldData=require('./src/world/us.cjs');
+const editionRoutes=Object.fromEntries(require('./src/holidays/calendar.cjs').events.map(e=>[e.id,e.path]));
+const worldSource='const HolidayRegions=(()=>{\n'+read('world/calendar.js')+'\n'+read('world/region.js')
+ .replace('/* COUNTRY_DATES */{}',()=>json(worldData))
+ .replace('/* COUNTRY_ZONES */{}',()=>json(require('./src/world/regions.json')))
+ .replace('/* EDITION_ROUTES */{}',()=>json(editionRoutes))+'\n})();';
+const worldCardsSource='const WorldCards=(()=>{\n'+read('world/postage.js')+'\n'+read('world/wishes.js')+
+ '\n return {artwork,cover,scene,category,wish};\n})();';
+new vm.Script(worldSource);
+new vm.Script(worldCardsSource);
+const worldScript=writeHash('calendar-regions','js',worldSource);
+const worldCardsScript=writeHash('world-cards','js',worldCardsSource);
+const worldCardsTag='<script defer src="'+worldCardsScript+'"></script>';
+const frameCss=writeHash('site-frame','css',deskCSS+read('site-frame.css')+read('collection-surfaces.css')+read('card-finder.css')+read('world/picker.css'));
 const finderIndex=require('./src/card-finder.cjs').index(siteFrame.finderLinks);
-const frameSource=read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations))
+const frameSource=read('world/picker.js')+'\n'+read('site-frame.js').replace('/* FRAME_LABELS */{}',JSON.stringify(siteFrame.translations))
  .replace('/* FRAME_PRINTS */[]',JSON.stringify([...catalog.hero,...catalog.selection,...catalog.archived].map(c=>c.id)))
  +'\n'+read('card-finder.js').replace('/* CARD_INDEX */{}',()=>json(finderIndex));
 new vm.Script(frameSource);
 const frameJs=writeHash('site-frame','js',frameSource);
-const frameAssets='<link rel="stylesheet" href="'+frameCss+'"><script defer src="'+frameJs+'"></script>';
-const themedPage=html=>html.replace('</head>',themeTag+(html.includes('id="site-frame"')?frameAssets:'')+'</head>');
+const frameAssets='<link rel="stylesheet" href="'+frameCss+'"><script defer src="'+worldScript+'"></script><script defer src="'+frameJs+'"></script>';
+const deskScript=['(()=>{',read('world/letter.js'),read('world/directory.js'),read('world/desk.js'),'})();'].join('\n');
+new vm.Script(deskScript);
+const worldDesk=worldCardsTag+'<link rel="stylesheet" href="'+writeHash('world-desk','css',read('world/cover.css')+read('world/desk.css'))+
+ '"><script defer src="'+writeHash('world-desk','js',deskScript)+'"></script>';
+const themedPage=html=>html.replace('</head>',themeTag+(html.includes('id="site-frame"')?frameAssets:'')+
+ (html.includes('<main id="calendar">')?worldDesk:'')+'</head>');
 fs.writeFileSync(postDir+'index.html',readFileForPost());
 const rewriteHomeTheme=html=>themedPage(html.replace('</head>','<style>'+read('site-theme.css')+'</style></head>')
  .replace(/(<meta charset="[^"]+"[^>]*>)/i,'$1'+theme.init)
@@ -679,7 +698,7 @@ const indexed=[
  ...['about','privacy','terms','contact'].map(s=>({path:'/'+s+'/'}))
 ];
 fs.writeFileSync(output+'sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'+indexed.map(({path,images,watch,lastmod})=>'<url><loc>'+seo.origin+path+'</loc>'+(lastmod?'<lastmod>'+lastmod+'</lastmod>':'')+(images||[]).map(n=>'<image:image><image:loc>'+homepage+(typeof n==='number'?'art/'+n+'.webp':n.slice(1))+'</image:loc></image:image>').join('')+(path==='/'?'<image:image><image:loc>'+ogImage+'</image:loc></image:image>':'')+(watch?watchPilot.sitemapXml(watch):'')+'</url>').join('\n')+'\n</urlset>');
-fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards\n\n> Free animated greeting cards for U.S. holidays, cultural celebrations and family occasions. Choose a design, add your own wish and send a link. Christmas card links do not include local photos. Use PNG for photos.\n\n## Pages\n- [Free animated greeting cards for every celebration]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,...holidayPages,...otherOccasions,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
+fs.writeFileSync(output+'llms.txt','# Animated Xmas Cards\n\n> Free animated greeting cards for local holidays, cultural celebrations and family occasions. Choose a design, add your own wish and send a link. Christmas card links do not include local photos. Use PNG for photos.\n\n## Pages\n- [Free animated greeting cards for every celebration]('+homepage+')\n'+[{path:snowfall.weatherPath,title:snowfall.weatherTitle},whatsApp,...holidayPages,...otherOccasions,...seo.pages,...playGuides.pages].map(p=>'- ['+p.title+']('+seo.origin+p.path+')').join('\n')+'\n');
 fs.appendFileSync(output+'llms.txt','\n## Paper Bloom\n'+spring.routes.map((route,i)=>'- ['+spring.heads[i]+']('+seo.origin+route+')').join('\n')+'\n');
 const errorFile=output+'404.html';fs.writeFileSync(errorFile,themedPage(seo.layout('/404.html','Page not found','Find your way back to Animated Xmas Cards.',utility('missing','<h1>That page isn’t here.</h1><p>If you received a card, check that you opened the complete link.</p>'),[],contentCss,{noindex:true})));
 site=site.replace('</head>','<style>.ax-idea-link{color:#edd08d;font-size:.88rem;text-underline-offset:.2em}</style></head>');
@@ -800,7 +819,7 @@ fs.writeFileSync(output+christmasPath.slice(1)+'index.html',christmasHome);
 const homePage=require('./src/season-home.cjs');
 const routeCompat=read('season-home-route.js');
 new vm.Script(routeCompat);
-const seasonCss=writeHash('season-home','css',read('season-home.css'));
+const seasonCss=writeHash('season-home','css',read('season-home.css')+read('world/cover.css'));
 // Pick the first real message for each recipient. Inserting a new occasion
 // example should not silently turn a family greeting into a coworker note.
 const roleExamples=Object.fromEntries(Object.entries(occasionPages.openingPresets).map(([key,notes])=>{
@@ -814,7 +833,7 @@ const gallerySource='(()=>{\n'+read('holidays/layer.js')+'\n'+read('holiday-cloc
  .replace('/* @examples */{}',json(roleExamples))+'\n})();';
 new vm.Script(gallerySource);
 const galleryScript=writeHash('season-gallery','js',gallerySource);
-const seasonHead='<link rel="stylesheet" href="'+seasonCss+'">'+themeTag+frameAssets+'<script defer src="'+galleryScript+'"></script><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA">';
+const seasonHead='<link rel="stylesheet" href="'+seasonCss+'">'+themeTag+frameAssets+worldCardsTag+'<script defer src="'+galleryScript+'"></script><link rel="stylesheet" href="'+analyticsCss+'"><script>if(!/^#(?:gift=|demo-)/.test(location.hash)){const s=document.createElement("script");s.src='+JSON.stringify(analyticsSrc)+';s.defer=true;document.head.append(s)}</script><meta name="google-adsense-account" content="ca-pub-2002349468679690"><meta name="msvalidate.01" content="C8DBF8966258EA3E1F0A7A9C98870FCA">';
 const freshHome=addPageHead(homePage.render({
  url:homepage,compat:routeCompat,head:seasonHead
 }),homeIconHead);
