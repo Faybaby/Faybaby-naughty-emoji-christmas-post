@@ -1,7 +1,7 @@
 'use strict';
 
 const {events,when}=require('./holidays/calendar.cjs');
-const {hero,selection,recipients,occasions}=require('./print-catalog.cjs');
+const {galleries,recipients,occasions}=require('./print-catalog.cjs');
 
 // Use the same names, IDs and targets as the cards themselves. An archived
 // design remains available by saved ID, never by browsing or searching.
@@ -21,7 +21,7 @@ function index(links){
  for(const [url,en,zh] of links){
   if(!topics.some(t=>t.url===url))topics.push({url,name:[en,zh],tags:extras.get(url)||''})
  }
- const cards=[...hero,...selection].map(({id,url,src,name,event,keywords,roles,occasion,pattern})=>({
+ const cards=Object.values(galleries).flat().map(({id,url,src,name,event,keywords,roles,occasion,pattern})=>({
   id,url,name,medium:pattern==null?'drawn':'paper',section:event||occasions[occasion],src:src.replace('/holiday-art/','/holiday-thumbs/'),
   tags:[keywords,...roles.flatMap(key=>[key,...recipients[key]]),
    pattern!=null?'fold paper cuts papercuts 折剪 剪纸 窗花':'hand drawn painted illustrated envelope 手绘 插画 信封',

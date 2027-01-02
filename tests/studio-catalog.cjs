@@ -16,7 +16,18 @@ assert.equal(galleries.paper[0].id,'fold-'+leadRam.id);
 assert.equal(galleries.paper[0].src,leadRam.preview);
 assert.deepEqual(new Set([...galleries.drawn,...galleries.paper]),new Set([...hero,...selection]));
 for(const [medium,items] of Object.entries(galleries)){
- const panel=home.split('id="prints-'+medium+'"')[1].split('</div>')[0];
+ const panel=home.split('id="prints-'+medium+'"')[1].split(medium==='drawn'?'<noscript>':'<template')[0];
+ const groups=[...panel.matchAll(/<section class="holiday-set" data-occasion="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+ const keys=[...new Set(items.map(card=>card.occasion))];
+ assert.deepEqual(groups.map(([,key])=>key),keys,'One collection per actual holiday or purpose');
+ assert(!keys.includes('holidays'));
+ for(const [,key,html] of groups){
+  const expected=items.filter(c=>c.occasion===key);
+  assert.deepEqual([...html.matchAll(/data-print="([^"]+)"/g)].map(m=>m[1]),expected.map(c=>c.id));
+  assert(html.includes('id="cards-'+medium+'-'+key+'"'));
+  assert(html.includes('id="label-'+medium+'-'+key+'"'));
+  if(medium==='drawn')assert(home.includes('<option value="'+key+'" data-cn="'+occasions[key][1]+'">'));
+ }
  assert.deepEqual([...panel.matchAll(/data-print="([^"]+)"/g)].map(m=>m[1]),items.map(c=>c.id));
  assert(items.every(c=>(c.pattern!=null)===(medium==='paper')));
  assert(items.every(c=>medium!=='paper'||[0,1,2].includes(c.tier)&&[2,4].includes(c.folds)));
@@ -46,6 +57,7 @@ for(const card of cards){
   const e=occasionsByPath.get(link.pathname);
   const i=Number(query.get('design'));
   assert(e&&i>=1&&i<=3);
+  assert.equal(occasion,e.id,'Use the native occasion key for '+id);
   assert.deepEqual(card.event,[e.en,e.zh],'Show the actual holiday for '+id);
   assert(available(e).includes(i-1),'Unpublished cover in gallery or draw pool: '+id);
   assert.equal(id,'holiday-'+e.id+'-'+i);

@@ -183,8 +183,10 @@ for(const m of seasonalPatterns) {
  assert(!html.includes('data-fold="'+m.id+'"'),'Archived patterns must not replace a current illustration');
  assert(html.includes('/assets/paper-opener.')&&html.includes('class="ep-unfold"'));
  assert(fs.existsSync('dist/spring-paper/seasonal/'+m.slug+'.webp'));
- const gallery=read('index.html').match(/<section id="gallery"([\s\S]*?)<\/section>/)[1];
- assert(gallery.includes('<template id="saved-paper">')&&gallery.includes('data-fold="'+m.id+'"')&&gallery.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'A seasonal print must open the matching existing pattern');
+ const gallery=read('index.html').split('<section id="gallery"')[1].split('<template id="saved-paper">');
+ const archive=gallery[1].split('</template>')[0];
+ assert(!gallery[0].includes('data-fold="'+m.id+'"'),'An archived pattern must not be browsable');
+ assert(archive.includes('data-fold="'+m.id+'"')&&archive.includes('/spring-paper/seasonal/'+m.slug+'.webp'),'A seasonal print must open the matching existing pattern');
 }
 for(const route of ['index.html','animated-new-year-cards/index.html','christmas-cards/index.html'])assert(read(route).includes('href="/easter-cards/"'));
 assert.equal((read('index.html').match(/<link rel="icon"[^>]*>/g)||[]).length,1);

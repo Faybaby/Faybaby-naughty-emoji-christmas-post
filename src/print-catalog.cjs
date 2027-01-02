@@ -15,10 +15,13 @@ const printChoices=Object.fromEntries(Object.entries(topicChoices).map(([key,pri
   return [covers[index].id,index];
  }))]
 ));
+const {hero,editions}=require('./holidays/gallery.cjs');
+const personal={
+ thanks:['Thank you','感谢'],self:['For myself','写给自己'],santa:['Dear Santa','圣诞老人']
+};
 const occasions={
- all:['All occasions','所有场合'],christmas:['Christmas','圣诞节'],'new-year':['New Year’s Day','元旦'],
- lunar:['Spring Festival','春节'],easter:['Easter','复活节'],holidays:['Other holidays','其他节日'],thanks:['Thank you','感谢'],
- self:['For myself','写给自己'],santa:['Dear Santa','圣诞老人']
+ all:['All occasions','所有场合'],...Object.fromEntries(editions.map(card=>[card.occasion,card.event])),
+ christmas:['Christmas','圣诞节'],lunar:['Spring Festival','春节'],...personal
 };
 const recipients={
  all:['Anyone','所有人'],bestie:['A friend','朋友'],family:['Family','家人'],lover:['My partner','爱人'],
@@ -50,7 +53,6 @@ function paper(pattern,recipients,keywords=''){
  return {id:'fold-'+pattern,pattern,occasion,tier:difficulties[pattern],folds:folds[pattern],roles:recipients.split(' '),keywords,name:[item.en,item.zh],
   src:'/spring-paper/'+source+'/'+item.slug+'.webp',url:'/#start='+pattern};
 }
-const {hero,album}=require('./holidays/gallery.cjs');
 const winter=[
  print(43,'雪山与鹿','family bestie coworker','winter deer forest tartan 森林 格纹'),
  print(61,'月下心愿','bestie lover family coworker self','fox winter stars moon 冬夜 狐狸 星月'),
@@ -105,7 +107,21 @@ const originals=[
 ];
 // Previously saved folding designs live in the Saved view only.
 const archived=[14,15,16,17,18,19].map(id=>paper(id,'family bestie lover coworker'));
-const illustrations=album([...originals,...winter]);
-const galleries={drawn:illustrations.concat(hero),paper:paperCuts};
-const selection=illustrations.concat(paperCuts);
-module.exports={hero,selection,galleries,archived,occasions,recipients,printChoices};
+// Keep nearby prints together even before the interactive gallery starts.
+// Group by the stable occasion key, never a translated name or a URL prefix.
+function collections(items){
+ const byOccasion=new Map();
+ for(const card of items){
+  if(!byOccasion.has(card.occasion))byOccasion.set(card.occasion,[]);
+  byOccasion.get(card.occasion).push(card);
+ }
+ return Array.from(byOccasion,([key,cards])=>({
+  key,cards,band:Object.hasOwn(personal,key)?'notes':cards.length>1?'holidays':'singles'
+ }));
+}
+const illustrated=collections([...editions,...originals,...winter]);
+const bands=['holidays','singles','notes'];
+const drawn=bands.flatMap(band=>illustrated.filter(group=>group.band===band).flatMap(group=>group.cards));
+const galleries={drawn,paper:paperCuts};
+const selection=drawn.filter(card=>!hero.includes(card)).concat(paperCuts);
+module.exports={hero,selection,galleries,collections,archived,occasions,recipients,printChoices};

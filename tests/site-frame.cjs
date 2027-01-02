@@ -43,8 +43,8 @@ for(const name of assets)assert.ok(read(name).length>0);
 // Search the real built index, in an environment with no visible form.
 const entry=pages.get('/').match(/src="(\/assets\/site-frame\.[\da-f]+\.js)"/)[1];
 const {search}=vm.runInNewContext(read(entry)+'\nCardFinder',{document:{getElementById:()=>null}});
-const {hero,selection,archived}=require('../src/print-catalog.cjs');
-const visible=[...hero,...selection];
+const {galleries,archived}=require('../src/print-catalog.cjs');
+const visible=Object.values(galleries).flat();
 const hits=search('free animated cards').cards;
 assert.deepEqual(Array.from(hits,c=>c.id),visible.map(c=>c.id));
 for(const {id,src,url} of hits){

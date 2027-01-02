@@ -7,7 +7,7 @@ const name='Free Animated Greeting Cards for Every Celebration';
 const title='Free Animated Greeting Cards | Animated Xmas Cards';
 const description='Find free animated greeting cards for local holidays, cultural festivals and family celebrations. Add your own note and send a link your friend can open without signing up.';
 const {glyph}=require('./studio-art.cjs');
-const {hero,galleries,archived,occasions,recipients}=require('./print-catalog.cjs');
+const {hero,galleries,archived,occasions,recipients,collections:groupPrints}=require('./print-catalog.cjs');
 const {proof}=require('./holidays/covers.cjs');
 const {levels,levelsZh}=require('./spring-patterns.cjs');
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -108,6 +108,25 @@ function featured(){
   </div>
  </section>`;
 }
+function printSets(medium,items){
+ const headings={singles:['More holidays','更多节日'],notes:['Personal notes','特别心意']};
+ let previous;
+ return groupPrints(items).map(({cards,key,band})=>{
+  const name=medium+'-'+key;
+  const divider=previous!==band&&headings[band]
+   ?`<p class="set-divider" data-divider="${band}">${t(...headings[band])}</p>`:'';
+  previous=band;
+  return `${divider}<section class="holiday-set" data-occasion="${key}" data-band="${band}" aria-labelledby="label-${name}">
+   <div class="set-top">
+    <span class="set-stack" aria-hidden="true" hidden></span>
+    <h3 id="label-${name}">${t(...occasions[key])}</h3>
+    <span class="set-count" hidden></span>
+    <button class="set-toggle" type="button" hidden><span></span>${glyph('next',17)}</button>
+   </div>
+   <div class="set-cards" id="cards-${name}">${cards.map(card=>tile(card)).join('')}</div>
+  </section>`;
+ }).join('');
+}
 function gallery(){
  const filters={all:['All levels','全部难度'],...Object.fromEntries(levels.map((en,i)=>['level-'+i,[en,levelsZh[i]]])),saved:['Saved','收藏']};
  const drawnOccasions=Object.fromEntries(Object.entries(occasions).filter(([key])=>key==='all'||galleries.drawn.some(item=>item.occasion===key)));
@@ -117,10 +136,10 @@ function gallery(){
   ${glyph(key==='drawn'?'pencil':'cut',18)}${t(...labels[key])}<small>${items.length}</small>
  </button>`).join('');
  const panels=Object.entries(galleries).map(([key,items])=>`<noscript><h3>${labels[key][0]}</h3></noscript>
-  <div class="print-grid" id="prints-${key}" data-medium="${key}" role="tabpanel" aria-labelledby="tab-${key}">${items.map(card=>tile(card)).join('')}</div>`).join('');
+  <div class="print-grid" id="prints-${key}" data-medium="${key}" role="tabpanel" aria-labelledby="tab-${key}">${printSets(key,items)}</div>`).join('');
  return `<section id="gallery" class="shop-wrap" aria-labelledby="gallery-name" data-medium="drawn">
   <div class="gallery-title">
-   <h2 id="gallery-name" tabindex="-1">${t('Card gallery','贺卡馆')}</h2>
+   <h2 id="gallery-name" tabindex="-1">${t('Cards by holiday','按节日选卡')}</h2>
    <div class="view-switch" hidden>
     <button type="button" data-view="grid" aria-pressed="true">
      <svg width="18" height="18" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M2 2h7v7H2zm11 0h7v7h-7zM2 13h7v7H2zm11 0h7v7h-7z"/></svg>
@@ -136,7 +155,7 @@ function gallery(){
    <div id="gallery-tabs" role="tablist" aria-label="Card style" data-cn-label="贺卡风格">${tabs}</div>
    <form class="front-search" role="search">
     <label for="print-search">${glyph('search',18)}<span class="gallery-sr">${t('Search cards and holidays','搜索贺卡和节日')}</span></label>
-    <input id="print-search" type="search" enterkeyhint="search" placeholder="Search hand-drawn cards" autocomplete="off" maxlength="64">
+    <input id="print-search" type="search" enterkeyhint="search" placeholder="Search holidays or cards" autocomplete="off" maxlength="64">
     <button type="submit">${glyph('next',19)}<span class="gallery-sr">${t('Search','搜索')}</span></button>
    </form>
    <button id="gallery-filter" type="button" aria-expanded="false" aria-controls="gallery-filters">
@@ -164,7 +183,7 @@ function gallery(){
   <span id="surprise" hidden></span>
   <div id="gallery-status" class="gallery-sr" role="status"></div>
   ${panels}
-  <template id="saved-paper">${archived.map(card=>tile(card)).join('')}</template>
+  <template id="saved-paper">${printSets('paper',archived)}</template>
   <div id="no-prints" hidden>${glyph('letter',34)}
     <h3></h3><p></p>
     <button type="button" id="reset-gallery">${t('Browse cards','浏览贺卡')}</button>
