@@ -1,32 +1,23 @@
-/* The paper desk is always light, including when opened from a dark collection.
-   Its own exit takes over once the framed editor is ready. */
+/* Match the loading surface to the site until the embedded tools are ready. */
+html:not([data-xmas-theme=day]) dialog#studio{background:var(--library);color:var(--letter);color-scheme:dark}
 dialog#studio .framebar{
  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;flex:none;
  padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
- background:#fff8e9;color:#39251b;border-bottom:1px solid #cbb393;font:700 16px/1.2 Georgia,serif;
+ background:var(--mast);color:var(--letter);border-bottom:1px solid var(--line);font:700 16px/1.2 Georgia,serif;
 }
 dialog#studio:has(iframe[data-tools]:not([hidden])) .framebar{display:none}
 dialog#studio .framebar button{
- min-width:44px;min-height:46px;justify-self:start;cursor:pointer;color:#40281c;
+ min-width:44px;min-height:46px;justify-self:start;cursor:pointer;color:inherit;
  border:0;background:none;padding:0 6px;font:600 14px/1.2 system-ui;
 }
 dialog#studio .framebar #close{justify-self:end;font:26px/1 Georgia,serif}
-dialog#studio .framebar button:focus-visible{outline:2px solid #8d2c22;outline-offset:-4px;border-radius:10px}
-dialog#studio .framebar button:hover{color:#8d2c22}
+dialog#studio .framebar button:focus-visible{outline:2px solid var(--rose);outline-offset:-4px;border-radius:10px}
+dialog#studio .framebar button:hover{color:var(--rose)}
 
 /* The rail is reserved for browsing. Editors and the private reader keep
    their own full viewport. All widths below describe the available page. */
 :root{
  --rail:clamp(233px,17vw,276px);--bar:68px;--cap:calc(var(--bar) + env(safe-area-inset-top));
- --library:#201f21;--mast:#222123;--lift:#302f30;--well:#19191b;--line:#f7efd62b;
- --letter:#fcf8ed;--ash:#d4cfc4;--hint:#b7b3aa;--rose:#f6ac8a;--soft:#f3b28918;
- --golden:#f7cc98;--cta:#9c3924;--cta-hover:#7c2d1d;
- --raised-shadow:0 22px 64px -16px #000b;
-}
-:root[data-xmas-theme=day]{
- --library:#f9f6eb;--mast:#faf7ee;--lift:#fffdf5;--well:#f2ecde;--line:#48331831;
- --letter:#211f1c;--ash:#554f46;--hint:#6d665c;--rose:#a33319;--soft:#b63f1c11;
- --golden:#895220;--raised-shadow:0 16px 48px -15px #3e2b1240;
 }
 html:has(#site-frame){scroll-padding-top:calc(var(--cap) + 14px)}
 body.edition,html body[data-page=home]{
@@ -203,7 +194,9 @@ html body #site-frame #hero-preferences :is(.hero-sound,#global-christmas-music)
 .rail-compact #site-frame .site-nav :is(.frame-heading,.frame-scroll,.frame-collapse span){display:none}
 .rail-compact #site-frame .frame-collapse svg{transform:rotate(180deg)}
 #site-frame .frame-veil{position:fixed;inset:var(--cap) 0 0;background:#05091788;backdrop-filter:blur(3px);z-index:4}
-html.drawer-open,html.drawer-open body{overflow:hidden;overscroll-behavior:none}
+/* Lock the document only. A second scroll container on body pulls a
+   sticky header (including the close button) out of view after scrolling. */
+html.drawer-open{overflow:hidden;overscroll-behavior:none}
 #site-frame .frame-menu:not([hidden])~nav{
  width:min(368px,91vw);visibility:hidden;transform:translateX(-101%);pointer-events:none;
  transition:transform .22s cubic-bezier(.16,.77,.3,1),visibility 0s .22s
@@ -211,7 +204,9 @@ html.drawer-open,html.drawer-open body{overflow:hidden;overscroll-behavior:none}
 #site-frame .frame-menu[aria-expanded=true]:not([hidden])~nav{
  visibility:visible;transform:none;pointer-events:auto;box-shadow:var(--raised-shadow);transition-delay:0s
 }
-#site-frame .frame-menu[aria-expanded=true] svg path{d:path('M5 5l14 14M5 19L19 5')}
+/* Use real SVG paths for WebKit, which ignores the CSS d property. */
+#site-frame .frame-menu[aria-expanded=true] svg:first-of-type,
+#site-frame .frame-menu[aria-expanded=false] svg:last-of-type{display:none}
 /* The directory is also a normal page. Without scripting, keep that link
    on phones and leave the desktop calendar visible beside the page. */
 @media(scripting:none){

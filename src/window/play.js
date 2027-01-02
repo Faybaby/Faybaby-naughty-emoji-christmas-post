@@ -124,7 +124,17 @@ function fly(from=0,ms=1180,only=false){
  show=reduce.matches?null:{start:performance.now(),ms,from,only,arrived:new Set()};schedule()
 }
 function say(s){status.textContent=s;button('copy').hidden=true}
+// Only a new, untouched courtyard follows the site. A manual sky, a local
+// draft or a received scene belongs to its author, even in another theme.
+let followTheme=false;
+const siteSky=()=>document.documentElement.dataset.xmasTheme==='day'?0:1;
+new MutationObserver(()=>{
+ if(!followTheme)return;
+ state.sky=siteSky();
+ controls()
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-xmas-theme']});
 function storeScene(){
+ followTheme=false;
  if(sharing)return;
  try{localStorage.setItem(savedKey,pack(state))}catch{}
 }
@@ -135,9 +145,13 @@ function backdrop(){
   photo.src='/postage/window/'+viewNames[sceneIndex]+'.webp'
  }else if(lastIce===state.ice)return;
  lastIce=state.ice;
- if(photo.complete&&photo.naturalWidth)frost.prepare(photo,state.sky,state.ice)
+ if(photo.complete&&photo.naturalWidth)showView()
 }
-photo.addEventListener('load',()=>frost.prepare(photo,state.sky,state.ice));
+function showView(){
+ photo.dataset.loaded='';
+ frost.prepare(photo,state.sky,state.ice)
+}
+photo.addEventListener('load',showView);
 // Several goats can be placed by hand. A swap changes just the selected
 // goat, or the first goat when another motif has focus.
 function goatIndex(){
@@ -241,7 +255,10 @@ button('up').onclick=()=>edit(()=>{
 });
 button('reset').onclick=()=>edit(()=>{state.items=[];focus=-1;selected=false});
 button('ice').onclick=()=>edit(()=>state.ice=!state.ice);
-viewNames.forEach((name,i)=>q('#'+name).onclick=()=>edit(()=>state.sky=i));
+viewNames.forEach((name,i)=>q('#'+name).onclick=()=>{
+ followTheme=false;
+ edit(()=>state.sky=i)
+});
 button('more').onclick=()=>{
  const more=button('extra');more.hidden=!more.hidden;
  button('more').setAttribute('aria-expanded',!more.hidden)
@@ -424,8 +441,9 @@ function start(){
  if(!state)try{const data=localStorage.getItem(savedKey);if(data)state=unpack(data)}catch{}
  const arriving=location.hash.startsWith('#place=');
  const address=arriving&&Object.keys(cityNames).find(id=>cityNames[id][2]===location.hash.slice(7));
- if(!state){
-  state=first();
+ followTheme=!state;
+ if(followTheme){
+  state=first();state.sky=siteSky();
   if(address)state.items=[]
  }
  historyBack.length=historyForward.length=0;

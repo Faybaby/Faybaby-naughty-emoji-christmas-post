@@ -182,12 +182,24 @@ body.modal,html:has(body.modal){overflow:hidden}
  .intro .red:after{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-html:not([data-xmas-theme=day]){--ink:#fff5d8;--red:#ffb39a;--secondary:#ead7b8;--rule:#d8af735c;--gold:#f4ca84}
-html:not([data-xmas-theme=day]) body{background:radial-gradient(ellipse at 52% 1%,#254d40,transparent 66rem),#122b26}
-html:not([data-xmas-theme=day]) .below{background:#112720b0}
-html:not([data-xmas-theme=day]) :is(.eyebrow,h1,.motif b,.wish p,.intro small,.crafts .spec,.files a,.cite){color:#f6cf97}
-html:not([data-xmas-theme=day]) .filters select{color:#643b1c}
-html:not([data-xmas-theme=day]) details[open] summary{color:#ffd0ab}
+/* Keep the virtual paper ivory, but match the workshop controls to the gallery. */
+html:not([data-xmas-theme=day]){
+ --ink:var(--letter);--red:var(--rose);--secondary:var(--ash);--rule:var(--line);--gold:var(--golden);
+ color-scheme:dark;background:var(--library)
+}
+html:not([data-xmas-theme=day]) body{background:var(--library)}
+html:not([data-xmas-theme=day]) body:before{mix-blend-mode:screen;opacity:.045}
+html:not([data-xmas-theme=day]) .below{background:var(--mast)}
+html:not([data-xmas-theme=day]) :is(.eyebrow,.motif b,.files a,details[open] summary){color:var(--rose)}
+html:not([data-xmas-theme=day]) :is(h1,.wish p,.crafts .spec){color:var(--letter)}
+html:not([data-xmas-theme=day]) :is(.intro small,.essay p.cite){color:var(--ash)}
+html:not([data-xmas-theme=day]) :is(.motif,.kits article,.crafts) img{
+ filter:brightness(1.35) saturate(.9) drop-shadow(1px 3px 2px #09050570)
+}
+html:not([data-xmas-theme=day]) :is(.cream,.filters select){
+ color:var(--letter);background:var(--lift);border-color:#ffffff42;box-shadow:none
+}
+html:not([data-xmas-theme=day]) .cream:is(:hover,:focus-visible){color:var(--rose);border-color:var(--rose)}
 
 @media(max-width:440px){
  .intro .actions{gap:7px}.intro .actions button{padding-inline:12px;font-size:14px}.intro .actions .red:after{display:none}

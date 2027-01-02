@@ -6,10 +6,10 @@ const modified='2027-01-02';
 const name='Free Animated Greeting Cards for Every Celebration';
 const title='Free Animated Greeting Cards | Animated Xmas Cards';
 const description='Find free animated greeting cards for local holidays, cultural festivals and family celebrations. Add your own note and send a link your friend can open without signing up.';
-const paper='/spring-paper/';
 const {glyph}=require('./studio-art.cjs');
-const {hero,selection,archived,occasions,recipients}=require('./print-catalog.cjs');
+const {hero,galleries,archived,occasions,recipients}=require('./print-catalog.cjs');
 const {proof}=require('./holidays/covers.cjs');
+const {levels,levelsZh}=require('./spring-patterns.cjs');
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 
 const celebrations=[
@@ -19,12 +19,14 @@ const celebrations=[
  {path:'/animated-new-year-cards/',image:'/postage/midnight.webp',title:['New Year’s Day','元旦'],copy:['Send a January 1 wish','给 1 月 1 日的祝福']}
 ];
 const workshop=[
- ['/landmark-paper-cuts/','travel',['World Landmarks in Paper','纸上环游 · 世界建筑剪纸']],
- ['/chinese-new-year-window-decorations/','game',['Decorate a window for 2027','新春贴窗花小游戏']],
- [cards,'wings',['Free Chinese New Year Cards','春节剪纸贺卡'],['Pick a design and write a wish.','挑选图案，写一句新春祝福。']],
- [crafts,'fu',['Chinese New Year Crafts','春节亲子手工'],['Find a project by age and time.','按年龄和时间挑一个手工项目。']],
- [tool,'peony',['Chinese Paper Cutting Online','在线中国剪纸'],['Fold a sheet and cut your own pattern.','对折红纸，随心剪出新花样。']],
- [templates,'window',['Printable Paper Cutting Templates','可打印剪纸模板'],['Download a PDF or SVG for your craft table.','下载 PDF 或 SVG 纸样，打印后动手剪。']]
+ ['/landmark-paper-cuts/','/spring-paper/folds/tiantan.svg',['World Landmarks in Paper','纸上环游 · 世界建筑剪纸'],['Cut a skyline, one fold at a time.','从天坛开始，对折剪出一座城。']],
+ ['/chinese-new-year-window-decorations/','/spring-paper/print/window.svg',['Decorate a window for 2027','新春贴窗花小游戏'],['Clear the frost and hang your designs.','轻轻擦开霜，贴上你剪的窗花。']]
+];
+const workshopLinks=[
+ [cards,'letter',['Free Chinese New Year Cards','春节剪纸贺卡']],
+ [tool,'cut',['Chinese Paper Cutting Online','在线中国剪纸']],
+ [crafts,'book',['Chinese New Year Crafts','春节亲子手工']],
+ [templates,'file',['Printable Paper Cutting Templates','可打印剪纸模板']]
 ];
 const images=[...hero.map(item=>item.src),...celebrations.map(item=>item.image)];
 function metadata(url){
@@ -46,22 +48,21 @@ function metadata(url){
  <meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph})}</script>`;
 }
-function artwork({src,pattern,occasion},eager){
+function artwork({src,pattern},eager){
  if(pattern==null)return img(src,'',540,720,eager).replace('>',proof(src)+'>');
- const face=occasion==='lunar'?['Happy Lunar New Year','新春快乐']:occasion==='easter'?['Happy Easter','复活节快乐']:['Happy New Year','新年快乐'];
- return `<span class="cut-print cut-${pattern}" aria-hidden="true">
-  <i></i>${img(src,'',600,600,eager)}<em>${t(...face)}</em><i></i>
- </span>`;
+ return `<span class="cut-print" aria-hidden="true">${img(src,'',600,600,eager)}</span>`;
 }
 function saveButton(){
  return `<button class="save-print" type="button" aria-pressed="false">${glyph('heart',21)}<span class="gallery-sr">${t('Save card','收藏贺卡')}</span></button>`;
 }
 function tile(card,eager=false){
- const {id,occasion,name,roles,url,pattern}=card;
- return `<article class="stationery" data-print="${id}" data-category="${occasion}" data-roles="${roles.join(' ')}"${pattern==null?'':' data-fold="'+pattern+'"'}>
+ const {id,occasion,name,roles,url,pattern,tier,folds}=card;
+ const caption=tier==null?card.event||occasions[occasion]:
+  [levels[tier]+' · '+(folds===4?'Quarter fold':'Half fold'),levelsZh[tier]+' · '+(folds===4?'四折':'对折')];
+ return `<article class="stationery" data-print="${id}" data-category="${tier==null?occasion:'level-'+tier}" data-roles="${roles.join(' ')}"${pattern==null?'':' data-fold="'+pattern+'"'}>
   <a href="${escape(url)}" class="print-link">
    <span class="print-face">${artwork(card,eager)}</span>
-   <span class="print-name">${t(...name)}<small class="print-occasion">${t(...(card.event||occasions[occasion]))}</small></span>
+   <span class="print-name">${t(...name)}<small class="print-occasion">${t(...caption)}</small></span>
   </a>
   ${saveButton()}
  </article>`;
@@ -108,49 +109,65 @@ function featured(){
  </section>`;
 }
 function gallery(){
- return `<section id="gallery" class="shop-wrap" aria-labelledby="gallery-name">
+ const filters={all:['All levels','全部难度'],...Object.fromEntries(levels.map((en,i)=>['level-'+i,[en,levelsZh[i]]])),saved:['Saved','收藏']};
+ const drawnOccasions=Object.fromEntries(Object.entries(occasions).filter(([key])=>key==='all'||galleries.drawn.some(item=>item.occasion===key)));
+ const choices=options=>Object.entries(options).map(([key,[en,zh]])=>`<option value="${key}" data-cn="${zh}">${en}</option>`).join('');
+ const labels={drawn:['Hand-drawn','手绘'],paper:['Paper cuts','剪纸']};
+ const tabs=Object.entries(galleries).map(([key,items])=>`<button type="button" role="tab" id="tab-${key}" data-medium="${key}" aria-selected="${key==='drawn'}" aria-controls="prints-${key}" tabindex="${key==='drawn'?0:-1}">
+  ${glyph(key==='drawn'?'pencil':'cut',18)}${t(...labels[key])}<small>${items.length}</small>
+ </button>`).join('');
+ const panels=Object.entries(galleries).map(([key,items])=>`<noscript><h3>${labels[key][0]}</h3></noscript>
+  <div class="print-grid" id="prints-${key}" data-medium="${key}" role="tabpanel" aria-labelledby="tab-${key}">${items.map(card=>tile(card)).join('')}</div>`).join('');
+ return `<section id="gallery" class="shop-wrap" aria-labelledby="gallery-name" data-medium="drawn">
   <div class="gallery-title">
    <h2 id="gallery-name" tabindex="-1">${t('Card gallery','贺卡馆')}</h2>
-   <span id="print-count"></span>
    <div class="view-switch" hidden>
     <button type="button" data-view="grid" aria-pressed="true">
-     <svg width="19" height="19" viewBox="0 0 22 22" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M2 2h7v7H2zm11 0h7v7h-7zM2 13h7v7H2zm11 0h7v7h-7z"/></svg>
+     <svg width="18" height="18" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M2 2h7v7H2zm11 0h7v7h-7zM2 13h7v7H2zm11 0h7v7h-7z"/></svg>
      <span class="gallery-sr">${t('Grid view','网格视图')}</span>
     </button>
     <button type="button" data-view="list" aria-pressed="false">
-     <svg width="19" height="19" viewBox="0 0 22 22" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M1 4h3m3 0h14M1 11h3m3 0h14M1 18h3m3 0h14"/></svg>
+     <svg width="18" height="18" viewBox="0 0 22 22" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M1 4h3m3 0h14M1 11h3m3 0h14M1 18h3m3 0h14"/></svg>
      <span class="gallery-sr">${t('List view','列表视图')}</span>
     </button>
    </div>
   </div>
-  <div class="gallery-tools">
-   <form class="front-search" role="search" hidden>
-    <label for="print-search">${glyph('search',19)}<span class="gallery-sr">${t('Search cards and holidays','搜索贺卡和节日')}</span></label>
-    <input id="print-search" type="search" enterkeyhint="search" placeholder="Search cards and holidays…" autocomplete="off" maxlength="64">
-    <button type="submit">${glyph('next',20)}<span class="gallery-sr">${t('Search','搜索')}</span></button>
+  <div class="gallery-tools" hidden>
+   <div id="gallery-tabs" role="tablist" aria-label="Card style" data-cn-label="贺卡风格">${tabs}</div>
+   <form class="front-search" role="search">
+    <label for="print-search">${glyph('search',18)}<span class="gallery-sr">${t('Search cards and holidays','搜索贺卡和节日')}</span></label>
+    <input id="print-search" type="search" enterkeyhint="search" placeholder="Search hand-drawn cards" autocomplete="off" maxlength="64">
+    <button type="submit">${glyph('next',19)}<span class="gallery-sr">${t('Search','搜索')}</span></button>
    </form>
-   <div class="gallery-actions">
+   <button id="gallery-filter" type="button" aria-expanded="false" aria-controls="gallery-filters">
+    ${glyph('sliders',18)}${t('Filters','筛选')}<b hidden></b>
+   </button>
+   <div id="gallery-filters" hidden>
+    <div class="who-for which-day">
+     ${glyph('gift',18)}<span class="gallery-sr" id="category-label">${t('Occasion','贺卡分类')}</span>
+     <select id="card-occasion" aria-labelledby="category-label">${choices({...drawnOccasions,saved:['Saved','收藏']})}</select>
+     <select id="cut-level" aria-label="Difficulty" data-cn-label="剪纸难度" hidden>${choices(filters)}</select>${glyph('down',16)}
+    </div>
+    <label class="who-for">
+     ${glyph('person',18)}<span class="gallery-sr">${t('Recipient','送给谁')}</span>
+     <select id="for-whom">${choices(recipients)}</select>
+     ${glyph('down',16)}
+    </label>
     <a class="all-dates" href="/holiday-cards/">${t('All holidays','全部节日')}${glyph('next',16)}</a>
-    <button id="clear-prints" type="button" hidden>${glyph('close',16)}${t('Reset','重置筛选')}</button>
    </div>
-   <button id="query-chip" type="button" hidden><span></span>${glyph('close',16)}</button>
-   <span id="surprise" hidden></span>
-   <label class="who-for which-day">
-    ${glyph('gift',18)}<span class="gallery-sr">${t('Occasion','贺卡分类')}</span>
-    <select id="card-occasion">${Object.entries({...occasions,saved:['Saved','收藏']}).map(([key,[en,zh]])=>`<option value="${key}" data-cn="${zh}">${en}</option>`).join('')}</select>${glyph('down',16)}
-   </label>
-   <label class="who-for">
-    ${glyph('person',18)}<span class="gallery-sr">${t('Recipient','送给谁')}</span>
-    <select id="for-whom">${Object.entries(recipients).map(([key,[en,zh]])=>`<option value="${key}" data-cn="${zh}">${en}</option>`).join('')}</select>
-    ${glyph('down',16)}
-   </label>
+   <div class="gallery-actions" hidden>
+    <button id="query-chip" type="button" hidden><span></span>${glyph('close',16)}</button>
+    <span id="filter-summary"></span>
+    <button id="clear-prints" type="button">${glyph('close',15)}${t('Reset','重置')}</button>
+   </div>
   </div>
+  <span id="surprise" hidden></span>
   <div id="gallery-status" class="gallery-sr" role="status"></div>
-  <div class="print-grid">${[...selection,...hero].map(card=>tile(card)).join('')}</div>
+  ${panels}
   <template id="saved-paper">${archived.map(card=>tile(card)).join('')}</template>
   <div id="no-prints" hidden>${glyph('letter',34)}
     <h3></h3><p></p>
-    <button type="button" id="reset-gallery">${t('Show all cards','查看所有贺卡')}</button>
+    <button type="button" id="reset-gallery">${t('Browse cards','浏览贺卡')}</button>
   </div>
   <button id="more-prints" type="button" class="studio-outline">${t('Show more cards','加载更多贺卡')}${glyph('down',18)}</button>
  </section>`;
@@ -175,9 +192,9 @@ function quickView(){
      <button type="button" class="studio-primary" data-play="0" data-first>${t('Make this card','制作这张剪纸')}${glyph('next')}</button>
      ${saveButton()}
     </div>
-    <a id="fold-print" hidden>${glyph('cut',19)}${t('Cut this illustration','剪出这张插画')}</a>
     <a id="open-print">${glyph('eye',19)}${t('Preview opening','预览收卡效果')}</a>
     <button type="button" data-sample="0">${glyph('eye',19)}${t('Open a sample','拆一张样卡')}</button>
+    <a id="fold-print" hidden>${t('Switch to paper cutting','切换到剪纸模式')}${glyph('next',16)}</a>
    </div>
   </div>
  </dialog>`;
@@ -192,16 +209,15 @@ function collections(){
  </section>`;
 }
 function studioLinks(){
- const icons=['book','cut','letter','book','cut','file'];
  return `<section class="season-studio shop-wrap">
   <div class="workshop-table">
-   <div class="workshop-illustration">
-    <div class="workshop-sheet"><div></div></div>
-    ${img(paper+'studio/shears.svg','',300,160)}
-   </div>
+   <h2>${t('Paper-cut workshop','剪纸工坊')}</h2>
+   <div class="workshop-projects">${workshop.map(([href,stencil,label,copy])=>`<a href="${href}">
+    <i aria-hidden="true" style="--die:url('${stencil}')"></i>
+    <div><h3>${t(...label)}</h3><p>${t(...copy)}</p></div>${glyph('next',19)}
+   </a>`).join('')}</div>
    <div class="workshop-info">
-    <h2>${t('Paper-cut workshop','剪纸工坊')}</h2>
-    <div class="home-paper-tools">${workshop.map(([href,,label],i)=>`<a href="${href}">${glyph(icons[i])}${t(...label)}${glyph('next',18)}</a>`).join('')}</div>
+    <div class="home-paper-tools">${workshopLinks.map(([href,icon,label])=>`<a href="${href}">${glyph(icon,18)}${t(...label)}${glyph('next',17)}</a>`).join('')}</div>
     ${link(cards+'#zodiac','Year of the Goat wishes for 2027','2027 羊年祝福语')}
    </div>
   </div>
@@ -217,7 +233,7 @@ function render({url,compat,head}){
  return `<!doctype html><html lang="en-US" data-xmas-theme="day"><head><meta charset="utf-8"><script>${compat}</script>
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  ${metadata(url)}
- <meta name="theme-color" content="#f9f6eb"><meta name="referrer" content="no-referrer">
+ <meta name="theme-color" data-mast-color content="#222123"><meta name="referrer" content="no-referrer">
  <link rel="stylesheet" href="/spring-paper/paper.css">${boot}${head}</head>
  <body data-page="home">
  ${paperHeader('/')}

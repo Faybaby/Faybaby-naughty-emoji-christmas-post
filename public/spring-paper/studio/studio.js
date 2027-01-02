@@ -63,7 +63,7 @@
   // Only the selected ID and progress leave the game until a note is edited.
   let lastState='';
   const report=()=>{
-   if(!paperTheme().edition&&!calendarFront&&!p.has('window')||receive.open)return;
+   if(receive.open)return;
    const dirty=!!(step||cuts.length||along||layer||busy);
    const state=index+'/'+dirty;
    if(lastState!==state){

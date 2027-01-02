@@ -2,13 +2,26 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const covers=require('../src/covers.json');
-const {hero,selection,archived,recipients,occasions,printChoices}=require('../src/print-catalog.cjs');
+const {hero,selection,galleries,archived,recipients,occasions,printChoices}=require('../src/print-catalog.cjs');
 const {available}=require('../src/holidays/covers.cjs');
 const topics=require('../src/occasion-pages.cjs');
 const home=fs.readFileSync('dist/index.html','utf8');
 const maker=require('./hosted.cjs')('dist/christmas-cards/index.html');
 const jackets=JSON.parse(maker.match(/const galleryPrints=(\{[^\n]+\});/)[1]);
 const cards=hero.concat(selection,archived);
+const {sheep:[leadRam]}=require('../src/holidays/paper.cjs');
+assert.equal(galleries.drawn.length,57);
+assert.equal(galleries.paper.length,15);
+assert.equal(galleries.paper[0].id,'fold-'+leadRam.id);
+assert.equal(galleries.paper[0].src,leadRam.preview);
+assert.deepEqual(new Set([...galleries.drawn,...galleries.paper]),new Set([...hero,...selection]));
+for(const [medium,items] of Object.entries(galleries)){
+ const panel=home.split('id="prints-'+medium+'"')[1].split('</div>')[0];
+ assert.deepEqual([...panel.matchAll(/data-print="([^"]+)"/g)].map(m=>m[1]),items.map(c=>c.id));
+ assert(items.every(c=>(c.pattern!=null)===(medium==='paper')));
+ assert(items.every(c=>medium!=='paper'||[0,1,2].includes(c.tier)&&[2,4].includes(c.folds)));
+ assert(!panel.includes(medium==='drawn'?'class="cut-print"':'src="/holiday-art/'))
+}
 assert.equal(hero.length,3);
 assert(cards.length>=49);
 assert.equal(new Set(cards.map(c=>c.id)).size,cards.length);
@@ -24,7 +37,7 @@ for(const card of cards){
  if(pattern!=null){
   assert(!patterns.has(pattern),id);
   patterns.add(pattern);
-  assert.equal(url,'/#start='+pattern);
+  assert.equal(url,pattern===leadRam.id?'/chinese-new-year-cards/#sheep':'/#start='+pattern);
   continue;
  }
  const link=new URL(url,'https://animatedxmascards.com/');
@@ -59,12 +72,12 @@ for(const card of cards){
   for(const role of roles)assert(samples.some(note=>note.role===role),id+' has no greeting for '+role);
  }
 }
-assert.equal(patterns.size,20);
+assert.deepEqual([...patterns].sort((a,b)=>a-b),[...Array(20).keys(),leadRam.id]);
 const valentines=cards.filter(c=>/valentine/i.test(c.keywords));
 assert.equal(valentines.length,3);
 assert(valentines.every(c=>c.id.startsWith('holiday-valentines-day-')));
 assert.equal(archived.length,6);
-assert(hero.concat(selection).every(c=>!(c.pattern>=14)));
+assert(hero.concat(selection).every(c=>c.pattern==null||c.pattern<14||c.pattern===leadRam.id));
 assert.equal(cards.filter(c=>c.id.startsWith('holiday-')).length,28);
 assert.equal(scenes.size,Object.keys(jackets).length);
 for(const [key,old] of Object.entries(topics.printChoices)){

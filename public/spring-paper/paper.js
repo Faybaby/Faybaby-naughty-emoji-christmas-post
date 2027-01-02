@@ -47,6 +47,16 @@ function isSheet(index,day){
  const item=HolidayRegions.dates.resolve(day);
  return !!item&&WorldCards.paper(item)?.id===index
 }
+// A partly cut sheet can stay mounted while the visitor changes themes outside it.
+function syncPaperTheme(){
+ for(const editor of [frame,suspended?.frame]){
+  const doc=editor?.contentDocument;
+  if(!doc)continue;
+  if(root.dataset.xmasTheme==='day')doc.documentElement.dataset.xmasTheme='day';
+  else delete doc.documentElement.dataset.xmasTheme;
+ }
+}
+if(typeof MutationObserver==='function')new MutationObserver(syncPaperTheme).observe(root,{attributes:true,attributeFilter:['data-xmas-theme']});
 function suspend(){
  if(!frame||gift||!ready||suspended)return;
  suspended={frame,selected,selectedDay,dirty};
@@ -91,7 +101,7 @@ window.addEventListener('message',e=>{
   dialog.dispatchEvent(new CustomEvent('windowPaper',{detail:e.data.value}));return
  }
  if(e.data?.kind==='paperReady'){
-  ready=true;syncLanguage();sendWish();
+  ready=true;syncPaperTheme();syncLanguage();sendWish();
   if(watching&&dialog.open)frame.contentWindow.postMessage({kind:'watchCut'},location.origin)
  }
  if(e.data?.kind==='paperReply'){
@@ -199,7 +209,10 @@ function springSheet(i){
  return 'p='+i+(leadRam&&String(i)===leadRam?'&occasion=flock':'')+locale()
 }
 function previewSpring(id){
- if(springPage)suspend();
+ if(springPage||location.pathname==='/'){
+  suspend();
+  selected=Number(id);selectedDay=String(id)===leadRam?'flock':'spring'
+ }
  start(springSheet(id)+'&sample=1')
 }
 function parse(){
@@ -216,7 +229,8 @@ function parse(){
 window.addEventListener('hashchange',parse);parse();
 all('[data-play]').forEach(el=>{el.onclick=()=>{
  const main=el.closest('.hero,.related');
- if(main&&frame&&!gift){start('');return}
+ const resume=el.closest('#quick-print')&&selected===Number(el.dataset.play);
+ if((main||resume)&&frame&&!gift){start('');return}
  start(springSheet(el.dataset.play)+(el.hasAttribute('data-first')?'&fold=1':''))
 }});
 all('[data-sample]').forEach(el=>el.onclick=()=>previewSpring(el.dataset.sample));

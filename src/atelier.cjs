@@ -27,6 +27,7 @@ function build(output,{themedPage,read,writeHash}){
   ]};
   const html=`<!doctype html><html lang="en-US" data-xmas-theme="day"><head><meta charset="utf-8">
    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+   <meta name="theme-color" data-mast-color content="#faf7ee">
    <title>${name}</title><meta name="description" content="${intro}"><link rel="canonical" href="${url}">
    <meta property="og:type" content="website"><meta property="og:title" content="${name}">
    <meta property="og:url" content="${url}"><meta property="og:description" content="${intro}">

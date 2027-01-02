@@ -13,6 +13,9 @@
 .pane :is(canvas,img){
  position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none
 }
+@media(scripting:enabled){
+ html:not([data-xmas-theme=day]) #win-view:not([data-loaded]){visibility:hidden}
+}
 .pane #win-poster{width:40.9%;height:auto;left:29.55%;top:24.75%}
 .pane #window-cuts{pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
 .atelier #window-cuts:focus-visible{outline:3px solid #ffd8a3;outline-offset:-4px}
@@ -47,6 +50,9 @@
  width:100%;max-width:78px;height:auto;background:#fff9e9;
  border-radius:3px;padding:8%;pointer-events:none;box-shadow:0 1px 1px #46230a33,0 3px 8px #60240617;
  outline:1px solid #87644845;outline-offset:-3px;transition:transform .24s ease-out
+}
+html:not([data-xmas-theme=day]) .paper-tray button img{
+ background:#272426;outline-color:var(--line);filter:brightness(1.35) saturate(.9);box-shadow:0 2px 4px #130d0a30
 }
 .paper-tray button:nth-child(odd) img{rotate:-3deg}
 .paper-tray button:nth-child(even) img{rotate:3deg}

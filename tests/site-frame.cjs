@@ -57,13 +57,18 @@ for(const {path,en,zh} of events){
 }
 for(const [term,path,count] of [
  ["Mother's day cards",'/mothers-day-cards/',3],['母亲节贺卡','/mothers-day-cards/',3],
- ['万圣节','/halloween-cards/',3],['春节','/chinese-new-year-cards/',14],
+ ['万圣节','/halloween-cards/',3],['春节','/chinese-new-year-cards/',15],
  ['Easter','/easter-cards/',3],['Diwali','/diwali-cards/',3]
 ]){
  const match=search(term);
  assert.equal(match.topics[0]?.url,path,term);
  assert.equal(match.cards.length,count,term);
 }
+assert.equal(search('paper cuts').cards.length,15);
+assert.equal(search('hand drawn').cards.length,57);
+assert(search('剪纸').cards.every(c=>c.medium==='paper'));
+assert(search('手绘').cards.every(c=>c.medium==='drawn'));
+assert.equal(search('如意瑞羊').cards[0].url,'/chinese-new-year-cards/#sheep');
 assert(search('xmas').cards.some(c=>c.id==='art-54'));
 assert(search('批量发送').topics.some(t=>t.url==='/christmas-cards/?hero=box'));
 assert.equal(search('    ').cards.length,0);

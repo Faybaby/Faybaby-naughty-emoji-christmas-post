@@ -107,6 +107,12 @@ dialog.region-chooser::backdrop{background:rgba(17,15,23,.54);backdrop-filter:bl
  content:"";width:93%;height:93%;background-color:var(--stamp-ink);
  -webkit-mask:var(--stamp) center/contain no-repeat;mask:var(--stamp) center/contain no-repeat
 }
+html:not([data-xmas-theme=day]) #site-frame .frame-scroll a .calendar-stamp{
+ border-color:var(--lift);background:var(--lift);box-shadow:0 0 0 1px var(--line)
+}
+html:not([data-xmas-theme=day]) #site-frame .calendar-stamp:before{
+ background-color:color-mix(in srgb,var(--stamp-ink) 43%,var(--letter))
+}
 #site-frame .frame-scroll a:nth-child(odd) .calendar-stamp{transform:rotate(3deg)}
 #site-frame .frame-scroll a[aria-current]{
  color:var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--mast));font-weight:730;
@@ -131,6 +137,8 @@ dialog.region-chooser::backdrop{background:rgba(17,15,23,.54);backdrop-filter:bl
 }
 @media(max-width:1040px){
  #site-frame.frame-ready{flex-wrap:nowrap}
+ /* During rotation the desktop links can still be in the masthead until matchMedia fires. */
+ #site-frame.frame-ready>.frame-tabs{display:none}
  #site-frame .site-nav .frame-tabs{
   display:flex;align-items:center;flex:none;align-self:stretch;order:0;justify-content:space-between;
   gap:3px;padding:3px 12px;position:relative;margin:0;border-bottom:1px solid var(--line);z-index:4
